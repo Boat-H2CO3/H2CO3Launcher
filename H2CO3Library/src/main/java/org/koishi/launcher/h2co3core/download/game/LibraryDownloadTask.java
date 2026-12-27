@@ -124,8 +124,11 @@ public class LibraryDownloadTask extends Task<Void> {
         if (libPath.isPresent()) {
             try {
                 FileUtils.copyFile(libPath.get().toFile(), jar);
-                cached = true;
-                return;
+                if (isCachedLibraryValid()) {
+                    cached = true;
+                    return;
+                }
+                LOG.log(Level.WARNING, "Cached library failed integrity check, downloading from network: " + libPath.get());
             } catch (IOException e) {
                 LOG.log(Level.WARNING, "Failed to copy file from cache", e);
                 // We cannot copy cached file to current location
@@ -147,6 +150,24 @@ public class LibraryDownloadTask extends Task<Void> {
             task.setCaching(true);
             task.addIntegrityCheckHandler(FileDownloadTask.ZIP_INTEGRITY_CHECK_HANDLER);
             xz = false;
+        }
+    }
+
+    private boolean isCachedLibraryValid() {
+        try {
+            if (!jar.isFile() || jar.length() == 0) return false;
+            if (!library.getDownload().validateChecksum(jar.toPath(), true)) return false;
+            if (library.getChecksums() != null && !library.getChecksums().isEmpty() && !checksumValid(jar, library.getChecksums())) {
+                return false;
+            }
+            String ext = FileUtils.getExtension(jar);
+            if ("jar".equals(ext) || "zip".equals(ext)) {
+                FileDownloadTask.ZIP_INTEGRITY_CHECK_HANDLER.checkIntegrity(jar.toPath(), jar.toPath());
+            }
+            return true;
+        } catch (IOException e) {
+            LOG.log(Level.WARNING, "Failed to validate cached library " + jar, e);
+            return false;
         }
     }
 

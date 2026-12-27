@@ -1,3 +1,6 @@
+import java.util.Locale
+import java.util.Properties
+
 plugins {
     id 'com.android.library'
     id 'org.jetbrains.kotlin.android'
@@ -23,17 +26,11 @@ android {
         debug {
         }
     }
-    externalNativeBuild {
-        ndkBuild {
-            path file('src/main/jni/Android.mk')
-        }
-    }
+    // Native layer is built from Zig sources via `native/build.zig` (see buildZigNative* tasks below),
+    // not ndk-build / externalNativeBuild. AGP still packages prebuilt .so files from src/main/jniLibs,
+    // our staged Zig jniLibs directories, and libbytehook.so from the bytehook AAR.
     kotlinOptions {
         jvmTarget = "17"
-    }
-    ndkVersion '27.0.12077973'
-    buildFeatures {
-        prefab true
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -43,6 +40,152 @@ android {
 
 configurations.configureEach {
     exclude group: 'androidx.appcompat', module: 'appcompat'
+}
+
+// ---------------------------------------------------------------------------
+// Zig native cross-compilation integration
+// ---------------------------------------------------------------------------
+
+def archProperty = (System.getProperty('arch') ?: 'all').toLowerCase(Locale.ROOT)
+def zigAbis
+switch (archProperty) {
+    case 'arm':
+        zigAbis = ['armeabi-v7a']
+        break
+    case 'arm64':
+        zigAbis = ['arm64-v8a']
+        break
+    case 'x86':
+        zigAbis = ['x86']
+        break
+    case 'x86_64':
+        zigAbis = ['x86_64']
+        break
+    default:
+        zigAbis = ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86']
+}
+if (project.findProperty('nativeAbis') != null) {
+    zigAbis = project.property('nativeAbis').toString().split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+}
+
+def findAndroidSdkDir = {
+    def localProps = rootProject.file('local.properties')
+    def fromLocal = null
+    if (localProps.exists()) {
+        def props = new Properties()
+        localProps.withInputStream { props.load(it) }
+        fromLocal = props.getProperty('sdk.dir')
+    }
+    def val = project.findProperty('androidSdkDir') ?: fromLocal ?: System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT')
+    return val == null ? null : val.toString()
+}
+
+def findNdkRootForZig = {
+    def candidates = []
+    def explicit = project.findProperty('ndkPath') ?: System.getenv('ANDROID_NDK_HOME') ?: System.getenv('ANDROID_NDK_ROOT')
+    if (explicit != null) {
+        candidates.add(new File(explicit.toString()))
+    }
+    def sdkDir = findAndroidSdkDir()
+    if (sdkDir != null) {
+        def ndkDir = new File(sdkDir, 'ndk')
+        if (ndkDir.isDirectory()) {
+            def dirs = ndkDir.listFiles().findAll { it.isDirectory() }
+            dirs.sort { a, b ->
+                def pa = a.name.tokenize('.').collect { it.isInteger() ? it.toInteger() : 0 }
+                def pb = b.name.tokenize('.').collect { it.isInteger() ? it.toInteger() : 0 }
+                int n = Math.max(pa.size(), pb.size())
+                for (int i = 0; i < n; i++) {
+                    int va = i < pa.size() ? pa[i] : 0
+                    int vb = i < pb.size() ? pb[i] : 0
+                    if (va != vb) return vb <=> va
+                }
+                return b.name <=> a.name
+            }
+            dirs.each { candidates.add(it) }
+        }
+    }
+    return candidates.find { new File(it, 'toolchains/llvm/prebuilt').isDirectory() }
+}
+
+// Non-transitive AAR-only configuration used purely to give Zig the linker input
+// prefab/modules/bytehook/libs/android.<abi>/libbytehook.so. libbytehook.so itself is still
+// packaged into the APK by AGP from `implementation 'com.bytedance:bytehook:1.0.10'`.
+configurations.create('bytehookAarForZig') {
+    transitive = false
+}
+
+dependencies {
+    bytehookAarForZig 'com.bytedance:bytehook:1.0.10@aar'
+}
+
+def bytehookExtractDir = file("$buildDir/bytehook-aar-for-zig")
+def extractBytehookAarForZig = tasks.register('extractBytehookAarForZig', Sync) {
+    from({ zipTree(configurations.bytehookAarForZig.singleFile) })
+    into bytehookExtractDir
+    include 'prefab/modules/bytehook/libs/**'
+}
+
+def zigExecutable = (project.findProperty('zigPath') ?: System.getenv('ZIG') ?: 'zig').toString()
+def zigCacheDir = file("$buildDir/zig-cache")
+def zigGlobalCacheDir = file("$buildDir/zig-global-cache")
+
+android.buildTypes.configureEach { bt ->
+    def btName = bt.name
+    def cap = btName.substring(0, 1).toUpperCase(Locale.ROOT) + btName.substring(1)
+    def stagingDir = file("$buildDir/zig-jniLibs/$btName")
+    def optMode = (project.findProperty('zigOptimize') ?: (btName == 'release' ? 'ReleaseFast' : 'Debug')).toString()
+
+    def zigTask = tasks.register("buildZigNative${cap}", Exec) {
+        group = 'build'
+        description = "Cross-compiles the 8 native shared libraries with Zig (${btName}, ${optMode})"
+        workingDir file('native')
+        dependsOn extractBytehookAarForZig
+
+        inputs.dir file('native/src')
+        inputs.dir file('native/ffi')
+        inputs.file file('native/build.zig')
+        inputs.file file('native/tools/elf_set_dt_flags1.c')
+        inputs.property('zigAbis', zigAbis.join(','))
+        inputs.property('zigOptimize', optMode)
+        inputs.property('zigExecutable', zigExecutable)
+        outputs.dir stagingDir
+
+        // Zig 0.17 build runner (maker) has no --global-cache-dir CLI flag; it is passed via env by zig.exe.
+        environment 'ZIG_GLOBAL_CACHE_DIR', zigGlobalCacheDir.absolutePath
+
+        doFirst {
+            def ndk = findNdkRootForZig()
+            if (ndk == null) {
+                throw new GradleException('Android NDK not found for Zig build. Pass -PndkPath=<NDK root>, set ANDROID_NDK_HOME, or install an NDK under <sdk>/ndk.')
+            }
+            // Clean staging dir so ABI subset / optimization switches never package stale .so files.
+            // Zig's own build cache (--cache-dir) still makes unchanged rebuilds fast.
+            delete stagingDir
+            def argsList = [
+                    zigExecutable, 'build',
+                    '--prefix', stagingDir.absolutePath,
+                    '--cache-dir', zigCacheDir.absolutePath,
+                    '-Drequire-native=true',
+                    '-Dbytehook-aar-dir=' + bytehookExtractDir.absolutePath.replace('\\', '/'),
+                    '-Dndk=' + ndk.absolutePath.replace('\\', '/'),
+                    '-Doptimize=' + optMode,
+            ]
+            if (!zigAbis.isEmpty() && zigAbis.size() < 4) {
+                argsList.add('-Dabis=' + zigAbis.join(','))
+            }
+            commandLine(argsList)
+        }
+    }
+
+    // Append our staged jniLibs directory without replacing src/main/jniLibs (prebuilt third-party .so files).
+    android.sourceSets.getByName(btName).jniLibs.srcDir stagingDir
+
+    tasks.configureEach { t ->
+        if (t.name == "merge${cap}JniLibFolders" || t.name == "merge${cap}NativeLibs") {
+            t.dependsOn zigTask
+        }
+    }
 }
 
 dependencies {

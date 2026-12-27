@@ -177,7 +177,13 @@ public class H2CO3Launcher {
         String[] args = new String[argList.size()];
         for (int i = 0; i < argList.size(); i++) {
             String a = argList.get(i).replace("${natives_directory}", getLibraryPath(config.getContext(), config.getJavaPath(), config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM ? RendererPlugin.getSelected().getPath() : null));
-            args[i] = config.getRenderer() == null ? a : a.replace("${gl_lib_name}", config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM ? RendererPlugin.getSelected().getPath() + "/" + RendererPlugin.getSelected().getGlName() : config.getRenderer().getGlLibName());
+            String glLibArg = config.getRenderer() == null ? "" : config.getRenderer().getGlLibName();
+            if (config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM) {
+                glLibArg = RendererPlugin.getSelected().getPath() + "/" + RendererPlugin.getSelected().getGlName();
+            } else if (config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_ZRENDER) {
+                glLibArg = config.getContext().getApplicationInfo().nativeLibraryDir + "/libzrender.so";
+            }
+            args[i] = config.getRenderer() == null ? a : a.replace("${gl_lib_name}", glLibArg);
         }
         return args;
     }
@@ -199,6 +205,13 @@ public class H2CO3Launcher {
         if (FFmpegPlugin.isAvailable) {
             envMap.put("PATH", FFmpegPlugin.libraryPath + ":" + envMap.get("PATH"));
             envMap.put("LD_LIBRARY_PATH", FFmpegPlugin.libraryPath + ":" + envMap.get("LD_LIBRARY_PATH"));
+            java.io.File ffmpegLib = new File(FFmpegPlugin.libraryPath, "libffmpeg.so");
+            if (!ffmpegLib.isFile()) {
+                ffmpegLib = new File(FFmpegPlugin.libraryPath, "ffmpeg");
+            }
+            if (ffmpegLib.isFile()) {
+                envMap.put("POJAV_FFMPEG_PATH", ffmpegLib.getAbsolutePath());
+            }
         }
         if (config.isUseVKDriverSystem()) {
             envMap.put("VULKAN_DRIVER_SYSTEM", "1");
@@ -262,6 +275,19 @@ public class H2CO3Launcher {
                     envMap.put(split[0], split[1]);
                 }
             });
+            return;
+        }
+        if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_ZRENDER) {
+            String zrPath = config.getContext().getApplicationInfo().nativeLibraryDir + "/libzrender.so";
+            envMap.put("LIBGL_STRING", "ZRender");
+            envMap.put("LIBGL_NAME", zrPath);
+            envMap.put("LIBEGL_NAME", "libEGL.so");
+            envMap.put("LIBGL_ES", "3");
+            envMap.put("LIBGL_BACKEND_ANGLE", "0");
+            if (!H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
+                envMap.put("POJAV_RENDERER", "zrender");
+                envMap.put("POJAVEXEC_EGL", "libEGL.so");
+            }
             return;
         }
         boolean useAngle = false;

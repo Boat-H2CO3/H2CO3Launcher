@@ -38,6 +38,15 @@ jobs:
           java-version: 17
           cache: 'gradle'
 
+      - name: Set up Zig 0.17.1
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      - name: Run Zig native unit tests
+        working-directory: H2CO3Library/native
+        run: zig build test
+
       - name: Build ${{matrix.arch}} .apk
         run: |
           chmod +x gradlew
@@ -74,6 +83,15 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: 17
+
+      - name: Set up Zig 0.17.1
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      - name: Run Zig native unit tests
+        working-directory: H2CO3Library/native
+        run: zig build test
 
       - name: Build debug apk
         run: |

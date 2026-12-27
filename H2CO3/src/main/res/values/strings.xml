@@ -791,6 +791,7 @@
     <string name="settings_h2co3Launcher_renderer_zink" translatable="false">Vulkan Zink (OpenGL 4.6)</string>
     <string name="settings_h2co3Launcher_renderer_freedreno" >Freedreno (OpenGL 4.6, only support GPU a616-a660)</string>
     <string name="settings_h2co3Launcher_renderer_gl4esp" translatable="false">GL4ES+ (unstable)(OpenGL 2.1)</string>
+    <string name="settings_h2co3Launcher_renderer_zrender" translatable="false">ZRender (Native GLES3, OpenGL 3.3)</string>
 
     <string name="settings_h2co3Launcher_driver">Vulkan Driver</string>
 

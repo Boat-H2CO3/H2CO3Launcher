@@ -522,7 +522,7 @@ public class GLFW
     public static boolean mGLFWIsInputReady;
     private static boolean mGLFWInputPumping;
     private static boolean mGLFWWindowVisibleOnCreation = true;
-    public static final ByteBuffer keyDownBuffer = ByteBuffer.allocateDirect(317);
+    public static final ByteBuffer keyDownBuffer = ByteBuffer.allocateDirect(318);
     public static final ByteBuffer mouseDownBuffer = ByteBuffer.allocateDirect(8);
 
     private static final String PROP_WINDOW_WIDTH = "glfwstub.windowWidth";
@@ -996,12 +996,11 @@ public class GLFW
     }
 
     public static long glfwGetTimerValue() {
-        return System.currentTimeMillis();
+        return System.nanoTime();
     }
 
     public static long glfwGetTimerFrequency() {
-        // FIXME set correct value!!
-        return 60;
+        return 1000000000L;
     }
 
     // GLFW Window functions
@@ -1186,11 +1185,12 @@ public class GLFW
     }
 
     public static int glfwGetKey(@NativeType("GLFWwindow *") long window, int key) {
-        return keyDownBuffer.get(Math.max(0, key-31));
+        int keyIndex = key - 31;
+        return keyIndex >= 0 && keyIndex < keyDownBuffer.capacity() ? keyDownBuffer.get(keyIndex) : 0;
     }
 
     public static int glfwGetMouseButton(@NativeType("GLFWwindow *") long window, int button) {
-        return mouseDownBuffer.get(button);
+        return button >= 0 && button < mouseDownBuffer.capacity() ? mouseDownBuffer.get(button) : 0;
     }
     public static void glfwGetCursorPos(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("double *") DoubleBuffer xpos, @Nullable @NativeType("double *") DoubleBuffer ypos) {
         if (CHECKS) {

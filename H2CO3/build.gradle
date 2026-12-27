@@ -99,7 +99,7 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging true
-            pickFirsts += ['**/libbytehook.so']
+            pickFirsts += ['**/libbytehook.so', '**/libc++_shared.so']
         }
     }
     kotlinOptions {

@@ -2,6 +2,14 @@
 .gradle/
 build/
 
+# Zig build artifacts / caches
+**/.zig-cache/
+**/zig-out/
+
+# Python bytecode caches (native verification tools)
+__pycache__/
+*.pyc
+
 # Local configuration file (sdk path, etc)
 local.properties
 

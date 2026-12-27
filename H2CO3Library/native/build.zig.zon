@@ -1,0 +1,13 @@
+.{
+    .name = .h2co3_native,
+    .version = "1.0.0",
+    .fingerprint = 0x3312ae96be691aee,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "ffi",
+        "src",
+    },
+}

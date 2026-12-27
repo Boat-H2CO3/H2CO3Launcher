@@ -80,11 +80,8 @@ public final class GameLibrariesTask extends Task<Void> {
     public static boolean shouldDownloadLibrary(GameRepository gameRepository, Version version, Library library, boolean integrityCheck) {
         File file = gameRepository.getLibraryFile(version, library);
         Path jar = file.toPath();
-        if (!file.isFile()) return true;
+        if (!file.isFile() || file.length() == 0) return true;
 
-        if (!integrityCheck) {
-            return false;
-        }
         try {
             if (!library.getDownload().validateChecksum(jar, true)) {
                 return true;
@@ -92,7 +89,8 @@ public final class GameLibrariesTask extends Task<Void> {
             if (library.getChecksums() != null && !library.getChecksums().isEmpty() && !LibraryDownloadTask.checksumValid(file, library.getChecksums())) {
                 return true;
             }
-            if (FileUtils.getExtension(file).equals("jar")) {
+            String ext = FileUtils.getExtension(file);
+            if ("jar".equals(ext) || "zip".equals(ext)) {
                 try {
                     FileDownloadTask.ZIP_INTEGRITY_CHECK_HANDLER.checkIntegrity(jar, jar);
                 } catch (IOException ignored) {
@@ -102,13 +100,20 @@ public final class GameLibrariesTask extends Task<Void> {
             }
         } catch (IOException e) {
             Logging.LOG.log(Level.WARNING, "Unable to calc hash value of file " + jar, e);
+            return true;
         }
 
         return false;
     }
 
     @Override
+    public List<Task<?>> getDependencies() {
+        return dependencies;
+    }
+
+    @Override
     public void execute() throws IOException {
+        dependencies.clear();
         GameRepository gameRepository = dependencyManager.getGameRepository();
         for (Library library : libraries) {
             if (!library.appliesToCurrentEnvironment()) {

@@ -83,7 +83,8 @@ public class H2CO3LauncherConfig implements Serializable {
         RENDERER_ZINK("Zink:libOSMesa_8.so:libEGL.so"),
         RENDERER_FREEDRENO("Freedreno:libOSMesa_8.so:libEGL.so"),
         RENDERER_GL4ESPLUS("GL4ES+:libgl4es_plus.so:libEGL.so"),
-        RENDERER_CUSTOM("Custom:libCustom.so:libEGL.so");
+        RENDERER_CUSTOM("Custom:libCustom.so:libEGL.so"),
+        RENDERER_ZRENDER("ZRender:libzrender.so:libEGL.so");
 
         private final String glInfo;
         private String glVersion;
