@@ -1,21 +1,40 @@
 name: Android CI
 
 on:
-  pull_request:  
+  pull_request:
   push:
-    branches-ignore:
-      - '*'
+    branches:
+      - 'feat/**'
     tags:
       - '*'
     paths-ignore:
-      - '.github/workflows/**'
       - '**.md'
       - 'version_map.json'
   workflow_dispatch:
 
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  JAVA_VERSION: '25'
+  ZIG_VERSION: '0.17.1'
+  NDK_VERSION: '30.0.16248370'
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
   H2CO3Build:
-    if: github.repository_owner == 'Boat-H2CO3' && !startsWith(github.ref, 'refs/pull/')
+    if: >-
+      github.repository_owner == 'Boat-H2CO3' &&
+      !startsWith(github.ref, 'refs/pull/') &&
+      !startsWith(github.ref, 'refs/heads/feat/')
+    permissions:
+      contents: read
     strategy:
       matrix:
         arch: [ "all", "arm", "arm64", "x86", "x86_64" ]
@@ -25,25 +44,47 @@ jobs:
       CURSE_API_KEY: ${{ secrets.CURSE_API_KEY }}
       OAUTH_API_KEY: ${{ secrets.OAUTH_API_KEY }}
     name: Build for ${{matrix.arch}}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: 25
+          java-version: ${{ env.JAVA_VERSION }}
           cache: 'gradle'
 
       - name: Set up Zig 0.17.1
         uses: mlugg/setup-zig@v2
         with:
-          version: 0.17.1
+          version: ${{ env.ZIG_VERSION }}
+
+      - name: Ensure pinned Android NDK
+        run: |
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            echo "ANDROID_HOME is not set" >&2
+            exit 1
+          fi
+          NDK_ROOT="${ANDROID_HOME}/ndk/${NDK_VERSION}"
+          if [ ! -d "$NDK_ROOT/toolchains/llvm/prebuilt" ]; then
+            SDKMANAGER="$(command -v sdkmanager || true)"
+            if [ -z "$SDKMANAGER" ]; then
+              SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            fi
+            test -x "$SDKMANAGER"
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" "ndk;${NDK_VERSION}" >/dev/null
+          fi
+          test -d "$NDK_ROOT/toolchains/llvm/prebuilt"
+          echo "ANDROID_NDK_HOME=$NDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Run Zig native unit tests
+        if: matrix.arch == 'all'
         working-directory: H2CO3Library/native
         run: zig build test
 
@@ -52,42 +93,108 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease -Darch=${{matrix.arch}}
 
-      - name: Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
-        with:
-          token: "${{ secrets.TOKEN }}"
-          files: |
-            H2CO3/build/outputs/apk/release/*.apk
+      - name: Verify native ABI/ELF contract
+        run: |
+          case "${{ matrix.arch }}" in
+            all)    ABIS="arm64-v8a,armeabi-v7a,x86_64,x86"; APK_ABI="all" ;;
+            arm)    ABIS="armeabi-v7a"; APK_ABI="armeabi-v7a" ;;
+            arm64)  ABIS="arm64-v8a"; APK_ABI="arm64-v8a" ;;
+            x86)    ABIS="x86"; APK_ABI="x86" ;;
+            x86_64) ABIS="x86_64"; APK_ABI="x86_64" ;;
+            *) echo "Unexpected arch: ${{ matrix.arch }}" >&2; exit 1 ;;
+          esac
+          APK="$(find H2CO3/build/outputs/apk/release -maxdepth 1 -name "*-${APK_ABI}.apk" -print -quit)"
+          test -n "$APK"
+          python3 H2CO3Library/native/tools/verify_native.py \
+            --apk "$APK" \
+            --prebuilt-dir H2CO3Library/src/main/jniLibs \
+            --repo-root . \
+            --abis "$ABIS"
 
       - name: Upload apk
-        if: startsWith(github.ref, 'refs/heads/')
         uses: actions/upload-artifact@v4
         with:
-          name: app-${{matrix.arch}}
+          name: apk-${{ matrix.arch }}
           path: H2CO3/build/outputs/apk/release/*
-        #  retention-days: 1
+          if-no-files-found: error
+          retention-days: 3
 
-  #only for fork
+  Release:
+    if: startsWith(github.ref, 'refs/tags/') && github.repository_owner == 'Boat-H2CO3'
+    needs: H2CO3Build
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download built APKs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: apk-*
+          path: dist
+          merge-multiple: true
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          sha256sum *.apk > SHA256SUMS.txt
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ github.token }}
+          files: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+
+  #only for fork / pull request / feature branch
   DebugBuild:
-    if: github.repository_owner != 'Boat-H2CO3' || startsWith(github.ref, 'refs/pull/')
+    if: >-
+      github.repository_owner != 'Boat-H2CO3' ||
+      startsWith(github.ref, 'refs/pull/') ||
+      startsWith(github.ref, 'refs/heads/feat/')
+    permissions:
+      contents: read
     name: Build Debug
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: 25
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'gradle'
 
       - name: Set up Zig 0.17.1
         uses: mlugg/setup-zig@v2
         with:
-          version: 0.17.1
+          version: ${{ env.ZIG_VERSION }}
+
+      - name: Ensure pinned Android NDK
+        run: |
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            echo "ANDROID_HOME is not set" >&2
+            exit 1
+          fi
+          NDK_ROOT="${ANDROID_HOME}/ndk/${NDK_VERSION}"
+          if [ ! -d "$NDK_ROOT/toolchains/llvm/prebuilt" ]; then
+            SDKMANAGER="$(command -v sdkmanager || true)"
+            if [ -z "$SDKMANAGER" ]; then
+              SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            fi
+            test -x "$SDKMANAGER"
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" "ndk;${NDK_VERSION}" >/dev/null
+          fi
+          test -d "$NDK_ROOT/toolchains/llvm/prebuilt"
+          echo "ANDROID_NDK_HOME=$NDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Run Zig native unit tests
         working-directory: H2CO3Library/native
@@ -98,8 +205,20 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug -Darch=all
 
+      - name: Verify native ABI/ELF contract
+        run: |
+          APK="$(find H2CO3/build/outputs/apk/debug -maxdepth 1 -name '*-all.apk' -print -quit)"
+          test -n "$APK"
+          python3 H2CO3Library/native/tools/verify_native.py \
+            --apk "$APK" \
+            --prebuilt-dir H2CO3Library/src/main/jniLibs \
+            --repo-root . \
+            --abis arm64-v8a,armeabi-v7a,x86_64,x86
+
       - name: Upload debug apk
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-all
           path: H2CO3/build/outputs/apk/debug/*
+          if-no-files-found: error
+          retention-days: 3
