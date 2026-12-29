@@ -45,7 +45,7 @@
 - **JDK 25** (CI uses Temurin 25)
 - **Zig 0.17.1**
 - **Android SDK Platform 35**
-- **Android NDK 30.0.16248370** (or pass `-PndkPath=<ndk-root>`)
+- **Android NDK 27.3.13750724** (CI-pinned; or pass `-PndkPath=<ndk-root>`)
 - Gradle 8.14.5 is provided through the Gradle wrapper
 
 ## Build from source
