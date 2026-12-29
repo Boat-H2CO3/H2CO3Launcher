@@ -45,7 +45,7 @@
 - **JDK 25**（CI 使用 Temurin 25）
 - **Zig 0.17.1**
 - **Android SDK Platform 35**
-- **Android NDK 30.0.16248370**（或通过 `-PndkPath=<ndk-root>` 指定 NDK 路径）
+- **Android NDK 27.3.13750724**（CI 固定版本；也可通过 `-PndkPath=<ndk-root>` 指定 NDK 路径）
 - Gradle 8.14.5 由 Gradle Wrapper 提供
 
 ## 从源码构建
