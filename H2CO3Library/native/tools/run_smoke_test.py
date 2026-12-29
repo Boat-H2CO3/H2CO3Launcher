@@ -556,21 +556,22 @@ def find_ndk(sdk: Path) -> Path:
     raise RuntimeError("Android NDK not found under SDK/ndk")
 
 
-def find_jdk17() -> Path:
+def find_jdk() -> Path:
     jhome = os.environ.get("JAVA_HOME")
     if jhome and (Path(jhome) / "bin" / "javac.exe").is_file():
-        # Prefer JDK 17 explicitly if available (JDK 21+ also works for d8).
+        # Prefer JDK 25 when available (JDK 17+ also works for d8).
         p = Path(jhome)
-        if "jdk-17" in p.name.lower() or "17" in p.name:
+        if "jdk-25" in p.name.lower() or "25" in p.name:
             return p
     adoptium = Path("C:/Program Files/Eclipse Adoptium")
     if adoptium.is_dir():
-        for p in sorted(adoptium.glob("jdk-17*"), reverse=True):
-            if (p / "bin" / "javac.exe").is_file():
-                return p
+        for pattern in ("jdk-25*", "jdk-21*", "jdk-17*"):
+            for p in sorted(adoptium.glob(pattern), reverse=True):
+                if (p / "bin" / "javac.exe").is_file():
+                    return p
     if jhome and (Path(jhome) / "bin" / "javac.exe").is_file():
         return Path(jhome)
-    raise RuntimeError("JDK 17 not found")
+    raise RuntimeError("JDK 25 (or JDK 17+) not found")
 
 
 def write_sources(src_root: Path):
@@ -612,7 +613,7 @@ def main() -> int:
 
     sdk = find_sdk()
     ndk = find_ndk(sdk)
-    jdk = find_jdk17()
+    jdk = find_jdk()
 
     bt_dirs = sorted([p for p in (sdk / "build-tools").iterdir() if p.is_dir()], key=lambda p: p.name, reverse=True)
     bt = bt_dirs[0]

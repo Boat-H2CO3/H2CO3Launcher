@@ -195,7 +195,7 @@ Documents/
      - 把所有 `merge*JniLibFolders`（以及 `merge*NativeLibs`）`dependsOn buildZigNative`，并声明 `inputs.dir('native/src')`、`inputs.dir('native/ffi')` 与 `build.zig` 参与任务 up-to-date 检查。
      - NDK sysroot 解析优先级：`-PndkPath` / `-Pandroid.native.ndkPath` → `ANDROID_NDK_HOME`/`ANDROID_NDK_ROOT`（若含 sysroot）→ `local.properties` 的 `sdk.dir` 或 `ANDROID_HOME` 下 `ndk/` 中版本号最大的已安装 NDK → 报错提示通过 `-PndkPath` 指定。本机将自动选中 NDK `30.0.16248370`。
    - `H2CO3/build.gradle` 保持 `useLegacyPackaging true`（与 ELF 16KB 对齐配合可正常解压加载）及 `-Darch` splits 逻辑不变；如需与 `buildZigNative` 的 ABI 过滤配合，在 `H2CO3Library` 中也读取同一个 `System.getProperty("arch", "all")`（CI 用 `-Darch=...` 传入的是 system property，两边一致）。
-   - CI `.github/workflows/H2CO3_main.yml`：增加 Zig 0.17.1 安装步骤（使用 `mlugg/setup-zig@v2` 固定 `version: 0.17.1`，备选官方压缩包 URL），JDK 17 已有。
+   - CI `.github/workflows/H2CO3_main.yml`：增加 Zig 0.17.1 安装步骤（使用 `mlugg/setup-zig@v2` 固定 `version: 0.17.1`，备选官方压缩包 URL），构建使用 JDK 25（已移除未使用的 `kotlin-kapt` 插件以兼容 JDK 25，`ZipFileSystem` 的 source/target 提升至 17 以消除 JDK 25 的 Java 8 弃用警告）。
 
 ### 3.3 跨 `.so` 共享 ABI 与符号保留清单
 
@@ -276,7 +276,7 @@ Documents/
   - NDK 路径：`-PndkPath=<path>` 或环境变量 `ANDROID_NDK_HOME` / `ANDROID_NDK_ROOT`，或自动选 `<sdk>/ndk/` 下最新版本。
   - Zig 可执行文件：`-PzigPath=<path>` 或环境变量 `ZIG`，默认 `zig`（要求 0.17.1）。
   - 优化级别：`-PzigOptimize=Debug|ReleaseFast|ReleaseSmall`（默认 debug 构建用 `Debug`、release 构建用 `ReleaseFast`）。
-- 常用命令（Windows PowerShell，先设 `$env:JAVA_HOME` 为 JDK 17）：
+- 常用命令（Windows PowerShell，先设 `$env:JAVA_HOME` 为 JDK 25）：
   ```powershell
   # 仅打 x86_64 debug APK（包含运行 Zig 交叉编译）
   ./gradlew :H2CO3:assembleDebug -Darch=x86_64
@@ -320,7 +320,7 @@ python H2CO3Library/native/tools/verify_native.py `
 在真实 Android ART 上验证 8 个 `.so` 的运行时行为（区别于静态符号检查）：
 
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
 python H2CO3Library/native/tools/run_smoke_test.py `
   --libs-dir H2CO3Library/build/zig-jniLibs/debug --abi x86_64 --serial emulator-5554
 ```

@@ -1,7 +1,7 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
-    id 'kotlin-kapt'
+    // 未使用任何注解处理器；Kotlin 2.0.21 的 kapt 不兼容 JDK 25，故不启用 kotlin-kapt
     id "org.hidetake.ssh" version "2.11.2"
 }
 
