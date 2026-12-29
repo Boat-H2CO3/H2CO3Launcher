@@ -145,7 +145,7 @@ android.buildTypes.configureEach { bt ->
         inputs.dir file('native/src')
         inputs.dir file('native/ffi')
         inputs.file file('native/build.zig')
-        inputs.file file('native/tools/elf_set_dt_flags1.c')
+        inputs.file file('native/tools/elf_set_dt_flags1.zig')
         inputs.property('zigAbis', zigAbis.join(','))
         inputs.property('zigOptimize', optMode)
         inputs.property('zigExecutable', zigExecutable)

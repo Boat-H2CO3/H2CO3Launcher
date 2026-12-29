@@ -41,6 +41,7 @@ pub fn build(b: *std.Build) void {
         "src/common/arm64_decode.zig",
         "src/common/elf_patch.zig",
         "src/zrender/glsl.zig",
+        "tools/elf_set_dt_flags1.zig",
     };
     for (unit_files) |uf| {
         const t_mod = b.createModule(.{ .root_source_file = b.path(uf), .target = b.graph.host, .optimize = opt });
@@ -51,11 +52,11 @@ pub fn build(b: *std.Build) void {
     const check_common_step = b.step("check-common", "Cross-compile check of common JNI/ABI helpers");
 
     const elf_tool_mod = b.createModule(.{
+        .root_source_file = b.path("tools/elf_set_dt_flags1.zig"),
         .target = b.graph.host,
         .optimize = .ReleaseSafe,
         .link_libc = true,
     });
-    elf_tool_mod.addCSourceFile(.{ .file = b.path("tools/elf_set_dt_flags1.c"), .flags = &.{} });
     const elf_flags1_tool = b.addExecutable(.{
         .name = "elf_set_dt_flags1",
         .root_module = elf_tool_mod,
@@ -273,6 +274,9 @@ pub fn build(b: *std.Build) void {
         const lib_pojav = factory.make("pojavexec", "src/pojav/main.zig", true, &log_dl_libs, &.{ .{ .name = "h2co3_launcher", .compile = lib_launcher }, .{ .name = "driver_helper", .compile = lib_driver } });
         link_arm64_gl(&factory, lib_pojav);
         const lib_zrender = factory.make("zrender", "src/zrender/main.zig", false, &.{ "dl", "EGL", "GLESv3", "log" }, &.{});
+        // Smoke-test probe only built when explicitly requested via -Donly=smokehelper;
+        // it must never be installed by default (never packaged into the real APK).
+        const lib_smoke = factory.make("smokehelper", "tools/smoke/smokehelper.zig", false, &[_][]const u8{"dl"}, &.{});
 
         const NamedLib = struct { name: []const u8, lib: *std.Build.Step.Compile };
         const all_libs = [_]NamedLib{
@@ -294,6 +298,10 @@ pub fn build(b: *std.Build) void {
         }
         if (libEnabled(only_opt, "linkerhook")) {
             const inst = b.addInstallFile(linkerhook_bin, b.fmt("{s}/liblinkerhook.so", .{abi_name}));
+            b.getInstallStep().dependOn(&inst.step);
+        }
+        if (!std.mem.eql(u8, only_opt, "all") and libEnabled(only_opt, "smokehelper")) {
+            const inst = b.addInstallFile(lib_smoke.getEmittedBin(), b.fmt("{s}/libsmokehelper.so", .{abi_name}));
             b.getInstallStep().dependOn(&inst.step);
         }
 

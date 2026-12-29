@@ -523,14 +523,6 @@ MANIFEST = r"""<?xml version="1.0" encoding="utf-8"?>
 </manifest>
 """
 
-ABI_TARGETS = {
-    "arm64-v8a": "aarch64-linux-android26",
-    "armeabi-v7a": "armv7a-linux-androideabi26",
-    "x86_64": "x86_64-linux-android26",
-    "x86": "i686-linux-android26",
-}
-
-
 def run_cmd(args, env=None, timeout=180, check=True, **kw):
     res = subprocess.run([str(a) for a in args], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=timeout, **kw)
     if check and res.returncode != 0:
@@ -604,6 +596,7 @@ def main() -> int:
     parser.add_argument("--libs-dir", type=Path, required=True, help="Directory with <abi>/lib*.so built by Zig")
     parser.add_argument("--abi", default="x86_64", help="ABI to package and test (e.g. x86_64 or arm64-v8a)")
     parser.add_argument("--serial", default="emulator-5554", help="adb device serial")
+    parser.add_argument("--zig", default=os.environ.get("ZIG", "zig"), help="Zig 0.17.1 executable used to build the smoke probe")
     parser.add_argument("--bytehook-aar-dir", type=Path, default=Path("H2CO3Library/build/bytehook-aar-for-zig"))
     parser.add_argument("--keystore", type=Path, help="Optional existing keystore (otherwise generate throwaway keystore)")
     parser.add_argument("--workdir", type=Path, help="Keep artifacts in this directory instead of temp")
@@ -630,7 +623,6 @@ def main() -> int:
 
     adb = sdk / "platform-tools" / "adb.exe"
     sysroot = ndk / "toolchains" / "llvm" / "prebuilt" / "windows-x86_64" / "sysroot"
-    clang = ndk / "toolchains" / "llvm" / "prebuilt" / "windows-x86_64" / "bin" / "clang.exe"
 
     env = dict(os.environ)
     env["JAVA_HOME"] = str(jdk)
@@ -648,17 +640,46 @@ def main() -> int:
         src_root = work / "src"
         java_files = write_sources(src_root)
 
-        # 1. Compile test-only JNI probe libsmokehelper.so.
+        # 1. Locate libbytehook.so from the extracted AAR (also passed to the Zig build).
+        bh_roots = [
+            args.bytehook_aar_dir,
+            Path("H2CO3Library/build/bytehook-aar-for-zig"),
+        ]
+        bh_root = next(
+            (r for r in bh_roots if (r / "prefab" / "modules" / "bytehook" / "libs" / f"android.{abi}" / "libbytehook.so").is_file()),
+            None,
+        )
+        if not bh_root:
+            print("ERROR: libbytehook.so not found in extracted bytehook AAR dirs", file=sys.stderr)
+            return 2
+        bh_src = bh_root / "prefab" / "modules" / "bytehook" / "libs" / f"android.{abi}" / "libbytehook.so"
+
+        # 2. Build test-only JNI probe libsmokehelper.so from Zig via the project build.
         pkg_lib_dir = work / "zip_lib" / "lib" / abi
         pkg_lib_dir.mkdir(parents=True, exist_ok=True)
         smokehelper_so = pkg_lib_dir / "libsmokehelper.so"
+        native_dir = Path(__file__).resolve().parent.parent
+        smoke_out = work / "smokehelper-out"
+        zig_env = dict(env)
+        zig_env["ZIG_GLOBAL_CACHE_DIR"] = str(work / "zig-global-cache")
         run_cmd([
-            clang, f"--target={ABI_TARGETS[abi]}", "-shared", "-fPIC", "-O2",
-            "-Wl,-soname,libsmokehelper.so", "-o", smokehelper_so,
-            Path(__file__).resolve().parent / "smoke" / "smokehelper.c",
-        ], env=env)
+            args.zig, "build",
+            "--prefix", smoke_out.resolve(),
+            "--cache-dir", (work / "zig-cache").resolve(),
+            "-Drequire-native=true",
+            f"-Dndk={ndk.resolve()}",
+            f"-Dbytehook-aar-dir={bh_root.resolve()}",
+            f"-Dabis={abi}",
+            "-Donly=smokehelper",
+            "-Doptimize=ReleaseSafe",
+        ], cwd=native_dir, env=zig_env, timeout=600)
+        smoke_built = smoke_out / abi / "libsmokehelper.so"
+        if not smoke_built.is_file():
+            print(f"ERROR: Zig build did not produce {smoke_built}", file=sys.stderr)
+            return 2
+        shutil.copy2(smoke_built, smokehelper_so)
 
-        # 2. Copy our 8 Zig libraries (+ libc++_shared and libbytehook from expected locations).
+        # 3. Copy our 8 Zig libraries (+ libc++_shared and libbytehook from expected locations).
         eight_libs = [
             "libh2co3_launcher.so", "libglfw.so", "libdriver_helper.so", "liblinkerhook.so",
             "libawt_headless.so", "libawt_xawt.so", "libpojavexec_awt.so", "libpojavexec.so",
@@ -683,17 +704,9 @@ def main() -> int:
             if ndk_cxx.is_file():
                 shutil.copy2(ndk_cxx, pkg_lib_dir / "libc++_shared.so")
 
-        bh_candidates = [
-            args.bytehook_aar_dir / "prefab" / "modules" / "bytehook" / "libs" / f"android.{abi}" / "libbytehook.so",
-            Path("H2CO3Library/build/bytehook-aar-for-zig/prefab/modules/bytehook/libs") / f"android.{abi}" / "libbytehook.so",
-        ]
-        bh_src = next((p for p in bh_candidates if p.is_file()), None)
-        if not bh_src:
-            print("ERROR: libbytehook.so not found in extracted bytehook AAR dirs", file=sys.stderr)
-            return 2
         shutil.copy2(bh_src, pkg_lib_dir / "libbytehook.so")
 
-        # 3. Compile Java -> classes.jar -> classes.dex via D8.
+        # 4. Compile Java -> classes.jar -> classes.dex via D8.
         classes_dir = work / "classes"
         classes_dir.mkdir(parents=True, exist_ok=True)
         run_cmd([

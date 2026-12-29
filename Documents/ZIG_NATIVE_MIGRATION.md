@@ -153,7 +153,9 @@ H2CO3Library/
       awt/                     # libpojavexec_awt.so
       xawt/                    # libawt_xawt.so + 空 awt_headless 入口
     tools/
-      verify_native.py         # 离线 ABI/符号/DT_NEEDED/版本/16KB 对齐核验脚本（CI/本地手动运行）
+      elf_set_dt_flags1.zig      # 宿主 ELF DT_FLAGS_1 后处理工具（纯 Zig）
+      smoke/smokehelper.zig     # 仅测试 APK 使用的 JNI 探针（纯 Zig，-Donly=smokehelper）
+      verify_native.py          # 离线 ABI/符号/DT_NEEDED/版本/16KB 对齐核验脚本（CI/本地手动运行）
 Documents/
   ZIG_NATIVE_MIGRATION.md      # 本文档
 ```
@@ -323,7 +325,7 @@ python H2CO3Library/native/tools/run_smoke_test.py `
   --libs-dir H2CO3Library/build/zig-jniLibs/debug --abi x86_64 --serial emulator-5554
 ```
 工作原理与边界：
-- 脚本使用 `javac` + SDK `d8.jar` + `aapt2` + `zipalign` + `apksigner` 在临时目录离线构建一个**独立的测试专用 APK**（包名 `org.h2co3.smoketest`，临时自签名 keystore），只包含被测的 8 个 Zig `.so`、配套 `libbytehook.so`/`libc++_shared.so` 和测试探针 `libsmokehelper.so`（由 `tools/smoke/smokehelper.c` 用 NDK `clang --target=<triple>26` 编译，**绝不打入正式 H2CO3 APK**）。
+- 脚本使用 `javac` + SDK `d8.jar` + `aapt2` + `zipalign` + `apksigner` 在临时目录离线构建一个**独立的测试专用 APK**（包名 `org.h2co3.smoketest`，临时自签名 keystore），只包含被测的 8 个 Zig `.so`、配套 `libbytehook.so`/`libc++_shared.so` 和测试探针 `libsmokehelper.so`（Zig 源码 `tools/smoke/smokehelper.zig` 由 `zig build -Donly=smokehelper` 交叉编译，**绝不打入正式 H2CO3 APK / 默认构建产物**）。
 - APK 内声明与生产完全同包名/同签名的 `H2CO3LauncherBridge`（Dalvik 侧）、`org.lwjgl.glfw.CallbackBridge`（含 `@CriticalNative` 8 个输入方法）、`org.lwjgl.glfw.GLFW`、`CriticalNativeTest`（含 `invokeTest()`），在被测设备上启动 `SmokeActivity` 依次执行 13 组测试用例，把逐项 PASS/FAIL 与原因写入应用私有目录 `files/smoke_result.txt` 并输出到 logcat（tag `ZigSmoke`），脚本通过 `run-as` 回收结果、保存 logcat 与重定向后的 `native.log` 并卸载测试包。
 - 覆盖内容：8 个库 `System.loadLibrary` 与构造函数（`POJAV_ENVIRON`/`H2CO3LAUNCH_ENVIRON`）、`setenv`/`getenv` 与 `chdir` 返回值、严格按生产顺序的 `setH2CO3LauncherBridge` → `redirectStdio`（验证 pipe → logger pthread → Java `receiveLog` 回调收到 stdout 探针串）→ `setEventPipe` → `pushEvent`（按键与 Motion 字段精确校验）→ `h2co3LauncherWaitForEvent`/`h2co3LauncherPollEvent`、`dlopen` 有效/无效路径、`pojavexec_awt` 在 JRE 未启动时的 Dalvik 安全语义、`libpojavexec` Dalvik `JNI_OnLoad`（`CriticalNativeTest` 探测、8 个 `RegisterNatives` 注册与输入调用、`nativeSetGrabbing` → Java 回调）、`GLFW` 回调槽位往返与光标坐标读写、`libglfw` C 导出（`glfwGetPlatform()==0x60004`、版本 3.x、计时单调性、`glfwGetEGL*` 符号）、`driver_helper` 符号与 `checkAdrenoGraphics` 实跑、`patch_elf_soname` 把 `liblinkerhook.so` 的 SONAME 前 3 字节改写为 `007`、无构造函数的 `linkerhook` 加载、`awt_headless`/`awt_xawt` 加载与 GTK 桩返回值、`setLdLibraryPath` 更新 linker 搜索路径但不修改 `LD_LIBRARY_PATH` 环境变量（防回归用例 13）。
 
@@ -348,13 +350,13 @@ python H2CO3Library/native/tools/run_smoke_test.py `
 
 公共基础模块位于 `src/common/`（`abi`/`arm64_decode`/`common`/`elf_patch`/`jni`/`log`/`utf`），FFI 头文件位于 `ffi/`。
 
-旧 C/C++ 源码已删除：`H2CO3Library/src/main/jni/` 下受 git 跟踪的 **72 个文件**（37 个 `.c`、1 个 `.cpp`、32 个 `.h`、`Android.mk`、`Application.mk`）已全部删除，空目录 `src/main/jni` 已移除。仓库中保留的少量 C 文件仅为宿主机构建/测试工具（`native/tools/elf_set_dt_flags1.c` 宿主链接标志后处理工具、`native/tools/smoke/smokehelper.c` 测试探针，二者均**绝不打入正式 APK/AAR**），以及 `src/main/jniLibs/<abi>/` 下随仓预编译第三方 `.so`。
+旧 C/C++ 源码已删除：`H2CO3Library/src/main/jni/` 下受 git 跟踪的 **72 个文件**（37 个 `.c`、1 个 `.cpp`、32 个 `.h`、`Android.mk`、`Application.mk`）已全部删除，空目录 `src/main/jni` 已移除。原残留的两个构建/测试 C 工具也已全部改写为 Zig：`native/tools/elf_set_dt_flags1.zig`（宿主链接标志后处理工具）、`native/tools/smoke/smokehelper.zig`（仅按需 `-Donly=smokehelper` 构建的测试探针，**绝不进入默认构建产物、正式 APK/AAR**）。仓库跟踪的 C 语言文本仅剩 `native/ffi/common.h` 与 `native/ffi/vulkan.h` 两个**纯 `#include` FFI 头文件**（无任何实现代码，仅喂给 `zig translate-c` 生成系统 API 绑定），以及 `src/main/jniLibs/<abi>/` 下随仓预编译第三方 `.so`。
 
 ### 8.2 ABI、双 VM 与基线行为对齐要点
 
 - **`JNI_OnLoad` / 双 VM（Dalvik ↔ 游戏 JRE）协议**：`libh2co3_launcher` 与 `libpojavexec` 保存 Dalvik VM；`libpojavexec` 第二次在 JRE 加载时走 `dalvikJavaVMPtr != vm` 分支且不重置 `pojav_environ`。`pojavexec`/`pojavexec_awt` 返回 `JNI_VERSION_1_4`，`h2co3_launcher`/`glfw` 返回 `JNI_VERSION_1_2`；`libglfw` 在 Dalvik 的 `JNI_OnLoad` 为空操作。
 - **`DT_INIT_ARRAY`**：`libh2co3_launcher` 与 `libpojavexec` 恰有 1 个构造函数（Debug 与 ReleaseFast 均保留）；`liblinkerhook` 无构造函数，内部调用走已保存的真实 `dlopen` 函数指针，绝不自递归调用导出的拦截函数。
-- **`liblinkerhook.so` 的 `-z global`**：旧 `Android.mk` 用 `LOCAL_LDFLAGS := -z global` 使 `android_dlopen_ext`/`dlopen_ext`/`android_load_sphal_library`/`load_sphal_library`/`atrace_get_enabled_tags` 等拦截符号进入全局符号作用域（`DT_FLAGS = 0x8`、`DT_FLAGS_1 = 0x3`）。Zig 0.17 的 `Compile`/`zig build-lib` 不透传 `-z global`，因此在 `native/build.zig` 中用宿主工具 `tools/elf_set_dt_flags1.c` 对链接输出副本的 `PT_DYNAMIC` 表中 `DT_FLAGS_1` 原位或入 `DF_1_GLOBAL`（`0x2`），不改变文件大小与段布局。修复后所有 ABI/优化模式下 `DT_FLAGS_1 = 0x3`、`DT_FLAGS = 0x8`，与基线完全一致。
+- **`liblinkerhook.so` 的 `-z global`**：旧 `Android.mk` 用 `LOCAL_LDFLAGS := -z global` 使 `android_dlopen_ext`/`dlopen_ext`/`android_load_sphal_library`/`load_sphal_library`/`atrace_get_enabled_tags` 等拦截符号进入全局符号作用域（`DT_FLAGS = 0x8`、`DT_FLAGS_1 = 0x3`）。Zig 0.17 的 `Compile`/`zig build-lib` 不透传 `-z global`，因此在 `native/build.zig` 中用宿主工具 `tools/elf_set_dt_flags1.zig` 对链接输出副本的 `PT_DYNAMIC` 表中 `DT_FLAGS_1` 原位或入 `DF_1_GLOBAL`（`0x2`），不改变文件大小与段布局。修复后所有 ABI/优化模式下 `DT_FLAGS_1 = 0x3`、`DT_FLAGS = 0x8`，与基线完全一致。
 - **`libawt_headless.so` / `libawt_xawt.so` 零多余导出**：`headless.zig` 为空模块（0 导出）；`libawt_xawt.so` 通过链接目录 + `linkSystemLibrary("awt_headless", .{ .needed = true })` 建立 `DT_NEEDED libawt_headless.so`，精确复刻基线的 0 导出 / 34 导出。
 - **补齐的原缺陷 / 未完成点**（native 重写范围内）：
   - `egl_loader`/`osmesa_loader`/`gl_bridge`/`osm_bridge`/`virgl` 完整实现 EGL / OSMesa / VirGL 符号动态解析与上下文桥接；
@@ -369,7 +371,7 @@ python H2CO3Library/native/tools/run_smoke_test.py `
 
 ### 8.3 Gradle / CI 接线结果
 
-- `H2CO3Library/build.gradle` 移除 `externalNativeBuild.ndkBuild` 与 `prefab`（`ndkVersion` 固定也已移除，改由 `findNdkRootForZig` 从 `-PndkPath`/`ANDROID_NDK_HOME`/`<sdk>/ndk` 中选择最新已安装 NDK）。`buildZigNative<Cap>`（Exec）通过 `-Drequire-native=true` 调 `zig build`，传 `-Darch`/`-PnativeAbis` 映射的 ABI 子集、`-Doptimize`（Debug/ReleaseFast 或由 `-PzigOptimize` 指定），通过环境变量 `ZIG_GLOBAL_CACHE_DIR` 传全局缓存目录；每次执行前清空 `stagingDir`（`build/zig-jniLibs/<btName>`）避免 ABI 切换残留，并把 `stagingDir` 作为 `jniLibs.srcDir` 追加进 AGP（不覆盖 `src/main/jniLibs` 预编译库）。`extractBytehookAarForZig` 从 Maven `com.bytedance:bytehook:1.0.10` AAR 解出 `libbytehook.so` 链接输入（运行时 `libbytehook.so` 仍由 AGP 打包依赖提供）。`inputs` 覆盖 `native/src`、`native/ffi`、`native/build.zig` 和 `native/tools/elf_set_dt_flags1.c`。
+- `H2CO3Library/build.gradle` 移除 `externalNativeBuild.ndkBuild` 与 `prefab`（`ndkVersion` 固定也已移除，改由 `findNdkRootForZig` 从 `-PndkPath`/`ANDROID_NDK_HOME`/`<sdk>/ndk` 中选择最新已安装 NDK）。`buildZigNative<Cap>`（Exec）通过 `-Drequire-native=true` 调 `zig build`，传 `-Darch`/`-PnativeAbis` 映射的 ABI 子集、`-Doptimize`（Debug/ReleaseFast 或由 `-PzigOptimize` 指定），通过环境变量 `ZIG_GLOBAL_CACHE_DIR` 传全局缓存目录；每次执行前清空 `stagingDir`（`build/zig-jniLibs/<btName>`）避免 ABI 切换残留，并把 `stagingDir` 作为 `jniLibs.srcDir` 追加进 AGP（不覆盖 `src/main/jniLibs` 预编译库）。`extractBytehookAarForZig` 从 Maven `com.bytedance:bytehook:1.0.10` AAR 解出 `libbytehook.so` 链接输入（运行时 `libbytehook.so` 仍由 AGP 打包依赖提供）。`inputs` 覆盖 `native/src`、`native/ffi`、`native/build.zig` 和 `native/tools/elf_set_dt_flags1.zig`。
 - `.github/workflows/H2CO3_main.yml` 两个构建 job 均已加入 `mlugg/setup-zig@v2`（0.17.1）和 `zig build test`；CI matrix 的 `arch`（`all`/`arm`/`arm64`/`x86`/`x86_64`）与 `build.gradle` 的 `zigAbis` 映射一致。
 
 ### 8.4 已通过的验证证据
