@@ -359,6 +359,8 @@ fn makeTranslatedModule(
     tr.addArgs(&.{ "-target", target_str, "--libc" });
     tr.addFileArg(libc_lazy);
     tr.addArgs(&.{
+        // NDK <= 27 guards GNU extensions such as pipe2 behind _GNU_SOURCE.
+        "-D_GNU_SOURCE",
         "-D__ANDROID_API__=26",
         "-D__ANDROID_MIN_SDK_VERSION__=26",
         "-D__ANDROID__=1",

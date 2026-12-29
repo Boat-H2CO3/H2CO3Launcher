@@ -162,12 +162,13 @@ Documents/
 
 说明：`ffi/*.h` 只是 `#include <系统头>` 列表，不包含任何业务 C 代码，不生成或编译任何 `.c/.cpp` 文件；它们仅在构建期喂给 Zig 自带的 `zig translate-c` 生成 `.zig` FFI 类型声明模块。业务逻辑 100% 为 Zig 源码。
 
-### 3.2 Zig 0.17 关键适配（已用本机 Zig 0.17.1 + NDK 30 实测通过）
+### 3.2 Zig 0.17 关键适配（已用本机 Zig 0.17.1 + NDK 27/30 实测通过）
 
 1. **Zig 0.17 移除了 `@cImport`**：不能在 `.zig` 中写 `@cImport`。
 2. **构建期 FFI 生成**：`build.zig` 对每个 ABI 创建独立的 `translate-c` 步骤：
    - 可执行文件用 `b.graph.zig_exe`，参数：
-     `translate-c <common.h 或 vulkan.h> -target <triple> --libc <libc.txt> -D__ANDROID_API__=26 -D__ANDROID_MIN_SDK_VERSION__=26 -D__ANDROID__=1 -DBIONIC_IOCTL_NO_SIGNEDNESS_OVERLOAD=1 -isystem <sysroot>/usr/include -isystem <sysroot>/usr/include/<ndk_triple>`。
+     `translate-c <common.h 或 vulkan.h> -target <triple> --libc <libc.txt> -D_GNU_SOURCE -D__ANDROID_API__=26 -D__ANDROID_MIN_SDK_VERSION__=26 -D__ANDROID__=1 -DBIONIC_IOCTL_NO_SIGNEDNESS_OVERLOAD=1 -isystem <sysroot>/usr/include -isystem <sysroot>/usr/include/<ndk_triple>`。
+     - 必须定义 `_GNU_SOURCE`：NDK 27 及更早版本的 `<unistd.h>` 用 `#if defined(__USE_GNU)` 包裹 `pipe2` 等 GNU 扩展声明，不定义时 `translate-c` 生成的绑定缺少 `pipe2`，CI 使用 NDK 27.3 会编译失败（NDK 30 已无条件声明，故本机 NDK 30 构建不暴露该问题）。
    - 生成文件：由于 `translate-c` 输出到 stdout，用 `run.captureStdOut(.{})` 捕获，再用独立的 `WriteFiles` 步骤 `wf_bindings.addCopyFile(stdout_lazy, "common_<abi>.zig")` 复制成 `.zig` 后缀文件（直接拿无 `.zig` 后缀的 stdout 缓存路径作 `root_source_file` 会导致模块导入失败；且不能与写 `libc.txt` 的 `WriteFiles` 共用同一个 step，否则产生依赖环）。已实测验证。
    - `libc.txt` 按 ABI 写入 `include_dir`/`sys_include_dir = <sysroot>/usr/include`，`crt_dir`/`cc_dir = <sysroot>/usr/lib/<ndk_triple>/26`。
 3. **Target Query**（`android_api_level = 26`）：
