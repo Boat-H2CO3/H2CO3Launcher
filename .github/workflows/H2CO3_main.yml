@@ -21,7 +21,7 @@ concurrency:
 env:
   JAVA_VERSION: '25'
   ZIG_VERSION: '0.17.1'
-  NDK_VERSION: '30.0.16248370'
+  NDK_VERSION: '27.3.13750724'
 
 defaults:
   run:
@@ -71,7 +71,9 @@ jobs:
             exit 1
           fi
           NDK_ROOT="${ANDROID_HOME}/ndk/${NDK_VERSION}"
-          if [ ! -d "$NDK_ROOT/toolchains/llvm/prebuilt" ]; then
+          PREBUILT="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64"
+          SYSROOT="$PREBUILT/sysroot"
+          if [ ! -d "$NDK_ROOT/toolchains/llvm/prebuilt" ] || [ ! -f "$SYSROOT/usr/include/stdlib.h" ]; then
             SDKMANAGER="$(command -v sdkmanager || true)"
             if [ -z "$SDKMANAGER" ]; then
               SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
@@ -80,7 +82,16 @@ jobs:
             yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
             "$SDKMANAGER" "ndk;${NDK_VERSION}" >/dev/null
           fi
-          test -d "$NDK_ROOT/toolchains/llvm/prebuilt"
+          test -x "$PREBUILT/bin/clang"
+          test -f "$SYSROOT/usr/include/stdlib.h"
+          test -f "$SYSROOT/usr/include/jni.h"
+          for triple in aarch64-linux-android arm-linux-androideabi x86_64-linux-android i686-linux-android; do
+            if [ ! -d "$SYSROOT/usr/lib/${triple}/26" ]; then
+              echo "Missing Android NDK API 26 sysroot libraries: $SYSROOT/usr/lib/${triple}/26" >&2
+              exit 1
+            fi
+          done
+          echo "Using Android NDK ${NDK_VERSION} at $NDK_ROOT"
           echo "ANDROID_NDK_HOME=$NDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Run Zig native unit tests
@@ -184,7 +195,9 @@ jobs:
             exit 1
           fi
           NDK_ROOT="${ANDROID_HOME}/ndk/${NDK_VERSION}"
-          if [ ! -d "$NDK_ROOT/toolchains/llvm/prebuilt" ]; then
+          PREBUILT="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64"
+          SYSROOT="$PREBUILT/sysroot"
+          if [ ! -d "$NDK_ROOT/toolchains/llvm/prebuilt" ] || [ ! -f "$SYSROOT/usr/include/stdlib.h" ]; then
             SDKMANAGER="$(command -v sdkmanager || true)"
             if [ -z "$SDKMANAGER" ]; then
               SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
@@ -193,7 +206,16 @@ jobs:
             yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
             "$SDKMANAGER" "ndk;${NDK_VERSION}" >/dev/null
           fi
-          test -d "$NDK_ROOT/toolchains/llvm/prebuilt"
+          test -x "$PREBUILT/bin/clang"
+          test -f "$SYSROOT/usr/include/stdlib.h"
+          test -f "$SYSROOT/usr/include/jni.h"
+          for triple in aarch64-linux-android arm-linux-androideabi x86_64-linux-android i686-linux-android; do
+            if [ ! -d "$SYSROOT/usr/lib/${triple}/26" ]; then
+              echo "Missing Android NDK API 26 sysroot libraries: $SYSROOT/usr/lib/${triple}/26" >&2
+              exit 1
+            fi
+          done
+          echo "Using Android NDK ${NDK_VERSION} at $NDK_ROOT"
           echo "ANDROID_NDK_HOME=$NDK_ROOT" >> "$GITHUB_ENV"
 
       - name: Run Zig native unit tests
