@@ -279,20 +279,10 @@
                             android:orientation="horizontal">
 
                             <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
-                                android:id="@+id/launch"
-                                style="@style/Theme.H2CO3.CardButton"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginEnd="@dimen/app_5dp"
-                                android:layout_weight="1"
-                                android:text="@string/launch" />
-
-                            <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
                                 android:id="@+id/launch_h2co3"
                                 style="@style/Theme.H2CO3.CardButton"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/app_5dp"
                                 android:layout_weight="1"
                                 android:text="@string/launch_h2co3" />
 

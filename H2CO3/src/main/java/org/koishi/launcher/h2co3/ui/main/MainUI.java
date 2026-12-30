@@ -92,7 +92,6 @@ public class MainUI extends H2CO3LauncherCommonUI implements View.OnClickListene
     private H2CO3LauncherTextView accountHint;
     private H2CO3LauncherImageView avatar;
     private H2CO3LauncherButton executeJar;
-    private H2CO3LauncherButton launch;
     private H2CO3LauncherButton launchH2CO3;
     private H2CO3LauncherProgressBar versionProgress;
     private H2CO3LauncherTextView versionName;
@@ -197,7 +196,6 @@ public class MainUI extends H2CO3LauncherCommonUI implements View.OnClickListene
         accountHint = findViewById(R.id.account_hint);
         avatar = findViewById(R.id.avatar);
         executeJar = findViewById(R.id.execute_jar);
-        launch = findViewById(R.id.launch);
         launchH2CO3 = findViewById(R.id.launch_h2co3);
         versionProgress = findViewById(R.id.version_progress);
         versionName = findViewById(R.id.version_name);
@@ -276,7 +274,7 @@ public class MainUI extends H2CO3LauncherCommonUI implements View.OnClickListene
     }
 
     private void setupClickListeners() {
-        setClickListeners(accountName, executeJar, account, version, launch, launchH2CO3);
+        setClickListeners(accountName, executeJar, account, version, launchH2CO3);
         executeJar.setOnLongClickListener(v -> showJarExecuteDialog());
     }
 
@@ -483,8 +481,6 @@ public class MainUI extends H2CO3LauncherCommonUI implements View.OnClickListene
             showVersionDialog();
         } else if (view == executeJar) {
             JarExecutorHelper.start(getActivity(), getActivity());
-        } else if (view == launch) {
-            launchGame();
         } else if (view == launchH2CO3) {
             H2CO3LauncherBridge.BACKEND_IS_H2CO3 = true;
             launchGame();

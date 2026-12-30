@@ -13,7 +13,7 @@
 
 #include "h2co3_launcher_internal.h"
 
-extern void installLwjglDlopenHook(JavaVM* vm);
+extern void glfw_installLwjglDlopenHook(JavaVM* vm);
 
 int (*vtest_main) (int argc, char** argv);
 void (*vtest_swap_buffers) (void);
@@ -488,7 +488,7 @@ Java_org_lwjgl_vulkan_VK_getVulkanDriverHandle(JNIEnv *env, jclass thiz) {
 
 JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
     if (h2co3Launcher->android_jvm != vm) {
-        installLwjglDlopenHook(vm);
+        glfw_installLwjglDlopenHook(vm);
     }
     return JNI_VERSION_1_2;
 }

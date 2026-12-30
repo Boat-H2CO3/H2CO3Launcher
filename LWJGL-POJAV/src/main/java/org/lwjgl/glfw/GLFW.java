@@ -547,7 +547,7 @@ public class GLFW
         // CallbackBridge.receiveCallback(CallbackBridge.EVENT_TYPE_WINDOW_SIZE, mGLFWWindowWidth, mGLFWWindowHeight, 0, 0);
 
         try {
-            System.loadLibrary("pojavexec");
+            System.loadLibrary("h2co3");
         } catch (UnsatisfiedLinkError e) {
             e.printStackTrace();
         }
@@ -623,7 +623,7 @@ public class GLFW
         throw new UnsupportedOperationException();
     }
 
-    public static final SharedLibrary GLFW = Library.loadNative(GLFW.class, "org.lwjgl.glfw", "libpojavexec.so", true);
+    public static final SharedLibrary GLFW = Library.loadNative(GLFW.class, "org.lwjgl.glfw", "libh2co3.so", true);
 
     /** Contains the function pointers loaded from the glfw {@link SharedLibrary}. */
     public static final class Functions {
