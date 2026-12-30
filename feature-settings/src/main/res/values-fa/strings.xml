@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_language">زبان</string>
+    <string name="settings_launcher_language_system">از زبان سیستم استفاده کنید</string>
+    <string name="settings_launcher_upgrade">به روز رسانی لانچر</string>
+    <string name="settings_launcher_upgrade_check">بررسی</string>
+    <string name="settings_launcher_cache">فهرست کش</string>
+    <string name="settings_launcher_clear_cache">پاک کردن حافظه پنهان</string>
+    <string name="settings_launcher_debug">اشکال زدایی</string>
+    <string name="settings_launcher_launcher_log_export">گزارش های راه اندازی را صادر کنید</string>
+    <string name="settings_launcher_launcher_log_export_success">گزارش‌ها به %s صادر شده‌اند</string>
+    <string name="settings_launcher_launcher_log_export_failed">گزارش‌ها صادر نمی‌شوند</string>
+    <string name="feature_settings_download_source">منبع دانلود</string>
+    <string name="settings_launcher_download_source_auto">انتخاب خودکار دانلود Mirror</string>
+    <string name="download_provider_official">از منابع رسمی</string>
+    <string name="download_provider_balanced">از سریعترین</string>
+    <string name="download_provider_mirror">از میرور</string>
+    <string name="download_provider_mojang">Mojang (Optifine توسط BMCLAPI تهیه شده است)</string>
+    <string name="download_provider_bmclapi">BMCLAPI (Bangbang93 ، https://bmclapi2.bangbang93.com)</string>
+    <string name="settings_launcher_download">دانلود</string>
+    <string name="settings_launcher_download_threads_auto">تعیین خودکار</string>
+    <string name="settings_launcher_download_threads">موضوعات</string>
+    <string name="settings_launcher_cursor">Cursor Picture</string>
+    <string name="settings_launcher_menu_icon">Menu View Icon</string>
+    <string name="button_reset">بازتنظیم</string>
+    <string name="button_set">تنظیم</string>
+    <string name="feature_settings_update_check_failed">به روز رسانی بررسی نشد</string>
+</resources>

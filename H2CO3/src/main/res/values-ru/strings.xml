@@ -116,8 +116,6 @@
     <string name="button_remove_confirm">Вы уверены, что хотите удалить его навсегда? Это действие не может быть отменено!</string>
     <string name="button_save_as">Загрузить в</string>
     <string name="button_select_all">Выбрать всё</string>
-    <string name="button_set">Выбрать</string>
-    <string name="button_reset">Сбросить</string>
 
     <string name="community">Сообщество</string>
     <string name="community_hint">Присоединяйтесь к нашему сообществу, чтобы получать последние версии, сообщать об ошибках и т. д. Если вы присоединитесь, пожалуйста, следуйте правилам сообщества.</string>
@@ -276,10 +274,6 @@
     <string name="download_failed_empty">Нет доступных версий</string>
     <string name="download_failed_refresh">Не удалось получить список версий. Пожалуйста, повторите попытку.</string>
 
-    <string name="download_provider_mojang">Mojang (OptiFine предоставляется BMCLAPI)</string>
-    <string name="download_provider_official">Из официальных источников</string>
-    <string name="download_provider_balanced">Из самых быстрых доступных</string>
-    <string name="download_provider_mirror">Зеркало</string>
 
     <string name="edit_view_clone">Копировать</string>
     <string name="edit_view_delete">Удалить</string>
@@ -828,27 +822,12 @@
     <string name="settings_icon">Иконка</string>
 
     <string name="settings_launcher">Настройки лаунчера</string>
-    <string name="settings_launcher_debug">Лог лаунчера</string>
-    <string name="settings_launcher_upgrade">Обновление лаунчера</string>
-    <string name="settings_launcher_upgrade_check">Проверить</string>
-    <string name="settings_launcher_cache">Кэш лаунчера</string>
-    <string name="settings_launcher_clear_cache">Очистить кэш</string>
-    <string name="settings_launcher_download">Загрузка</string>
-    <string name="settings_launcher_download_threads">Потоки</string>
-    <string name="settings_launcher_download_threads_auto">Автоматически определять</string>
     <string name="settings_launcher_download_source">Источник</string>
-    <string name="settings_launcher_download_source_auto">Автоматический выбор зеркала загрузки</string>
     <string name="settings_launcher_language">Язык</string>
-    <string name="settings_launcher_language_system">Системный</string>
-    <string name="settings_launcher_launcher_log_export">Экспортировать</string>
-    <string name="settings_launcher_launcher_log_export_failed">Невозможно экспортировать журналы</string>
-    <string name="settings_launcher_launcher_log_export_success">Журналы экспортированы в %s</string>
     <string name="settings_launcher_theme">Тема</string>
     <string name="settings_launcher_theme2">Тема 2</string>
     <string name="settings_launcher_background_lt">Фон в светлой теме (макс. 5120x5120)</string>
     <string name="settings_launcher_background_dk">Фон в темной теме (макс. 5120x5120)</string>
-    <string name="settings_launcher_cursor">Курсор</string>
-    <string name="settings_launcher_menu_icon">Иконка меню</string>
     <string name="settings_launcher_ignore_notch">Игнорировать вырез фронтальной камеры</string>
     <string name="settings_launcher_close_skin_view">Скрыть модель скина</string>
     <string name="settings_launcher_animation_speed">Скорость анимации переходов</string>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_language">Язык</string>
+    <string name="settings_launcher_language_system">Системный</string>
+    <string name="settings_launcher_upgrade">Обновление лаунчера</string>
+    <string name="settings_launcher_upgrade_check">Проверить</string>
+    <string name="settings_launcher_cache">Кэш лаунчера</string>
+    <string name="settings_launcher_clear_cache">Очистить кэш</string>
+    <string name="settings_launcher_debug">Лог лаунчера</string>
+    <string name="settings_launcher_launcher_log_export">Экспортировать</string>
+    <string name="settings_launcher_launcher_log_export_success">Журналы экспортированы в %s</string>
+    <string name="settings_launcher_launcher_log_export_failed">Невозможно экспортировать журналы</string>
+    <string name="feature_settings_download_source">Источник</string>
+    <string name="settings_launcher_download_source_auto">Автоматический выбор зеркала загрузки</string>
+    <string name="download_provider_official">Из официальных источников</string>
+    <string name="download_provider_balanced">Из самых быстрых доступных</string>
+    <string name="download_provider_mirror">Зеркало</string>
+    <string name="download_provider_mojang">Mojang (OptiFine предоставляется BMCLAPI)</string>
+    <string name="settings_launcher_download">Загрузка</string>
+    <string name="settings_launcher_download_threads_auto">Автоматически определять</string>
+    <string name="settings_launcher_download_threads">Потоки</string>
+    <string name="settings_launcher_cursor">Курсор</string>
+    <string name="settings_launcher_menu_icon">Иконка меню</string>
+    <string name="button_reset">Сбросить</string>
+    <string name="button_set">Выбрать</string>
+    <string name="feature_settings_update_check_failed">Ошибка во время проверки обновления</string>
+</resources>

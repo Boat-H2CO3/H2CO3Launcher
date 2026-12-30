@@ -107,8 +107,6 @@
     <string name="button_remove_confirm">آیا مطمئناً آن را به طور دائم حذف می کنید؟ این عمل نمی تواند خنثی شود!</string>
     <string name="button_save_as">ذخیره به عنوان</string>
     <string name="button_select_all">انتخاب همه</string>
-    <string name="button_set">تنظیم</string>
-    <string name="button_reset">بازتنظیم</string>
 
     <string name="community">کامیونیتی</string>
     <string name="community_hint">برای دریافت آخرین نسخه ، گزارش اشکالات و غیره به جامعه ما بپیوندید. لطفاً در صورت پیوستن ، قوانین جامعه را دنبال کنید.</string>
@@ -278,11 +276,6 @@
     <string name="download_failed_refresh">نمی توان لیست نسخه را واکشی کرد. لطفا دوباره امتحان کنید.</string>
 
     <string name="download_provider_mcbbs">MCBBS (https://www.mcbbs.net/)</string>
-    <string name="download_provider_bmclapi">BMCLAPI (Bangbang93 ، https://bmclapi2.bangbang93.com)</string>
-    <string name="download_provider_mojang">Mojang (Optifine توسط BMCLAPI تهیه شده است)</string>
-    <string name="download_provider_official">از منابع رسمی</string>
-    <string name="download_provider_balanced">از سریعترین</string>
-    <string name="download_provider_mirror">از میرور</string>
 
     <string name="edit_view_clone">نمای کلون</string>
     <string name="edit_view_delete">حذف نما</string>
@@ -741,27 +734,12 @@
     <string name="settings_icon">آیکون</string>
 
     <string name="settings_launcher">تنظیمات لانچر</string>
-    <string name="settings_launcher_debug">اشکال زدایی</string>
-    <string name="settings_launcher_upgrade">به روز رسانی لانچر</string>
-    <string name="settings_launcher_upgrade_check">بررسی</string>
-    <string name="settings_launcher_cache">فهرست کش</string>
-    <string name="settings_launcher_clear_cache">پاک کردن حافظه پنهان</string>
-    <string name="settings_launcher_download">دانلود</string>
-    <string name="settings_launcher_download_threads">موضوعات</string>
-    <string name="settings_launcher_download_threads_auto">تعیین خودکار</string>
     <string name="settings_launcher_download_source">منبع دانلود</string>
-    <string name="settings_launcher_download_source_auto">انتخاب خودکار دانلود Mirror</string>
     <string name="settings_launcher_language">زبان</string>
-    <string name="settings_launcher_language_system">از زبان سیستم استفاده کنید</string>
-    <string name="settings_launcher_launcher_log_export">گزارش های راه اندازی را صادر کنید</string>
-    <string name="settings_launcher_launcher_log_export_failed">گزارش‌ها صادر نمی‌شوند</string>
-    <string name="settings_launcher_launcher_log_export_success">گزارش‌ها به %s صادر شده‌اند</string>
     <string name="settings_launcher_theme">موضوع</string>
     <string name="settings_launcher_theme2">Theme2</string>
     <string name="settings_launcher_background_lt">پس زمینه لانچر حالت نور</string>
     <string name="settings_launcher_background_dk">پس‌زمینه راه‌انداز حالت تاریک</string>
-    <string name="settings_launcher_cursor">Cursor Picture</string>
-    <string name="settings_launcher_menu_icon">Menu View Icon</string>
     <string name="settings_launcher_ignore_notch">ناچ را نادیده بگیرید</string>
     <string name="settings_launcher_close_skin_view">Close Skin Model Viewing</string>
     <string name="settings_launcher_animation_speed">سرعت انیمیشن</string>

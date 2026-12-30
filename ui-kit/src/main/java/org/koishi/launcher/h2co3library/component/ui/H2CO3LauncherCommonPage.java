@@ -27,6 +27,13 @@ public abstract class H2CO3LauncherCommonPage extends H2CO3LauncherBasePage {
         onCreate();
     }
 
+    public H2CO3LauncherCommonPage(Context context, int id, H2CO3LauncherUILayout parent, View contentView) {
+        super(context, id);
+        this.parent = parent;
+        setContentView(contentView);
+        onCreate();
+    }
+
     public H2CO3LauncherUILayout getParent() {
         return parent;
     }

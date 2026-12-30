@@ -38,6 +38,7 @@
 | `app-core` | 从应用壳抽离的非 UI 应用逻辑：设置/配置/账号/下载源、游戏仓库与启动辅助、更新检查、文档 Provider、非 UI 工具类 |
 | `ui-compose` | Compose 基础层：H2CO3 Compose 主题（色板/字体/动态取色）、通用组件、fakefx `observeAsState` 状态适配器 |
 | `feature-welcome` | Compose 首次启动流程（Welcome、EULA、存储权限、运行环境安装），以 `WelcomeStep` 状态机管理 |
+| `feature-settings` | Compose 启动器设置页（语言、更新检测、缓存清理、日志导出、光标/菜单图标、下载源、下载并发数） |
 | `LWJGL-H2CO3` | H2CO3 后端使用的 LWJGL 绑定 |
 | `LWJGL-POJAV` | Pojav 后端使用的 LWJGL 绑定 |
 | `ZipFileSystem` | ZIP 文件系统辅助模块 |

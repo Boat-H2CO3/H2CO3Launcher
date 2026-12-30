@@ -48,6 +48,10 @@ public abstract class H2CO3LauncherBasePage implements H2CO3LauncherUILifecycleC
         }
     }
 
+    public void setContentView(View view) {
+        contentView = view;
+    }
+
     public View getContentView() {
         return contentView;
     }

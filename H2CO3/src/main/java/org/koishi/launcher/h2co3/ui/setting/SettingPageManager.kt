@@ -34,8 +34,7 @@ class SettingPageManager(
         LauncherSettingPage(
             context,
             PAGE_ID_SETTING_LAUNCHER,
-            parent,
-            R.layout.page_launcher_setting
+            parent
         )
     }
     private val helpPage: HelpPage by lazy {

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_language">语言</string>
+    <string name="settings_launcher_language_system">跟随系统语言</string>
+    <string name="settings_launcher_upgrade">启动器更新</string>
+    <string name="settings_launcher_upgrade_check">检测</string>
+    <string name="settings_launcher_cache">缓存文件夹</string>
+    <string name="settings_launcher_clear_cache">清理缓存</string>
+    <string name="settings_launcher_debug">调试</string>
+    <string name="settings_launcher_launcher_log_export">导出启动器日志</string>
+    <string name="settings_launcher_launcher_log_export_success">日志已被导出至 %s</string>
+    <string name="settings_launcher_launcher_log_export_failed">无法导出日志</string>
+    <string name="feature_settings_download_source">下载源</string>
+    <string name="settings_launcher_download_source_auto">自动选择下载源</string>
+    <string name="download_provider_official">尽量使用官方源</string>
+    <string name="download_provider_balanced">选择加载速度快的下载源</string>
+    <string name="download_provider_mirror">尽量使用镜像源</string>
+    <string name="download_provider_mojang">官方 (OptiFine 自动安装使用 OF-302 下载源)</string>
+    <string name="download_provider_bmclapi">BMCLAPI (bangbang93, https://bmclapi2.bangbang93.com/)</string>
+    <string name="settings_launcher_download">下载</string>
+    <string name="settings_launcher_download_threads_auto">自动选择并发数</string>
+    <string name="settings_launcher_download_threads">并发数</string>
+    <string name="settings_launcher_cursor">鼠标图片</string>
+    <string name="settings_launcher_menu_icon">菜单键图标</string>
+    <string name="button_reset">重置</string>
+    <string name="button_set">设置</string>
+    <string name="feature_settings_update_check_failed">无法检测更新</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_language">Linguagem</string>
+    <string name="settings_launcher_language_system">Usar linguagem do sistema</string>
+    <string name="settings_launcher_upgrade">Atualizar launcher</string>
+    <string name="settings_launcher_upgrade_check">Verificar</string>
+    <string name="settings_launcher_cache">Diretório de cache</string>
+    <string name="settings_launcher_clear_cache">Limpar cache</string>
+    <string name="settings_launcher_debug">Depuração</string>
+    <string name="settings_launcher_launcher_log_export">Exportar logs do launcher</string>
+    <string name="settings_launcher_launcher_log_export_success">Logs foram exportadas para %s</string>
+    <string name="settings_launcher_launcher_log_export_failed">Não foi possível exportar as logs</string>
+    <string name="feature_settings_download_source">Fonte de download</string>
+    <string name="settings_launcher_download_source_auto">Seleção automática</string>
+    <string name="download_provider_official">Fonte oficial</string>
+    <string name="download_provider_balanced">Fonte mais rápida</string>
+    <string name="download_provider_mirror">Fonte Mirror (?)</string>
+    <string name="download_provider_mojang">Mojang (OptiFine é fornecido por BMCLAPI)</string>
+    <string name="download_provider_bmclapi">BMCLAPI (bangbang93, https://bmclapi2.bangbang93.com/)</string>
+    <string name="settings_launcher_download">Baixar</string>
+    <string name="settings_launcher_download_threads_auto">Automático</string>
+    <string name="settings_launcher_download_threads">Threads</string>
+    <string name="settings_launcher_cursor">Cursor Picture</string>
+    <string name="settings_launcher_menu_icon">Menu View Icon</string>
+    <string name="button_reset">Redefinir</string>
+    <string name="button_set">Definir</string>
+    <string name="feature_settings_update_check_failed">Falha ao procurar atualização</string>
+</resources>
