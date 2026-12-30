@@ -21,7 +21,7 @@
 #include <android/log.h>
 
 #include "environ/environ.h"
-#include "h2co3_launcher/include/h2co3_launcher_internal.h"
+#include "h2co3_launcher_internal.h"
 
 #define EVENT_TYPE_CHAR 1000
 #define EVENT_TYPE_CHAR_MODS 1001
@@ -37,11 +37,11 @@ jint (*orig_ProcessImpl_forkAndExec)(JNIEnv *env, jobject process, jint mode, jb
 static void registerFunctions(JNIEnv *env);
 
 void hookExec();
-extern void installLwjglDlopenHook();
+extern void pojavexec_installLwjglDlopenHook(void);
 void installEMUIIteratorMititgation();
 JNIEXPORT jstring JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeClipboard(JNIEnv* env, jclass clazz, jint action, jbyteArray copySrc);
 
-jint JNI_OnLoad(JavaVM* vm, __attribute__((unused)) void* reserved) {
+jint h2co3_runtime_onload(JavaVM* vm) {
     if (pojav_environ->dalvikJavaVMPtr == NULL) {
         __android_log_print(ANDROID_LOG_INFO, "Native", "Saving DVM environ...");
         //Save dalvik global JavaVM pointer
@@ -65,7 +65,7 @@ jint JNI_OnLoad(JavaVM* vm, __attribute__((unused)) void* reserved) {
         jobject mouseDownBufferJ = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetStaticObjectField(pojav_environ->runtimeJNIEnvPtr_JRE, pojav_environ->vmGlfwClass, field_mouseDownBuffer);
         pojav_environ->mouseDownBuffer = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetDirectBufferAddress(pojav_environ->runtimeJNIEnvPtr_JRE, mouseDownBufferJ);
         hookExec();
-        installLwjglDlopenHook();
+        pojavexec_installLwjglDlopenHook();
         installEMUIIteratorMititgation();
     }
 

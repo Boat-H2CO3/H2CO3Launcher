@@ -8,7 +8,7 @@
 #include <dlfcn.h>
 #include <android/dlext.h>
 #include "nsbypass.h"
-#include "glfw/include/gl.h"
+#include "GL/gl.h"
 
 //#define ADRENO_POSSIBLE
 #ifdef ADRENO_POSSIBLE
