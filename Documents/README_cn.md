@@ -39,6 +39,7 @@
 | `ui-compose` | Compose 基础层：H2CO3 Compose 主题（色板/字体/动态取色）、通用组件、fakefx `observeAsState` 状态适配器 |
 | `feature-welcome` | Compose 首次启动流程（Welcome、EULA、存储权限、运行环境安装），以 `WelcomeStep` 状态机管理 |
 | `feature-settings` | Compose 启动器设置页（语言、更新检测、缓存清理、日志导出、光标/菜单图标、下载源、下载并发数）与版本设置页（内存、渲染器/驱动/插件、Java/控制器、图标、高级参数） |
+| `feature-main` | Compose 启动器主界面（测试版提示、公告卡片、当前版本卡片与启动/Jar 操作、账户卡片）；旧账户/版本选择对话框与游戏启动由宿主桥接保留 |
 | `LWJGL-H2CO3` | H2CO3 后端使用的 LWJGL 绑定 |
 | `LWJGL-POJAV` | Pojav 后端使用的 LWJGL 绑定 |
 | `ZipFileSystem` | ZIP 文件系统辅助模块 |

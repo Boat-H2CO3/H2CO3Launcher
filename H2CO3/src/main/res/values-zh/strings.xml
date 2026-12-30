@@ -71,16 +71,12 @@
     <string name="account_skin_type_csl_api_hint">你需要在皮肤站中创建并使用和该离线账户角色同名角色，此时离线账户皮肤将为皮肤站上角色所设定的皮肤。</string>
     <string name="account_skin_type_local_file">本地文件</string>
     <string name="account_skin_upload">选择皮肤文件</string>
-    <string name="account_state_no_account">没有账户</string>
-    <string name="account_state_add">点击添加账户</string>
 
     <string name="action_refresh">刷新</string>
     <string name="action_retry">重试</string>
     <string name="action_share">分享</string>
     <string name="action_skip">跳过</string>
 
-    <string name="announcement">公告：%s</string>
-    <string name="announcement_significant">此公告为重要公告，隐藏前请确认你已阅读此公告，是否继续隐藏？</string>
 
     <string name="archive_author">作者</string>
     <string name="archive_date">发布时间</string>
@@ -97,7 +93,6 @@
     <string name="button_copy">复制</string>
     <string name="button_download">下载</string>
     <string name="button_export">导出</string>
-    <string name="button_hide">不再显示</string>
     <string name="button_install">安装</string>
     <string name="button_mouse_left">鼠标左键</string>
     <string name="button_mouse_right">鼠标右键</string>
@@ -429,13 +424,10 @@
     <string name="install_new_game_malformed">无效的名称</string>
     <string name="install_success">安装成功</string>
 
-    <string name="jar_execute">执行 Jar 文件</string>
-    <string name="jar_execute_custom_args">使用自定义参数执行</string>
     <string name="jar_executor_crash_title">Jar Executor 意外退出</string>
     <string name="jar_executor_crash_reason">尚不支持 Jar Executor 崩溃原因分析。</string>
 
     <string name="launch">Pojav</string>
-    <string name="launch_h2co3">H2CO3</string>
     <string name="launch_error_java">你正在使用不推荐的 Java 版本，确定要继续吗？</string>
     <string name="launch_error_java_auto">自动选择</string>
     <string name="launch_error_java_continue">继续</string>
@@ -651,8 +643,6 @@
     <string name="mods_add">添加模组</string>
     <string name="mods_add_failed">无法安装模组 %s。</string>
     <string name="mods_add_success">%s 成功安装。</string>
-    <string name="mods_broken_dependency_title">损坏前置模组</string>
-    <string name="mods_broken_dependency_desc">该前置模组曾经在该模组仓库上存在过，但现在被删除了。换个下载源试试吧。</string>
     <string name="mods_category">类别</string>
     <string name="mods_check_updates">检查更新</string>
     <string name="mods_check_updates_current_version">当前版本</string>
@@ -796,7 +786,6 @@
     <string name="version_game_snapshots">测试版</string>
     <string name="version_empty_launch">没有版本，请先安装一个版本。</string>
     <string name="version_launch">启动游戏</string>
-    <string name="version_no_version">没有版本</string>
     <string name="version_manage">点击管理</string>
     <string name="version_manage_clean">清理游戏日志</string>
     <string name="version_manage_duplicate">复制游戏实例</string>

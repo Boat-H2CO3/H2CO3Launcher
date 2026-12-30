@@ -1,4 +1,4 @@
-package org.koishi.launcher.h2co3.ui.main;
+package org.koishi.launcher.h2co3.upgrade;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -148,3 +148,4 @@ public class Announcement {
     }
 
 }
+

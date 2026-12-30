@@ -195,6 +195,7 @@ dependencies {
     implementation project(path: ':ui-compose')
     implementation project(path: ':feature-welcome')
     implementation project(path: ':feature-settings')
+    implementation project(path: ':feature-main')
     implementation project(path: ':core')
     implementation project(path: ':native')
 

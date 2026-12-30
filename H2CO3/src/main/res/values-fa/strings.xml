@@ -70,16 +70,12 @@
     <string name="account_skin_type_csl_api_hint">شما باید یک کاراکتر با نام حساب آفلاین خود در وب سایت ارائه دهنده اسکین خود ایجاد کنید. سپس اسکین شما اسکین آپلود شده شما در آن سایت خواهد بود.</string>
     <string name="account_skin_type_local_file">فایل محلی اسکین</string>
     <string name="account_skin_upload">فایل اسکین را انتخاب کنید</string>
-    <string name="account_state_no_account">بدون حساب</string>
-    <string name="account_state_add">برای افزودن کلیک کنید</string>
 
     <string name="action_refresh">تازه کردن</string>
     <string name="action_retry">دوباره امتحان کنید</string>
     <string name="action_share">به اشتراک بگذارید</string>
     <string name="action_skip">رد کردن</string>
 
-    <string name="announcement">اطلاعیه ها</string>
-    <string name="announcement_significant">این اطلاعیه یک اطلاعیه مهم است. لطفاً قبل از پنهان کردن این اعلامیه، تأیید کنید که آن را خوانده اید. آیا می خواهید به پنهان کردن آن ادامه دهید؟</string>
 
     <string name="archive_author">نویسنده(های)</string>
     <string name="archive_date">تاریخ انتشار</string>
@@ -96,7 +92,6 @@
     <string name="button_copy">کپی</string>
     <string name="button_download">دانلود</string>
     <string name="button_export">خارج کردن</string>
-    <string name="button_hide">پنهانسازی</string>
     <string name="button_install">نصب</string>
     <string name="button_mouse_left">ماوس سمت چپ</string>
     <string name="button_mouse_right">ماوس سمت راست</string>
@@ -427,8 +422,6 @@
     <string name="install_new_game_malformed">نام نامعتبر</string>
     <string name="install_success">با موفقیت نصب شد.</string>
 
-    <string name="jar_execute">Jar را اجرا کنید</string>
-    <string name="jar_execute_custom_args">با args سفارشی اجرا کنید</string>
     <string name="jar_executor_crash_title">مجری کوزه سقوط کرد</string>
     <string name="jar_executor_crash_reason">تحلیل دلیل خرابی Jar Executor اکنون پشتیبانی نمی‌شود.</string>
 
@@ -646,8 +639,6 @@
     <string name="mods_add">Mods را اضافه کنید</string>
     <string name="mods_add_failed">مود %s نصب نشد.</string>
     <string name="mods_add_success">%s با موفقیت نصب شد.</string>
-    <string name="mods_broken_dependency_title">وابستگی شکسته</string>
-    <string name="mods_broken_dependency_desc">این وابستگی قبلا وجود داشت. با این حال، اکنون وجود ندارد. سعی کنید از منبع دانلود دیگری استفاده کنید.</string>
     <string name="mods_category">دسته بندی</string>
     <string name="mods_check_updates">به روز رسانی ها را بررسی کنید</string>
     <string name="mods_check_updates_current_version">نسخه فعلی</string>
@@ -788,7 +779,6 @@
     <string name="version_game_snapshots">عکس های فوری</string>
     <string name="version_empty_launch">هیچ نمونه ای وجود ندارد، لطفاً قبل از راه اندازی یکی را نصب کنید.</string>
     <string name="version_launch">راه اندازی بازی</string>
-    <string name="version_no_version">بدون نسخه</string>
     <string name="version_manage">برای مدیریت کلیک کنید</string>
     <string name="version_manage_clean">حذف فایل های گزارش</string>
     <string name="version_manage_duplicate">نمونه تکراری</string>

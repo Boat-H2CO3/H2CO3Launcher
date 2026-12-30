@@ -78,16 +78,12 @@
     <string name="account_skin_type_csl_api_hint">You need to create a character with the same name as your offline account on your skin provider website. Your skin will then be your uploaded skin to that site.</string>
     <string name="account_skin_type_local_file">Local Skin File</string>
     <string name="account_skin_upload">Select skin file</string>
-    <string name="account_state_no_account">No account</string>
-    <string name="account_state_add">Click to add</string>
 
     <string name="action_refresh">Refresh</string>
     <string name="action_retry">Retry</string>
     <string name="action_share">Share</string>
     <string name="action_skip">Skip</string>
 
-    <string name="announcement">Announcement: %s</string>
-    <string name="announcement_significant">This announcement is an important announcement. Please confirm that you have read this announcement before hiding it. Do you want to continue hiding it?</string>
 
     <string name="archive_author">Author(s)</string>
     <string name="archive_date">Publish Date</string>
@@ -104,7 +100,6 @@
     <string name="button_copy">Copy</string>
     <string name="button_download">Download</string>
     <string name="button_export">Export</string>
-    <string name="button_hide">Hide</string>
     <string name="button_install">Install</string>
     <string name="button_mouse_left">Mouse Left</string>
     <string name="button_mouse_right">Mouse Right</string>
@@ -451,13 +446,10 @@
     <string name="install_new_game_malformed">Invalid Name</string>
     <string name="install_success">Installed successfully.</string>
 
-    <string name="jar_execute">Execute Jar</string>
-    <string name="jar_execute_custom_args">Execute with custom args</string>
     <string name="jar_executor_crash_title">Jar Executor Crashed</string>
     <string name="jar_executor_crash_reason">Jar Executor crash reason analyse is not supported now.</string>
 
     <string name="launch">Pojav</string>
-    <string name="launch_h2co3">H2CO3</string>
     <string name="launch_error_java">You are using a deprecated Java version, are you sure you want to continue?</string>
     <string name="launch_error_java_auto">Auto select</string>
     <string name="launch_error_java_continue">Continue</string>
@@ -676,8 +668,6 @@
     <string name="mods_add">Add Mods</string>
     <string name="mods_add_failed">Failed to install mod %s.</string>
     <string name="mods_add_success">%s was installed successfully.</string>
-    <string name="mods_broken_dependency_title">Broken dependency</string>
-    <string name="mods_broken_dependency_desc">This dependency existed before. However, it doesn\'t exist now. Try using another download source.</string>
     <string name="mods_category">Category</string>
     <string name="mods_check_updates">Check for Updates</string>
     <string name="mods_check_updates_current_version">Current Version</string>
@@ -831,7 +821,6 @@
     <string name="version_game_snapshots">Snapshots</string>
     <string name="version_empty_launch">No instances, please install one before launch.</string>
     <string name="version_launch">Launch Game</string>
-    <string name="version_no_version">No version</string>
     <string name="version_manage">Click to manage</string>
     <string name="version_manage_clean">Delete Log Files</string>
     <string name="version_manage_duplicate">Duplicate Instance</string>

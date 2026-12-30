@@ -31,6 +31,17 @@ public abstract class H2CO3LauncherCommonUI extends H2CO3LauncherBaseUI {
         });
     }
 
+    public H2CO3LauncherCommonUI(Context context, H2CO3LauncherUILayout parent, View view) {
+        super(context);
+        this.parent = parent;
+        setContentView(view);
+        onCreate();
+        init = true;
+        if (callback != null) {
+            callback.onLoad();
+        }
+    }
+
     @Override
     public boolean isShowing() {
         return false;

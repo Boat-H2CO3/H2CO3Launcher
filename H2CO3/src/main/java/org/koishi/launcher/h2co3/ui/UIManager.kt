@@ -43,7 +43,7 @@ class UIManager(val context: Context, val parent: H2CO3LauncherUILayout) {
             return
         }
         instance = this
-        mainUI = MainUI(context, parent, R.layout.ui_main)
+        mainUI = MainUI(context, parent)
         allUIList.add(mainUI)
         mainUI.addLoadingCallback {
             listener.onLoad()

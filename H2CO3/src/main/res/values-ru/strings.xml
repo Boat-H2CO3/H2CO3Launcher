@@ -79,16 +79,12 @@
     <string name="account_skin_type_csl_api_hint">"Имя персонажа на сайте должно совпадать с именем аккаунта. Скин загрузится автоматически."</string>
     <string name="account_skin_type_local_file">Локальный скин</string>
     <string name="account_skin_upload">Выбрать скин на устройстве</string>
-    <string name="account_state_no_account">Нет аккаунта</string>
-    <string name="account_state_add">Нажмите, чтобы добавить</string>
 
     <string name="action_refresh">Обновить</string>
     <string name="action_retry">Повторить попытку</string>
     <string name="action_share">Поделиться</string>
     <string name="action_skip">Пропустить</string>
 
-    <string name="announcement">Объявление: %s</string>
-    <string name="announcement_significant">Это объявление является важным. Пожалуйста, подтвердите, что вы прочитали это объявление, прежде чем скрывать его.</string>
 
     <string name="archive_author">Авторы</string>
     <string name="archive_date">Дата публикации</string>
@@ -105,7 +101,6 @@
     <string name="button_copy">Копировать</string>
     <string name="button_download">Загрузить</string>
     <string name="button_export">Экспорт</string>
-    <string name="button_hide">Скрыть</string>
     <string name="button_install">Установить</string>
     <string name="button_mouse_left">ЛКМ</string>
     <string name="button_mouse_right">ПКМ</string>
@@ -526,8 +521,6 @@
     <string name="install_new_game_malformed">Некорректное название</string>
     <string name="install_success">Установка завершена!</string>
 
-    <string name="jar_execute">Выбрать Jar</string>
-    <string name="jar_execute_custom_args">Выполнить с пользовательскими аргументами</string>
     <string name="jar_executor_crash_title">Ошибка выполнения JAR-файла</string>
     <string name="jar_executor_crash_reason">Анализ причин сбоя исполнителя Jar в настоящее время не поддерживается.</string>
 
@@ -731,8 +724,6 @@
     <string name="mods_add">Добавить моды</string>
     <string name="mods_add_failed">Не удалось установить мод %s.</string>
     <string name="mods_add_success">%s успешно установлено.</string>
-    <string name="mods_broken_dependency_title">Ошибка зависимости</string>
-    <string name="mods_broken_dependency_desc">Эта зависимость существовала ранее, но теперь отсутствует. Попробуйте использовать другой источник загрузки.</string>
     <string name="mods_category">Категории</string>
     <string name="mods_check_updates">Проверить обновления</string>
     <string name="mods_check_updates_current_version">Текущая версия</string>
@@ -873,7 +864,6 @@
     <string name="version_game_snapshots">Снапшоты</string>
     <string name="version_empty_launch">Нет установленных версий игры, пожалуйста, установите для запуска.</string>
     <string name="version_launch">Запуск игры</string>
-    <string name="version_no_version">Нет версий</string>
     <string name="version_manage">Нажмите, чтобы управлять</string>
     <string name="version_manage_clean">Удалить логи</string>
     <string name="version_manage_duplicate">Скопировать профиль</string>

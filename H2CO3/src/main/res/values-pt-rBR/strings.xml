@@ -70,16 +70,12 @@
     <string name="account_skin_type_csl_api_hint">Você deve criar um personagem com o mesmo nome que a sua conta offline na página do seu fornecedor de skin. Sua skin será então enviada para esse site.</string>
     <string name="account_skin_type_local_file">Arquivo de skin local</string>
     <string name="account_skin_upload">Selecione o arquivo de skin</string>
-    <string name="account_state_no_account">Sem conta</string>
-    <string name="account_state_add">Clique para adicionar</string>
 
     <string name="action_refresh">Atualizar</string>
     <string name="action_retry">Tentar novamente</string>
     <string name="action_share">Compartilhar</string>
     <string name="action_skip">Pular</string>
 
-    <string name="announcement">Anúncio: %s</string>
-    <string name="announcement_significant">Este anúncio é importante. Por favor certifique que você leu o anúncio antes de desativar. Você deseja desativar-lo?</string>
 
     <string name="archive_author">Autor(es)</string>
     <string name="archive_date">Data de publicação</string>
@@ -96,7 +92,6 @@
     <string name="button_copy">Copiar</string>
     <string name="button_download">Baixar</string>
     <string name="button_export">Exportar</string>
-    <string name="button_hide">Esconder</string>
     <string name="button_install">Instalar</string>
     <string name="button_mouse_left">Mouse Left</string>
     <string name="button_mouse_right">Mouse Right</string>
@@ -427,8 +422,6 @@
     <string name="install_new_game_malformed">Nome Inválido</string>
     <string name="install_success">Instalado com sucesso.</string>
 
-    <string name="jar_execute">Executar .jar</string>
-    <string name="jar_execute_custom_args">Executar com JVM arguments</string>
     <string name="jar_executor_crash_title">Execução de .jar falhou</string>
     <string name="jar_executor_crash_reason">O motivo da falha ainda não é suportado.</string>
 
@@ -646,8 +639,6 @@
     <string name="mods_add">Adicionar mods</string>
     <string name="mods_add_failed">Falha ao instalar %s.</string>
     <string name="mods_add_success">%s foi instalado com sucesso.</string>
-    <string name="mods_broken_dependency_title">Dependência com falha</string>
-    <string name="mods_broken_dependency_desc">Esta dependência já existiu. Porém, não existe agora, Tente usar outra fonte de download.</string>
     <string name="mods_category">Categoria</string>
     <string name="mods_check_updates">Verificar atualizações</string>
     <string name="mods_check_updates_current_version">Versão atual</string>
@@ -788,7 +779,6 @@
     <string name="version_game_snapshots">Snapshots</string>
     <string name="version_empty_launch">Nenhuma instância, crie uma antes de iniciar.</string>
     <string name="version_launch">Iniciar jogo</string>
-    <string name="version_no_version">Nenhuma versão</string>
     <string name="version_manage">Clique para gerenciar</string>
     <string name="version_manage_clean">Excluir arquivos de log</string>
     <string name="version_manage_duplicate">Duplicar instância</string>

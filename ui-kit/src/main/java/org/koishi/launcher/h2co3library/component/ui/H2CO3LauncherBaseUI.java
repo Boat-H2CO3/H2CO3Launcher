@@ -44,6 +44,10 @@ public abstract class H2CO3LauncherBaseUI implements H2CO3LauncherUILifecycleCal
         });
     }
 
+    public void setContentView(View view) {
+        this.contentView = view;
+    }
+
     public View getContentView() {
         return contentView;
     }

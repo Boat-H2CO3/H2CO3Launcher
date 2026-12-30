@@ -39,6 +39,7 @@
 | `ui-compose` | Compose foundation layer: H2CO3 Compose theme (palette/typography/dynamic color), shared components, fakefx `observeAsState` adapter |
 | `feature-welcome` | Compose first-launch flow (Welcome, EULA, storage permission, runtime install) as a `WelcomeStep` state machine |
 | `feature-settings` | Compose launcher settings screen (language, update check, cache, log export, cursor/menu icon, download source, download threads) and version settings screen (memory, renderer/driver/plugin, Java/controller, icon, advanced arguments) |
+| `feature-main` | Compose launcher main screen (test-build notice, announcement card, selected version card with launch/Jar actions, account card); legacy dialogs and game launch stay behind a host bridge |
 | `LWJGL-H2CO3` | LWJGL bindings for the H2CO3 backend |
 | `LWJGL-POJAV` | LWJGL bindings for the Pojav backend |
 | `ZipFileSystem` | ZIP filesystem helper |
