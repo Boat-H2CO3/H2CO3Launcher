@@ -41,6 +41,8 @@ jobs:
       fail-fast: false
     env:
       H2CO3_KEYSTORE_PASSWORD: ${{ secrets.H2CO3_KEYSTORE_PASSWORD }}
+      H2CO3_KEYSTORE_ALIAS: ${{ secrets.H2CO3_KEYSTORE_ALIAS }}
+      H2CO3_KEY_PASSWORD: ${{ secrets.H2CO3_KEY_PASSWORD }}
       CURSE_API_KEY: ${{ secrets.CURSE_API_KEY }}
       OAUTH_API_KEY: ${{ secrets.OAUTH_API_KEY }}
     name: Build for ${{matrix.arch}}
@@ -98,6 +100,19 @@ jobs:
         if: matrix.arch == 'all'
         working-directory: H2CO3Library/native
         run: zig build test
+
+      - name: Prepare release keystore
+        env:
+          H2CO3_KEYSTORE_BASE64: ${{ secrets.H2CO3_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "${H2CO3_KEYSTORE_BASE64:-}" ]; then
+            echo "H2CO3_KEYSTORE_BASE64 secret is required for release builds" >&2
+            exit 1
+          fi
+          umask 077
+          KEYSTORE_PATH="${RUNNER_TEMP}/h2co3-release.jks"
+          printf '%s' "$H2CO3_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          echo "H2CO3_KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
       - name: Build ${{matrix.arch}} .apk
         run: |
