@@ -39,7 +39,7 @@ jobs:
         arch: [ "all", "arm", "arm64", "x86", "x86_64" ]
       fail-fast: false
     env:
-      H2CO3_KEYSTORE_PASSWORD: ${{ secrets.H2CO3_KEYSTORE_PASSWORD }}
+      H2CO3_KEYSTORE_PASSWORD: ${{ secrets.H2CO3_KEYSTORE_PASSWORD_V2 }}
       H2CO3_KEYSTORE_ALIAS: ${{ secrets.H2CO3_KEYSTORE_ALIAS }}
       H2CO3_KEY_PASSWORD: ${{ secrets.H2CO3_KEY_PASSWORD }}
       CURSE_API_KEY: ${{ secrets.CURSE_API_KEY }}
