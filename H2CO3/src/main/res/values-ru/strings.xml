@@ -791,35 +791,17 @@
     <string name="search_first_page">Начало</string>
     <string name="search_last_page">Конец</string>
 
-    <string name="settings_advanced_dont_check_game_completeness">Не проверять целостность игры</string>
-    <string name="settings_advanced_dont_check_jvm_validity">Не проверять совместимость с JVM</string>
     <string name="settings_advanced_game_dir_default">По умолчанию (.minecraft/)</string>
     <string name="settings_advanced_game_dir_independent">Изолированно в (.minecraft/versions/&lt;instance name&gt;/, кроме ресурсов и библиотек)</string>
-    <string name="settings_advanced_java_permanent_generation_space">Объем постоянной памяти</string>
-    <string name="settings_advanced_java_permanent_generation_space_prompt">рекомендуется от 256 до 512 МБ (можно не указывать)</string>
     <string name="settings_advanced_jvm_args">JVM аргументы</string>
     <string name="settings_advanced_minecraft_arguments">Аргументы лаунчера</string>
-    <string name="settings_advanced_minecraft_arguments_prompt">По умолчанию</string>
-    <string name="settings_advanced_server_ip">Адрес сервера</string>
-    <string name="settings_advanced_server_ip_prompt">Автоприсоединение после запуска</string>
 
-    <string name="settings_h2co3Launcher_controller">Контроллер</string>
-    <string name="settings_h2co3Launcher_controller_injector">Жесты на стороне сервера</string>
-    <string name="settings_h2co3Launcher_vulkan_driver_system">Разрешить Zink использовать системные драйвера Vulkan</string>
-    <string name="settings_h2co3Launcher_renderer">Рендер</string>
-    <string name="settings_h2co3Launcher_pojav_bigcore">Принудительно использовать мощные ядра для рендеринга (Ядро Pojav)</string>
-    <string name="settings_h2co3Launcher_renderer_vgpu">VGPU (OpenGL 2.1+, только 1.17-)</string>
-    <string name="settings_h2co3Launcher_renderer_freedreno">Freedreno (OpenGL 4.6, только для GPU a616-a660)</string>
-    <string name="settings_h2co3Launcher_driver">Vulkan драйвер</string>
 
     <string name="settings_game">Настройки игры</string>
     <string name="settings_game_dimension">Разрешение</string>
     <string name="settings_game_cursor_offset">Смещение курсора</string>
-    <string name="settings_game_java_version">Версия Java</string>
     <string name="settings_game_java_version_auto">Авто</string>
-    <string name="settings_game_working_directory">Отдельное расположение файлов игры</string>
 
-    <string name="settings_icon">Иконка</string>
 
     <string name="settings_launcher">Настройки лаунчера</string>
     <string name="settings_launcher_download_source">Источник</string>
@@ -833,17 +815,10 @@
     <string name="settings_launcher_animation_speed">Скорость анимации переходов</string>
 
     <string name="settings_memory">Память</string>
-    <string name="settings_memory_allocate_auto">%1$.1f ГБ минимум / %2$.1f ГБ выделенно</string>
-    <string name="settings_memory_allocate_auto_exceeded">%1$.1f ГБ минимум / %2$.1f ГБ выделенно (%3$.1f ГБ свободно)</string>
-    <string name="settings_memory_allocate_manual">%1$.1f ГБ используется</string>
-    <string name="settings_memory_allocate_manual_exceeded">%1$.1f ГБ используется (%3$.1f ГБ свободно)</string>
-    <string name="settings_memory_auto_allocate">Автовыделение ОЗУ</string>
     <string name="settings_memory_lower_bound">Минимум ОЗУ</string>
-    <string name="settings_memory_used_per_total">%1$.1f ГБ использованно / %2$.1f ГБ всего</string>
     <string name="settings_physical_memory">Размер физической памяти</string>
     <string name="settings_tabs_installers">Загрузчики модов</string>
     <string name="settings_type_global_manage">Настройки</string>
-    <string name="settings_type_special_enable">Отдельные настройки</string>
 
     <string name="style_name">Название</string>
     <string name="style_warning_delete">Вы уверены, что хотите удалить этот стиль?</string>
@@ -993,7 +968,6 @@
     <string name="gamepad_dpad">Крестовина</string>
     <string name="gamepad_button_binding">Привязка кнопок геймпада</string>
     <string name="joystick_r">Правый стик</string>
-    <string name="message_vulkan_driver_system">Текущий GPU Adreno, не рекомендуется включать эту опцию.</string>
     <string name="message_loading_controllers">Идет загрузка контроллеров...</string>
     <string name="installed">Установлено</string>
 </resources>

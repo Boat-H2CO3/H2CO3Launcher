@@ -38,7 +38,7 @@
 | `app-core` | Non-UI application logic extracted from the app shell: settings/config/profiles/accounts/download providers, game repository & launch helpers, update checker, document provider, non-UI utils |
 | `ui-compose` | Compose foundation layer: H2CO3 Compose theme (palette/typography/dynamic color), shared components, fakefx `observeAsState` adapter |
 | `feature-welcome` | Compose first-launch flow (Welcome, EULA, storage permission, runtime install) as a `WelcomeStep` state machine |
-| `feature-settings` | Compose launcher settings screen (language, update check, cache, log export, cursor/menu icon, download source, download threads) |
+| `feature-settings` | Compose launcher settings screen (language, update check, cache, log export, cursor/menu icon, download source, download threads) and version settings screen (memory, renderer/driver/plugin, Java/controller, icon, advanced arguments) |
 | `LWJGL-H2CO3` | LWJGL bindings for the H2CO3 backend |
 | `LWJGL-POJAV` | LWJGL bindings for the Pojav backend |
 | `ZipFileSystem` | ZIP filesystem helper |

@@ -34,7 +34,6 @@ class ManagePageManager(
             context,
             PAGE_ID_MANAGE_SETTING,
             parent,
-            R.layout.page_version_setting,
             false
         )
     }

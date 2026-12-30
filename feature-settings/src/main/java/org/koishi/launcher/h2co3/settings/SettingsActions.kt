@@ -3,6 +3,7 @@ package org.koishi.launcher.h2co3.settings
 import android.app.Activity
 import android.content.ContentResolver
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import org.koishi.launcher.h2co3.feature.settings.R
 import org.koishi.launcher.h2co3.util.RequestCodes
@@ -142,6 +143,21 @@ internal object SettingsActions {
         File(LauncherPaths.FILES_DIR, "menu_icon.gif").delete()
     }
 
+    fun openLink(context: Context, link: String) {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
+    }
+
+    /**
+     * Copies a document URI into [destDir] and returns the resulting path.
+     * Mirrors the legacy AndroidUtils.copyFileToDir helper used by the
+     * version icon picker; failures still return the target path.
+     */
+    fun copyFileToDir(activity: Activity, uri: Uri, destDir: File): String {
+        val dest = File(destDir, File(uri.path ?: "").name)
+        copyUriToFile(activity, uri, dest)
+        return dest.absolutePath
+    }
+
     private fun copySelectedFile(activity: Activity, uri: Uri, path: String, dest: File) {
         if (isDocUri(uri)) {
             copyUriToFile(activity, uri, dest)
@@ -153,7 +169,7 @@ internal object SettingsActions {
         }
     }
 
-    private fun isDocUri(uri: Uri): Boolean {
+    internal fun isDocUri(uri: Uri): Boolean {
         return uri.scheme == ContentResolver.SCHEME_FILE || uri.scheme == ContentResolver.SCHEME_CONTENT
     }
 

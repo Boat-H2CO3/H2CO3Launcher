@@ -707,31 +707,16 @@
     <string name="search_first_page">Primeiro</string>
     <string name="search_last_page">Último</string>
 
-    <string name="settings_advanced_dont_check_game_completeness">Não verificar integridade do jogo</string>
-    <string name="settings_advanced_dont_check_jvm_validity">Não verificar compatibilidade do Java</string>
     <string name="settings_advanced_game_dir_default">Padrão (.minecraft/)</string>
     <string name="settings_advanced_game_dir_independent">Isolado (.minecraft/versions/&#60;instance name>/, exceto por assets e bibliotecas)</string>
-    <string name="settings_advanced_java_permanent_generation_space">Espaço PermGen</string>
-    <string name="settings_advanced_java_permanent_generation_space_prompt">em MB</string>
     <string name="settings_advanced_jvm_args">Argumentos Java VM</string>
     <string name="settings_advanced_minecraft_arguments">Argumentos de inicialização</string>
-    <string name="settings_advanced_minecraft_arguments_prompt">Padrão</string>
-    <string name="settings_advanced_server_ip">Endereço de servidor</string>
-    <string name="settings_advanced_server_ip_prompt">Entra automaticamente após iniciar o jogo.</string>
 
-    <string name="settings_h2co3Launcher_controller">Controle</string>
-    <string name="settings_h2co3Launcher_controller_injector">Gestos do Bedrock</string>
-    <string name="settings_h2co3Launcher_renderer">Renderizador</string>
-    <string name="settings_h2co3Launcher_renderer_vgpu" >VGPU (OpenGL 2.1+, suporta 1.17-)</string>
-    <string name="settings_h2co3Launcher_renderer_freedreno" >Freedreno (OpenGL 4.6, suporta GPU Adreno 616-660)</string>
 
     <string name="settings_game">Config. do Jogo</string>
     <string name="settings_game_dimension">Resolução</string>
-    <string name="settings_game_java_version">Versão do Java</string>
     <string name="settings_game_java_version_auto">Automático</string>
-    <string name="settings_game_working_directory">Diretório isolado</string>
 
-    <string name="settings_icon">Ícone</string>
 
     <string name="settings_launcher">Config. do Launcher</string>
     <string name="settings_launcher_download_source">Fonte de download</string>
@@ -745,17 +730,10 @@
     <string name="settings_launcher_animation_speed">Velocidade de animação</string>
 
     <string name="settings_memory">Memória</string>
-    <string name="settings_memory_allocate_auto">%1$.1f GB mínimo / %2$.1f GB alocado</string>
-    <string name="settings_memory_allocate_auto_exceeded">%1$.1f GB mínimo / %2$.1f GB alocado (%3$.1f GB disponível)</string>
-    <string name="settings_memory_allocate_manual">%1$.1f GB alocado</string>
-    <string name="settings_memory_allocate_manual_exceeded">%1$.1f GB alocado (%3$.1f GB disponível)</string>
-    <string name="settings_memory_auto_allocate">Alocar automaticamente</string>
     <string name="settings_memory_lower_bound">Memória mínima</string>
-    <string name="settings_memory_used_per_total">%1$.1f GB usados / %2$.1f GB total</string>
     <string name="settings_physical_memory">Tamanho da memória física</string>
     <string name="settings_tabs_installers">Modloaders</string>
     <string name="settings_type_global_manage">Config. Globais</string>
-    <string name="settings_type_special_enable">Ativar configurações por instância</string>
 
     <string name="style_name">Nome</string>
     <string name="style_warning_delete">Tem certeza de que deseja excluir este estilo?</string>

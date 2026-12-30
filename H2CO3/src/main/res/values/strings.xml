@@ -741,42 +741,20 @@
     <string name="search_last_page">Last</string>
     <string name="search_page_n" translatable="false">%d / %s</string>
 
-    <string name="settings_advanced_dont_check_game_completeness">Do not check game integrity</string>
-    <string name="settings_advanced_dont_check_jvm_validity">Do not check JVM compatibility</string>
     <string name="settings_advanced_game_dir_default">Default (.minecraft/)</string>
     <string name="settings_advanced_game_dir_independent">Isolated (.minecraft/versions/&#60;instance name>/, except for assets and libraries)</string>
-    <string name="settings_advanced_java_permanent_generation_space">PermGen Space</string>
-    <string name="settings_advanced_java_permanent_generation_space_prompt">in MB</string>
     <string name="settings_advanced_jvm_args">Java VM arguments</string>
     <string name="settings_advanced_minecraft_arguments">Launch Arguments</string>
-    <string name="settings_advanced_minecraft_arguments_prompt">Default</string>
-    <string name="settings_advanced_server_ip">Server Address</string>
-    <string name="settings_advanced_server_ip_prompt">Join automatically after launching the game.</string>
 
-    <string name="settings_h2co3Launcher_controller">Controller</string>
-    <string name="settings_h2co3Launcher_controller_injector">BE Gesture</string>
-    <string name="settings_h2co3Launcher_vulkan_driver_system">Allow zink to use System Vulkan driver</string>
-    <string name="settings_h2co3Launcher_renderer">Renderer</string>
-    <string name="settings_h2co3Launcher_pojav_bigcore">Force the renderer to run on the big core(Pojav backend)</string>
-    <string name="settings_h2co3Launcher_renderer_gl4es" translatable="false">Holy GL4ES (OpenGL 2.1)</string>
-    <string name="settings_h2co3Launcher_renderer_virgl" translatable="false">VirGLRenderer (OpenGL 4.3)</string>
-    <string name="settings_h2co3Launcher_renderer_vgpu" >VGPU (OpenGL 2.1+, only support 1.17-)</string>
-    <string name="settings_h2co3Launcher_renderer_zink" translatable="false">Vulkan Zink (OpenGL 4.6)</string>
-    <string name="settings_h2co3Launcher_renderer_freedreno" >Freedreno (OpenGL 4.6, only support GPU a616-a660)</string>
-    <string name="settings_h2co3Launcher_renderer_gl4esp" translatable="false">GL4ES+ (unstable)(OpenGL 2.1)</string>
 
-    <string name="settings_h2co3Launcher_driver">Vulkan Driver</string>
 
     <string name="settings_game">Game Settings</string>
     <string name="settings_game_dimension">Resolution</string>
     <string name="settings_game_cursor_offset">Cursor Offset</string>
-    <string name="settings_game_java_version">Java Version</string>
     <string name="settings_game_java_version_auto">Auto</string>
     <string name="settings_game_java_version_8" translatable="false">JRE 8</string>
     <string name="settings_game_java_version_17" translatable="false">JRE 17</string>
-    <string name="settings_game_working_directory">Isolate Working Directory</string>
 
-    <string name="settings_icon">Icon</string>
 
     <string name="settings_launcher">Launcher Settings</string>
     <string name="settings_launcher_download_source">Download Source</string>
@@ -795,17 +773,10 @@
     <string name="settings_launcher_animation_speed">Animation Speed</string>
 
     <string name="settings_memory">Memory</string>
-    <string name="settings_memory_allocate_auto">%1$.1f GB Minimum / %2$.1f GB Allocated</string>
-    <string name="settings_memory_allocate_auto_exceeded">%1$.1f GB Minimum / %2$.1f GB Allocated (%3$.1f GB Available)</string>
-    <string name="settings_memory_allocate_manual">%1$.1f GB Allocated</string>
-    <string name="settings_memory_allocate_manual_exceeded">%1$.1f GB Allocated (%3$.1f GB Available)</string>
-    <string name="settings_memory_auto_allocate">Automatically allocate</string>
     <string name="settings_memory_lower_bound">Minimum Memory</string>
-    <string name="settings_memory_used_per_total">%1$.1f GB Used / %2$.1f GB Total</string>
     <string name="settings_physical_memory">Physical Memory Size</string>
     <string name="settings_tabs_installers">Modloaders</string>
     <string name="settings_type_global_manage">Global Game Settings</string>
-    <string name="settings_type_special_enable">Enable per-instance settings</string>
 
     <string name="style_name">Name</string>
     <string name="style_warning_delete">Are you sure to delete this style?</string>
@@ -956,7 +927,6 @@
     <string name="gamepad_dpad">DPAD</string>
     <string name="gamepad_button_binding">Gamepad button binding</string>
     <string name="joystick_r">Right joystick</string>
-    <string name="message_vulkan_driver_system">The current GPU is Adreno, it is not recommended to enable this option.</string>
     <string name="message_loading_controllers">Loading controllers, please wait...</string>
 
     <string name="mcmod" translatable="false">
@@ -965,9 +935,7 @@
     <string name="wiki_release">https://minecraft.wiki/w/Java_Edition_%s</string>
     <string name="wiki_snapshot">https://minecraft.wiki/w/Java_Edition_%s</string>
     <string name="installed">Installed</string>
-    <string name="message_install_plugin">You can get plugins through the following ways.</string>
     <string name="app_version">1.0</string>
-    <string name="message_install_java">You can get Java through the following ways.</string>
 
     <string name="shaderpack">ShaderPack</string>
     <string name="recommend_version">Recommend version</string>

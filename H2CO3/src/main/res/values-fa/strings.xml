@@ -707,31 +707,16 @@
     <string name="search_first_page">اولین</string>
     <string name="search_last_page">آخر</string>
 
-    <string name="settings_advanced_dont_check_game_completeness">یکپارچگی بازی را بررسی نکنید</string>
-    <string name="settings_advanced_dont_check_jvm_validity">سازگاری JVM را بررسی نکنید</string>
     <string name="settings_advanced_game_dir_default">پیش فرض (.minecraft/)</string>
     <string name="settings_advanced_game_dir_independent">جدا شده (minecraft/versions/&lt;نام نمونه&gt;/، به جز دارایی ها و کتابخانه ها)</string>
-    <string name="settings_advanced_java_permanent_generation_space">فضای PermGen</string>
-    <string name="settings_advanced_java_permanent_generation_space_prompt">در مگابایت</string>
     <string name="settings_advanced_jvm_args">آرگومان های جاوا VM</string>
     <string name="settings_advanced_minecraft_arguments">Arguments را راه اندازی کنید</string>
-    <string name="settings_advanced_minecraft_arguments_prompt">پیش فرض</string>
-    <string name="settings_advanced_server_ip">آدرس سرور</string>
-    <string name="settings_advanced_server_ip_prompt">پس از راه اندازی بازی به صورت خودکار عضو شوید.</string>
 
-    <string name="settings_h2co3Launcher_controller">کنترل کننده</string>
-    <string name="settings_h2co3Launcher_controller_injector">ژست باشید</string>
-    <string name="settings_h2co3Launcher_renderer">رندر</string>
-    <string name="settings_h2co3Launcher_renderer_vgpu">VGPU (OpenGL 2.1+، فقط از 1.17- پشتیبانی می کند)</string>
-    <string name="settings_h2co3Launcher_renderer_freedreno">Freedreno (OpenGL 4.6، فقط از GPU a616-a660 پشتیبانی می کند)</string>
 
     <string name="settings_game">تنظیمات بازی</string>
     <string name="settings_game_dimension">وضوح</string>
-    <string name="settings_game_java_version">نسخه جاوا</string>
     <string name="settings_game_java_version_auto">خودکار</string>
-    <string name="settings_game_working_directory">جداسازی دایرکتوری کاری</string>
 
-    <string name="settings_icon">آیکون</string>
 
     <string name="settings_launcher">تنظیمات لانچر</string>
     <string name="settings_launcher_download_source">منبع دانلود</string>
@@ -745,17 +730,10 @@
     <string name="settings_launcher_animation_speed">سرعت انیمیشن</string>
 
     <string name="settings_memory">حافظه</string>
-    <string name="settings_memory_allocate_auto">%1$.1f گیگابایت حداقل /%2$.1f گیگابایت اختصاص داده شده است</string>
-    <string name="settings_memory_allocate_auto_exceeded">%1$.1f گیگابایت حداقل /%2$.1f گیگابایت اختصاص داده شده (%3$.1f گیگابایت موجود است)</string>
-    <string name="settings_memory_allocate_manual">%1$.1f گیگابایت اختصاص داده شده است</string>
-    <string name="settings_memory_allocate_manual_exceeded">%1$.1f گیگابایت اختصاص داده شد (%3$.1f گیگابایت موجود است)</string>
-    <string name="settings_memory_auto_allocate">تخصیص خودکار</string>
     <string name="settings_memory_lower_bound">حداقل حافظه</string>
-    <string name="settings_memory_used_per_total">%1$.1f گیگابایت استفاده شده /%2$.1f گیگابایت کل</string>
     <string name="settings_physical_memory">اندازه حافظه فیزیکی</string>
     <string name="settings_tabs_installers">مدلودرها</string>
     <string name="settings_type_global_manage">تنظیمات جهانی بازی</string>
-    <string name="settings_type_special_enable">تنظیمات هر نمونه را فعال کنید</string>
 
     <string name="style_name">نام</string>
     <string name="style_warning_delete">آیا مطمئن هستید که این سبک را حذف می کنید؟</string>

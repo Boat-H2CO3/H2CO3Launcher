@@ -53,7 +53,6 @@ class SettingPageManager(
             context,
             PAGE_ID_SETTING_GAME,
             parent,
-            R.layout.page_version_setting,
             true
         )
         versionSettingPage.loadVersion(Profiles.getSelectedProfile(), null)
