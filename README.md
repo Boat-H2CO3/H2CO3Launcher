@@ -64,7 +64,7 @@ chmod +x gradlew
 ./gradlew assembleRelease -Darch=arm64
 ```
 
-Release signing reads `H2CO3_KEYSTORE_PASSWORD` from the environment (or `pwd` in `local.properties`). `curse.api.key` and `oauth.api.key` may also be placed in `local.properties` for local builds.
+No signing keystores or passwords are stored in this repository. Release signing reads `H2CO3_KEYSTORE_FILE` (path to a `.jks`/`.p12` keystore), `H2CO3_KEYSTORE_PASSWORD`, and optional `H2CO3_KEYSTORE_ALIAS` / `H2CO3_KEY_PASSWORD` from the environment (or `keystore.file`, `pwd`, `keystore.alias`, `key.password` in `local.properties`). Debug builds use the Android Gradle Plugin default debug keystore. In CI, set the `H2CO3_KEYSTORE_BASE64` secret to the base64-encoded release keystore. `curse.api.key` and `oauth.api.key` may also be placed in `local.properties` for local builds.
 
 APK outputs are written to `H2CO3/build/outputs/apk/`.
 
