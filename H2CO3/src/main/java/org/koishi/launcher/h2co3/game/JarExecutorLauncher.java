@@ -7,7 +7,7 @@ import org.koishi.launcher.h2co3launcher.H2CO3LauncherConfig;
 import org.koishi.launcher.h2co3launcher.H2CO3Launcher;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
-import org.koishi.launcher.h2co3core.launch.Launcher;
+import org.koishi.launcher.h2co3launcher.launch.Launcher;
 import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.platform.CommandBuilder;
 import org.koishi.launcher.h2co3core.util.platform.MemoryUtils;

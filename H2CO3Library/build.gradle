@@ -46,7 +46,7 @@ configurations.configureEach {
 }
 
 dependencies {
-    api project(path: ':fakefx')
+    api project(path: ':core')
     implementation project(path: ':ZipFileSystem')
     implementation 'org.nanohttpd:nanohttpd:2.3.1'
     implementation 'com.github.steveice10:opennbt:1.5'

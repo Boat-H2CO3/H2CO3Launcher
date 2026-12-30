@@ -97,8 +97,8 @@ public class BaseActivity extends MaterialActivity {
         FrameLayout rootLayout = findViewById(android.R.id.content);
         if (rootLayout != null) {
             rootLayout.addView(messageListView, params);
-            H2CO3MessageManager.NotificationAdapter adapter = new H2CO3MessageManager.NotificationAdapter(this, new ArrayList<>());
-            h2co3MessageManager = new H2CO3MessageManager(adapter, messageListView);
+            H2CO3MessageManagerImpl.NotificationAdapter adapter = new H2CO3MessageManagerImpl.NotificationAdapter(this, new ArrayList<>());
+            h2co3MessageManager = new H2CO3MessageManagerImpl(adapter, messageListView);
             H2CO3LauncherTools.setH2CO3MessageManager(h2co3MessageManager);
             messageListView.setLayoutManager(new LinearLayoutManager(this));
             messageListView.setAdapter(adapter);

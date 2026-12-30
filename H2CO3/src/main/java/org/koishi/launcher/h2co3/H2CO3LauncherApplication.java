@@ -8,6 +8,8 @@ import android.os.StrictMode;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import org.koishi.launcher.h2co3launcher.ProcessService;
+
 import java.lang.ref.WeakReference;
 
 public class H2CO3LauncherApplication extends Application implements Application.ActivityLifecycleCallbacks {
@@ -20,6 +22,7 @@ public class H2CO3LauncherApplication extends Application implements Application
     @Override
     public void onCreate() {
         super.onCreate();
+        ProcessService.registerStarter();
         this.registerActivityLifecycleCallbacks(this);
         enableStrictMode();
     }

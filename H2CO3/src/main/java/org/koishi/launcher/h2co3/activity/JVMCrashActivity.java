@@ -29,7 +29,7 @@ import org.koishi.launcher.h2co3core.util.Lang;
 import org.koishi.launcher.h2co3core.util.Pair;
 import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
-import org.koishi.launcher.h2co3launcher.utils.Architecture;
+import org.koishi.launcher.h2co3core.util.platform.Architecture;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton;
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherProgressBar;

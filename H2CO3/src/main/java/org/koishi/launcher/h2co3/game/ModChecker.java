@@ -7,7 +7,7 @@ import org.koishi.launcher.h2co3.util.AndroidUtils;
 import org.koishi.launcher.h2co3core.mod.LocalModFile;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.plugins.FFmpegPlugin;
-import org.koishi.launcher.h2co3launcher.utils.Architecture;
+import org.koishi.launcher.h2co3core.util.platform.Architecture;
 
 public class ModChecker {
     private final Context context;

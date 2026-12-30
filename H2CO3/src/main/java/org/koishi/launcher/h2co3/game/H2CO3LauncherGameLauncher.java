@@ -28,7 +28,7 @@ import org.koishi.launcher.h2co3core.auth.AuthInfo;
 import org.koishi.launcher.h2co3core.game.GameRepository;
 import org.koishi.launcher.h2co3core.game.LaunchOptions;
 import org.koishi.launcher.h2co3core.game.Version;
-import org.koishi.launcher.h2co3core.launch.DefaultLauncher;
+import org.koishi.launcher.h2co3launcher.launch.DefaultLauncher;
 import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;

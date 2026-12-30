@@ -1,7 +1,7 @@
 package org.koishi.launcher.h2co3launcher;
 
-import static org.koishi.launcher.h2co3launcher.utils.Architecture.ARCH_X86;
-import static org.koishi.launcher.h2co3launcher.utils.Architecture.is64BitsDevice;
+import static org.koishi.launcher.h2co3core.util.platform.Architecture.ARCH_X86;
+import static org.koishi.launcher.h2co3core.util.platform.Architecture.is64BitsDevice;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;
@@ -17,7 +17,7 @@ import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin;
 import org.koishi.launcher.h2co3launcher.plugins.FFmpegPlugin;
 import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin;
-import org.koishi.launcher.h2co3launcher.utils.Architecture;
+import org.koishi.launcher.h2co3core.util.platform.Architecture;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
 import java.io.BufferedReader;

@@ -18,6 +18,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.FileProvider;
 
+import org.koishi.launcher.h2co3core.launch.BackendState;
 import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes;
 import org.koishi.launcher.h2co3launcher.keycodes.LwjglGlfwKeycode;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
@@ -75,6 +76,7 @@ public class H2CO3LauncherBridge implements Serializable {
     static {
         System.loadLibrary("h2co3");
         System.loadLibrary("pojavexec_awt");
+        BackendState.setProvider(() -> BACKEND_IS_H2CO3);
     }
 
     private H2CO3LauncherBridgeCallback callback;

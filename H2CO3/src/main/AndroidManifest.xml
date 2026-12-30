@@ -125,7 +125,7 @@
             </intent-filter>
         </activity>
         <service
-            android:name="org.koishi.launcher.h2co3core.download.ProcessService"
+            android:name="org.koishi.launcher.h2co3launcher.ProcessService"
             android:process=":processService"
             android:enabled="true"/>
         <provider
