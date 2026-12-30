@@ -34,7 +34,7 @@
 | `fakefx` | Pure Java observable/property library (former `h2co3core.fakefx`), no Android dependencies |
 | `core` | Launcher core logic: game/download/auth/mod/pack, no Android UI dependencies |
 | `native` | Native JNI/EGL bridge, plugins, keycodes and C/C++ layer under `native/src/main/jni` (built with Android ndk-build: launcher JNI bridge, GLFW/LWJGL compatibility, driver/linker helpers, EGL/OSMesa/VirGL bridges) |
-| `H2CO3Library` | Legacy UI kit library: custom views, dialogs, file browser, crash reporter |
+| `ui-kit` | Legacy UI kit library (former `H2CO3Library`): custom views, page framework, dialogs, file browser, crash reporter, 3D skin |
 | `LWJGL-H2CO3` | LWJGL bindings for the H2CO3 backend |
 | `LWJGL-POJAV` | LWJGL bindings for the Pojav backend |
 | `ZipFileSystem` | ZIP filesystem helper |
@@ -45,7 +45,7 @@
 - **Android 8.0 (API 26) or newer**
 - **JDK 17** (CI uses Temurin 17)
 - **Android SDK Platform 35**
-- **Android NDK 27.0.12077973** (pinned by `H2CO3Library/build.gradle`)
+- **Android NDK 27.0.12077973** (pinned by `native/build.gradle`)
 - Gradle 8.14.5 is provided through the Gradle wrapper
 
 ## Build from source

@@ -33,7 +33,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "H2CO3Launcher"
 include ':H2CO3'
-include ':H2CO3Library'
+include ':ui-kit'
 include ':fakefx'
 include ':core'
 include ':native'

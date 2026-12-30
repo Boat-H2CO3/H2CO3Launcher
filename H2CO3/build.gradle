@@ -188,7 +188,7 @@ configurations.configureEach {
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation fileTree(dir: 'libs', include: ['*.aar'])
-    implementation project(path: ':H2CO3Library')
+    implementation project(path: ':ui-kit')
     implementation project(path: ':core')
     implementation project(path: ':native')
 

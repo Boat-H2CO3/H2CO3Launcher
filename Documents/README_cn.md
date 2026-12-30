@@ -34,7 +34,7 @@
 | `fakefx` | 纯 Java 可观察属性库（原 `h2co3core.fakefx`），不依赖 Android |
 | `core` | 启动器核心逻辑：游戏/下载/认证/模组/整合包，不依赖 Android UI |
 | `native` | 原生 JNI/EGL 桥、plugins、keycodes 与 `native/src/main/jni` 原生 C/C++ 层（使用 Android ndk-build 构建：启动器 JNI 桥、GLFW/LWJGL 兼容层、驱动与 linker 辅助、EGL/OSMesa/VirGL 桥接） |
-| `H2CO3Library` | 旧 UI 控件库：自定义控件、对话框、文件浏览器、崩溃上报 |
+| `ui-kit` | 旧 UI 控件库（原 `H2CO3Library`）：自定义控件、Page 框架、对话框、文件浏览器、崩溃上报、3D 皮肤 |
 | `LWJGL-H2CO3` | H2CO3 后端使用的 LWJGL 绑定 |
 | `LWJGL-POJAV` | Pojav 后端使用的 LWJGL 绑定 |
 | `ZipFileSystem` | ZIP 文件系统辅助模块 |
@@ -45,7 +45,7 @@
 - **Android 8.0（API 26）及以上**
 - **JDK 17**（CI 使用 Temurin 17）
 - **Android SDK Platform 35**
-- **Android NDK 27.0.12077973**（由 `H2CO3Library/build.gradle` 固定）
+- **Android NDK 27.0.12077973**（由 `native/build.gradle` 固定）
 - Gradle 8.14.5 由 Gradle Wrapper 提供
 
 ## 从源码构建
