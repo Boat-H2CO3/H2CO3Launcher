@@ -9,35 +9,51 @@ android {
     namespace 'org.koishi.launcher.h2co3'
     compileSdk 35
 
-    def pwd = System.getenv("H2CO3_KEYSTORE_PASSWORD")
-    def curseApiKey = System.getenv("CURSE_API_KEY")
-    def oauthApiKey = System.getenv("OAUTH_API_KEY")
-    if (pwd == null || curseApiKey == null || oauthApiKey == null) {
-        if (new File("${rootDir}/local.properties").exists()) {
-            Properties prop = new Properties()
-            prop.load(new FileInputStream("${rootDir}/local.properties"))
-            pwd = prop.get("pwd")
-            curseApiKey = prop.get("curse.api.key")
-            oauthApiKey = prop.get("oauth.api.key")
-        }
+    def localProps = new Properties()
+    def localPropsFile = new File("${rootDir}/local.properties")
+    if (localPropsFile.exists()) {
+        localPropsFile.withInputStream { localProps.load(it) }
     }
+    def envOrProp = { String envName, String propName ->
+        def value = System.getenv(envName)
+        if (value == null || value.trim().isEmpty()) {
+            value = localProps.getProperty(propName)
+        }
+        return (value == null || value.trim().isEmpty()) ? null : value.trim()
+    }
+
+    def pwd = envOrProp("H2CO3_KEYSTORE_PASSWORD", "pwd")
+    def curseApiKey = envOrProp("CURSE_API_KEY", "curse.api.key")
+    def oauthApiKey = envOrProp("OAUTH_API_KEY", "oauth.api.key")
     if (curseApiKey == null || oauthApiKey == null) {
         curseApiKey = "null"
         oauthApiKey = "null"
     }
 
+    // Release signing keys are NOT tracked in the repository. Provide them through
+    // environment variables or local.properties (never commit keystores/passwords):
+    //   H2CO3_KEYSTORE_FILE / keystore.file       path to .jks or .p12 release keystore
+    //   H2CO3_KEYSTORE_PASSWORD / pwd            store password
+    //   H2CO3_KEYSTORE_ALIAS / keystore.alias    key alias (default: app_key)
+    //   H2CO3_KEY_PASSWORD / key.password        key password (default: store password)
+    def releaseKeystorePath = envOrProp("H2CO3_KEYSTORE_FILE", "keystore.file")
+    def releaseKeystoreFile = releaseKeystorePath == null ? null :
+            (new File(releaseKeystorePath).isAbsolute() ? new File(releaseKeystorePath) : rootProject.file(releaseKeystorePath))
+    def releaseKeyAlias = envOrProp("H2CO3_KEYSTORE_ALIAS", "keystore.alias") ?: "app_key"
+    def releaseKeyPwd = envOrProp("H2CO3_KEY_PASSWORD", "key.password") ?: pwd
+    def canSignRelease = releaseKeystoreFile != null && releaseKeystoreFile.isFile() && pwd != null
+    if (releaseKeystorePath != null && !canSignRelease) {
+        logger.warn("H2CO3 release signing is incomplete or the keystore file is missing; release APK will be unsigned.")
+    }
+
     signingConfigs {
-        H2CO3Key {
-            storeFile file("../koishi_app_key.jks")
-            storePassword pwd
-            keyAlias "app_key"
-            keyPassword pwd
-        }
-        H2CO3DebugKey {
-            storeFile file("../h2co3-debug.jks")
-            storePassword "H2CO3-Debug"
-            keyAlias "H2CO3-Debug"
-            keyPassword "H2CO3-Debug"
+        if (canSignRelease) {
+            H2CO3Key {
+                storeFile releaseKeystoreFile
+                storePassword pwd
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPwd
+            }
         }
     }
 
@@ -53,11 +69,13 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.H2CO3Key
+            if (canSignRelease) {
+                signingConfig signingConfigs.H2CO3Key
+            }
         }
         debug {
             applicationIdSuffix ".debug"
-            signingConfig signingConfigs.H2CO3DebugKey
+            // Use the Android Gradle Plugin default debug keystore; never store a debug keystore in git.
         }
         configureEach {
             resValue "string", "app_version", "${defaultConfig.versionName}"
