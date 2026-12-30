@@ -2,12 +2,17 @@ package org.koishi.launcher.h2co3;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.Context;
 import android.os.Bundle;
 import android.os.StrictMode;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import org.koishi.launcher.h2co3.setting.ControllerDialogs;
+import org.koishi.launcher.h2co3.ui.ControllerDialogsHandler;
+import org.koishi.launcher.h2co3.util.AndroidAppEnv;
+import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3launcher.ProcessService;
 
 import java.lang.ref.WeakReference;
@@ -17,6 +22,14 @@ public class H2CO3LauncherApplication extends Application implements Application
 
     public static Activity getCurrentActivity() {
         return currentActivity != null ? currentActivity.get() : null;
+    }
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+        // 在 ContentProvider/Application.onCreate 之前注入 :app-core 所需的应用层能力实现
+        AppEnv.setProvider(new AndroidAppEnv(this));
+        ControllerDialogs.setHandler(new ControllerDialogsHandler());
     }
 
     @Override

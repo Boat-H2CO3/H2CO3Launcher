@@ -35,6 +35,7 @@
 | `core` | Launcher core logic: game/download/auth/mod/pack, no Android UI dependencies |
 | `native` | Native JNI/EGL bridge, plugins, keycodes and C/C++ layer under `native/src/main/jni` (built with Android ndk-build: launcher JNI bridge, GLFW/LWJGL compatibility, driver/linker helpers, EGL/OSMesa/VirGL bridges) |
 | `ui-kit` | Legacy UI kit library (former `H2CO3Library`): custom views, page framework, dialogs, file browser, crash reporter, 3D skin |
+| `app-core` | Non-UI application logic extracted from the app shell: settings/config/profiles/accounts/download providers, game repository & launch helpers, update checker, document provider, non-UI utils |
 | `LWJGL-H2CO3` | LWJGL bindings for the H2CO3 backend |
 | `LWJGL-POJAV` | LWJGL bindings for the Pojav backend |
 | `ZipFileSystem` | ZIP filesystem helper |

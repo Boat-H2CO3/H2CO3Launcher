@@ -35,6 +35,7 @@
 | `core` | 启动器核心逻辑：游戏/下载/认证/模组/整合包，不依赖 Android UI |
 | `native` | 原生 JNI/EGL 桥、plugins、keycodes 与 `native/src/main/jni` 原生 C/C++ 层（使用 Android ndk-build 构建：启动器 JNI 桥、GLFW/LWJGL 兼容层、驱动与 linker 辅助、EGL/OSMesa/VirGL 桥接） |
 | `ui-kit` | 旧 UI 控件库（原 `H2CO3Library`）：自定义控件、Page 框架、对话框、文件浏览器、崩溃上报、3D 皮肤 |
+| `app-core` | 从应用壳抽离的非 UI 应用逻辑：设置/配置/账号/下载源、游戏仓库与启动辅助、更新检查、文档 Provider、非 UI 工具类 |
 | `LWJGL-H2CO3` | H2CO3 后端使用的 LWJGL 绑定 |
 | `LWJGL-POJAV` | Pojav 后端使用的 LWJGL 绑定 |
 | `ZipFileSystem` | ZIP 文件系统辅助模块 |

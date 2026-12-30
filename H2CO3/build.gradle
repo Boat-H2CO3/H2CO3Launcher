@@ -189,6 +189,7 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation fileTree(dir: 'libs', include: ['*.aar'])
     implementation project(path: ':ui-kit')
+    implementation project(path: ':app-core')
     implementation project(path: ':core')
     implementation project(path: ':native')
 
