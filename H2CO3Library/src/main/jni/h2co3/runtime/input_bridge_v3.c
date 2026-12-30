@@ -37,7 +37,7 @@ jint (*orig_ProcessImpl_forkAndExec)(JNIEnv *env, jobject process, jint mode, jb
 static void registerFunctions(JNIEnv *env);
 
 void hookExec();
-extern void pojavexec_installLwjglDlopenHook(void);
+extern void h2co3_runtime_installLwjglDlopenHook(void);
 void installEMUIIteratorMititgation();
 JNIEXPORT jstring JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeClipboard(JNIEnv* env, jclass clazz, jint action, jbyteArray copySrc);
 
@@ -65,7 +65,7 @@ jint h2co3_runtime_onload(JavaVM* vm) {
         jobject mouseDownBufferJ = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetStaticObjectField(pojav_environ->runtimeJNIEnvPtr_JRE, pojav_environ->vmGlfwClass, field_mouseDownBuffer);
         pojav_environ->mouseDownBuffer = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetDirectBufferAddress(pojav_environ->runtimeJNIEnvPtr_JRE, mouseDownBufferJ);
         hookExec();
-        pojavexec_installLwjglDlopenHook();
+        h2co3_runtime_installLwjglDlopenHook();
         installEMUIIteratorMititgation();
     }
 
@@ -526,7 +526,7 @@ JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetWindowAttrib(
     }
 
     // We cannot use pojav_environ->runtimeJNIEnvPtr_JRE here because that environment is attached
-    // on the thread that loaded pojavexec (which is the thread that first references the GLFW class)
+    // on the thread that loaded libh2co3 (which is the thread that first references the GLFW class)
     // But this method is only called from the Android UI thread
 
     // Technically the better solution would be to have a permanently attached env pointer stored
@@ -607,9 +607,9 @@ static void registerFunctions(JNIEnv *env) {
     bool use_critical_cc = tryCriticalNative(env);
     jclass bridge_class = (*env)->FindClass(env, "org/lwjgl/glfw/CallbackBridge");
     if(use_critical_cc) {
-        __android_log_print(ANDROID_LOG_INFO, "pojavexec", "CriticalNative is available. Enjoy the 4.6x times faster input!");
+        __android_log_print(ANDROID_LOG_INFO, "h2co3", "CriticalNative is available. Enjoy the 4.6x times faster input!");
     }else{
-        __android_log_print(ANDROID_LOG_INFO, "pojavexec", "CriticalNative is not available. Upgrade, maybe?");
+        __android_log_print(ANDROID_LOG_INFO, "h2co3", "CriticalNative is not available. Upgrade, maybe?");
     }
     (*env)->RegisterNatives(env,
                             bridge_class,

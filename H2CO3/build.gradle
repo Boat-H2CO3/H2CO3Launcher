@@ -203,6 +203,7 @@ dependencies {
     implementation 'androidx.navigation:navigation-fragment:2.8.0'
     implementation 'androidx.navigation:navigation-ui:2.8.0'
     implementation("net.fornwall:jelf:0.9.0")
+    testImplementation 'junit:junit:4.13.2'
 }
 
 

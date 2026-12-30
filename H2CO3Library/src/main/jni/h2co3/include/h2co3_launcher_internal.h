@@ -48,6 +48,10 @@ struct H2CO3LauncherInternal {
 
 extern struct H2CO3LauncherInternal *h2co3Launcher;
 
+// Vulkan loader bridge, implemented in h2co3/runtime/egl_bridge.c and exported by libh2co3.
+void load_vulkan(void);
+void *maybe_load_vulkan(void);
+
 _Noreturn void nominal_exit(int code);
 
 #define H2CO3LAUNCHER_INTERNAL_LOG(x...) do { \
