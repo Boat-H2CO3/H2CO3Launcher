@@ -13,8 +13,6 @@
 #include <stdlib.h>
 #include "h2co3_launcher_internal.h"
 
-extern void* maybe_load_vulkan();
-
 /**
  * Basically a verbatim implementation of ndlopen(), found at
  * https://github.com/PojavLauncherTeam/lwjgl3/blob/3.3.1/modules/lwjgl/core/src/generated/c/linux/org_lwjgl_system_linux_DynamicLinkLoader.c#L11
@@ -51,7 +49,7 @@ static jlong ndlopen_bugfix(__attribute__((unused)) JNIEnv *env,
 /**
  * Install the LWJGL dlopen hook. This allows us to mitigate linker bugs and add custom library overrides.
  */
-void pojavexec_installLwjglDlopenHook(void) {
+void h2co3_runtime_installLwjglDlopenHook(void) {
     H2CO3LAUNCHER_INTERNAL_LOG("LwjglLinkerHook:%s", "Installing LWJGL dlopen() hook");
     JNIEnv* env = pojav_environ->runtimeJNIEnvPtr_JRE;
     jclass dynamicLinkLoader = (*env)->FindClass(env, "org/lwjgl/system/linux/DynamicLinkLoader");

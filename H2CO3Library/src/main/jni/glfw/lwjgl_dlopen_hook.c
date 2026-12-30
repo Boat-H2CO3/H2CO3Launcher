@@ -11,8 +11,6 @@
 #include <stdlib.h>
 #include "h2co3_launcher_internal.h"
 
-extern void* maybe_load_vulkan();
-
 /**
  * Basically a verbatim implementation of ndlopen(), found at
  * https://github.com/PojavLauncherTeam/lwjgl3/blob/3.3.1/modules/lwjgl/core/src/generated/c/linux/org_lwjgl_system_linux_DynamicLinkLoader.c#L11
