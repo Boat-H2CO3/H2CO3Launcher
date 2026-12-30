@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="world_show_all">Mostrar tudo</string>
+    <string name="world_add">Adc mundo (.zip)</string>
+    <string name="feature_manage_action_refresh">Atualizar</string>
+</resources>

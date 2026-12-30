@@ -815,7 +815,6 @@
     <string name="view_info_reference_height">ارتفاع صفحه نمایش</string>
 
     <string name="world">دنیاها</string>
-    <string name="world_add">افزودن یک جهان (zip.)</string>
     <string name="world_datapack">Datapacks را مدیریت کنید</string>
     <string name="world_datapack_1_13">فقط Minecraft 1.13 یا جدیدتر از بسته های داده پشتیبانی می کند.</string>
     <string name="world_description">%s آخرین بازی در %s. نسخه بازی: %s.</string>
@@ -862,6 +861,5 @@
     <string name="world_name">نام جهان</string>
     <string name="world_name_enter">نام جهان را وارد کنید</string>
     <string name="world_reveal">در اکسپلورر آشکار کنید</string>
-    <string name="world_show_all">نمایش همه</string>
     <string name="world_time">EEE, MMM d, yyyy HH:mm:ss</string>
 </resources>

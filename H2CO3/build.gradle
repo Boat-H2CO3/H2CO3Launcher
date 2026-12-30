@@ -196,6 +196,7 @@ dependencies {
     implementation project(path: ':feature-welcome')
     implementation project(path: ':feature-settings')
     implementation project(path: ':feature-main')
+    implementation project(path: ':feature-manage')
     implementation project(path: ':core')
     implementation project(path: ':native')
 

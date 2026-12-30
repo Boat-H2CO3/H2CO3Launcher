@@ -822,7 +822,6 @@
     <string name="view_info_reference_height">屏幕高</string>
 
     <string name="world">世界</string>
-    <string name="world_add">添加世界</string>
     <string name="world_datapack">管理数据包</string>
     <string name="world_datapack_1_13">仅 Minecraft 1.13 及之后的版本支持数据包</string>
     <string name="world_description">%s。 上一次游戏时间: %s。 游戏版本: %s。</string>
@@ -869,7 +868,6 @@
     <string name="world_name">世界名称</string>
     <string name="world_name_enter">输入世界名称</string>
     <string name="world_reveal">打开文件夹</string>
-    <string name="world_show_all">显示全部</string>
     <string name="world_time">yyyy 年 MM 月 dd 日 HH:mm:ss</string>
     <string name="menu_settings_gamepad_aimzone">辅助瞄准区</string>
     <string name="account_failed_expired">凭据已过期，请删除账户重新登录。</string>

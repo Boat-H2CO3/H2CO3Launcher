@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="world_show_all">Показать все</string>
+    <string name="world_add">Добавить мир (.zip)</string>
+    <string name="feature_manage_action_refresh">Обновить</string>
+</resources>

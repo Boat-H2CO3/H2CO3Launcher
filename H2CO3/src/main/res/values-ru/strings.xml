@@ -900,7 +900,6 @@
     <string name="view_info_reference_height">Высоте экрана</string>
 
     <string name="world">Миры</string>
-    <string name="world_add">Добавить мир (.zip)</string>
     <string name="world_datapack">Управление дата-паками</string>
     <string name="world_datapack_1_13">Только Minecraft 1.13 или новее поддерживает дата-паки.</string>
     <string name="world_description">%s. Последнее воспроизведение: %s. Версия игры: %s.</string>
@@ -947,7 +946,6 @@
     <string name="world_name">Название мира</string>
     <string name="world_name_enter">Введите название мира</string>
     <string name="world_reveal">Показать в проводнике</string>
-    <string name="world_show_all">Показать все</string>
 
     <string name="install_apk">Установить лаунчер</string>
     <string name="edit">Изменить</string>

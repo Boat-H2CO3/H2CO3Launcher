@@ -57,8 +57,7 @@ class ManagePageManager(
         WorldListPage(
             context,
             PAGE_ID_MANAGE_WORLD,
-            parent,
-            R.layout.page_world_list
+            parent
         )
     }
 

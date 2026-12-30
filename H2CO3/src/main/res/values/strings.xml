@@ -857,7 +857,6 @@
     <string name="view_info_reference_height">Screen Height</string>
 
     <string name="world">Worlds</string>
-    <string name="world_add">Add a World (.zip)</string>
     <string name="world_datapack">Manage Datapacks</string>
     <string name="world_datapack_1_13">Only Minecraft 1.13 or newer supports datapacks.</string>
     <string name="world_description">%s. Last played on %s. Game Version: %s.</string>
@@ -904,7 +903,6 @@
     <string name="world_name">World Name</string>
     <string name="world_name_enter">Enter the world name</string>
     <string name="world_reveal">Reveal in Explorer</string>
-    <string name="world_show_all">Show All</string>
     <string name="world_time">EEE, MMM d, yyyy HH:mm:ss</string>
 
     <string name="install_apk">Install .apk</string>

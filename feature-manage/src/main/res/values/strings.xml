@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="world_show_all">Show All</string>
+    <string name="world_add">Add a World (.zip)</string>
+    <string name="feature_manage_action_refresh">Refresh</string>
+</resources>
