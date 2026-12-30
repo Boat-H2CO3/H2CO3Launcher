@@ -37,6 +37,7 @@
 | `ui-kit` | Legacy UI kit library (former `H2CO3Library`): custom views, page framework, dialogs, file browser, crash reporter, 3D skin |
 | `app-core` | Non-UI application logic extracted from the app shell: settings/config/profiles/accounts/download providers, game repository & launch helpers, update checker, document provider, non-UI utils |
 | `ui-compose` | Compose foundation layer: H2CO3 Compose theme (palette/typography/dynamic color), shared components, fakefx `observeAsState` adapter |
+| `feature-welcome` | Compose first-launch flow (Welcome, EULA, storage permission, runtime install) as a `WelcomeStep` state machine |
 | `LWJGL-H2CO3` | LWJGL bindings for the H2CO3 backend |
 | `LWJGL-POJAV` | LWJGL bindings for the Pojav backend |
 | `ZipFileSystem` | ZIP filesystem helper |
