@@ -9,7 +9,7 @@ import android.os.IBinder;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
+import org.koishi.launcher.h2co3core.util.LauncherPaths;
 import org.koishi.launcher.h2co3core.util.LocaleUtils;
 
 public class H2CO3LauncherService extends Service {
@@ -22,7 +22,7 @@ public class H2CO3LauncherService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        H2CO3LauncherTools.loadPaths(this);
+        LauncherPaths.loadPaths(this);
         return super.onStartCommand(intent, flags, startId);
     }
 

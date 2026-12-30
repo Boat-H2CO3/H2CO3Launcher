@@ -31,8 +31,10 @@
 | 模块 / 目录 | 说明 |
 |---|---|
 | `H2CO3` | Android 应用模块：Activity、UI 页面、游戏控制、设置界面及应用资源 |
-| `H2CO3Library` | 启动器核心库：游戏/下载/认证/模组/整合包逻辑、自定义控件、对话框、文件浏览器、崩溃上报 |
-| `H2CO3Library/src/main/jni` | 使用 Android ndk-build 构建的原生 C/C++ 层：启动器 JNI 桥、GLFW/LWJGL 兼容层、驱动与 linker 辅助、EGL/OSMesa/VirGL 桥接 |
+| `fakefx` | 纯 Java 可观察属性库（原 `h2co3core.fakefx`），不依赖 Android |
+| `core` | 启动器核心逻辑：游戏/下载/认证/模组/整合包，不依赖 Android UI |
+| `native` | 原生 JNI/EGL 桥、plugins、keycodes 与 `native/src/main/jni` 原生 C/C++ 层（使用 Android ndk-build 构建：启动器 JNI 桥、GLFW/LWJGL 兼容层、驱动与 linker 辅助、EGL/OSMesa/VirGL 桥接） |
+| `H2CO3Library` | 旧 UI 控件库：自定义控件、对话框、文件浏览器、崩溃上报 |
 | `LWJGL-H2CO3` | H2CO3 后端使用的 LWJGL 绑定 |
 | `LWJGL-POJAV` | Pojav 后端使用的 LWJGL 绑定 |
 | `ZipFileSystem` | ZIP 文件系统辅助模块 |

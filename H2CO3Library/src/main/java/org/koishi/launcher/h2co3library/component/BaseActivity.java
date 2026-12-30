@@ -22,7 +22,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.koishi.launcher.h2co3core.message.H2CO3MessageManager;
-import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
+import org.koishi.launcher.h2co3core.message.MessageManagerHolder;
+import org.koishi.launcher.h2co3core.util.LauncherPaths;
 import org.koishi.launcher.h2co3core.util.LocaleUtils;
 import org.koishi.launcher.h2co3library.R;
 import org.koishi.launcher.h2co3library.util.ThemeUtils;
@@ -46,7 +47,7 @@ public class BaseActivity extends MaterialActivity {
                     && ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
         }
         if (hasStoragePermission) {
-            H2CO3LauncherTools.loadPaths(this);
+            LauncherPaths.loadPaths(this);
         }
         setTheme(Build.VERSION.SDK_INT >= 31
                 ? R.style.Theme_H2CO3_DynamicColors : R.style.Theme_H2CO3);
@@ -99,7 +100,7 @@ public class BaseActivity extends MaterialActivity {
             rootLayout.addView(messageListView, params);
             H2CO3MessageManagerImpl.NotificationAdapter adapter = new H2CO3MessageManagerImpl.NotificationAdapter(this, new ArrayList<>());
             h2co3MessageManager = new H2CO3MessageManagerImpl(adapter, messageListView);
-            H2CO3LauncherTools.setH2CO3MessageManager(h2co3MessageManager);
+            MessageManagerHolder.set(h2co3MessageManager);
             messageListView.setLayoutManager(new LinearLayoutManager(this));
             messageListView.setAdapter(adapter);
         }

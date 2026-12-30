@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * 核心层消息通知契约。UI 实现（RecyclerView/弹窗）位于上层模块，
- * 通过 H2CO3LauncherTools.setH2CO3MessageManager 注册。
+ * 通过 {@link MessageManagerHolder} 注册。
  */
 public interface H2CO3MessageManager {
 

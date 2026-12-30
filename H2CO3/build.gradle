@@ -189,6 +189,8 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation fileTree(dir: 'libs', include: ['*.aar'])
     implementation project(path: ':H2CO3Library')
+    implementation project(path: ':core')
+    implementation project(path: ':native')
 
     implementation 'dev.rikka.rikkax.appcompat:appcompat:1.6.1'
     implementation 'dev.rikka.rikkax.compatibility:compatibility:2.0.0'

@@ -31,8 +31,10 @@
 | Module / directory | Description |
 |---|---|
 | `H2CO3` | Android application module: activities, UI pages, game controls, settings UI and app resources |
-| `H2CO3Library` | Launcher core library: game/download/auth/mod/pack logic, custom views, dialogs, file browser, crash reporter |
-| `H2CO3Library/src/main/jni` | Native C/C++ layer built with Android ndk-build: launcher JNI bridge, GLFW/LWJGL compatibility, driver/linker helpers, EGL/OSMesa/VirGL bridges |
+| `fakefx` | Pure Java observable/property library (former `h2co3core.fakefx`), no Android dependencies |
+| `core` | Launcher core logic: game/download/auth/mod/pack, no Android UI dependencies |
+| `native` | Native JNI/EGL bridge, plugins, keycodes and C/C++ layer under `native/src/main/jni` (built with Android ndk-build: launcher JNI bridge, GLFW/LWJGL compatibility, driver/linker helpers, EGL/OSMesa/VirGL bridges) |
+| `H2CO3Library` | Legacy UI kit library: custom views, dialogs, file browser, crash reporter |
 | `LWJGL-H2CO3` | LWJGL bindings for the H2CO3 backend |
 | `LWJGL-POJAV` | LWJGL bindings for the Pojav backend |
 | `ZipFileSystem` | ZIP filesystem helper |
