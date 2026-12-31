@@ -51,7 +51,6 @@ private class InstallersPageHost(
     private val parent: H2CO3LauncherUILayout,
     private val gameVersion: String
 ) : GameInstallerHost {
-    var taskListPaneAlert: androidx.appcompat.app.AlertDialog? = null
 
     override fun chooseVersion(libraryId: String, onSelected: (RemoteVersion) -> Unit) {
         if (LibraryType.FABRIC_API.patchId == libraryId) {
@@ -115,20 +114,18 @@ private class InstallersPageHost(
                 context,
                 TaskCancellationAction(Consumer<TaskDialog> { it.dismissDialog() })
             )
-            val alert = taskListPane.create()
-            taskListPaneAlert = alert
-            taskListPane.setCancel(TaskCancellationAction(Runnable { alert.dismiss() }))
-            alert.window?.setLayout(
+            taskListPane.setCancel(TaskCancellationAction(Runnable { taskListPane.dismiss() }))
+            taskListPane.window?.setLayout(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            alert.show()
+            taskListPane.show()
 
             Schedulers.androidUIThread().execute {
                 val executor = task.executor(object : TaskListener() {
                     override fun onStop(success: Boolean, taskExecutor: TaskExecutor) {
                         Schedulers.androidUIThread().execute {
-                            alert.dismiss()
+                            taskListPane.dismiss()
                             if (success) {
                                 H2CO3LauncherTools.showMessage(
                                     H2CO3MessageManager.NotificationItem.Type.INFO,
@@ -144,7 +141,6 @@ private class InstallersPageHost(
                     }
                 })
                 taskListPane.setExecutor(executor, true)
-                alert.show()
                 executor.start()
             }
         }

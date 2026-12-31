@@ -272,7 +272,7 @@ public final class LauncherHelper {
 
             @Override
             public void onStop(boolean success, TaskExecutor executor) {
-                launchingStepsPane.alertDialog.dismiss();
+                launchingStepsPane.dismissDialog();
                 if (!success) {
                     Exception ex = executor.getException();
                     if (ex != null && !(ex instanceof CancellationException)) {

@@ -5,8 +5,6 @@ import static org.koishi.launcher.h2co3.ui.download.InstallersPage.alertFailureM
 import android.app.Activity;
 import android.net.Uri;
 
-import androidx.appcompat.app.AlertDialog;
-
 import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.setting.DownloadProviders;
 import org.koishi.launcher.h2co3.setting.Profile;
@@ -148,7 +146,6 @@ public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage
 
         TaskDialog taskListPane = new TaskDialog(activity, new TaskCancellationAction(TaskDialog::dismissDialog));
         taskListPane.setTitle(activity.getString(R.string.install_change_version));
-        AlertDialog alertDialog = taskListPane.create();
 
         Schedulers.androidUIThread().execute(() -> {
             TaskExecutor executor = task.executor(new TaskListener() {
@@ -175,7 +172,7 @@ public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage
                 }
             });
             taskListPane.setExecutor(executor);
-            alertDialog.show();
+            taskListPane.show();
             executor.start();
         });
     }
