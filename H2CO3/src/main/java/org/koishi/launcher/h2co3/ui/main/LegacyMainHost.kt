@@ -3,26 +3,16 @@ package org.koishi.launcher.h2co3.ui.main
 import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.view.WindowManager
-import android.widget.ListView
-import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.feature.main.R as FeatureMainR
 import org.koishi.launcher.h2co3.game.JarExecutorHelper
 import org.koishi.launcher.h2co3.main.MainHost
-import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3.setting.Profiles
-import org.koishi.launcher.h2co3.ui.account.AccountListAdapter
-import org.koishi.launcher.h2co3.ui.account.AccountListItem
-import org.koishi.launcher.h2co3.ui.account.AddAuthlibInjectorServerDialog
-import org.koishi.launcher.h2co3.ui.account.CreateAccountDialog
-import org.koishi.launcher.h2co3.ui.account.ServerListAdapter
+import org.koishi.launcher.h2co3.ui.account.AccountDialog
 import org.koishi.launcher.h2co3.ui.version.VersionSelectionDialog
 import org.koishi.launcher.h2co3.ui.version.Versions
-import org.koishi.launcher.h2co3core.fakefx.collections.ObservableListBase
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge
 import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin
 import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin
@@ -31,83 +21,19 @@ import org.koishi.launcher.h2co3library.component.BaseActivity
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherEditText
 
 /**
- * App-side [MainHost]: keeps the legacy account/version selection dialogs,
+ * App-side [MainHost]: keeps the legacy version selection dialog,
  * game launch, and Jar runner working while the main screen itself is Compose.
  */
 class LegacyMainHost(private val activity: BaseActivity) : MainHost {
 
-    private var initialized = false
-    private var accountDialogView: View? = null
-    private var accountDialogBuilder: MaterialAlertDialogBuilder? = null
-    private var accountListView: ListView? = null
-    private var accountListAdapter: AccountListAdapter? = null
-
-    fun initialize() {
-        runOnMain { ensureInitializedOnMain() }
-    }
-
-    private fun ensureInitializedOnMain() {
-        if (initialized) return
-        initialized = true
-
-        val inflater = LayoutInflater.from(activity)
-        val accountView = inflater.inflate(R.layout.main_dialog_account, null)
-        accountDialogView = accountView
-
-        val offline = accountView.findViewById<View>(R.id.offline)
-        val microsoft = accountView.findViewById<View>(R.id.microsoft)
-        val addLoginServer = accountView.findViewById<View>(R.id.add_login_server)
-        offline.setOnClickListener {
-            CreateAccountDialog(activity, Accounts.FACTORY_OFFLINE).createDialog()
-        }
-        microsoft.setOnClickListener {
-            CreateAccountDialog(activity, Accounts.FACTORY_MICROSOFT).createDialog()
-        }
-        addLoginServer.setOnClickListener {
-            AddAuthlibInjectorServerDialog(activity).dialog.show()
-        }
-        val serverListView = accountView.findViewById<ListView>(R.id.server_list)
-        serverListView.setAdapter(ServerListAdapter(activity))
-        accountListView = accountView.findViewById(R.id.list)
-        accountDialogBuilder = MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.account)
-            .setView(accountView)
-    }
-
-    fun refreshAccountList() {
+    override fun showAccountDialog() {
         runOnMain {
-            ensureInitializedOnMain()
-            val listView = accountListView ?: return@runOnMain
-            val adapter = accountListAdapter
-            if (adapter == null) {
-                val list = object : ObservableListBase<AccountListItem>() {
-                    override fun get(index: Int): AccountListItem {
-                        return AccountListItem(activity, Accounts.getAccounts().get(index))
-                    }
-
-                    override val size: Int
-                        get() = Accounts.getAccounts().size
-                }
-                val newAdapter = AccountListAdapter(activity, list)
-                accountListAdapter = newAdapter
-                listView.setAdapter(newAdapter)
-            } else {
-                adapter.notifyDataSetChanged()
-            }
+            AccountDialog(activity).show()
         }
     }
 
     fun refreshProfile() {
         // The Compose version selection dialog refreshes on AddProfileDialog dismissal.
-    }
-
-    override fun showAccountDialog() {
-        runOnMain {
-            ensureInitializedOnMain()
-            val builder = accountDialogBuilder ?: return@runOnMain
-            val view = accountDialogView ?: return@runOnMain
-            showDialog(builder.create(), view)
-        }
     }
 
     override fun showVersionDialog() {
@@ -160,16 +86,6 @@ class LegacyMainHost(private val activity: BaseActivity) : MainHost {
                 .create()
                 .show()
         }
-    }
-
-    private fun showDialog(dialog: AlertDialog, view: View) {
-        (view.parent as? ViewGroup)?.removeView(view)
-        val window = dialog.window ?: return
-        val layoutParams = window.attributes
-        layoutParams.width = WindowManager.LayoutParams.WRAP_CONTENT
-        layoutParams.height = WindowManager.LayoutParams.MATCH_PARENT
-        window.attributes = layoutParams
-        dialog.show()
     }
 
     private fun runOnMain(block: () -> Unit) {

@@ -200,6 +200,7 @@ dependencies {
     implementation project(path: ':feature-version')
     implementation project(path: ':feature-download')
     implementation project(path: ':feature-controller')
+    implementation project(path: ':feature-account')
     implementation project(path: ':core')
     implementation project(path: ':native')
 

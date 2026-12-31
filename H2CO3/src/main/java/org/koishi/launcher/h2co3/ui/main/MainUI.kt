@@ -35,7 +35,6 @@ class MainUI private constructor(
 ) {
     init {
         instance = WeakReference(this)
-        deps.host.initialize()
         deps.controller.initialize()
     }
 
@@ -56,7 +55,6 @@ class MainUI private constructor(
     }
 
     override fun refresh(vararg param: Any?): Task<*> {
-        addLoadingCallback { deps.host.refreshAccountList() }
         return Task.runAsync { }
     }
 
