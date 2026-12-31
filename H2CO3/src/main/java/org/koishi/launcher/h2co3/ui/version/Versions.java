@@ -137,7 +137,7 @@ public class Versions {
     public static void exportVersion(Context context, H2CO3LauncherUILayout parent, Profile profile, String version) {
         if (profile == null || version == null) return;
 
-        ModpackTypeSelectionPage page = new ModpackTypeSelectionPage(context, PageManager.PAGE_ID_TEMP, parent, R.layout.page_modpack_type, profile, version);
+        ModpackTypeSelectionPage page = new ModpackTypeSelectionPage(context, PageManager.PAGE_ID_TEMP, parent, profile, version);
         ManagePageManager.getInstance().showTempPage(page);
     }
 
