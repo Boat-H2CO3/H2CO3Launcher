@@ -4,7 +4,6 @@
 
     <string name="account">账户管理</string>
     <string name="version">版本列表</string>
-    <string name="launch_mode">启动方式</string>
     <string name="manage">管理版本</string>
     <string name="download">下载资源</string>
     <string name="controller">控制布局</string>
