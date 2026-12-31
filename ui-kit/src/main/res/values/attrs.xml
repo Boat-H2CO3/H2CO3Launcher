@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <attr name="use_theme_color" format="boolean"/>
-    <declare-styleable name="H2CO3LauncherView">
-        <attr name="use_theme_color"/>
-    </declare-styleable>
     <declare-styleable name="H2CO3LauncherButton">
         <attr name="ripple" format="boolean"/>
         <attr name="shape" format="integer"/>
