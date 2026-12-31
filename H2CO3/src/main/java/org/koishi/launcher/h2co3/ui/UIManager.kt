@@ -24,7 +24,7 @@ class UIManager(val context: Context, val parent: H2CO3LauncherUILayout) {
     lateinit var mainUI: MainUI
     val manageUI: ManageUI by lazy { ManageUI(context, parent) }
     val downloadUI: DownloadUI by lazy { DownloadUI(context, parent) }
-    val controllerUI: ControllerUI by lazy { ControllerUI(context, parent, R.layout.ui_controller) }
+    val controllerUI: ControllerUI by lazy { ControllerUI(context, parent) }
     val multiplayerUI: MultiplayerUI by lazy {
         MultiplayerUI(
             context,
