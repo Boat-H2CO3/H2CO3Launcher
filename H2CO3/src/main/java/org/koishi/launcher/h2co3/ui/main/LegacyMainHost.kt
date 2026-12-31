@@ -94,7 +94,7 @@ class LegacyMainHost(private val activity: BaseActivity) : MainHost {
         val list = VersionList(activity, versionListView, refresh, progressBar)
         versionList = list
         refresh.setOnClickListener { list.refreshList() }
-        newProfile.setOnClickListener { AddProfileDialog(activity).createDialog() }
+        newProfile.setOnClickListener { AddProfileDialog(activity).show() }
         versionDialogBuilder = MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.version)
             .setView(versionView)

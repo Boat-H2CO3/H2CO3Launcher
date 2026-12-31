@@ -62,7 +62,7 @@ public class VersionListPage extends H2CO3LauncherCommonPage implements View.OnC
         }
         if (view == newProfile) {
             AddProfileDialog dialog = new AddProfileDialog(getContext());
-            dialog.createDialog();
+            dialog.show();
         }
     }
 }
