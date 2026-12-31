@@ -3,7 +3,7 @@ package org.koishi.launcher.h2co3.ui.manage
 import android.app.Activity
 import android.content.Context
 import org.koishi.launcher.h2co3.control.SelectControllerDialog
-import org.koishi.launcher.h2co3.dialog.JavaManageDialog
+import org.koishi.launcher.h2co3.ui.setting.JavaManageDialog
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.settings.VersionSettingsController
 import org.koishi.launcher.h2co3.settings.VersionSettingsHost
