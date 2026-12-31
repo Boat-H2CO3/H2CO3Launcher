@@ -6,4 +6,8 @@
     <string name="feature_manage_mods_check_updates_update">به روز رسانی</string>
     <string name="feature_manage_button_cancel">لغو</string>
     <string name="feature_manage_button_export">خارج کردن</string>
+    <string name="feature_manage_mods_disable">غیر فعال کردن</string>
+    <string name="feature_manage_datapack_add">نصب Datapack</string>
+    <string name="feature_manage_mods_enable">فعال کردن</string>
+    <string name="feature_manage_button_remove">حذف</string>
 </resources>

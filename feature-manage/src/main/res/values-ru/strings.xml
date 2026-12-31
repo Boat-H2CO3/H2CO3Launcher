@@ -6,4 +6,8 @@
     <string name="feature_manage_mods_check_updates_update">Обновить список</string>
     <string name="feature_manage_button_cancel">Отменить</string>
     <string name="feature_manage_button_export">Экспорт</string>
+    <string name="feature_manage_mods_disable">Отключить</string>
+    <string name="feature_manage_datapack_add">Установить датапак</string>
+    <string name="feature_manage_mods_enable">Включить</string>
+    <string name="feature_manage_button_remove">Удалить</string>
 </resources>

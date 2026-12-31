@@ -77,7 +77,7 @@ public class WorldListItem {
             builder.create().show();
             return;
         }
-        DatapackListPage page = new DatapackListPage(context, PageManager.PAGE_ID_TEMP, parent, R.layout.page_datapack_list, world.getWorldName(), world.getFile());
+        DatapackListPage page = new DatapackListPage(context, PageManager.PAGE_ID_TEMP, parent, world.getFile());
         ManagePageManager.getInstance().showTempPage(page);
     }
 

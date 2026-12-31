@@ -6,4 +6,8 @@
     <string name="feature_manage_mods_check_updates_update">更新</string>
     <string name="feature_manage_button_cancel">取消</string>
     <string name="feature_manage_button_export">导出</string>
+    <string name="feature_manage_mods_disable">禁用</string>
+    <string name="feature_manage_datapack_add">添加数据包</string>
+    <string name="feature_manage_mods_enable">启用</string>
+    <string name="feature_manage_button_remove">删除</string>
 </resources>

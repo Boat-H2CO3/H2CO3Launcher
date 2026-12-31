@@ -6,4 +6,8 @@
     <string name="feature_manage_mods_check_updates_update">Atualizar</string>
     <string name="feature_manage_button_cancel">Cancelar</string>
     <string name="feature_manage_button_export">Exportar</string>
+    <string name="feature_manage_mods_disable">Desativar</string>
+    <string name="feature_manage_datapack_add">Instalar datapack</string>
+    <string name="feature_manage_mods_enable">Ativar</string>
+    <string name="feature_manage_button_remove">Remover</string>
 </resources>
