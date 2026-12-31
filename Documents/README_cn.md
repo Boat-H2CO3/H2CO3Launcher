@@ -36,7 +36,7 @@
 | `native` | 原生 JNI/EGL 桥、plugins、keycodes 与 `native/src/main/jni` 原生 C/C++ 层（使用 Android ndk-build 构建：启动器 JNI 桥、GLFW/LWJGL 兼容层、驱动与 linker 辅助、EGL/OSMesa/VirGL 桥接） |
 | `ui-kit` | 旧 UI 控件库（原 `H2CO3Library`）：自定义控件、Page 框架、对话框、文件浏览器、崩溃上报、3D 皮肤 |
 | `app-core` | 从应用壳抽离的非 UI 应用逻辑：设置/配置/账号/下载源、游戏仓库与启动辅助、更新检查、文档 Provider、非 UI 工具类 |
-| `ui-compose` | Compose 基础层：H2CO3 Compose 主题（色板/字体/动态取色）、通用组件、fakefx `observeAsState` 状态适配器 |
+| `ui-compose` | Compose 基础层：H2CO3 Compose 主题（色板/字体/动态取色）、通用组件（设置项、按钮、卡片、进度条与加载指示器）、fakefx `observeAsState` 状态适配器 |
 | `feature-welcome` | Compose 首次启动流程（Welcome、EULA、存储权限、运行环境安装），以 `WelcomeStep` 状态机管理 |
 | `feature-settings` | Compose 启动器设置页（语言、更新检测、缓存清理、日志导出、光标/菜单图标、下载源、下载并发数）、版本设置页（内存、渲染器/驱动/插件、Java/控制器、图标、高级参数）与关于/社区链接页、帮助文档索引页（分类、按语言过滤文章、刷新/重试）Compose 设置页外壳（五个标签页）与 Compose Java 管理对话框（版本列表与内置标记、选择/自动、删除确认及导入进度/操作外壳）与 Compose 启动器更新对话框（可滚动展示版本/日期/类型/更新说明，含忽略/网盘/更新/取消操作） |
 | `feature-main` | Compose 启动器主界面（测试版提示、公告卡片、当前版本卡片与启动/Jar 操作、账户卡片）；旧账户/版本选择对话框与游戏启动由宿主桥接保留 |
