@@ -140,7 +140,7 @@ public class ControllerRepoPage extends H2CO3LauncherCommonPage implements View.
             ArrayList<ControllerCategory> categories = (ArrayList<ControllerCategory>) s[1];
             refreshCategories(categories);
             ControllerListAdapter adapter = new ControllerListAdapter(getContext(), source, categories, indexes, mod -> {
-                ControllerDownloadPage page = new ControllerDownloadPage(getContext(), PageManager.PAGE_ID_TEMP, getParent(), R.layout.page_controller_download, source, ControllerCategory.getLocaledCategories(getContext(), categories, mod.getCategories()), mod);
+                ControllerDownloadPage page = new ControllerDownloadPage(getContext(), PageManager.PAGE_ID_TEMP, getParent(), 0, source, ControllerCategory.getLocaledCategories(getContext(), categories, mod.getCategories()), mod);
                 ControllerPageManager.getInstance().showTempPage(page);
             });
             listView.setAdapter(adapter);
