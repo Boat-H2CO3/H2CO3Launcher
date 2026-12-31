@@ -47,7 +47,7 @@ public class Versions {
     public static void importModpack(Context context, H2CO3LauncherUILayout parent) {
         Profile profile = Profiles.getSelectedProfile();
         if (profile != null && profile.getRepository().isLoaded()) {
-            ModpackSelectionPage page = new ModpackSelectionPage(context, PageManager.PAGE_ID_TEMP, parent, R.layout.page_modpack_selection, profile, null);
+            ModpackSelectionPage page = new ModpackSelectionPage(context, PageManager.PAGE_ID_TEMP, parent, profile, null);
             DownloadPageManager.getInstance().showTempPage(page);
         }
     }
@@ -166,7 +166,7 @@ public class Versions {
     public static void updateVersion(Context context, H2CO3LauncherUILayout parent, Profile profile, String version) {
         if (profile == null || version == null) return;
 
-        ModpackSelectionPage page = new ModpackSelectionPage(context, PageManager.PAGE_ID_TEMP, parent, R.layout.page_modpack_selection, profile, version);
+        ModpackSelectionPage page = new ModpackSelectionPage(context, PageManager.PAGE_ID_TEMP, parent, profile, version);
         ManagePageManager.getInstance().showTempPage(page);
     }
 
