@@ -1,7 +1,6 @@
 package org.koishi.launcher.h2co3.ui.download
 
 import android.content.Context
-import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.ui.UIListener
@@ -55,8 +54,7 @@ class DownloadPageManager(
         installVersionPage = InstallVersionPage(
             context,
             PAGE_ID_DOWNLOAD_GAME,
-            parent,
-            R.layout.page_install_version
+            parent
         )
         listener?.onLoad()
     }

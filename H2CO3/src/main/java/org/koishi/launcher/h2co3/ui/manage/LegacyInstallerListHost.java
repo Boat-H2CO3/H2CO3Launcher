@@ -51,7 +51,7 @@ public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage
 
     @Override
     public void openVersionChooser(Profile profile, Version version, String versionId, String gameVersion, String libraryId, String currentVersion, Runnable onRefresh) {
-        InstallerVersionPage page = new InstallerVersionPage(activity, PageManager.PAGE_ID_TEMP, parent, R.layout.page_install_version, gameVersion, libraryId, remoteVersion -> {
+        InstallerVersionPage page = new InstallerVersionPage(activity, PageManager.PAGE_ID_TEMP, parent, gameVersion, libraryId, remoteVersion -> {
             if (currentVersion == null) {
                 finish(profile, version, versionId, remoteVersion, onRefresh);
             } else {

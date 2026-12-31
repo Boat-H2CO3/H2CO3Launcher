@@ -193,7 +193,7 @@ public class InstallersPage extends H2CO3LauncherTempPage implements View.OnClic
                 }
 
                 if (library.incompatibleLibraryName.get() == null) {
-                    InstallerVersionPage page = new InstallerVersionPage(getContext(), PageManager.PAGE_ID_TEMP, getParent(), R.layout.page_install_version, gameVersion, libraryId, remoteVersion -> {
+                    InstallerVersionPage page = new InstallerVersionPage(getContext(), PageManager.PAGE_ID_TEMP, getParent(), gameVersion, libraryId, remoteVersion -> {
                         map.put(libraryId, remoteVersion);
                         refreshVersionName();
                         DownloadPageManager.getInstance().dismissCurrentTempPage();
