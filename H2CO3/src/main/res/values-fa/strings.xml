@@ -34,7 +34,6 @@
     <string name="account_login">وارد شدن</string>
     <string name="account_methods_offline">حساب آفلاین</string>
     <string name="account_methods_offline_name_invalid">در شرایط عادی، نام کاربری بازی فقط می‌تواند شامل کاراکترها، اعداد و زیرخط انگلیسی باشد و طول آن نمی‌تواند از 16 کاراکتر تجاوز کند.\nبرخی از نام‌های کاربری قانونی: Tungsten, Tungsten_123;\nبرخی از نام‌های کاربری غیرقانونی: Exam ple, Exam-a_%%%, Tungsten_hello_world_hello_world .\nاگر فکر می کنید که یک مد یا افزونه مربوطه در سمت سرور برای حذف این محدودیت وجود دارد، می توانید این هشدار را نادیده بگیرید.</string>
-    <string name="account_methods_yggdrasil">حساب Mojang</string>
     <string name="account_methods_authlib_injector">حساب خارجی</string>
     <string name="account_methods_microsoft">حساب کاربری مایکروسافت</string>
     <string name="account_failed">بازخوانی حساب انجام نشد</string>
@@ -78,7 +77,6 @@
 
 
     <string name="archive_author">نویسنده(های)</string>
-    <string name="archive_date">تاریخ انتشار</string>
     <string name="archive_game_version">نسخه بازی</string>
     <string name="archive_name">نام فایل</string>
     <string name="archive_version">نسخه</string>
@@ -87,7 +85,6 @@
     <string name="assets_download_all">اعتبارسنجی یکپارچگی فایل</string>
     <string name="assets_index_malformed">فایل‌های فهرست دانلود شده خراب شدند.</string>
 
-    <string name="button_back">بازگشت</string>
     <string name="button_cancel">لغو</string>
     <string name="button_copy">کپی</string>
     <string name="button_download">دانلود</string>
@@ -101,7 +98,6 @@
     <string name="button_remove">حذف</string>
     <string name="button_remove_confirm">آیا مطمئناً آن را به طور دائم حذف می کنید؟ این عمل نمی تواند خنثی شود!</string>
     <string name="button_save_as">ذخیره به عنوان</string>
-    <string name="button_select_all">انتخاب همه</string>
 
     <string name="community">کامیونیتی</string>
     <string name="community_hint">برای دریافت آخرین نسخه ، گزارش اشکالات و غیره به جامعه ما بپیوندید. لطفاً در صورت پیوستن ، قوانین جامعه را دنبال کنید.</string>
@@ -136,7 +132,6 @@
     <string name="control_info_edit">ویرایش اطلاعات کنترل کننده</string>
     <string name="control_info_more">اطلاعات بیشتر</string>
     <string name="control_info_name">نام:</string>
-    <string name="control_info_name_exist">کنترل کننده از قبل وجود دارد ، لطفاً نام را تغییر دهید!</string>
     <string name="control_info_name_invalid">نام نامعتبر</string>
     <string name="control_info_version">نسخه:</string>
     <string name="control_info_version_code">کد نسخه:</string>
@@ -263,14 +258,12 @@
     <string name="curse_sort_total_downloads">بارگیری کل</string>
 
     <string name="datapack_add">نصب Datapack</string>
-    <string name="datapack_choose_datapack">برای وارد‌کردن یک Datapack را انتخاب کنید</string>
 
     <string name="download_code_404">پرونده در سرور از راه دور یافت نشد: %s</string>
     <string name="download_failed">بارگیری % 1 $ s ، کد پاسخ: % 2 $ D بارگیری نشد</string>
     <string name="download_failed_empty">هیچ نسخه ای در دسترس نیست</string>
     <string name="download_failed_refresh">نمی توان لیست نسخه را واکشی کرد. لطفا دوباره امتحان کنید.</string>
 
-    <string name="download_provider_mcbbs">MCBBS (https://www.mcbbs.net/)</string>
 
     <string name="edit_view_clone">نمای کلون</string>
     <string name="edit_view_delete">حذف نما</string>
@@ -280,7 +273,6 @@
     <string name="edit_view_style">سبک نما</string>
 
     <string name="edit_button_title">ویرایش دکمه</string>
-    <string name="edit_button_delete">آیا مطمئناً این دکمه را حذف می کنید؟</string>
     <string name="edit_button_text">متن نمایشی</string>
     <string name="edit_button_event_follow">نشانگر از انگشت پیروی می کند</string>
     <string name="edit_button_event_movable">متحرک</string>
@@ -302,7 +294,6 @@
     <string name="edit_button_event_bind_group">دیدگاه گروه مشاهده را تغییر دهید</string>
 
     <string name="edit_direction_title">کنترل کننده جهت ویرایش</string>
-    <string name="edit_direction_delete">آیا مطمئناً این کنترلر مستقیم را حذف می کنید؟</string>
     <string name="edit_direction_event_up">کد کلیدی جلو</string>
     <string name="edit_direction_event_down">کد کلیدی عقب</string>
     <string name="edit_direction_event_left">کد کلیدی سمت چپ</string>
@@ -327,8 +318,6 @@
     <string name="folder_screenshots">مرور اسکرینشات ها</string>
     <string name="folder_shaderpacks">مرور شیدر ها</string>
 
-    <string name="game_crash_info">اطلاعات خرابی</string>
-    <string name="game_crash_reason">علت خرابی</string>
     <string name="game_crash_reason_multiple">دلایل متعددی شناسایی شد:\n\n</string>
     <string name="game_crash_reason_block">بازی به دلیل مسدود شدن خراب شد.\n\nمی‌توانید این بلوک را با استفاده از MCEdit حذف کنید یا حالتی را که آن را اضافه کرده است حذف کنید.\n\nنوع مسدود کردن: %1$s\nمکان: %2$s</string>
     <string name="game_crash_reason_bootstrap_failed">بازی به دلیل مود %1$s خراب شد.\n\nمی‌توانید آن را حذف یا به‌روزرسانی کنید.</string>
@@ -417,7 +406,6 @@
     <string name="install_installer_install_offline_extension">نصب کننده Forge/OptiFine</string>
     <string name="install_installer_not_installed">انتخاب نشده</string>
     <string name="install_modpack">یک Modpack نصب کنید</string>
-    <string name="install_new_game">یک نمونه جدید اضافه کنید</string>
     <string name="install_new_game_already_exists">این نمونه از قبل وجود دارد. لطفا از نام دیگری استفاده کنید.</string>
     <string name="install_new_game_malformed">نام نامعتبر</string>
     <string name="install_success">با موفقیت نصب شد.</string>
@@ -456,14 +444,7 @@
     <string name="menu_controls_button_style">سبک های دکمه</string>
     <string name="menu_controls_direction_style">سبک های کنترل کننده جهت</string>
 
-    <string name="menu_control_base">تنظیم اولیه</string>
-    <string name="menu_control_button">دکمه</string>
-    <string name="menu_control_button_text">متن</string>
-    <string name="menu_control_direction">کنترل کننده جهت</string>
-    <string name="menu_control_event">تنظیم رویداد</string>
-    <string name="menu_control_select">انتخاب کنید</string>
     <string name="menu_control_set">تنظیم</string>
-    <string name="menu_control_style">تنظیم سبک</string>
     <string name="menu_control_style_add">اضافه کردن سبک</string>
     <string name="menu_control_style_edit">ویرایش سبک</string>
     <string name="menu_control_view_group_add">افزودن گروه مشاهده</string>
@@ -502,8 +483,6 @@
     <string name="menu_settings_gamepad_reset">بازنشانی کنید</string>
     <string name="menu_settings_gamepad_deadzone">منطقه مرده</string>
     <string name="menu_settings_gamepad_aimzone">AimAssistZone</string>
-    <string name="menu_settings_multiplayer">منوی چند نفره</string>
-    <string name="menu_settings_multiplayer_button">باز کن</string>
     <string name="menu_settings_quick_input">ورودی سریع</string>
     <string name="menu_settings_quick_input_button">مدیریت کنید</string>
     <string name="menu_settings_send_key">ارسال کلید</string>
@@ -524,15 +503,12 @@
     <string name="message_warning">هشدار</string>
 
     <string name="modpack">مودپک</string>
-    <string name="modpack_choose">یک modpack را انتخاب کنید</string>
     <string name="modpack_choose_local">وارد کردن از فایل محلی</string>
     <string name="modpack_choose_remote">از اینترنت دانلود کنید</string>
     <string name="modpack_choose_remote_tooltip">لطفا URL modpack خود را وارد کنید</string>
     <string name="modpack_completion">دانلود وابستگی ها</string>
     <string name="modpack_desc">بسته modpack خود را شرح دهید، از جمله یک مقدمه و احتمالاً برخی تغییرات. علامت گذاری و تصاویر از URL در حال حاضر پشتیبانی می شوند.</string>
     <string name="modpack_description">شرح</string>
-    <string name="modpack_download">Modpack را دانلود کنید</string>
-    <string name="modpack_enter_name">یک نام برای این modpack وارد کنید.</string>
     <string name="modpack_export">صادرات مودپک</string>
     <string name="modpack_export_as">صادرات Modpack به عنوان…</string>
     <string name="modpack_file_api">پیشوند URL Modpack</string>
@@ -551,21 +527,14 @@
     <string name="modpack_files_servers_dat">فایل لیست سرور</string>
     <string name="modpack_install">Modpack %s را نصب کنید</string>
     <string name="modpack_installing">در حال نصب Modpack</string>
-    <string name="modpack_introduction">مودپک‌های CurseForge، Modrinth، MultiMC و MCBBS در حال حاضر پشتیبانی می‌شوند.</string>
     <string name="modpack_invalid">modpack نامعتبر است، می توانید آن را دوباره دانلود کنید.</string>
     <string name="modpack_mismatched_type">نوع Modpack مطابقت ندارد، نمونه فعلی از نوع %s است، اما نمونه ارائه شده از نوع %s است.</string>
     <string name="modpack_name">نام Modpack</string>
-    <string name="modpack_not_a_valid_name">نام Modpack نامعتبر است</string>
-    <string name="modpack_origin">منبع</string>
     <string name="modpack_origin_url">وب سایت رسمی</string>
     <string name="modpack_origin_mcbbs">MCBBS</string>
-    <string name="modpack_origin_mcbbs_prompt">شناسه پست</string>
     <string name="modpack_scan">تجزیه فهرست مودپک</string>
-    <string name="modpack_task_install">Modpack را نصب کنید</string>
     <string name="modpack_task_install_error">قادر به شناسایی این modpack نیست. ما در حال حاضر فقط از modpack های Curse، Modrinth، MultiMC و MCBBS پشتیبانی می کنیم.</string>
-    <string name="modpack_task_install_will">شما می خواهید modpack را نصب کنید:</string>
     <string name="modpack_type_curse">لعنت</string>
-    <string name="modpack_type_curse_tolerable_error">دانلود وابستگی ها ممکن نیست، می توانید با راه اندازی این نمونه بازی، دانلود را ادامه دهید.</string>
     <string name="modpack_type_curse_error">دانلود وابستگی ها از CurseForge ممکن نیست، لطفاً دوباره امتحان کنید یا از یک اتصال پراکسی استفاده کنید.</string>
     <string name="modpack_type_curse_not_found">برخی از وابستگی ها دیگر در دسترس نیستند، لطفاً سعی کنید نسخه جدیدتری از modpack را نصب کنید.</string>
     <string name="modpack_type_manual_warning">بسته modpack به صورت دستی توسط ناشر بسته بندی می شود، که ممکن است از قبل حاوی یک لانچر باشد. پیشنهاد می شود سعی کنید بازی را از حالت فشرده خارج کرده و با لانچر مخصوص خود اجرا کنید. H2CO3Launcher هنوز هم می‌تواند آن را وارد کند، بدون هیچ تضمینی برای قابلیت استفاده، همچنان ادامه دارد؟</string>
@@ -579,16 +548,8 @@
     <string name="modpack_type_server_malformed">مانیفست modpack نامعتبر است، لطفاً برای رفع این مشکل به سازنده modpack سرور مراجعه کنید.</string>
     <string name="modpack_unsupported">قالب modpack پشتیبانی نشده است</string>
     <string name="modpack_update">در حال به روز رسانی modpack</string>
-    <string name="modpack_wizard">Modpack Export Wizard</string>
-    <string name="modpack_wizard_step_1">تنظیمات پایه</string>
-    <string name="modpack_wizard_step_1_title">برخی از تنظیمات اولیه برای modpack.</string>
-    <string name="modpack_wizard_step_2">Files را انتخاب کنید</string>
-    <string name="modpack_wizard_step_2_title">فایل هایی را که می خواهید به modpack اضافه کنید انتخاب کنید.</string>
-    <string name="modpack_wizard_step_3">نوع مودپک</string>
-    <string name="modpack_wizard_step_3_title">نوع modpack مورد نظر برای صادرات را انتخاب کنید.</string>
     <string name="modpack_wizard_step_initialization_exported_version">نسخه بازی برای صادرات</string>
     <string name="modpack_wizard_step_initialization_force_update">به‌روزرسانی اجباری modpack به آخرین نسخه (به یک سرویس میزبانی فایل نیاز دارید)</string>
-    <string name="modpack_wizard_step_initialization_include_launcher">شامل لانچر</string>
     <string name="modpack_wizard_step_initialization_save">صادرات به…</string>
     <string name="modpack_wizard_step_initialization_warning">قبل از ایجاد مودپک، لطفاً مطمئن شوید که بازی راه‌اندازی می‌شود و به جای نسخه فوری، نسخه منتشر شده است.\n\nبه‌خاطر داشته باشید که اجازه ندارید مودها و بسته‌های منابعی را اضافه کنید که به صراحت گفته شده است که توزیع نمی‌شوند یا در مودپک قرار دهید</string>
 
@@ -641,12 +602,8 @@
     <string name="mods_add_success">%s با موفقیت نصب شد.</string>
     <string name="mods_category">دسته بندی</string>
     <string name="mods_check_updates">به روز رسانی ها را بررسی کنید</string>
-    <string name="mods_check_updates_current_version">نسخه فعلی</string>
     <string name="mods_check_updates_empty">هیچ مود نیازی به آپدیت نیست</string>
     <string name="mods_check_updates_failed">امکان دانلود برخی از فایل ها وجود ندارد.</string>
-    <string name="mods_check_updates_file">فایل</string>
-    <string name="mods_check_updates_source">منبع</string>
-    <string name="mods_check_updates_target_version">نسخه هدف</string>
     <string name="mods_check_updates_update">به روز رسانی</string>
     <string name="mods_choose_mod">یک مد را انتخاب کنید</string>
     <string name="mods_curseforge">CurseForge</string>
@@ -658,20 +615,9 @@
     <string name="mods_dependency_include">پیش مود داخلی (از قبل توسط نویسنده در فایل مود بسته بندی شده است، نیازی به دانلود جداگانه نیست)</string>
     <string name="mods_dependency_incompatible">مد ناسازگار (نصب مود و مود در حال دانلود باعث می شود بازی راه اندازی نشود)</string>
     <string name="mods_dependency_broken">پیش مود شکسته (این premod قبلاً در مخزن mod وجود داشت، اما اکنون حذف شده است.) منبع دانلود دیگری را امتحان کنید.</string>
-    <string name="mods_disable">غیر فعال کردن</string>
-    <string name="mods_download">مد دانلود</string>
-    <string name="mods_download_title">دانلود مد - %1s</string>
-    <string name="mods_download_recommend">نسخه مود پیشنهادی - Minecraft %1s</string>
-    <string name="mods_enable">فعال کردن</string>
     <string name="mods_manage">مدها را مدیریت کنید</string>
-    <string name="mods_mcbbs">MCBBS</string>
-    <string name="mods_mcmod">MCMOD</string>
-    <string name="mods_mcmod_page">صفحه MCMOD</string>
-    <string name="mods_mcmod_search">جستجو در MCMOD</string>
     <string name="mods_modrinth">مدرینث</string>
     <string name="mods_name">نام</string>
-    <string name="mods_not_modded">برای مدیریت مودهای خود ابتدا باید یک مد لودر (Fabric، Forge یا LiteLoader) نصب کنید!</string>
-    <string name="mods_restore">بازگشت به عقب</string>
     <string name="mods_url">صفحه رسمی</string>
     <string name="mods_update_modpack_mod_warning">به‌روزرسانی مود‌ها در یک مودپک می‌تواند منجر به نتایج جبران‌ناپذیری شود و احتمالاً مودپک را خراب کند به طوری که شروع به کار نشود. آیا مطمئن هستید که می خواهید به روز رسانی کنید؟</string>
 
@@ -698,8 +644,6 @@
     <string name="search_first_page">اولین</string>
     <string name="search_last_page">آخر</string>
 
-    <string name="settings_advanced_game_dir_default">پیش فرض (.minecraft/)</string>
-    <string name="settings_advanced_game_dir_independent">جدا شده (minecraft/versions/&lt;نام نمونه&gt;/، به جز دارایی ها و کتابخانه ها)</string>
     <string name="settings_advanced_jvm_args">آرگومان های جاوا VM</string>
     <string name="settings_advanced_minecraft_arguments">Arguments را راه اندازی کنید</string>
 
@@ -712,17 +656,9 @@
     <string name="settings_launcher">تنظیمات لانچر</string>
     <string name="settings_launcher_download_source">منبع دانلود</string>
     <string name="settings_launcher_language">زبان</string>
-    <string name="settings_launcher_theme">موضوع</string>
-    <string name="settings_launcher_theme2">Theme2</string>
-    <string name="settings_launcher_background_lt">پس زمینه لانچر حالت نور</string>
-    <string name="settings_launcher_background_dk">پس‌زمینه راه‌انداز حالت تاریک</string>
-    <string name="settings_launcher_ignore_notch">ناچ را نادیده بگیرید</string>
-    <string name="settings_launcher_close_skin_view">Close Skin Model Viewing</string>
-    <string name="settings_launcher_animation_speed">سرعت انیمیشن</string>
 
     <string name="settings_memory">حافظه</string>
     <string name="settings_memory_lower_bound">حداقل حافظه</string>
-    <string name="settings_physical_memory">اندازه حافظه فیزیکی</string>
     <string name="settings_tabs_installers">مدلودرها</string>
     <string name="settings_type_global_manage">تنظیمات جهانی بازی</string>
 
@@ -743,7 +679,6 @@
     <string name="style_direction">سبک کنترل کننده جهت</string>
     <string name="style_direction_button">دکمه</string>
     <string name="style_direction_rocker">راکر</string>
-    <string name="style_rocker">سبک راکر</string>
     <string name="style_rocker_size">اندازه راکر</string>
     <string name="style_rocker_bg_stroke_width">عرض ضربه پس زمینه</string>
     <string name="style_rocker_bg_stroke_color">رنگ سکته پس زمینه</string>
@@ -774,12 +709,9 @@
     <string name="version_game">بازی ها</string>
     <string name="version_game_old">تاریخی</string>
     <string name="version_game_release">رهایی</string>
-    <string name="version_game_releases">منتشر شده</string>
     <string name="version_game_snapshot">عکس فوری</string>
-    <string name="version_game_snapshots">عکس های فوری</string>
     <string name="version_empty_launch">هیچ نمونه ای وجود ندارد، لطفاً قبل از راه اندازی یکی را نصب کنید.</string>
     <string name="version_launch">راه اندازی بازی</string>
-    <string name="version_manage">برای مدیریت کلیک کنید</string>
     <string name="version_manage_clean">حذف فایل های گزارش</string>
     <string name="version_manage_duplicate">نمونه تکراری</string>
     <string name="version_manage_duplicate_duplicate_save">ذخیره تکراری</string>
@@ -815,40 +747,23 @@
     <string name="view_info_reference_height">ارتفاع صفحه نمایش</string>
 
     <string name="world">دنیاها</string>
-    <string name="world_datapack">Datapacks را مدیریت کنید</string>
     <string name="world_datapack_1_13">فقط Minecraft 1.13 یا جدیدتر از بسته های داده پشتیبانی می کند.</string>
     <string name="world_description">%s آخرین بازی در %s. نسخه بازی: %s.</string>
-    <string name="world_download">دانلود یک جهان</string>
     <string name="world_export">دنیای صادرات</string>
-    <string name="world_export_title">یک دایرکتوری برای این دنیای صادراتی انتخاب کنید</string>
-    <string name="world_export_location">صادرات به</string>
     <string name="world_export_wizard">جهان صادرات %s</string>
-    <string name="world_extension">آرشیو جهانی</string>
     <string name="world_game_version">نسخه بازی</string>
     <string name="world_import_already_exists">این جهان از قبل وجود دارد.</string>
-    <string name="world_import_choose">آرشیو ذخیره ای را که می خواهید وارد کنید انتخاب کنید</string>
     <string name="world_import_failed">نمی‌توان این جهان را وارد کرد: %s</string>
     <string name="world_import_invalid">امکان تجزیه ذخیره وجود ندارد.</string>
-    <string name="world_info_title">جهان %s - اطلاعات</string>
-    <string name="world_info_basic">اطلاعات اولیه</string>
     <string name="world_info_allow_cheats">مجاز به تقلب ها</string>
     <string name="world_info_dimension_the_nether">Nether</string>
     <string name="world_info_dimension_the_end">پایان</string>
     <string name="world_info_difficulty">دشواری</string>
-    <string name="world_info_difficulty_peaceful">صلح آمیز</string>
-    <string name="world_info_difficulty_easy">آسان</string>
-    <string name="world_info_difficulty_normal">طبیعی</string>
-    <string name="world_info_difficulty_hard">سخت</string>
     <string name="world_info_game_version">نسخه بازی</string>
     <string name="world_info_last_played">آخرین بازی</string>
     <string name="world_info_generate_features">ساخت سازه ها</string>
-    <string name="world_info_player">اطلاعات بازیکن</string>
     <string name="world_info_player_food_level">سطح گرسنگی</string>
     <string name="world_info_player_game_type">حالت بازی</string>
-    <string name="world_info_player_game_type_adventure">ماجرا</string>
-    <string name="world_info_player_game_type_creative">خلاق</string>
-    <string name="world_info_player_game_type_spectator">تماشاگر</string>
-    <string name="world_info_player_game_type_survival">بقا</string>
     <string name="world_info_player_health">سلامتی</string>
     <string name="world_info_player_last_death_location">مکان آخرین مرگ</string>
     <string name="world_info_player_location">محل</string>
@@ -860,6 +775,5 @@
     <string name="world_manage">دنیاها /بسته های داده</string>
     <string name="world_name">نام جهان</string>
     <string name="world_name_enter">نام جهان را وارد کنید</string>
-    <string name="world_reveal">در اکسپلورر آشکار کنید</string>
     <string name="world_time">EEE, MMM d, yyyy HH:mm:ss</string>
 </resources>
