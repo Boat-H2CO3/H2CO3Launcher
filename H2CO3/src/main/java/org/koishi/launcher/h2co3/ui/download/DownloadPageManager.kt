@@ -71,6 +71,7 @@ class DownloadPageManager(
             PAGE_ID_DOWNLOAD_MOD -> downloadModPage
             PAGE_ID_DOWNLOAD_RESOURCE_PACK -> downloadResourcePackPage
             PAGE_ID_DOWNLOAD_WORLD -> downloadWorldPage
+            PAGE_ID_DOWNLOAD_SHADER_PACK -> downloadShaderPackPage
             else -> null
         }
         if (page != null) {
