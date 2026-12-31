@@ -221,7 +221,7 @@ public class Versions {
         Account account = Accounts.getSelectedAccount();
         if (account == null) {
             CreateAccountDialog dialog = new CreateAccountDialog(context, (AccountFactory<?>) null);
-            dialog.alertDialog.setOnDismissListener(dialogInterface -> {
+            dialog.setOnDismissListener(dialogInterface -> {
                 Account newAccount = Accounts.getSelectedAccount();
                 if (newAccount != null) {
                     action.accept(newAccount);
