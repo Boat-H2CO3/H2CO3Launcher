@@ -12,6 +12,7 @@ import org.koishi.launcher.h2co3.controller.ControllerDownloadHeader
 import org.koishi.launcher.h2co3.controller.ControllerDownloadHost
 import org.koishi.launcher.h2co3.controller.ControllerDownloadScreen
 import org.koishi.launcher.h2co3.controller.ControllerDownloadVersion
+import org.koishi.launcher.h2co3.controller.ControllerRepoUrls
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3.setting.DownloadProviders
@@ -44,7 +45,7 @@ private class LegacyControllerDownloadHost(
 ) : ControllerDownloadHost {
 
     private val url: String =
-        (if (source == 0) ControllerRepoPage.CONTROLLER_GITHUB else ControllerRepoPage.CONTROLLER_GIT_CN) +
+        ControllerRepoUrls.baseFor(source) +
             "repo_json/" + index.getId() + "/"
 
     private fun managePage(): ControllerManagePage? =
@@ -207,7 +208,7 @@ private fun createControllerDownloadPageDeps(
     index: ControllerIndex
 ): ControllerDownloadPageDeps {
     val host = LegacyControllerDownloadHost(context, source, index)
-    val url = (if (source == 0) ControllerRepoPage.CONTROLLER_GITHUB else ControllerRepoPage.CONTROLLER_GIT_CN) +
+    val url = ControllerRepoUrls.baseFor(source) +
         "repo_json/" + index.getId() + "/"
     val header = ControllerDownloadHeader(
         name = index.getName().orEmpty(),

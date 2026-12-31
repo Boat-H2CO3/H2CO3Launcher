@@ -1,7 +1,6 @@
 package org.koishi.launcher.h2co3.ui.controller
 
 import android.content.Context
-import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.ui.UIListener
 import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherCommonPage
@@ -24,10 +23,9 @@ class ControllerPageManager(
     private lateinit var controllerManagePage: ControllerManagePage
     private val controllerRepoPage: ControllerRepoPage by lazy {
         ControllerRepoPage(
-            context,
+            context!!,
             PAGE_ID_CONTROLLER_REPO,
-            parent,
-            R.layout.page_controller_repo
+            parent!!
         )
     }
 
