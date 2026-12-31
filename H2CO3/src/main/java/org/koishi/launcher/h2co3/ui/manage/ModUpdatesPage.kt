@@ -37,14 +37,14 @@ class ModUpdatesPage private constructor(
         context: Context,
         id: Int,
         parent: H2CO3LauncherUILayout,
-        modListPage: ModListPage,
+        onRefresh: Runnable,
         modManager: ModManager,
         list: List<LocalModFile.ModUpdate>
     ) : this(
         context,
         id,
         parent,
-        createDeps(context, modListPage, modManager, list)
+        createDeps(context, onRefresh, modManager, list)
     )
 
     override fun refresh(vararg param: Any?): Task<*>? = null
@@ -60,11 +60,11 @@ class ModUpdatesPage private constructor(
     companion object {
         private fun createDeps(
             context: Context,
-            modListPage: ModListPage,
+            onRefresh: Runnable,
             modManager: ModManager,
             list: List<LocalModFile.ModUpdate>
         ): ModUpdatesDeps {
-            val host = LegacyModUpdatesHost(context, modListPage, modManager)
+            val host = LegacyModUpdatesHost(context, onRefresh, modManager)
             return ModUpdatesDeps(ModUpdatesController(host, list))
         }
     }

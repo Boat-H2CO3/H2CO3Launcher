@@ -35,12 +35,12 @@ import java.util.stream.Collectors;
 public class LegacyModUpdatesHost implements ModUpdatesHost {
 
     private final Context context;
-    private final ModListPage modListPage;
+    private final Runnable onRefresh;
     private final ModManager modManager;
 
-    public LegacyModUpdatesHost(Context context, ModListPage modListPage, ModManager modManager) {
+    public LegacyModUpdatesHost(Context context, Runnable onRefresh, ModManager modManager) {
         this.context = context;
-        this.modListPage = modListPage;
+        this.onRefresh = onRefresh;
         this.modManager = modManager;
     }
 
@@ -56,7 +56,7 @@ public class LegacyModUpdatesHost implements ModUpdatesHost {
         taskDialog.setTitle(context.getString(R.string.mods_check_updates_update));
         TaskExecutor executor = task.whenComplete(Schedulers.androidUIThread(), exception -> {
             ManagePageManager.getInstance().dismissCurrentTempPage();
-            modListPage.refresh();
+            onRefresh.run();
             if (!task.getFailedMods().isEmpty()) {
                 H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(context);
                 builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);

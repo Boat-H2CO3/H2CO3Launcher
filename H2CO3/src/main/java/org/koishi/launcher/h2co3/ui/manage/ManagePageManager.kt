@@ -49,8 +49,7 @@ class ManagePageManager(
         ModListPage(
             context,
             PAGE_ID_MANAGE_MOD,
-            parent,
-            R.layout.page_mod_list
+            parent
         )
     }
     private val worldListPage: WorldListPage by lazy {

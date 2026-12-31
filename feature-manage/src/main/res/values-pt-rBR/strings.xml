@@ -10,4 +10,9 @@
     <string name="feature_manage_datapack_add">Instalar datapack</string>
     <string name="feature_manage_mods_enable">Ativar</string>
     <string name="feature_manage_button_remove">Remover</string>
+    <string name="feature_manage_button_select_all">Selecionar tudo</string>
+    <string name="feature_manage_mods_add">Adicionar mods</string>
+    <string name="feature_manage_mods_not_modded">Você deve instalar um mod loader (Fabric, Forge ou LiteLoader) primeiro para gerenciar mods!</string>
+    <string name="feature_manage_mods_check_updates">Verificar atualizações</string>
+    <string name="feature_manage_search">Pesquisar</string>
 </resources>

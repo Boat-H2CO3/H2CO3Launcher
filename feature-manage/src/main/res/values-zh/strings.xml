@@ -10,4 +10,9 @@
     <string name="feature_manage_datapack_add">添加数据包</string>
     <string name="feature_manage_mods_enable">启用</string>
     <string name="feature_manage_button_remove">删除</string>
+    <string name="feature_manage_button_select_all">全选</string>
+    <string name="feature_manage_mods_add">添加模组</string>
+    <string name="feature_manage_mods_not_modded">你必须先安装一个模组加载器（Fabric，Forge 或者 LiteLoader）以管理你的模组！</string>
+    <string name="feature_manage_mods_check_updates">检查更新</string>
+    <string name="feature_manage_search">搜索</string>
 </resources>

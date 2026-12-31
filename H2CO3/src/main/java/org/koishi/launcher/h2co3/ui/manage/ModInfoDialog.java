@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 
 import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
+import org.koishi.launcher.h2co3core.mod.LocalModFile;
 import org.koishi.launcher.h2co3core.mod.ModLoaderType;
 import org.koishi.launcher.h2co3core.task.Schedulers;
 import org.koishi.launcher.h2co3core.task.Task;
@@ -28,7 +29,7 @@ import java.nio.file.Path;
 
 public class ModInfoDialog extends H2CO3LauncherDialog implements View.OnClickListener {
 
-    private final ModListPage.ModInfoObject modInfoObject;
+    private final LocalModFile localModFile;
 
     private H2CO3LauncherImageView icon;
     private H2CO3LauncherTextView name;
@@ -40,9 +41,9 @@ public class ModInfoDialog extends H2CO3LauncherDialog implements View.OnClickLi
     private H2CO3LauncherButton positive;
 
     @SuppressLint("UseCompatLoadingForDrawables")
-    public ModInfoDialog(@NonNull Context context, ModListPage.ModInfoObject modInfoObject) {
+    public ModInfoDialog(@NonNull Context context, LocalModFile localModFile) {
         super(context);
-        this.modInfoObject = modInfoObject;
+        this.localModFile = localModFile;
         setCancelable(false);
         setContentView(R.layout.dialog_mod_info);
 
@@ -57,10 +58,10 @@ public class ModInfoDialog extends H2CO3LauncherDialog implements View.OnClickLi
         website.setOnClickListener(this);
         positive.setOnClickListener(this);
 
-        if (StringUtils.isNotBlank(modInfoObject.getModInfo().getLogoPath())) {
+        if (StringUtils.isNotBlank(localModFile.getLogoPath())) {
             Task.supplyAsync(() -> {
-                try (FileSystem fs = CompressingUtils.createReadOnlyZipFileSystem(modInfoObject.getModInfo().getFile())) {
-                    Path iconPath = fs.getPath(modInfoObject.getModInfo().getLogoPath());
+                try (FileSystem fs = CompressingUtils.createReadOnlyZipFileSystem(localModFile.getFile())) {
+                    Path iconPath = fs.getPath(localModFile.getLogoPath());
                     if (Files.exists(iconPath)) {
                         ByteArrayOutputStream stream = new ByteArrayOutputStream();
                         Files.copy(iconPath, stream);
@@ -77,28 +78,28 @@ public class ModInfoDialog extends H2CO3LauncherDialog implements View.OnClickLi
             }).start();
         }
 
-        name.setText(modInfoObject.getModInfo().getName());
-        version.setText(getTag(modInfoObject));
-        fileName.setText(FileUtils.getName(modInfoObject.getModInfo().getFile()));
-        description.setText(modInfoObject.getModInfo().getDescription().toString());
+        name.setText(localModFile.getName());
+        version.setText(getTag(localModFile));
+        fileName.setText(FileUtils.getName(localModFile.getFile()));
+        description.setText(localModFile.getDescription().toString());
 
-        website.setVisibility(StringUtils.isNotBlank(modInfoObject.getModInfo().getUrl()) ? View.VISIBLE : View.GONE);
+        website.setVisibility(StringUtils.isNotBlank(localModFile.getUrl()) ? View.VISIBLE : View.GONE);
     }
 
     @Override
     public void onClick(View v) {
-        if (v == website && StringUtils.isNotBlank(modInfoObject.getModInfo().getUrl())) {
-            AndroidUtils.openLink(getContext(), modInfoObject.getModInfo().getUrl());
+        if (v == website && StringUtils.isNotBlank(localModFile.getUrl())) {
+            AndroidUtils.openLink(getContext(), localModFile.getUrl());
         }
         if (v == positive) {
             dismiss();
         }
     }
 
-    private String getTag(ModListPage.ModInfoObject modInfoObject) {
-        String modLoaderType = getModLoader(modInfoObject.getModInfo().getModLoaderType());
+    private String getTag(LocalModFile localModFile) {
+        String modLoaderType = getModLoader(localModFile.getModLoaderType());
         String split = modLoaderType.equals("") ? "" : "   ";
-        return modLoaderType + split + modInfoObject.getModInfo().getVersion();
+        return modLoaderType + split + localModFile.getVersion();
     }
 
     private String getModLoader(ModLoaderType modLoaderType) {
