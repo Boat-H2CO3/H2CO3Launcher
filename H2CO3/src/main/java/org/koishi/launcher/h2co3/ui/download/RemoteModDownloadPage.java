@@ -183,8 +183,8 @@ public class RemoteModDownloadPage extends H2CO3LauncherTempPage implements View
         super.onStart();
 
         name.setText(modVersion.getName());
-        tag.setText(ModVersionAdapter.getTag(getContext(), modVersion));
-        date.setText(ModVersionAdapter.FORMATTER.format(modVersion.getDatePublished()));
+        tag.setText(RemoteModVersionPage.getTag(getContext(), modVersion));
+        date.setText(RemoteModVersionPage.FORMATTER.format(modVersion.getDatePublished()));
 
         loadDependencies(modVersion);
     }

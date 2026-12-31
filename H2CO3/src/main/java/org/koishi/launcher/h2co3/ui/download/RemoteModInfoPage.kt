@@ -43,7 +43,6 @@ private class RemoteModInfoPageHost(
             context,
             PageManager.PAGE_ID_TEMP,
             parent,
-            R.layout.page_download_addon_version,
             ArrayList(versions),
             version,
             callback,
