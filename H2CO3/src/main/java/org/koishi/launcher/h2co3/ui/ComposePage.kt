@@ -17,11 +17,10 @@ import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 /**
  * Bridge between the legacy page framework and Compose.
  *
- * Pages built with Compose must create their [ComposeView] synchronously
- * (never through the legacy AsyncLayoutInflater path) so the composition is
- * attached to a real window immediately. BaseActivity inherits MaterialActivity
- * (AppCompatActivity), which already provides ViewTreeLifecycleOwner and
- * SavedStateRegistryOwner required by ComposeView.
+ * Pages built with Compose create their [ComposeView] synchronously so the
+ * composition is attached to a real window immediately. BaseActivity inherits
+ * MaterialActivity (AppCompatActivity), which already provides
+ * ViewTreeLifecycleOwner and SavedStateRegistryOwner required by ComposeView.
  */
 object ComposePage {
 

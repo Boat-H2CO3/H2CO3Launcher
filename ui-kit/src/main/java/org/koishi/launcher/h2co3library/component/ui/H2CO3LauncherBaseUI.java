@@ -1,11 +1,11 @@
 package org.koishi.launcher.h2co3library.component.ui;
 
 import android.content.Context;
+import android.view.LayoutInflater;
 import android.view.View;
 
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
-import androidx.asynclayoutinflater.view.AsyncLayoutInflater;
 
 import org.koishi.launcher.h2co3core.task.Schedulers;
 import org.koishi.launcher.h2co3core.task.Task;
@@ -38,10 +38,10 @@ public abstract class H2CO3LauncherBaseUI implements H2CO3LauncherUILifecycleCal
     }
 
     public void setContentView(@LayoutRes int id, OnInflateFinishedListener listener) {
-        new AsyncLayoutInflater(context).inflate(id, null, (view, resid, parent) -> {
-            contentView = view;
+        contentView = LayoutInflater.from(context).inflate(id, null);
+        if (listener != null) {
             listener.onFinish();
-        });
+        }
     }
 
     public void setContentView(View view) {

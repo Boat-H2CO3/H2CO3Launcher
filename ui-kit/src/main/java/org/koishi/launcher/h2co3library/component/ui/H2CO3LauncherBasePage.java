@@ -6,7 +6,6 @@ import android.view.View;
 
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
-import androidx.asynclayoutinflater.view.AsyncLayoutInflater;
 
 import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
@@ -38,13 +37,9 @@ public abstract class H2CO3LauncherBasePage implements H2CO3LauncherUILifecycleC
     }
 
     public void setContentView(@LayoutRes int resId, OnInflateFinishedListener listener) {
+        contentView = LayoutInflater.from(context).inflate(resId, null);
         if (listener != null) {
-            new AsyncLayoutInflater(context).inflate(resId, null, (view, resid, parent) -> {
-                contentView = view;
-                listener.onFinish();
-            });
-        } else {
-            contentView = LayoutInflater.from(context).inflate(resId, null);
+            listener.onFinish();
         }
     }
 
