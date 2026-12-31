@@ -1,8 +1,8 @@
 package org.koishi.launcher.h2co3.ui.manage
 
 import android.content.Context
-import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.activity.H2CO3MainActivity
+import org.koishi.launcher.h2co3.main.MainShellTab
 import org.koishi.launcher.h2co3.manage.ManageShellController
 import org.koishi.launcher.h2co3.manage.ManageShellScreen
 import org.koishi.launcher.h2co3.setting.Profile
@@ -118,7 +118,7 @@ class ManageUI private constructor(
             Schedulers.androidUIThread().execute {
                 if (isShowing()) {
                     H2CO3MainActivity.getInstance().cleanItemChecked()
-                    H2CO3MainActivity.getInstance().setNavigationItemChecked(R.id.navigation_main)
+                    H2CO3MainActivity.getInstance().setNavigationItemChecked(MainShellTab.HOME)
                     H2CO3MainActivity.getInstance().uiManager.switchUI(
                         H2CO3MainActivity.getInstance().uiManager.mainUI
                     )
@@ -158,7 +158,7 @@ class ManageUI private constructor(
                     loadVersion(preferred, profile)
                 } else if (isShowing()) {
                     H2CO3MainActivity.getInstance().cleanItemChecked()
-                    H2CO3MainActivity.getInstance().setNavigationItemChecked(R.id.navigation_main)
+                    H2CO3MainActivity.getInstance().setNavigationItemChecked(MainShellTab.HOME)
                 }
             }
         }
@@ -178,7 +178,7 @@ class ManageUI private constructor(
             Schedulers.androidUIThread().execute {
                 if (isShowing()) {
                     H2CO3MainActivity.getInstance().cleanItemChecked()
-                    H2CO3MainActivity.getInstance().setNavigationItemChecked(R.id.navigation_main)
+                    H2CO3MainActivity.getInstance().setNavigationItemChecked(MainShellTab.HOME)
                 }
             }
             return
