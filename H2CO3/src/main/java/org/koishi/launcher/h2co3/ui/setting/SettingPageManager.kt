@@ -41,10 +41,10 @@ class SettingPageManager(
         HelpPage(context, PAGE_ID_SETTING_HELP, parent, R.layout.page_help)
     }
     private val communityPage: CommunityPage by lazy {
-        CommunityPage(context, PAGE_ID_SETTING_COMMUNITY, parent, R.layout.page_community)
+        CommunityPage(context, PAGE_ID_SETTING_COMMUNITY, parent)
     }
     private val aboutPage: AboutPage by lazy {
-        AboutPage(context, PAGE_ID_SETTING_ABOUT, parent, R.layout.page_about)
+        AboutPage(context, PAGE_ID_SETTING_ABOUT, parent)
     }
 
 
