@@ -1,16 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="splash_permission_msg">Нет доступа к хранилищу, предоствьте разрешение H2CO3Launcher в настройках.</string>
-    <string name="splash_permission_grant">Разрешить</string>
     <string name="splash_permission_title">Необходимо разрешение на доступ к хранилищу</string>
-    <string name="splash_permission_close">Закрыть лаунчер</string>
-    <string name="splash_permission_settings">Настройки</string>
-    <string name="splash_permission_settings_msg">Вы выбрали "Запретить". Разрешите доступ к хранилищу в настройках вручную.</string>
     <string name="splash_title">Добро пожаловать в H2CO3Launcher.</string>
     <string name="splash_eula_error">Не удалось подтвердить наличие лицензии, из за проблем с соединением.</string>
     <string name="splash_eula_next">Принять и продолжить</string>
     <string name="splash_runtime_title">Установить среду выполнения лаунчера</string>
-    <string name="splash_runtime_install">Установить</string>
     <string name="splash_storage_permission">Storage permission</string>
     <string name="storage_permission_description">Allows software to read and write to internal storage.</string>
 </resources>

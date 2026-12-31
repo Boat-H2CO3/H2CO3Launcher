@@ -31,13 +31,7 @@
     <color name="md_theme_inverseSurface">#E4E1E6</color>
     <color name="md_theme_inversePrimary">#4359A9</color>
 
-    <color name="appBlack_35">#35FFFFFF</color>
-    <color name="appBlack_ff">#AAFFFFFF</color>
-    <color name="appWhite_ff_l">#AA000000</color>
-    <color name="appTint">#AAFFFFFF</color>
 
-    <color name="app_green_normal">#96D7BE</color>
-    <color name="app_blue_normal">#FFADEAEA</color>
 
 
 </resources>

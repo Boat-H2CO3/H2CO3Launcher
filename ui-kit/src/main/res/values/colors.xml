@@ -1,17 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="default_theme_color">#7797CF</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="ui_bg_color">#4DBCBCBC</color>
-    <color name="icon_background_color">#FFFFFF</color>
 
-    <color name="appBlack_35">#35000000</color>
-    <color name="appBlack_ff">#AA000000</color>
-    <color name="appBlack_ff_l">#AA000000</color>
-    <color name="appBlack_70">#70000000</color>
-    <color name="appWhite_ff_l">#FFFFFFFF</color>
-    <color name="appTint">#AA000000</color>
 
     <color name="md_theme_primary">#4359A9</color>
     <color name="md_theme_onPrimary">#FFFFFF</color>
@@ -40,8 +32,5 @@
     <color name="md_theme_inverseSurface">#303034</color>
     <color name="md_theme_inversePrimary">#B7C4FF</color>
 
-    <color name="app_green_normal">#FF06A869</color>
-    <color name="app_blue_normal">#FF7093DB</color>
 
-    <color name="transparent">#00FFFFFF</color>
 </resources>

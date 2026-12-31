@@ -7,24 +7,12 @@
     <dimen name="app_13dp">10dp</dimen>
 
     <dimen name="elevation_0">0dp</dimen>
-    <dimen name="elevation_1">1dp</dimen>
     <dimen name="elevation_2">3dp</dimen>
-    <dimen name="elevation_3">6dp</dimen>
-    <dimen name="elevation_4">8dp</dimen>
-    <dimen name="elevation_5">12dp</dimen>
 
-    <dimen name="text_big">16sp</dimen>
-    <dimen name="text_mid">14sp</dimen>
-    <dimen name="text_small">10sp</dimen>
     <dimen name="app_5dp">5dp</dimen>
 
-    <dimen name="bottombar_flo_mar">100dp</dimen>
 
-    <dimen name="activity_horizontal_margin">16dp</dimen>
-    <dimen name="activity_vertical_margin">16dp</dimen>
     <dimen name="app_40dp">40dp</dimen>
-    <dimen name="app_3dp">3dp</dimen>
 
-    <dimen name="guide_r">0.58</dimen>
     <dimen name="guide_l">0.27</dimen>
 </resources>
