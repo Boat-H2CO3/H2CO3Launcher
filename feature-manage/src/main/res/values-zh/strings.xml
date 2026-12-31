@@ -3,4 +3,7 @@
     <string name="world_show_all">显示全部</string>
     <string name="world_add">添加世界</string>
     <string name="feature_manage_action_refresh">刷新</string>
+    <string name="feature_manage_mods_check_updates_update">更新</string>
+    <string name="feature_manage_button_cancel">取消</string>
+    <string name="feature_manage_button_export">导出</string>
 </resources>

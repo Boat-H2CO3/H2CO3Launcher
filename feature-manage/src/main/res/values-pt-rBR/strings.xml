@@ -3,4 +3,7 @@
     <string name="world_show_all">Mostrar tudo</string>
     <string name="world_add">Adc mundo (.zip)</string>
     <string name="feature_manage_action_refresh">Atualizar</string>
+    <string name="feature_manage_mods_check_updates_update">Atualizar</string>
+    <string name="feature_manage_button_cancel">Cancelar</string>
+    <string name="feature_manage_button_export">Exportar</string>
 </resources>

@@ -3,4 +3,7 @@
     <string name="world_show_all">نمایش همه</string>
     <string name="world_add">افزودن یک جهان (zip.)</string>
     <string name="feature_manage_action_refresh">تازه کردن</string>
+    <string name="feature_manage_mods_check_updates_update">به روز رسانی</string>
+    <string name="feature_manage_button_cancel">لغو</string>
+    <string name="feature_manage_button_export">خارج کردن</string>
 </resources>

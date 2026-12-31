@@ -3,4 +3,7 @@
     <string name="world_show_all">Показать все</string>
     <string name="world_add">Добавить мир (.zip)</string>
     <string name="feature_manage_action_refresh">Обновить</string>
+    <string name="feature_manage_mods_check_updates_update">Обновить список</string>
+    <string name="feature_manage_button_cancel">Отменить</string>
+    <string name="feature_manage_button_export">Экспорт</string>
 </resources>

@@ -397,7 +397,7 @@ public class ModListPage extends H2CO3LauncherCommonPage implements ManageUI.Ver
                             builder.setNegativeButton(getContext().getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), null);
                             builder.create().show();
                         } else {
-                            ModUpdatesPage page = new ModUpdatesPage(getContext(), PageManager.PAGE_ID_TEMP, getParent(), R.layout.page_mod_update, this, modManager, result);
+                            ModUpdatesPage page = new ModUpdatesPage(getContext(), PageManager.PAGE_ID_TEMP, getParent(), this, modManager, result);
                             ManagePageManager.getInstance().showTempPage(page);
                         }
                     })

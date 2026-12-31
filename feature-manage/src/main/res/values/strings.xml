@@ -3,4 +3,7 @@
     <string name="world_show_all">Show All</string>
     <string name="world_add">Add a World (.zip)</string>
     <string name="feature_manage_action_refresh">Refresh</string>
+    <string name="feature_manage_mods_check_updates_update">Update</string>
+    <string name="feature_manage_button_cancel">Cancel</string>
+    <string name="feature_manage_button_export">Export</string>
 </resources>

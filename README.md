@@ -40,7 +40,7 @@
 | `feature-welcome` | Compose first-launch flow (Welcome, EULA, storage permission, runtime install) as a `WelcomeStep` state machine |
 | `feature-settings` | Compose launcher settings screen (language, update check, cache, log export, cursor/menu icon, download source, download threads) and version settings screen (memory, renderer/driver/plugin, Java/controller, icon, advanced arguments) |
 | `feature-main` | Compose launcher main screen (test-build notice, announcement card, selected version card with launch/Jar actions, account card); legacy dialogs and game launch stay behind a host bridge |
-| `feature-manage` | Compose manage world list page (show-all filter, refresh, world rows with info/datapacks/export actions); world import dialog, info/datapack/export legacy pages stay behind a host bridge |
+| `feature-manage` | Compose manage world list page (show-all filter, refresh, world rows with info/datapacks/export actions) and mod updates page (update candidate list with checkboxes, export/update/cancel actions); world import/dialogs, update task and export task stay behind host bridges |
 | `LWJGL-H2CO3` | LWJGL bindings for the H2CO3 backend |
 | `LWJGL-POJAV` | LWJGL bindings for the Pojav backend |
 | `ZipFileSystem` | ZIP filesystem helper |
