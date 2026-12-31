@@ -24,9 +24,6 @@ import static org.koishi.launcher.h2co3core.util.Logging.LOG;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-
-import androidx.annotation.NonNull;
 
 import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.activity.JVMActivity;
@@ -35,6 +32,8 @@ import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.Profiles;
 import org.koishi.launcher.h2co3.setting.VersionSetting;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
+import org.koishi.launcher.h2co3.ui.account.SkipLoginDialog;
+import org.koishi.launcher.h2co3.ui.account.TipReLoginDialog;
 import org.koishi.launcher.h2co3.util.TaskCancellationAction;
 import org.koishi.launcher.h2co3core.auth.Account;
 import org.koishi.launcher.h2co3core.auth.AuthInfo;
@@ -68,9 +67,7 @@ import org.koishi.launcher.h2co3core.util.java.JavaManager;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog;
 import org.koishi.launcher.h2co3library.component.dialog.H2CO3MaterialDialog;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton;
 import org.lwjgl.glfw.CallbackBridge;
 
 import java.io.File;
@@ -156,7 +153,7 @@ public final class LauncherHelper {
 
                 CompletableFuture<Task<AuthInfo>> future = new CompletableFuture<>();
                 Schedulers.androidUIThread().execute(() -> {
-                    TipReLoginLoginDialog dialog = new TipReLoginLoginDialog(context, account, future);
+                    TipReLoginDialog dialog = new TipReLoginDialog(context, account, future);
                     dialog.show();
                 });
                 return Task.fromCompletableFuture(future).thenComposeAsync(task -> task);
@@ -165,7 +162,7 @@ public final class LauncherHelper {
 
                 CompletableFuture<Task<AuthInfo>> future = new CompletableFuture<>();
                 Schedulers.androidUIThread().execute(() -> {
-                    SkipLoginDialog dialog = new SkipLoginDialog(context, account, future);
+                    SkipLoginDialog dialog = new SkipLoginDialog(context, account, future, () -> logIn(context, account));
                     dialog.show();
                 });
                 return Task.fromCompletableFuture(future).thenComposeAsync(task -> task);
@@ -398,86 +395,6 @@ public final class LauncherHelper {
                 return Task.completed(bridge);
             }
         });
-    }
-
-    static class SkipLoginDialog extends H2CO3LauncherDialog implements View.OnClickListener {
-
-        private final Account account;
-        private final CompletableFuture<Task<AuthInfo>> future;
-
-        private H2CO3LauncherButton retry;
-        private H2CO3LauncherButton skip;
-        private H2CO3LauncherButton cancel;
-
-        public SkipLoginDialog(@NonNull Context context, Account account, CompletableFuture<Task<AuthInfo>> future) {
-            super(context);
-            this.account = account;
-            this.future = future;
-            setContentView(R.layout.dialog_skip_login);
-            setCancelable(false);
-
-            retry = findViewById(R.id.retry);
-            skip = findViewById(R.id.skip);
-            cancel = findViewById(R.id.cancel);
-            retry.setOnClickListener(this);
-            skip.setOnClickListener(this);
-            cancel.setOnClickListener(this);
-        }
-
-        @Override
-        public void onClick(View view) {
-            if (view == retry) {
-                future.complete(logIn(getContext(), account));
-            }
-            if (view == skip) {
-                try {
-                    future.complete(Task.completed(account.playOffline()));
-                } catch (AuthenticationException e2) {
-                    future.completeExceptionally(e2);
-                }
-            }
-            if (view == cancel) {
-                future.completeExceptionally(new CancellationException());
-            }
-            dismiss();
-        }
-    }
-
-    static class TipReLoginLoginDialog extends H2CO3LauncherDialog implements View.OnClickListener {
-
-        private final Account account;
-        private final CompletableFuture<Task<AuthInfo>> future;
-
-        private H2CO3LauncherButton skip;
-        private H2CO3LauncherButton ok;
-
-        public TipReLoginLoginDialog(@NonNull Context context, Account account, CompletableFuture<Task<AuthInfo>> future) {
-            super(context);
-            this.account = account;
-            this.future = future;
-            setContentView(R.layout.dialog_tip_relogin);
-            setCancelable(false);
-
-            skip = findViewById(R.id.skip);
-            ok = findViewById(R.id.ok);
-            skip.setOnClickListener(this);
-            ok.setOnClickListener(this);
-        }
-
-        @Override
-        public void onClick(View view) {
-            if (view == skip) {
-                try {
-                    future.complete(Task.completed(account.playOffline()));
-                } catch (AuthenticationException e2) {
-                    future.completeExceptionally(e2);
-                }
-            }
-            if (view == ok) {
-                future.completeExceptionally(new CancellationException());
-            }
-            dismiss();
-        }
     }
 
 }
