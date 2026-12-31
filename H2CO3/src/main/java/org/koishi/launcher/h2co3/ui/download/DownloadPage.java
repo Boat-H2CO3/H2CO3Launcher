@@ -167,7 +167,7 @@ public class DownloadPage extends H2CO3LauncherCommonPage implements ManageUI.Ve
                 executor.start();
             });
         });
-        dialog.alertDialog.show();
+        dialog.show();
     }
 
     private static void resolveCategory(RemoteModRepository.Category category, int indent, List<CategoryIndented> result) {
