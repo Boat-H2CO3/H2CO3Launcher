@@ -65,7 +65,7 @@ class ManagePageManager(
 
     override fun init(listener: UIListener?) {
         managePage =
-            ManagePage(context, PAGE_ID_MANAGE_MANAGE, parent, R.layout.page_manage)
+            ManagePage(context, PAGE_ID_MANAGE_MANAGE, parent)
         listener?.onLoad()
     }
 
