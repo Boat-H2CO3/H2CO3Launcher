@@ -51,7 +51,6 @@ private class RemoteModVersionPageHost(
                 context,
                 PageManager.PAGE_ID_TEMP,
                 parent,
-                R.layout.page_download_addon,
                 version,
                 modVersion,
                 callback,
