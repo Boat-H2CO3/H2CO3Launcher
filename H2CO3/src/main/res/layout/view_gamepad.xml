@@ -1,22 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
-
-    <data>
-
-        <import type="org.koishi.launcher.h2co3.control.GamepadButtonBindingDialog" />
-
-        <import type="android.view.KeyEvent" />
-
-        <import type="org.koishi.launcher.h2co3launcher.keycodes.GamepadKeycodeMap" />
-
-        <variable
-            name="dialog"
-            type="GamepadButtonBindingDialog" />
-    </data>
-
-    <ScrollView
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
@@ -41,7 +28,6 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_L2)}"
                 android:text="LT"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -55,7 +41,6 @@
                 android:layout_height="48dp"
                 android:layout_marginStart="4dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_L1)}"
                 android:text="LB"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -68,7 +53,6 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_R2)}"
                 android:text="RT"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -82,7 +66,6 @@
                 android:layout_height="48dp"
                 android:layout_marginEnd="4dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_R1)}"
                 android:text="RB"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -97,7 +80,6 @@
                 android:layout_marginStart="2dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_SELECT)}"
                 android:text="SELECT"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -112,7 +94,6 @@
                 android:layout_marginStart="2dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_START)}"
                 android:text="START"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -127,7 +108,6 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_Y)}"
                 android:text="Y"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -142,7 +122,6 @@
                 android:layout_height="48dp"
                 android:layout_marginStart="20dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_X)}"
                 android:text="X"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -157,7 +136,6 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="4dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_B)}"
                 android:text="B"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -172,7 +150,6 @@
                 android:layout_height="48dp"
                 android:layout_marginStart="20dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_A)}"
                 android:text="A"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -196,7 +173,6 @@
                 android:layout_height="48dp"
                 android:layout_marginBottom="5dp"
                 android:background="@drawable/keycode_view_normal"
-                android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_THUMBR)}"
                 android:text="PRESS"
                 android:textSize="12sp"
                 app:auto_padding="false"
@@ -223,55 +199,55 @@
                 app:layout_constraintTop_toBottomOf="@id/title_joystick_left">
 
                 <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
+                    android:id="@+id/gamepad_thumbl"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginHorizontal="2dp"
                     android:background="@drawable/keycode_view_normal"
-                    android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_BUTTON_THUMBL)}"
                     android:text="PRESS"
                     android:textSize="12sp"
                     app:auto_padding="false"
                     tools:ignore="HardcodedText" />
 
                 <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
+                    android:id="@+id/joystick_left_left"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginHorizontal="2dp"
                     android:background="@drawable/keycode_view_normal"
-                    android:onClick="@{()->dialog.bindingAction(GamepadKeycodeMap.LEFT_JOYSTICK_LEFT)}"
                     android:text="LEFT"
                     android:textSize="12sp"
                     app:auto_padding="false"
                     tools:ignore="HardcodedText" />
 
                 <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
+                    android:id="@+id/joystick_left_up"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginHorizontal="2dp"
                     android:background="@drawable/keycode_view_normal"
-                    android:onClick="@{()->dialog.bindingAction(GamepadKeycodeMap.LEFT_JOYSTICK_UP)}"
                     android:text="UP"
                     android:textSize="12sp"
                     app:auto_padding="false"
                     tools:ignore="HardcodedText" />
 
                 <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
+                    android:id="@+id/joystick_left_right"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginHorizontal="2dp"
                     android:background="@drawable/keycode_view_normal"
-                    android:onClick="@{()->dialog.bindingAction(GamepadKeycodeMap.LEFT_JOYSTICK_RIGHT)}"
                     android:text="RIGHT"
                     android:textSize="12sp"
                     app:auto_padding="false"
                     tools:ignore="HardcodedText" />
 
                 <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
+                    android:id="@+id/joystick_left_down"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginHorizontal="2dp"
                     android:background="@drawable/keycode_view_normal"
-                    android:onClick="@{()->dialog.bindingAction(GamepadKeycodeMap.LEFT_JOYSTICK_DOWN)}"
                     android:text="DOWN"
                     android:textSize="12sp"
                     app:auto_padding="false"
@@ -295,44 +271,44 @@
                 app:layout_constraintTop_toBottomOf="@id/title_dpad">
 
                 <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
+                    android:id="@+id/dpad_left"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginHorizontal="2dp"
                     android:background="@drawable/keycode_view_normal"
-                    android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_DPAD_LEFT)}"
                     android:text="LEFT"
                     android:textSize="12sp"
                     app:auto_padding="false"
                     tools:ignore="HardcodedText" />
 
                 <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
+                    android:id="@+id/dpad_up"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginHorizontal="2dp"
                     android:background="@drawable/keycode_view_normal"
-                    android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_DPAD_UP)}"
                     android:text="UP"
                     android:textSize="12sp"
                     app:auto_padding="false"
                     tools:ignore="HardcodedText" />
 
                 <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
+                    android:id="@+id/dpad_right"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginHorizontal="2dp"
                     android:background="@drawable/keycode_view_normal"
-                    android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_DPAD_RIGHT)}"
                     android:text="RIGHT"
                     android:textSize="12sp"
                     app:auto_padding="false"
                     tools:ignore="HardcodedText" />
 
                 <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton
+                    android:id="@+id/dpad_down"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginHorizontal="2dp"
                     android:background="@drawable/keycode_view_normal"
-                    android:onClick="@{()->dialog.bindingAction(KeyEvent.KEYCODE_DPAD_DOWN)}"
                     android:text="DOWN"
                     android:textSize="12sp"
                     app:auto_padding="false"
@@ -343,12 +319,9 @@
                 android:id="@+id/positive"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:onClick="@{()->dialog.dismiss()}"
                 android:text="@string/dialog_positive"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
-
-</layout>

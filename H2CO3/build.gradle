@@ -2,7 +2,6 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.compose'
-    id 'kotlin-kapt'
     id "org.hidetake.ssh" version "2.11.2"
 }
 
@@ -124,12 +123,8 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
-    dataBinding {
-        enabled true
-    }
     buildFeatures {
         buildConfig true
-        viewBinding true
         compose true
     }
     splits {
