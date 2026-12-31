@@ -44,7 +44,7 @@ public class LegacyModpackTypeSelectionHost implements ModpackTypeSelectionHost 
             default:
                 break;
         }
-        ModpackInfoPage page = new ModpackInfoPage(activity, PageManager.PAGE_ID_TEMP, parent, R.layout.page_modpack_info, profile, version, type, options);
+        ModpackInfoPage page = new ModpackInfoPage(activity, PageManager.PAGE_ID_TEMP, parent, profile, version, type, options);
         ManagePageManager.getInstance().showTempPage(page);
     }
 }
