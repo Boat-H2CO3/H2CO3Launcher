@@ -127,7 +127,7 @@ public class RemoteModDownloadPage extends H2CO3LauncherTempPage implements View
             listView.setDivider(new ColorDrawable(getContext().getColor(android.R.color.darker_gray)));
             listView.setDividerHeight(ConvertUtils.dip2px(getContext(), 1));
             DependencyAdapter adapter = new DependencyAdapter(getContext(), downloadPage, dependencies.get(type), mod -> {
-                RemoteModInfoPage page = new RemoteModInfoPage(getContext(), PageManager.PAGE_ID_TEMP, getParent(), R.layout.page_download_addon_info, downloadPage, mod, version, callback);
+                RemoteModInfoPage page = new RemoteModInfoPage(getContext(), PageManager.PAGE_ID_TEMP, getParent(), downloadPage, mod, version, callback);
                 DownloadPageManager.getInstance().showTempPage(page);
             });
             listView.setAdapter(adapter);

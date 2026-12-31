@@ -75,7 +75,6 @@ private class DownloadPageHost(
             context,
             PageManager.PAGE_ID_TEMP,
             parent,
-            R.layout.page_download_addon_info,
             currentPage,
             mod,
             currentPage.getProfileVersion(),
