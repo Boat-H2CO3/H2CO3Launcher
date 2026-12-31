@@ -420,12 +420,6 @@
     <string name="launch_failed">راه اندازی نشد</string>
     <string name="launch_failed_download_library">دانلود کتابخانه %s ممکن نیست.</string>
 
-    <string name="launch_state_dependencies">رفع وابستگی ها</string>
-    <string name="launch_state_modpack">دانلود وابستگی ها</string>
-    <string name="launch_state_java">بررسی نسخه جاوا</string>
-    <string name="launch_state_logging_in">ورود به سیستم در</string>
-    <string name="launch_state_waiting_launching">منتظر راه اندازی بازی هستیم</string>
-    <string name="launch_state_done">تکمیل راه اندازی</string>
 
     <string name="menu_controls">کنترل کننده</string>
     <string name="menu_controls_current">کنترل کننده جریان</string>

@@ -420,12 +420,6 @@
     <string name="launch_failed">Não foi possível iniciar</string>
     <string name="launch_failed_download_library">Não foi possível baixar a biblioteca %s.</string>
 
-    <string name="launch_state_dependencies">Resolvendo dependências</string>
-    <string name="launch_state_modpack">Baixando dependências</string>
-    <string name="launch_state_java">Verificando versão do Java</string>
-    <string name="launch_state_logging_in">Logando</string>
-    <string name="launch_state_waiting_launching">Aguardando o jogo iniciar</string>
-    <string name="launch_state_done">Completando inicialização</string>
 
     <string name="menu_controls">Controle</string>
     <string name="menu_controls_current">Controle atual</string>

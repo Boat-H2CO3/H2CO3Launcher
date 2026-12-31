@@ -519,12 +519,6 @@
     <string name="launch_failed">Ошибка запуска</string>
     <string name="launch_failed_download_library">Невозможно загрузить библиотеку %s.</string>
 
-    <string name="launch_state_dependencies">Зависимости</string>
-    <string name="launch_state_modpack">Загрузка зависимостей</string>
-    <string name="launch_state_java">Проверка Java</string>
-    <string name="launch_state_logging_in">Авторизация</string>
-    <string name="launch_state_waiting_launching">Запуск</string>
-    <string name="launch_state_done">Завершение запуска</string>
 
     <string name="menu_controls">Управление</string>
     <string name="menu_controls_current">Текущее управление</string>
