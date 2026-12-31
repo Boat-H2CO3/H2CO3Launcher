@@ -24,7 +24,6 @@ private class InstallVersionPageHost(
             context,
             PageManager.PAGE_ID_TEMP,
             parent,
-            R.layout.page_installer,
             version.gameVersion
         )
         DownloadPageManager.instance?.showTempPage(installerPage)
