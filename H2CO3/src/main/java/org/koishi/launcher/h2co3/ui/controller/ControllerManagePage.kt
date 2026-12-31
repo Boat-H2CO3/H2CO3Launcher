@@ -107,7 +107,6 @@ private class ControllerManagePageHost(
             activity,
             PageManager.PAGE_ID_TEMP,
             parent,
-            R.layout.page_controller_upload,
             controller
         )
         ControllerPageManager.instance?.showTempPage(page)
