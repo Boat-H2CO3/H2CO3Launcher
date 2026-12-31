@@ -199,6 +199,7 @@ dependencies {
     implementation project(path: ':feature-manage')
     implementation project(path: ':feature-version')
     implementation project(path: ':feature-download')
+    implementation project(path: ':feature-controller')
     implementation project(path: ':core')
     implementation project(path: ':native')
 

@@ -39,8 +39,7 @@ class ControllerPageManager(
         controllerManagePage = ControllerManagePage(
             context,
             PAGE_ID_CONTROLLER_MANAGER,
-            parent,
-            R.layout.page_controller_manager
+            parent
         )
         listener?.onLoad()
     }
