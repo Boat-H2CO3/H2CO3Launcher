@@ -79,7 +79,7 @@ public class RemoteModInfoPage extends H2CO3LauncherTempPage implements View.OnC
         super(context, id, parent, resId);
 
         this.page = page;
-        this.repository = page.repository;
+        this.repository = page.getRepository();
         this.addon = addon;
         this.translations = ModTranslations.getTranslationsByRepositoryType(repository.getType());
         this.version = version;

@@ -30,37 +30,21 @@ class DownloadPageManager(
     var profile: Profile? = null
     var version: String? = null
     private lateinit var installVersionPage: InstallVersionPage
-    private val downloadModpackPage: ModpackDownloadPage by lazy {
-        ModpackDownloadPage(context, PAGE_ID_DOWNLOAD_MODPACK, parent, R.layout.page_download)
+    private val downloadModpackPage: DownloadPage by lazy {
+        DownloadPage.createModpack(context!!, PAGE_ID_DOWNLOAD_MODPACK, parent!!)
     }
-    private val downloadModPage: ModDownloadPage by lazy {
-        ModDownloadPage(context, PAGE_ID_DOWNLOAD_MOD, parent, R.layout.page_download)
+    private val downloadModPage: DownloadPage by lazy {
+        DownloadPage.createMod(context!!, PAGE_ID_DOWNLOAD_MOD, parent!!)
     }
-    private val downloadResourcePackPage: ResourcePackDownloadPage by lazy {
-        ResourcePackDownloadPage(
-            context,
-            PAGE_ID_DOWNLOAD_RESOURCE_PACK,
-            parent,
-            R.layout.page_download
-        )
+    private val downloadResourcePackPage: DownloadPage by lazy {
+        DownloadPage.createResourcePack(context!!, PAGE_ID_DOWNLOAD_RESOURCE_PACK, parent!!)
     }
     private val downloadWorldPage: DownloadPage by lazy {
-        DownloadPage(
-            context,
-            PAGE_ID_DOWNLOAD_WORLD,
-            parent,
-            R.layout.page_download,
-            CurseForgeRemoteModRepository.WORLDS
-        )
+        DownloadPage.createWorld(context!!, PAGE_ID_DOWNLOAD_WORLD, parent!!)
     }
 
-    private val downloadShaderPackPage: ShaderPackDownloadPage by lazy {
-        ShaderPackDownloadPage(
-            context,
-            PAGE_ID_DOWNLOAD_SHADER_PACK,
-            parent,
-            R.layout.page_download
-        )
+    private val downloadShaderPackPage: DownloadPage by lazy {
+        DownloadPage.createShaderPack(context!!, PAGE_ID_DOWNLOAD_SHADER_PACK, parent!!)
     }
 
     init {

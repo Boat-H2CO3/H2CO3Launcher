@@ -62,7 +62,7 @@ public class DependencyAdapter extends H2CO3LauncherAdapter {
         }
         RemoteMod remoteMod = list.get(i);
         viewHolder.parent.setOnClickListener(v -> callback.onItemSelect(remoteMod));
-        ModTranslations.Mod mod = ModTranslations.getTranslationsByRepositoryType(downloadPage.repository.getType()).getModByCurseForgeId(remoteMod.getSlug());
+        ModTranslations.Mod mod = ModTranslations.getTranslationsByRepositoryType(downloadPage.getRepository().getType()).getModByCurseForgeId(remoteMod.getSlug());
         viewHolder.name.setText(getContext().getString(R.string.mods_dependency) + ": " + (mod != null && LocaleUtils.isChinese(getContext()) ? mod.getDisplayName() : remoteMod.getTitle()));
         return view;
     }
