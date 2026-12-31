@@ -63,7 +63,7 @@ class AccountDialog(
     }
 
     override fun addAuthServer() {
-        AddAuthlibInjectorServerDialog(activity).dialog.show()
+        AddAuthlibInjectorServerDialog(activity).show()
     }
 
     override fun addServerAccount(server: AuthlibInjectorServer) {
