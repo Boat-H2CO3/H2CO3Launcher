@@ -15,4 +15,5 @@
     <string name="feature_manage_mods_not_modded">برای مدیریت مودهای خود ابتدا باید یک مد لودر (Fabric، Forge یا LiteLoader) نصب کنید!</string>
     <string name="feature_manage_mods_check_updates">به روز رسانی ها را بررسی کنید</string>
     <string name="feature_manage_search">جستجو کردن</string>
+    <string name="feature_manage_installer_install_offline">نصب/به روز رسانی از فایل محلی</string>
 </resources>

@@ -15,4 +15,5 @@
     <string name="feature_manage_mods_not_modded">Вы должны сначала установить загрузчик модов (Fabric, Forge или LiteLoader), чтобы управлять своими модами!</string>
     <string name="feature_manage_mods_check_updates">Проверить обновления</string>
     <string name="feature_manage_search">Поиск</string>
+    <string name="feature_manage_installer_install_offline">Выбрать файл</string>
 </resources>

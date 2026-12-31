@@ -15,4 +15,5 @@
     <string name="feature_manage_mods_not_modded">你必须先安装一个模组加载器（Fabric，Forge 或者 LiteLoader）以管理你的模组！</string>
     <string name="feature_manage_mods_check_updates">检查更新</string>
     <string name="feature_manage_search">搜索</string>
+    <string name="feature_manage_installer_install_offline">从本地文件安装/升级</string>
 </resources>

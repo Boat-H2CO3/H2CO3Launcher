@@ -15,4 +15,5 @@
     <string name="feature_manage_mods_not_modded">You must install a mod loader (Fabric, Forge or LiteLoader) first to manage your mods!</string>
     <string name="feature_manage_mods_check_updates">Check for Updates</string>
     <string name="feature_manage_search">Search</string>
+    <string name="feature_manage_installer_install_offline">Install/Update from Local File</string>
 </resources>

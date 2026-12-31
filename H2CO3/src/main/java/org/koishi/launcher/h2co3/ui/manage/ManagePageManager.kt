@@ -41,8 +41,7 @@ class ManagePageManager(
         InstallerListPage(
             context,
             PAGE_ID_MANAGE_INSTALL,
-            parent,
-            R.layout.page_installer_list
+            parent
         )
     }
     private val modListPage: ModListPage by lazy {
