@@ -1,7 +1,6 @@
 package org.koishi.launcher.h2co3.ui.setting
 
 import android.content.Context
-import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.ui.UIListener
@@ -38,7 +37,7 @@ class SettingPageManager(
         )
     }
     private val helpPage: HelpPage by lazy {
-        HelpPage(context, PAGE_ID_SETTING_HELP, parent, R.layout.page_help)
+        HelpPage(context, PAGE_ID_SETTING_HELP, parent)
     }
     private val communityPage: CommunityPage by lazy {
         CommunityPage(context, PAGE_ID_SETTING_COMMUNITY, parent)
