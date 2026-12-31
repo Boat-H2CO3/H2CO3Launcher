@@ -67,7 +67,6 @@ private class ModpackSelectionHandler(
                             context,
                             PageManager.PAGE_ID_TEMP,
                             parent,
-                            R.layout.page_modpack,
                             profile,
                             updateVersion,
                             selectedFile
@@ -103,7 +102,6 @@ private class ModpackSelectionHandler(
                                         context,
                                         PageManager.PAGE_ID_TEMP,
                                         parent,
-                                        R.layout.page_modpack,
                                         profile,
                                         updateVersion,
                                         manifest
@@ -129,7 +127,6 @@ private class ModpackSelectionHandler(
                                         context,
                                         PageManager.PAGE_ID_TEMP,
                                         parent,
-                                        R.layout.page_modpack,
                                         profile,
                                         updateVersion,
                                         modpack.toFile()
