@@ -116,7 +116,7 @@ public class LegacyModpackInfoHost implements ModpackInfoHost {
     @Override
     public void openFileSelection(ModpackExportInfo exportInfo, File file) {
         ModpackFileSelectionPage page = new ModpackFileSelectionPage(
-                activity, PageManager.PAGE_ID_TEMP, parent, R.layout.page_modpack_file,
+                activity, PageManager.PAGE_ID_TEMP, parent,
                 profile, version, type, ModAdviser::suggestMod, exportInfo, file);
         ManagePageManager.getInstance().showTempPage(page);
     }
