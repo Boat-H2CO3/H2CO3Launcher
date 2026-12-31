@@ -75,8 +75,7 @@ class AccountDialog(
     }
 
     override fun refreshAccount(account: Account, onDone: () -> Unit) {
-        val item = AccountListItem(activity, account)
-        item.refreshAsync().whenComplete(
+        AccountActions.refreshAsync(activity, account).whenComplete(
             Schedulers.androidUIThread(),
             Task.FinalizedCallback { exception ->
                 if (exception != null) {
@@ -89,7 +88,7 @@ class AccountDialog(
                     )
                     builder.create().show()
                 }
-                item.refreshSkinBinding()
+                AccountActions.refreshAvatar(account)
                 onDone()
                 onAccountsChanged()
             }
@@ -97,10 +96,9 @@ class AccountDialog(
     }
 
     override fun uploadSkin(account: Account, onDone: () -> Unit) {
-        val item = AccountListItem(activity, account)
         if (account is OfflineAccount || account is MicrosoftAccount || account !is YggdrasilAccount) {
             try {
-                item.uploadSkin()
+                AccountActions.uploadSkin(activity, account)
             } catch (e: Exception) {
                 // No upload task was created.
             }
@@ -109,7 +107,7 @@ class AccountDialog(
         }
         Thread {
             try {
-                val uploadTask = item.uploadSkin()?.get()
+                val uploadTask = AccountActions.uploadSkin(activity, account)?.get()
                 Schedulers.androidUIThread().execute {
                     if (uploadTask == null) {
                         onDone()
@@ -118,7 +116,7 @@ class AccountDialog(
                         task.whenComplete(
                             Schedulers.androidUIThread(),
                             Task.FinalizedCallback {
-                                item.refreshSkinBinding()
+                                AccountActions.refreshAvatar(account)
                                 onDone()
                             }
                         ).start()

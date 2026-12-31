@@ -45,7 +45,6 @@ import java.util.logging.Level;
 
 public class OfflineAccountSkinDialog extends H2CO3LauncherDialog implements View.OnClickListener {
 
-    private final AccountListItem accountListItem;
     private final OfflineAccount account;
     private final InvalidationListener skinBinding;
     private final ObjectProperty<Skin.Type> typeProperty = new SimpleObjectProperty<>(this, "type", Skin.Type.DEFAULT);
@@ -68,10 +67,9 @@ public class OfflineAccountSkinDialog extends H2CO3LauncherDialog implements Vie
     private H2CO3LauncherTextView capePathText;
     private H2CO3LauncherEditText cslUrl;
 
-    public OfflineAccountSkinDialog(@NonNull Context context, AccountListItem accountListItem) {
+    public OfflineAccountSkinDialog(@NonNull Context context, OfflineAccount account) {
         super(context);
-        this.accountListItem = accountListItem;
-        this.account = (OfflineAccount) accountListItem.getAccount();
+        this.account = account;
 
         getWindow().setBackgroundDrawable(null);
         WindowManager wm = getWindow().getWindowManager();
@@ -242,7 +240,7 @@ public class OfflineAccountSkinDialog extends H2CO3LauncherDialog implements Vie
 
         if (view == positive) {
             account.setSkin(getSkin());
-            accountListItem.refreshSkinBinding();
+            AccountActions.refreshAvatar(account);
             dismiss();
         }
         if (view == negative) {

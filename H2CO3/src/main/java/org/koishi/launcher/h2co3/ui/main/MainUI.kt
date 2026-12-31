@@ -20,7 +20,7 @@ private class MainDeps(
  * Compose implementation of the launcher main screen.
  *
  * The legacy page framework still owns navigation and animations; this class
- * bridges UIManager, AccountListItem and legacy dialogs to [MainController].
+ * bridges UIManager and legacy dialogs to [MainController].
  */
 class MainUI private constructor(
     context: Context,
