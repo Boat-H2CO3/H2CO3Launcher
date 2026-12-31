@@ -32,7 +32,7 @@ class UIManager(val context: Context, val parent: H2CO3LauncherUILayout) {
             R.layout.ui_multiplayer
         )
     }
-    val settingUI: SettingUI by lazy { SettingUI(context, parent, R.layout.ui_setting) }
+    val settingUI: SettingUI by lazy { SettingUI(context, parent) }
 
     private val allUIList = mutableListOf<H2CO3LauncherBaseUI>()
     var currentUI: H2CO3LauncherBaseUI? = null
