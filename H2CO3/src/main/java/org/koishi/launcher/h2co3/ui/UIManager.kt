@@ -1,12 +1,10 @@
 package org.koishi.launcher.h2co3.ui
 
 import android.content.Context
-import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.ui.controller.ControllerUI
 import org.koishi.launcher.h2co3.ui.download.DownloadUI
 import org.koishi.launcher.h2co3.ui.main.MainUI
 import org.koishi.launcher.h2co3.ui.manage.ManageUI
-import org.koishi.launcher.h2co3.ui.multiplayer.MultiplayerUI
 import org.koishi.launcher.h2co3.ui.setting.SettingUI
 import org.koishi.launcher.h2co3core.util.Logging
 import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherBaseUI
@@ -25,13 +23,6 @@ class UIManager(val context: Context, val parent: H2CO3LauncherUILayout) {
     val manageUI: ManageUI by lazy { ManageUI(context, parent) }
     val downloadUI: DownloadUI by lazy { DownloadUI(context, parent) }
     val controllerUI: ControllerUI by lazy { ControllerUI(context, parent) }
-    val multiplayerUI: MultiplayerUI by lazy {
-        MultiplayerUI(
-            context,
-            parent,
-            R.layout.ui_multiplayer
-        )
-    }
     val settingUI: SettingUI by lazy { SettingUI(context, parent) }
 
     private val allUIList = mutableListOf<H2CO3LauncherBaseUI>()

@@ -5,12 +5,14 @@ import android.net.Uri
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.feature.manage.R as FeatureManageR
 import org.koishi.launcher.h2co3.manage.ManageHost
+import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3core.game.World
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.util.FutureCallback
 import org.koishi.launcher.h2co3core.util.Logging
+import org.koishi.launcher.h2co3core.util.versioning.VersionNumber
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
 import org.koishi.launcher.h2co3library.R as UiKitR
 import org.koishi.launcher.h2co3library.browser.FileBrowser
@@ -30,9 +32,9 @@ import java.util.concurrent.CompletionException
 import java.util.logging.Level
 
 /**
- * App-side [ManageHost] for the Compose manage pages. World actions reuse the
- * legacy [WorldListItem] flows (info page, datapack temp page, export dialog)
- * and the existing world import / naming dialogs.
+ * App-side [ManageHost] for the Compose manage pages. World actions open the
+ * Compose info page and export dialog, or the datapack temp page, and keep the
+ * existing world import / naming dialogs.
  */
 class LegacyManageHost(
     private val activity: BaseActivity,
@@ -61,15 +63,43 @@ class LegacyManageHost(
     }
 
     override fun showWorldInfo(world: World) {
-        WorldListItem(activity, activity, parent, world).showInfo()
+        try {
+            val page = WorldInfoPage(activity, PageManager.PAGE_ID_TEMP, parent, world)
+            ManagePageManager.instance?.showTempPage(page)
+        } catch (e: Exception) {
+            // Preserve the legacy behavior of ignoring info-page construction failures.
+        }
     }
 
     override fun manageDatapacks(world: World) {
-        WorldListItem(activity, activity, parent, world).manageDatapacks()
+        val gameVersion = world.gameVersion
+        if (gameVersion == null || // old game will not write game version to level.dat
+            (VersionNumber.isIntVersionNumber(gameVersion) // we don't parse snapshot version
+                && VersionNumber.asVersion(gameVersion)
+                    .compareTo(VersionNumber.asVersion("1.13")) < 0)
+        ) {
+            val builder = H2CO3LauncherAlertDialog.Builder(activity)
+            builder.setCancelable(false)
+            builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO)
+            builder.setMessage(activity.getString(R.string.world_datapack_1_13))
+            builder.setNegativeButton(activity.getString(UiKitR.string.dialog_positive), null)
+            builder.create().show()
+            return
+        }
+        val page = DatapackListPage(activity, PageManager.PAGE_ID_TEMP, parent, world.file)
+        ManagePageManager.instance?.showTempPage(page)
     }
 
     override fun exportWorld(world: World) {
-        WorldListItem(activity, activity, parent, world).export()
+        val builder = FileBrowser.Builder(activity)
+        builder.setLibMode(LibMode.FOLDER_CHOOSER)
+        builder.setSelectionMode(SelectionMode.SINGLE_SELECTION)
+        builder.create().browse(activity, RequestCodes.SELECT_WORLD_EXPORT_CODE) { requestCode, resultCode, data ->
+            if (requestCode == RequestCodes.SELECT_WORLD_EXPORT_CODE && resultCode == Activity.RESULT_OK && data != null) {
+                val path = FileBrowser.getSelectedFiles(data)[0]
+                WorldExportDialog(activity, world, path).show()
+            }
+        }
     }
 
     private fun installWorld(zipFile: File, savesDir: Path, onInstalled: () -> Unit) {
