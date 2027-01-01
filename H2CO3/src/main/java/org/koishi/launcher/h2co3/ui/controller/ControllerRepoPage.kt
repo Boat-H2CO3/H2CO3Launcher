@@ -44,7 +44,7 @@ import java.util.function.Consumer
 import java.util.logging.Level
 import java.util.regex.Pattern
 
-private class LegacyControllerRepoHost(
+private class AppControllerRepoHost(
     private val context: Context,
     private val manageController: () -> ControllerManageController?,
     private val openDetail: (ControllerDownloadController) -> Unit
@@ -339,6 +339,6 @@ internal fun createControllerRepoController(
     manageController: () -> ControllerManageController?,
     openDetail: (ControllerDownloadController) -> Unit
 ): ControllerRepoController {
-    val host = LegacyControllerRepoHost(context, manageController, openDetail)
+    val host = AppControllerRepoHost(context, manageController, openDetail)
     return ControllerRepoController(host)
 }

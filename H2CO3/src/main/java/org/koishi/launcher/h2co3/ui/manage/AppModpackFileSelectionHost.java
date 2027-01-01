@@ -32,13 +32,13 @@ import static org.koishi.launcher.h2co3.setting.ConfigHolder.config;
  * App-side host for the Compose modpack file selection page. Export task
  * construction, progress dialog and result dialogs stay in the app module.
  */
-public class LegacyModpackFileSelectionHost implements ModpackFileSelectionHost {
+public class AppModpackFileSelectionHost implements ModpackFileSelectionHost {
 
     private final BaseActivity activity;
     private final Profile profile;
     private final String version;
 
-    public LegacyModpackFileSelectionHost(BaseActivity activity, Profile profile, String version) {
+    public AppModpackFileSelectionHost(BaseActivity activity, Profile profile, String version) {
         this.activity = activity;
         this.profile = profile;
         this.version = version;

@@ -29,7 +29,7 @@ import java.util.Optional;
 /**
  * App-side host for the Compose modpack export info form.
  */
-public class LegacyModpackInfoHost implements ModpackInfoHost {
+public class AppModpackInfoHost implements ModpackInfoHost {
 
     private final BaseActivity activity;
     private final Profile profile;
@@ -37,7 +37,7 @@ public class LegacyModpackInfoHost implements ModpackInfoHost {
     private final String type;
     private final Map<String, String> serverUrls = new HashMap<>();
 
-    public LegacyModpackInfoHost(BaseActivity activity, Profile profile, String version, String type) {
+    public AppModpackInfoHost(BaseActivity activity, Profile profile, String version, String type) {
         this.activity = activity;
         this.profile = profile;
         this.version = version;

@@ -5,5 +5,5 @@ import org.koishi.launcher.h2co3.manage.InstallerListController
 import org.koishi.launcher.h2co3library.component.BaseActivity
 
 internal fun createInstallerListController(context: Context): InstallerListController {
-    return InstallerListController(context, LegacyInstallerListHost(context as BaseActivity))
+    return InstallerListController(context, AppInstallerListHost(context as BaseActivity))
 }

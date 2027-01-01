@@ -19,15 +19,15 @@ import java.io.File;
 import java.nio.file.Paths;
 
 /**
- * App-side host for exporting a world zip with the legacy task/dialog pipeline.
+ * App-side host for exporting a world zip with the existing task/dialog pipeline.
  */
-public class LegacyWorldExportHost implements WorldExportHost {
+public class AppWorldExportHost implements WorldExportHost {
 
     private final Context context;
     private final World world;
     private final String parent;
 
-    public LegacyWorldExportHost(Context context, World world, String parent) {
+    public AppWorldExportHost(Context context, World world, String parent) {
         this.context = context;
         this.world = world;
         this.parent = parent;

@@ -23,7 +23,6 @@ import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
 import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherButton;
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherImageView;
 
 import java.io.File;

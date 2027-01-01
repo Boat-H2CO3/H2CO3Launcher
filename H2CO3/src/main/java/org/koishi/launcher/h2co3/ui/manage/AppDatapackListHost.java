@@ -24,14 +24,14 @@ import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 /**
- * App-side host for the Compose datapack list page. Keeps the legacy file
+ * App-side host for the Compose datapack list page. Keeps the existing file
  * picker, install progress dialog and remove-confirmation dialog unchanged.
  */
-public class LegacyDatapackListHost implements DatapackListHost {
+public class AppDatapackListHost implements DatapackListHost {
 
     private final BaseActivity activity;
 
-    public LegacyDatapackListHost(BaseActivity activity) {
+    public AppDatapackListHost(BaseActivity activity) {
         this.activity = activity;
     }
 

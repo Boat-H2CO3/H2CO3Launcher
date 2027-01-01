@@ -14,7 +14,7 @@ internal fun createModpackInfoController(
     options: ModpackExportInfo.Options
 ): ModpackInfoController {
     return ModpackInfoController(
-        LegacyModpackInfoHost(activity, profile, version, type),
+        AppModpackInfoHost(activity, profile, version, type),
         ModpackInfoOptions.from(options)
     )
 }

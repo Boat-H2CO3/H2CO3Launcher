@@ -37,15 +37,15 @@ import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 /**
- * App-side host for the Compose local mod list page. Keeps the legacy file
+ * App-side host for the Compose local mod list page. Keeps the existing file
  * picker import flow, mod info/rollback dialogs and update-check task/dialog
  * flow untouched.
  */
-public class LegacyModListHost implements ModListHost {
+public class AppModListHost implements ModListHost {
 
     private final BaseActivity activity;
 
-    public LegacyModListHost(BaseActivity activity) {
+    public AppModListHost(BaseActivity activity) {
         this.activity = activity;
     }
 

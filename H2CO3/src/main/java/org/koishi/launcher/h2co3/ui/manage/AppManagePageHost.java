@@ -17,15 +17,15 @@ import org.koishi.launcher.h2co3library.component.BaseActivity;
 import java.io.File;
 
 /**
- * App-side host for the Compose manage home page. Keeps the legacy
+ * App-side host for the Compose manage home page. Keeps the existing
  * directory browser, version utility flows, confirmation dialogs and
  * progress dialog untouched.
  */
-public class LegacyManagePageHost implements ManagePageHost {
+public class AppManagePageHost implements ManagePageHost {
 
     private final BaseActivity activity;
 
-    public LegacyManagePageHost(BaseActivity activity) {
+    public AppManagePageHost(BaseActivity activity) {
         this.activity = activity;
     }
 

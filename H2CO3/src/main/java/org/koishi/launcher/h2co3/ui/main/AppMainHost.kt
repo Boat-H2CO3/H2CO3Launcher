@@ -14,10 +14,10 @@ import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin
 import org.koishi.launcher.h2co3library.component.BaseActivity
 
 /**
- * App-side [MainHost]: keeps the legacy version selection dialog,
+ * App-side [MainHost]: keeps the existing version selection dialog,
  * game launch, and Jar runner working while the main screen itself is Compose.
  */
-class LegacyMainHost(private val activity: BaseActivity) : MainHost {
+class AppMainHost(private val activity: BaseActivity) : MainHost {
 
     override fun showAccountDialog() {
         runOnMain {

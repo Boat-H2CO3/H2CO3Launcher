@@ -27,7 +27,7 @@ import java.util.logging.Level
 
 private const val QQ_GROUP_KEY = "y9zEb5_DHSGdOYyigFdwsNHx9-9kALbX"
 
-private class LegacyControllerUploadHost(
+private class AppControllerUploadHost(
     private val context: Context,
     private val controller: Controller
 ) : ControllerUploadHost {
@@ -162,6 +162,6 @@ internal fun createControllerUploadController(
     context: Context,
     controller: Controller
 ): ControllerUploadController {
-    val host = LegacyControllerUploadHost(context, controller)
+    val host = AppControllerUploadHost(context, controller)
     return ControllerUploadController(host, controller)
 }

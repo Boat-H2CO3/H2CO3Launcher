@@ -29,16 +29,16 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * App-side host for the Compose mod updates page. Keeps the legacy update
+ * App-side host for the Compose mod updates page. Keeps the existing update
  * task, TaskDialog flow, CSV export and page dismissal untouched.
  */
-public class LegacyModUpdatesHost implements ModUpdatesHost {
+public class AppModUpdatesHost implements ModUpdatesHost {
 
     private final Context context;
     private final Runnable onRefresh;
     private final ModManager modManager;
 
-    public LegacyModUpdatesHost(Context context, Runnable onRefresh, ModManager modManager) {
+    public AppModUpdatesHost(Context context, Runnable onRefresh, ModManager modManager) {
         this.context = context;
         this.onRefresh = onRefresh;
         this.modManager = modManager;

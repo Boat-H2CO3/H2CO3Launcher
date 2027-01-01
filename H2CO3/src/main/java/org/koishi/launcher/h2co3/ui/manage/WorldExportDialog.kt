@@ -17,7 +17,7 @@ class WorldExportDialog(
 
     init {
         setCancelable(false)
-        val host = LegacyWorldExportHost(context, world, parent)
+        val host = AppWorldExportHost(context, world, parent)
         val controller = WorldExportController(world.worldName, parent, host)
         setDialogContent {
                 WorldExportScreen(

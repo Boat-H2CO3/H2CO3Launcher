@@ -16,7 +16,7 @@ object ModpackTypeSelectionPage {
         version: String
     ): ModpackTypeSelectionController {
         return ModpackTypeSelectionController(
-            LegacyModpackTypeSelectionHost(activity, profile, version)
+            AppModpackTypeSelectionHost(activity, profile, version)
         )
     }
 }

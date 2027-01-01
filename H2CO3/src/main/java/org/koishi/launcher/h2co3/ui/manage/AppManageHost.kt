@@ -32,7 +32,7 @@ import java.util.logging.Level
  * Compose info page and export dialog, or the datapack temp page, and keep the
  * existing world import / naming dialogs.
  */
-class LegacyManageHost(
+class AppManageHost(
     private val activity: BaseActivity
 ) : ManageHost {
 

@@ -16,7 +16,7 @@ import org.koishi.launcher.h2co3library.component.BaseActivity
  */
 class MainTabHost(context: Context) : HomeActions {
 
-    private val host = LegacyMainHost(context as BaseActivity)
+    private val host = AppMainHost(context as BaseActivity)
     private val controller = MainController(context, host)
 
     init {

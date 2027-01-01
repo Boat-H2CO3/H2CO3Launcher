@@ -55,7 +55,7 @@ open class H2DialogHandle(private val onDismissAction: () -> Unit) {
 
 /**
  * Replacement base class for dialogs that previously extended Rikka
- * H2CO3LauncherDialog (MaterialDialog). Content is rendered by Compose's own
+ * legacy MaterialDialog. Content is rendered by Compose's own
  * `androidx.compose.ui.window.Dialog` inside the host overlay's composition tree,
  * driven by [H2DialogCenter], with no manual MaterialDialog window management.
  */

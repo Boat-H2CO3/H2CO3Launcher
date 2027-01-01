@@ -36,7 +36,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.CancellationException
 import java.util.function.Consumer
 
-private class LegacyControllerDownloadHost(
+private class AppControllerDownloadHost(
     private val context: Context,
     private val source: Int,
     private val index: ControllerIndex,
@@ -200,7 +200,7 @@ internal fun createControllerDownloadController(
     index: ControllerIndex,
     manageController: () -> ControllerManageController?
 ): ControllerDownloadController {
-    val host = LegacyControllerDownloadHost(context, source, index, manageController)
+    val host = AppControllerDownloadHost(context, source, index, manageController)
     val url = ControllerRepoUrls.baseFor(source) +
         "repo_json/" + index.getId() + "/"
     val header = ControllerDownloadHeader(

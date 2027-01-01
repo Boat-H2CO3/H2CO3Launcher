@@ -11,5 +11,5 @@ internal fun createModUpdatesController(
     modManager: ModManager,
     list: List<LocalModFile.ModUpdate>
 ): ModUpdatesController {
-    return ModUpdatesController(LegacyModUpdatesHost(context, onRefresh, modManager), list)
+    return ModUpdatesController(AppModUpdatesHost(context, onRefresh, modManager), list)
 }

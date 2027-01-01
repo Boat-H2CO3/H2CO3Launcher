@@ -17,7 +17,7 @@ internal fun createModpackFileSelectionController(
     file: File
 ): ModpackFileSelectionController {
     return ModpackFileSelectionController(
-        LegacyModpackFileSelectionHost(activity, profile, version),
+        AppModpackFileSelectionHost(activity, profile, version),
         version,
         type,
         adviser,

@@ -12,13 +12,13 @@ import org.koishi.launcher.h2co3library.component.BaseActivity;
 /**
  * App-side host for the Compose modpack export type selection page.
  */
-public class LegacyModpackTypeSelectionHost implements ModpackTypeSelectionHost {
+public class AppModpackTypeSelectionHost implements ModpackTypeSelectionHost {
 
     private final BaseActivity activity;
     private final Profile profile;
     private final String version;
 
-    public LegacyModpackTypeSelectionHost(BaseActivity activity, Profile profile, String version) {
+    public AppModpackTypeSelectionHost(BaseActivity activity, Profile profile, String version) {
         this.activity = activity;
         this.profile = profile;
         this.version = version;

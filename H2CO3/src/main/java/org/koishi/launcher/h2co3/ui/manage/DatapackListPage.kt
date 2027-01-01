@@ -6,7 +6,7 @@ import org.koishi.launcher.h2co3library.component.BaseActivity
 import java.nio.file.Path
 
 internal fun createDatapackListController(context: Context, worldDir: Path): DatapackListController {
-    val controller = DatapackListController(LegacyDatapackListHost(context as BaseActivity), worldDir)
+    val controller = DatapackListController(AppDatapackListHost(context as BaseActivity), worldDir)
     controller.refresh()
     return controller
 }
