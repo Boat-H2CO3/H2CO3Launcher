@@ -64,7 +64,7 @@ private fun MainShellTab.iconRes(): Int = when (this) {
 
 /**
  * Compose shell for the launcher: full-height navigation rail on the left and
- * a top bar with home/settings actions above the legacy page container.
+ * a top bar with home/settings actions above the active tab content.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

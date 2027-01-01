@@ -5,7 +5,6 @@ import org.koishi.launcher.h2co3.manage.ManagePageHost;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.ProgressDialog;
-import org.koishi.launcher.h2co3.ui.UIManager;
 import org.koishi.launcher.h2co3.ui.version.Versions;
 import org.koishi.launcher.h2co3.util.RequestCodes;
 import org.koishi.launcher.h2co3core.task.Schedulers;
@@ -55,7 +54,7 @@ public class LegacyManagePageHost implements ManagePageHost {
     public void rename(Profile profile, String version) {
         Versions.renameVersion(activity, profile, version)
                 .thenApply(name -> {
-                    UIManager.getInstance().getManageUI().preferredVersionName = name;
+                    ManageNavigator.onPreferredVersionNameChanged(name);
                     return name;
                 });
     }

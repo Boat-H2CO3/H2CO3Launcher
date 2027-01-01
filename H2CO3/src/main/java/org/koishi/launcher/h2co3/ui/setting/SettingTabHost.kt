@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.runtime.Composable
 import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.settings.AboutController
 import org.koishi.launcher.h2co3.settings.AboutHost
@@ -18,15 +19,15 @@ import org.koishi.launcher.h2co3.settings.LauncherSettingsScreen
 import org.koishi.launcher.h2co3.settings.SettingShellController
 import org.koishi.launcher.h2co3.settings.SettingShellScreen
 import org.koishi.launcher.h2co3.settings.VersionSettingsScreen
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.manage.createVersionSettingsController
-import org.koishi.launcher.h2co3core.task.Task
-import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherCommonUI
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 
 private const val PAGE_ID_SETTING_GAME = 15030
 
-private class SettingUIHost(
+/**
+ * Compose settings tab: the five top tabs and their pages are rendered
+ * directly by Compose.
+ */
+class SettingTabHost(
     private val context: Context
 ) {
     val shellController = SettingShellController { index -> onTabSelected(index) }
@@ -82,15 +83,19 @@ private class SettingUIHost(
         }
     }
 
+    fun onStart() {
+        loadSelectedVersion()
+    }
+
     fun onResume() {
         versionSettingsController.onResume()
     }
 
-    fun dispose() {
+    fun onDestroy() {
         versionSettingsController.dispose()
     }
 
-    @androidx.compose.runtime.Composable
+    @Composable
     fun Content() {
         SettingShellScreen(controller = shellController) {
             when (shellController.selectedIndex) {
@@ -106,45 +111,5 @@ private class SettingUIHost(
     private companion object {
         const val DISCORD_URL = "https://discord.gg/ffhvuXTwyV"
         const val QQ_GROUP_KEY = "9_Mnxe5x1l6L7giLuRYQyBh0iWBgCUbw"
-    }
-}
-
-/**
- * Compose settings tab: the five top tabs and their pages are rendered directly
- * by Compose without the legacy page manager container.
- */
-class SettingUI private constructor(
-    context: Context,
-    parent: H2CO3LauncherUILayout,
-    private val host: SettingUIHost
-) : H2CO3LauncherCommonUI(
-    context,
-    parent,
-    ComposePage.createView(context) {
-        host.Content()
-    }
-) {
-
-    constructor(context: Context, parent: H2CO3LauncherUILayout) : this(
-        context,
-        parent,
-        SettingUIHost(context)
-    )
-
-    override fun onStart() {
-        super.onStart()
-        host.loadSelectedVersion()
-    }
-
-    override fun refresh(vararg param: Any?): Task<*>? = null
-
-    override fun onResume() {
-        super.onResume()
-        host.onResume()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        host.dispose()
     }
 }

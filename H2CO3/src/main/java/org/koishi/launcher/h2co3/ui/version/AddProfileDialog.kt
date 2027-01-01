@@ -7,7 +7,6 @@ import org.koishi.launcher.h2co3.activity.H2CO3MainActivity
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3.ui.UIManager
 import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3.version.AddProfileController
 import org.koishi.launcher.h2co3.version.AddProfileHost
@@ -30,7 +29,7 @@ class AddProfileDialog(context: Context) : H2CO3LauncherDialog(context) {
 
             override fun addProfile(name: String, path: String) {
                 Profiles.getProfiles().add(Profile(name, File(path)))
-                H2CO3MainActivity.getInstance().uiManager.mainUI.refreshProfile()
+                H2CO3MainActivity.getInstance().mainTabHost.refreshProfile()
             }
 
             override fun pickFolder(onPicked: (String) -> Unit) {
@@ -38,7 +37,7 @@ class AddProfileDialog(context: Context) : H2CO3LauncherDialog(context) {
                 builder.setLibMode(LibMode.FOLDER_CHOOSER)
                 builder.setTitle(context.getString(R.string.profile_select))
                 builder.create().browse(
-                    UIManager.instance.mainUI.activity,
+                    H2CO3MainActivity.getInstance(),
                     RequestCodes.SELECT_PROFILE_CODE
                 ) { requestCode, resultCode, data ->
                     if (requestCode == RequestCodes.SELECT_PROFILE_CODE &&

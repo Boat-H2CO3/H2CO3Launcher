@@ -27,7 +27,6 @@ import org.koishi.launcher.h2co3core.task.TaskExecutor;
 import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.platform.OperatingSystem;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 
 import java.io.IOException;
 import java.net.URL;

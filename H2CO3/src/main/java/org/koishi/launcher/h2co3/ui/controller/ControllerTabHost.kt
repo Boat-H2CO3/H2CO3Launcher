@@ -2,6 +2,7 @@ package org.koishi.launcher.h2co3.ui.controller
 
 import android.app.Activity
 import android.content.Context
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import org.koishi.launcher.h2co3.controller.ControllerDownloadController
 import org.koishi.launcher.h2co3.controller.ControllerDownloadScreen
@@ -13,10 +14,6 @@ import org.koishi.launcher.h2co3.controller.ControllerShellScreen
 import org.koishi.launcher.h2co3.controller.ControllerUploadController
 import org.koishi.launcher.h2co3.controller.ControllerUploadScreen
 import org.koishi.launcher.h2co3.setting.Controller
-import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3core.task.Task
-import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherCommonUI
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 
 private sealed interface ControllerRoute {
     data object Manage : ControllerRoute
@@ -25,7 +22,11 @@ private sealed interface ControllerRoute {
     data class Upload(val controller: ControllerUploadController) : ControllerRoute
 }
 
-private class ControllerUIHost(
+/**
+ * Compose controller tab: the manage root page and repo/detail/upload routes
+ * are rendered directly by Compose.
+ */
+class ControllerTabHost(
     private val context: Context
 ) {
     private val routes = mutableStateListOf<ControllerRoute>()
@@ -64,7 +65,7 @@ private class ControllerUIHost(
         return true
     }
 
-    @androidx.compose.runtime.Composable
+    @Composable
     fun Content() {
         ControllerShellScreen {
             when (val route = routes.lastOrNull() ?: ControllerRoute.Manage) {
@@ -73,37 +74,6 @@ private class ControllerUIHost(
                 is ControllerRoute.Download -> ControllerDownloadScreen(controller = route.controller)
                 is ControllerRoute.Upload -> ControllerUploadScreen(controller = route.controller)
             }
-        }
-    }
-}
-
-/**
- * Compose controller tab: the manage root page and repo/detail/upload routes
- * are rendered directly by Compose without the legacy page manager container.
- */
-class ControllerUI private constructor(
-    context: Context,
-    parent: H2CO3LauncherUILayout,
-    private val host: ControllerUIHost
-) : H2CO3LauncherCommonUI(
-    context,
-    parent,
-    ComposePage.createView(context) {
-        host.Content()
-    }
-) {
-
-    constructor(context: Context, parent: H2CO3LauncherUILayout) : this(
-        context,
-        parent,
-        ControllerUIHost(context)
-    )
-
-    override fun refresh(vararg param: Any?): Task<*>? = null
-
-    override fun onBackPressed() {
-        if (!host.onBackPressed()) {
-            super.onBackPressed()
         }
     }
 }

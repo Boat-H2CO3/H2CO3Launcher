@@ -26,14 +26,10 @@ import org.koishi.launcher.h2co3.download.VersionListController
 import org.koishi.launcher.h2co3.download.VersionListScreen
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.setting.Profiles
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.version.Versions
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener
 import org.koishi.launcher.h2co3core.mod.RemoteMod
 import org.koishi.launcher.h2co3core.mod.server.ServerModpackManifest
-import org.koishi.launcher.h2co3core.task.Task
-import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherCommonUI
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.util.function.Consumer
 
@@ -126,7 +122,11 @@ private class ModpackInstallRoute(
     }
 }
 
-internal class DownloadUIHost(
+/**
+ * Compose download tab: six top tabs, Compose search/version-list root pages
+ * and a Compose route stack for installers, add-on details and modpack flows.
+ */
+class DownloadTabHost(
     private val context: Context
 ) {
     private val stacks = Array(DownloadShellController.TAB_COUNT) { mutableStateListOf<DownloadRoute>() }
@@ -138,6 +138,7 @@ internal class DownloadUIHost(
     val shellController = DownloadShellController { _ -> }
 
     init {
+        DownloadNavigator.host = this
         Profiles.registerVersionsListener(Consumer { updated -> loadVersions(updated) })
         loadVersions(Profiles.getSelectedProfile())
     }
@@ -328,6 +329,9 @@ internal class DownloadUIHost(
     }
 
     fun onDestroy() {
+        if (DownloadNavigator.host === this) {
+            DownloadNavigator.host = null
+        }
         installVersionController?.dispose()
         installVersionController = null
         downloadControllers.values.forEach { it.dispose() }
@@ -341,7 +345,7 @@ internal class DownloadUIHost(
 
 object DownloadNavigator {
     @JvmStatic
-    internal var host: DownloadUIHost? = null
+    internal var host: DownloadTabHost? = null
 
     @JvmStatic
     fun dismissCurrentTempPage() {
@@ -371,48 +375,5 @@ object DownloadNavigator {
         manifest: ServerModpackManifest
     ) {
         host?.pushRemoteModpack(profile, updateVersion, manifest)
-    }
-}
-
-/**
- * Compose download tab: six top tabs, Compose search/version-list root pages
- * and a Compose route stack for installers, add-on details and modpack flows.
- */
-class DownloadUI private constructor(
-    context: Context,
-    parent: H2CO3LauncherUILayout,
-    private val host: DownloadUIHost
-) : H2CO3LauncherCommonUI(
-    context,
-    parent,
-    ComposePage.createView(context) {
-        host.Content()
-    }
-) {
-
-    constructor(context: Context, parent: H2CO3LauncherUILayout) : this(
-        context,
-        parent,
-        DownloadUIHost(context)
-    )
-
-    init {
-        DownloadNavigator.host = host
-    }
-
-    override fun refresh(vararg param: Any?): Task<*>? = null
-
-    override fun onBackPressed() {
-        if (!host.onBackPressed()) {
-            super.onBackPressed()
-        }
-    }
-
-    override fun onDestroy() {
-        if (DownloadNavigator.host === host) {
-            DownloadNavigator.host = null
-        }
-        host.onDestroy()
-        super.onDestroy()
     }
 }

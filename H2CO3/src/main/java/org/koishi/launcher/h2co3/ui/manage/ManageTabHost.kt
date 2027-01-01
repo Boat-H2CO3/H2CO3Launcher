@@ -11,7 +11,6 @@ import org.koishi.launcher.h2co3.download.ModpackInstallSource
 import org.koishi.launcher.h2co3.download.ModpackSelectionScreen
 import org.koishi.launcher.h2co3.download.VersionListController
 import org.koishi.launcher.h2co3.download.VersionListScreen
-import org.koishi.launcher.h2co3.main.MainShellTab
 import org.koishi.launcher.h2co3.manage.DatapackListController
 import org.koishi.launcher.h2co3.manage.DatapackListScreen
 import org.koishi.launcher.h2co3.manage.InstallerListController
@@ -37,7 +36,6 @@ import org.koishi.launcher.h2co3.manage.WorldListScreen
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.settings.VersionSettingsController
 import org.koishi.launcher.h2co3.settings.VersionSettingsScreen
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.util.WeakListenerHolder
 import org.koishi.launcher.h2co3core.download.RemoteVersion
 import org.koishi.launcher.h2co3core.event.EventBus
@@ -49,10 +47,7 @@ import org.koishi.launcher.h2co3core.mod.ModAdviser
 import org.koishi.launcher.h2co3core.mod.ModManager
 import org.koishi.launcher.h2co3core.mod.ModpackExportInfo
 import org.koishi.launcher.h2co3core.task.Schedulers
-import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3library.component.BaseActivity
-import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherCommonUI
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.nio.file.Path
 import java.util.function.Consumer
@@ -164,7 +159,12 @@ private class ModpackInstallRoute(
     }
 }
 
-internal class ManageUIHost(
+/**
+ * Compose manage tab: five top tabs, Compose root pages and a Compose route
+ * stack for world info, datapacks, exports, updates, installers and modpack
+ * update flows.
+ */
+class ManageTabHost(
     private val context: Context
 ) {
     private val stacks = Array(ManageShellController.TAB_COUNT) { mutableStateListOf<ManageRoute>() }
@@ -175,6 +175,9 @@ internal class ManageUIHost(
     private var worldListController: WorldListController? = null
     private var currentProfile: Profile? = null
     private var currentVersion: String? = null
+    private var selectedVersion: Profile.ProfileVersion? = null
+
+    var preferredVersionName: String? = null
 
     var onVersionsRefreshed: () -> Unit = {}
 
@@ -186,6 +189,8 @@ internal class ManageUIHost(
     }
 
     init {
+        ManageNavigator.host = this
+        onVersionsRefreshed = { checkSelectedVersion() }
         listenerHolder.add(
             EventBus.EVENT_BUS
                 .channel(RefreshedVersionsEvent::class.java)
@@ -243,6 +248,65 @@ internal class ManageUIHost(
         modListController?.loadVersion(profile, version)
         worldListController?.loadVersion(profile, version)
     }
+
+    fun onStart() {
+        val profile = getProfile() ?: return
+        val version = getVersion() ?: return
+        val repository = profile.repository
+        if (!repository.isLoaded || !repository.hasVersion(version)) {
+            Schedulers.androidUIThread().execute {
+                H2CO3MainActivity.getInstance().showHomeFromManage()
+            }
+            return
+        }
+        loadSelectedVersion(version, profile)
+    }
+
+    private fun checkSelectedVersion() {
+        Schedulers.androidUIThread().execute {
+            val selected = selectedVersion ?: return@execute
+            val profile = selected.profile
+            val repository = profile.repository
+            if (!repository.hasVersion(selected.version)) {
+                val preferred = preferredVersionName
+                if (preferred != null) {
+                    loadSelectedVersion(preferred, profile)
+                } else {
+                    H2CO3MainActivity.getInstance().showHomeFromManage()
+                }
+            }
+        }
+    }
+
+    fun setVersion(version: String?, profile: Profile?) {
+        selectedVersion = Profile.ProfileVersion(profile, version)
+    }
+
+    fun updatePreferredVersionName(name: String?) {
+        preferredVersionName = name
+    }
+
+    fun loadSelectedVersion(version: String?, profile: Profile?) {
+        val previousProfile = getProfile()
+        if (selectedVersion != null && previousProfile != null &&
+            (!previousProfile.repository.isLoaded || !previousProfile.repository.hasVersion(version))
+        ) {
+            Schedulers.androidUIThread().execute {
+                H2CO3MainActivity.getInstance().showHomeFromManage()
+            }
+            return
+        }
+
+        setVersion(version, profile)
+        preferredVersionName = version
+
+        dismissAllTempPages()
+        loadVersion(profile, version)
+    }
+
+    fun getProfile(): Profile? = selectedVersion?.profile
+
+    fun getVersion(): String? = selectedVersion?.version
 
     fun onResume() {
         versionSettingsController?.onResume()
@@ -418,6 +482,9 @@ internal class ManageUIHost(
     }
 
     fun onDestroy() {
+        if (ManageNavigator.host === this) {
+            ManageNavigator.host = null
+        }
         dismissAllTempPages()
         versionSettingsController?.dispose()
         versionSettingsController = null
@@ -438,7 +505,12 @@ object ManageNavigator {
     const val PAGE_ID_MANAGE_WORLD = 15004
 
     @JvmStatic
-    internal var host: ManageUIHost? = null
+    internal var host: ManageTabHost? = null
+
+    @JvmStatic
+    fun onPreferredVersionNameChanged(name: String?) {
+        host?.updatePreferredVersionName(name)
+    }
 
     @JvmStatic
     fun dismissCurrentTempPage() {
@@ -515,125 +587,4 @@ object ManageNavigator {
     fun onRunDirectoryChange(profile: Profile, versionId: String?) {
         host?.onRunDirectoryChange(profile, versionId)
     }
-}
-
-/**
- * Compose manage tab: five top tabs, Compose root pages and a Compose route
- * stack for world info, datapacks, exports, updates, installers and modpack
- * update flows.
- */
-class ManageUI private constructor(
-    context: Context,
-    parent: H2CO3LauncherUILayout,
-    private val host: ManageUIHost
-) : H2CO3LauncherCommonUI(
-    context,
-    parent,
-    ComposePage.createView(context) {
-        host.Content()
-    }
-) {
-
-    constructor(context: Context, parent: H2CO3LauncherUILayout) : this(
-        context,
-        parent,
-        ManageUIHost(context)
-    )
-
-    private var currentVersion: Profile.ProfileVersion? = null
-
-    @JvmField
-    var preferredVersionName: String? = null
-
-    init {
-        ManageNavigator.host = host
-        host.onVersionsRefreshed = { checkSelectedVersion() }
-    }
-
-    override fun onStart() {
-        super.onStart()
-        val profile = getProfile() ?: return
-        val version = getVersion() ?: return
-        val repository = profile.repository
-        if (!repository.isLoaded || !repository.hasVersion(version)) {
-            Schedulers.androidUIThread().execute {
-                if (isShowing()) {
-                    H2CO3MainActivity.getInstance().cleanItemChecked()
-                    H2CO3MainActivity.getInstance().setNavigationItemChecked(MainShellTab.HOME)
-                    H2CO3MainActivity.getInstance().uiManager.switchUI(
-                        H2CO3MainActivity.getInstance().uiManager.mainUI
-                    )
-                }
-            }
-            return
-        }
-        loadVersion(version, profile)
-    }
-
-    override fun refresh(vararg param: Any?): Task<*>? = null
-
-    override fun onBackPressed() {
-        if (!host.onBackPressed()) {
-            super.onBackPressed()
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        host.onResume()
-    }
-
-    override fun onDestroy() {
-        if (ManageNavigator.host === host) {
-            ManageNavigator.host = null
-        }
-        host.onDestroy()
-        super.onDestroy()
-    }
-
-    private fun checkSelectedVersion() {
-        Schedulers.androidUIThread().execute {
-            val selected = currentVersion ?: return@execute
-            val profile = selected.profile
-            val repository = profile.repository
-            if (!repository.hasVersion(selected.version)) {
-                val preferred = preferredVersionName
-                if (preferred != null) {
-                    loadVersion(preferred, profile)
-                } else if (isShowing()) {
-                    H2CO3MainActivity.getInstance().cleanItemChecked()
-                    H2CO3MainActivity.getInstance().setNavigationItemChecked(MainShellTab.HOME)
-                }
-            }
-        }
-    }
-
-    fun setVersion(version: String?, profile: Profile?) {
-        currentVersion = Profile.ProfileVersion(profile, version)
-    }
-
-    fun loadVersion(version: String?, profile: Profile?) {
-        val previousProfile = getProfile()
-        if (currentVersion != null && previousProfile != null &&
-            (!previousProfile.repository.isLoaded || !previousProfile.repository.hasVersion(version))
-        ) {
-            Schedulers.androidUIThread().execute {
-                if (isShowing()) {
-                    H2CO3MainActivity.getInstance().cleanItemChecked()
-                    H2CO3MainActivity.getInstance().setNavigationItemChecked(MainShellTab.HOME)
-                }
-            }
-            return
-        }
-
-        setVersion(version, profile)
-        preferredVersionName = version
-
-        host.dismissAllTempPages()
-        host.loadVersion(profile, version)
-    }
-
-    fun getProfile(): Profile? = currentVersion?.profile
-
-    fun getVersion(): String? = currentVersion?.version
 }
