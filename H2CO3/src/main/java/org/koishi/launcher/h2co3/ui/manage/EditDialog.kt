@@ -33,13 +33,6 @@ class EditDialog(
     private val callback: Consumer<String>
 ) : H2ComposeDialog(context) {
 
-    private val compatEditText: org.koishi.launcher.h2co3library.component.view.H2CO3LauncherEditText by lazy {
-        org.koishi.launcher.h2co3library.component.view.H2CO3LauncherEditText(context)
-    }
-
-    // Temporary bridge for legacy callers; removed in P5C-2/P5C-3 when callers migrate.
-    fun getEditText(): org.koishi.launcher.h2co3library.component.view.H2CO3LauncherEditText = compatEditText
-
     init {
         setCancelable(false)
         setDialogContent {

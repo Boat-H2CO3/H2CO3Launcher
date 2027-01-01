@@ -520,6 +520,11 @@ public class GameMenu implements MenuCallback {
                 public void onClone(CustomControl view) {
                     // Ignore
                 }
+
+                @Override
+                public void onDelete() {
+                    // Default no-op
+                }
             }, false);
             dialog.show();
         }
@@ -538,6 +543,11 @@ public class GameMenu implements MenuCallback {
                 @Override
                 public void onClone(CustomControl view) {
                     // Ignore
+                }
+
+                @Override
+                public void onDelete() {
+                    // Default no-op
                 }
             }, false);
             dialog.show();
