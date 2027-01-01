@@ -54,7 +54,7 @@ import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3core.util.Logging
 import org.koishi.launcher.h2co3core.util.StringUtils
-import org.koishi.launcher.h2co3.ui.R as UiKitR
+import org.koishi.launcher.h2co3.R as UiKitR
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode

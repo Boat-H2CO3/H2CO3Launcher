@@ -78,9 +78,9 @@ public class AppManagePageHost implements ManagePageHost {
         ComposeAlertDialog.showRunnable(
                 activity,
                 String.format(activity.getString(R.string.version_manage_remove_confirm), "libraries"),
-                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_alert),
-                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
-                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
+                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_alert),
+                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
+                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_negative),
                 true,
                 () -> {
                     ProgressDialog progress = new ProgressDialog(activity);
@@ -97,9 +97,9 @@ public class AppManagePageHost implements ManagePageHost {
         ComposeAlertDialog.showRunnable(
                 activity,
                 String.format(activity.getString(R.string.version_manage_remove_confirm), "logs"),
-                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_alert),
-                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
-                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
+                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_alert),
+                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
+                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_negative),
                 true,
                 () -> {
                     ProgressDialog progress = new ProgressDialog(activity);

@@ -34,8 +34,8 @@ public class KeycodeView extends androidx.appcompat.widget.AppCompatButton {
 
     public KeycodeView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
-        TypedArray typedArray = context.obtainStyledAttributes(attrs, org.koishi.launcher.h2co3.ui.R.styleable.KeycodeView);
-        this.keycode = typedArray.getInteger(org.koishi.launcher.h2co3.ui.R.styleable.KeycodeView_keycode, -1);
+        TypedArray typedArray = context.obtainStyledAttributes(attrs, org.koishi.launcher.h2co3.R.styleable.KeycodeView);
+        this.keycode = typedArray.getInteger(org.koishi.launcher.h2co3.R.styleable.KeycodeView_keycode, -1);
         typedArray.recycle();
         checkSelection(new ArrayList<>());
         setEnabled(keycode != -1);

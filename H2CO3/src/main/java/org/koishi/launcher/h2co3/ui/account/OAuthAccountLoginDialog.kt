@@ -10,7 +10,7 @@ import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3core.auth.AuthInfo
 import org.koishi.launcher.h2co3core.auth.OAuthAccount
-import org.koishi.launcher.h2co3.ui.R as UiKitR
+import org.koishi.launcher.h2co3.R as UiKitR
 import java.util.function.Consumer
 
 /**

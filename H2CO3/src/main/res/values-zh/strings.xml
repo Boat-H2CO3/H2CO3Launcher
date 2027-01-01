@@ -809,4 +809,10 @@
     <string name="import_java">导入Java</string>
     <string name="import_java_wrong_file">仅支持导入tar.xz文件。</string>
     <string name="import_java_error">检测到你导入的Java可能不是给当前设备使用的，使用它启动可能会造成程序崩溃，是否继续导入?</string>
+    <string name="dialog_alert">警告</string>
+    <string name="dialog_info">提示</string>
+    <string name="dialog_positive">确认</string>
+    <string name="dialog_negative">取消</string>
+
+    <string name="ui_state_empty">鏆傛棤鍐呭</string>
 </resources>

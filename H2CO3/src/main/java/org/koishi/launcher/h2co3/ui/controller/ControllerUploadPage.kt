@@ -128,7 +128,7 @@ private class AppControllerUploadHost(
                 val intent = Intent(Intent.ACTION_SEND)
                 val uri = FileProvider.getUriForFile(
                     context,
-                    context.getString(org.koishi.launcher.h2co3.ui.R.string.file_browser_provider),
+                    context.getString(org.koishi.launcher.h2co3.R.string.file_browser_provider),
                     File(s)
                 )
                 intent.type = "text/plain"
@@ -138,7 +138,7 @@ private class AppControllerUploadHost(
                 activity.startActivity(
                     Intent.createChooser(
                         intent,
-                        context.getString(org.koishi.launcher.h2co3.ui.R.string.crash_reporter_share)
+                        context.getString(org.koishi.launcher.h2co3.R.string.crash_reporter_share)
                     )
                 )
             }

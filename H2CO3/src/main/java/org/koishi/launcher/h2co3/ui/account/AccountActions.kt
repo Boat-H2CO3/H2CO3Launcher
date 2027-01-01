@@ -23,7 +23,7 @@ import org.koishi.launcher.h2co3core.util.Logging.LOG
 import org.koishi.launcher.h2co3core.util.skin.InvalidSkinException
 import org.koishi.launcher.h2co3core.util.skin.NormalizedSkin
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.R as UiKitR
+import org.koishi.launcher.h2co3.R as UiKitR
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode

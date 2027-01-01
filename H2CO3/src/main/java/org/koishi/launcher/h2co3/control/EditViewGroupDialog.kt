@@ -127,7 +127,7 @@ class EditViewGroupDialog(
                     TextButton(onClick = { dismiss() },
     modifier = Modifier.heightIn(min = 48.dp)
 ) {
-                        Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_negative))
+                        Text(stringResource(org.koishi.launcher.h2co3.R.string.dialog_negative))
                     }
                     Button(
                         onClick = {
@@ -154,7 +154,7 @@ class EditViewGroupDialog(
                         },
                         modifier = Modifier.heightIn(min = 48.dp).padding(start = 8.dp)
                     ) {
-                        Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
+                        Text(stringResource(org.koishi.launcher.h2co3.R.string.dialog_positive))
                     }
                 }
             }

@@ -339,7 +339,7 @@ public final class LauncherHelper {
                                     context,
                                     message,
                                     context.getString(R.string.launch_failed),
-                                    context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
+                                    context.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
                                     null,
                                     false,
                                     null,
