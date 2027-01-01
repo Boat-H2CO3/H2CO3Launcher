@@ -1,5 +1,6 @@
 package org.koishi.launcher.h2co3.ui.manage
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.app.Activity
 import android.content.Context
 import android.net.Uri
@@ -15,7 +16,6 @@ import org.koishi.launcher.h2co3.download.VersionListController
 import org.koishi.launcher.h2co3.download.VersionListHost
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.ui.download.ModpackInstaller
 import org.koishi.launcher.h2co3.util.AndroidUtils
@@ -35,7 +35,6 @@ import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 import java.io.File
 import java.io.IOException
 import java.net.URL
@@ -140,7 +139,7 @@ class ManageModpackSelectionHandler(
 private class ManageModpackUrlDialog(
     context: Context,
     private val callback: Callback
-) : H2CO3LauncherDialog(context) {
+) : H2ComposeDialog(context) {
 
     init {
         setCancelable(false)
@@ -148,11 +147,9 @@ private class ManageModpackUrlDialog(
             onPositive = { callback.onPositive(it) },
             onSuccess = { dismiss() }
         )
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 ModpackUrlScreen(controller = controller, onCancel = { dismiss() })
-            }
-        )
+        }
     }
 
     fun interface Callback {

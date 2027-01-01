@@ -1,10 +1,9 @@
 package org.koishi.launcher.h2co3.ui.download
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.download.DownloadAddonController
 import org.koishi.launcher.h2co3.download.DownloadAddonScreen
-import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
  * Compose replacement for the legacy add-on download filename dialog.
@@ -13,7 +12,7 @@ class DownloadAddonDialog(
     context: Context,
     name: String,
     private val callback: Callback
-) : H2CO3LauncherDialog(context) {
+) : H2ComposeDialog(context) {
 
     init {
         setCancelable(false)
@@ -22,11 +21,9 @@ class DownloadAddonDialog(
             onPositive = { callback.onPositive(it) },
             onSuccess = { dismiss() }
         )
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 DownloadAddonScreen(controller = controller, onCancel = { dismiss() })
-            }
-        )
+        }
     }
 
     fun interface Callback {

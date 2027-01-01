@@ -1,5 +1,6 @@
 package org.koishi.launcher.h2co3.ui.setting
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -10,7 +11,6 @@ import org.koishi.launcher.h2co3.settings.JavaManageController
 import org.koishi.launcher.h2co3.settings.JavaManageDialogScreen
 import org.koishi.launcher.h2co3.settings.JavaManageHost
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3.util.RuntimeUtils
@@ -21,7 +21,6 @@ import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -38,7 +37,7 @@ import java.util.concurrent.CompletableFuture
 class JavaManageDialog(
     context: Context,
     private val onSelected: OnSelectedListener
-) : H2CO3LauncherDialog(context), JavaManageHost {
+) : H2ComposeDialog(context), JavaManageHost {
 
     private lateinit var controller: JavaManageController
 
@@ -49,11 +48,9 @@ class JavaManageDialog(
             onSelected = { name -> onSelected.invoke(name) },
             onDismiss = { dismiss() }
         )
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 JavaManageDialogScreen(controller = controller)
-            }
-        )
+        }
     }
 
     fun createDialog() {

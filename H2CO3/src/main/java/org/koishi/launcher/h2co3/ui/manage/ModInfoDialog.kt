@@ -1,13 +1,12 @@
 package org.koishi.launcher.h2co3.ui.manage
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.manage.ModInfoController
 import org.koishi.launcher.h2co3.manage.ModInfoHost
 import org.koishi.launcher.h2co3.manage.ModInfoScreen
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3core.mod.LocalModFile
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
  * Compose replacement for the legacy local mod info dialog.
@@ -15,7 +14,7 @@ import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 class ModInfoDialog(
     context: Context,
     localModFile: LocalModFile
-) : H2CO3LauncherDialog(context) {
+) : H2ComposeDialog(context) {
 
     init {
         setCancelable(false)
@@ -25,10 +24,8 @@ class ModInfoDialog(
             }
         }
         val controller = ModInfoController(localModFile, host)
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 ModInfoScreen(controller = controller, onDismiss = { dismiss() })
-            }
-        )
+        }
     }
 }
