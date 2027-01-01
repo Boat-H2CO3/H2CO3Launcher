@@ -4,6 +4,7 @@ import android.content.Context;
 
 import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.manage.WorldExportHost;
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
 import org.koishi.launcher.h2co3.util.TaskCancellationAction;
@@ -13,7 +14,6 @@ import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.task.TaskExecutor;
 import org.koishi.launcher.h2co3core.task.TaskListener;
 import org.koishi.launcher.h2co3core.util.StringUtils;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
 
 import java.io.File;
 import java.nio.file.Paths;
@@ -45,23 +45,30 @@ public class LegacyWorldExportHost implements WorldExportHost {
             public void onStop(boolean success, TaskExecutor executor) {
                 Schedulers.androidUIThread().execute(() -> {
                     if (success) {
-                        H2CO3LauncherAlertDialog.Builder builder1 = new H2CO3LauncherAlertDialog.Builder(context);
-                        builder1.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO);
-                        builder1.setCancelable(false);
-                        builder1.setMessage(context.getString(R.string.message_success));
-                        builder1.setNegativeButton(context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), () -> ManagePageManager.getInstance().dismissAllTempPagesCreatedByPage(ManagePageManager.PAGE_ID_MANAGE_MANAGE));
-                        builder1.create().show();
+                        ComposeAlertDialog.showRunnable(
+                                context,
+                                context.getString(R.string.message_success),
+                                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_info),
+                                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                                null,
+                                false,
+                                () -> ManagePageManager.getInstance().dismissAllTempPagesCreatedByPage(ManagePageManager.PAGE_ID_MANAGE_MANAGE),
+                                null
+                        );
                     } else {
                         if (executor.getException() == null)
                             return;
                         String appendix = StringUtils.getStackTrace(executor.getException());
-                        H2CO3LauncherAlertDialog.Builder builder1 = new H2CO3LauncherAlertDialog.Builder(context);
-                        builder1.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-                        builder1.setCancelable(false);
-                        builder1.setTitle(context.getString(R.string.message_failed));
-                        builder1.setMessage(appendix);
-                        builder1.setNegativeButton(context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), null);
-                        builder1.create().show();
+                        ComposeAlertDialog.showRunnable(
+                                context,
+                                appendix,
+                                context.getString(R.string.message_failed),
+                                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                                null,
+                                false,
+                                null,
+                                null
+                        );
                     }
                 });
             }

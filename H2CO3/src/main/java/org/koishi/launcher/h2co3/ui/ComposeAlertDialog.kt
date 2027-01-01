@@ -58,6 +58,32 @@ object ComposeAlertDialog {
         dialog.show()
         return dialog
     }
+
+    /**
+     * Java-friendly overload for legacy Java hosts.
+     */
+    @JvmStatic
+    fun showRunnable(
+        context: Context,
+        message: String,
+        title: String?,
+        positiveText: String?,
+        negativeText: String?,
+        cancelable: Boolean,
+        onPositive: Runnable?,
+        onNegative: Runnable?
+    ): H2CO3LauncherDialog {
+        return show(
+            context = context,
+            message = message,
+            title = title,
+            positiveText = positiveText,
+            negativeText = negativeText,
+            cancelable = cancelable,
+            onPositive = onPositive?.let { { it.run() } },
+            onNegative = onNegative?.let { { it.run() } }
+        )
+    }
 }
 
 @Composable

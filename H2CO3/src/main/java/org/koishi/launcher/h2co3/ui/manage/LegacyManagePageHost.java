@@ -3,6 +3,7 @@ package org.koishi.launcher.h2co3.ui.manage;
 import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.manage.ManagePageHost;
 import org.koishi.launcher.h2co3.setting.Profile;
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.ProgressDialog;
 import org.koishi.launcher.h2co3.ui.UIManager;
 import org.koishi.launcher.h2co3.ui.version.Versions;
@@ -14,7 +15,6 @@ import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 import org.koishi.launcher.h2co3library.browser.FileBrowser;
 import org.koishi.launcher.h2co3library.browser.options.LibMode;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 
 import java.io.File;
@@ -80,31 +80,39 @@ public class LegacyManagePageHost implements ManagePageHost {
 
     @Override
     public void clearLibraries(Profile profile) {
-        H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-        builder.setMessage(String.format(activity.getString(R.string.version_manage_remove_confirm), "libraries"));
-        builder.setPositiveButton(() -> {
-            ProgressDialog progress = new ProgressDialog(activity);
-            Task.runAsync(() -> FileUtils.deleteDirectoryQuietly(new File(profile.getRepository().getBaseDirectory(), "libraries")))
-                    .whenComplete(Schedulers.androidUIThread(), exception -> progress.dismiss())
-                    .start();
-        });
-        builder.setNegativeButton(null);
-        builder.create().show();
+        ComposeAlertDialog.showRunnable(
+                activity,
+                String.format(activity.getString(R.string.version_manage_remove_confirm), "libraries"),
+                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_alert),
+                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+                true,
+                () -> {
+                    ProgressDialog progress = new ProgressDialog(activity);
+                    Task.runAsync(() -> FileUtils.deleteDirectoryQuietly(new File(profile.getRepository().getBaseDirectory(), "libraries")))
+                            .whenComplete(Schedulers.androidUIThread(), exception -> progress.dismiss())
+                            .start();
+                },
+                null
+        );
     }
 
     @Override
     public void clearJunkFiles(Profile profile, String version) {
-        H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-        builder.setMessage(String.format(activity.getString(R.string.version_manage_remove_confirm), "logs"));
-        builder.setPositiveButton(() -> {
-            ProgressDialog progress = new ProgressDialog(activity);
-            Task.runAsync(() -> Versions.cleanVersion(profile, version))
-                    .whenComplete(Schedulers.androidUIThread(), exception -> progress.dismiss())
-                    .start();
-        });
-        builder.setNegativeButton(null);
-        builder.create().show();
+        ComposeAlertDialog.showRunnable(
+                activity,
+                String.format(activity.getString(R.string.version_manage_remove_confirm), "logs"),
+                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_alert),
+                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+                true,
+                () -> {
+                    ProgressDialog progress = new ProgressDialog(activity);
+                    Task.runAsync(() -> Versions.cleanVersion(profile, version))
+                            .whenComplete(Schedulers.androidUIThread(), exception -> progress.dismiss())
+                            .start();
+                },
+                null
+        );
     }
 }

@@ -4,6 +4,7 @@ import android.app.Activity;
 
 import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.manage.DatapackListHost;
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.util.RequestCodes;
 import org.koishi.launcher.h2co3core.mod.Datapack;
 import org.koishi.launcher.h2co3core.task.Schedulers;
@@ -12,7 +13,7 @@ import org.koishi.launcher.h2co3library.browser.FileBrowser;
 import org.koishi.launcher.h2co3library.browser.options.LibMode;
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
+import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog;
 
 import java.io.File;
 import java.io.IOException;
@@ -46,12 +47,16 @@ public class LegacyDatapackListHost implements DatapackListHost {
             if (requestCode == RequestCodes.SELECT_DATAPACK_CODE && resultCode == Activity.RESULT_OK && data != null) {
                 ArrayList<String> path = FileBrowser.getSelectedFiles(data);
                 List<File> res = path.stream().map(File::new).collect(Collectors.toList());
-                H2CO3LauncherAlertDialog.Builder builder1 = new H2CO3LauncherAlertDialog.Builder(activity);
-                builder1.setCancelable(false);
-                builder1.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO);
-                builder1.setMessage(activity.getString(R.string.datapack_add));
-                H2CO3LauncherAlertDialog installDialog = builder1.create();
-                installDialog.show();
+                H2CO3LauncherDialog installDialog = ComposeAlertDialog.showRunnable(
+                        activity,
+                        activity.getString(R.string.datapack_add),
+                        activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_info),
+                        null,
+                        null,
+                        false,
+                        null,
+                        null
+                );
                 new Thread(() -> {
                     res.forEach(file -> {
                         try {
@@ -73,12 +78,15 @@ public class LegacyDatapackListHost implements DatapackListHost {
 
     @Override
     public void confirmRemove(Runnable onConfirm) {
-        H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
-        builder.setCancelable(false);
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-        builder.setMessage(activity.getString(R.string.button_remove_confirm));
-        builder.setPositiveButton(activity.getString(R.string.button_remove), () -> onConfirm.run());
-        builder.setNegativeButton(null);
-        builder.create().show();
+        ComposeAlertDialog.showRunnable(
+                activity,
+                activity.getString(R.string.button_remove_confirm),
+                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_alert),
+                activity.getString(R.string.button_remove),
+                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+                false,
+                onConfirm,
+                null
+        );
     }
 }
