@@ -1,11 +1,6 @@
 package org.koishi.launcher.h2co3.ui.main
 
 import android.os.Looper
-import android.view.LayoutInflater
-import android.view.View
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.feature.main.R as FeatureMainR
 import org.koishi.launcher.h2co3.game.JarExecutorHelper
 import org.koishi.launcher.h2co3.main.MainHost
 import org.koishi.launcher.h2co3.setting.Controllers
@@ -16,9 +11,7 @@ import org.koishi.launcher.h2co3.ui.version.Versions
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge
 import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin
 import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin
-import org.koishi.launcher.h2co3library.R as UiKitR
 import org.koishi.launcher.h2co3library.component.BaseActivity
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherEditText
 
 /**
  * App-side [MainHost]: keeps the legacy version selection dialog,
@@ -66,25 +59,7 @@ class LegacyMainHost(private val activity: BaseActivity) : MainHost {
 
     override fun showJarExecuteDialog() {
         runOnMain {
-            val dialogView = LayoutInflater.from(activity).inflate(R.layout.edit_text, null)
-            val edit = dialogView.findViewById<H2CO3LauncherEditText>(android.R.id.text1)
-            edit.hint = "-jar xxx"
-            edit.setLines(1)
-            edit.setMaxLines(1)
-            MaterialAlertDialogBuilder(activity)
-                .setTitle(FeatureMainR.string.jar_execute_custom_args)
-                .setView(dialogView)
-                .setPositiveButton(UiKitR.string.dialog_positive) { _, _ ->
-                    JarExecutorHelper.exec(
-                        activity,
-                        null,
-                        JarExecutorHelper.getJava(null),
-                        edit.text.toString()
-                    )
-                }
-                .setNegativeButton(UiKitR.string.dialog_negative, null)
-                .create()
-                .show()
+            JarExecuteDialog(activity).show()
         }
     }
 
