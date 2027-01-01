@@ -9,7 +9,6 @@ import org.koishi.launcher.h2co3.manage.ModpackInfoHost;
 import org.koishi.launcher.h2co3.setting.Accounts;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.VersionSetting;
-import org.koishi.launcher.h2co3.ui.PageManager;
 import org.koishi.launcher.h2co3.util.RequestCodes;
 import org.koishi.launcher.h2co3core.auth.Account;
 import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorServer;
@@ -19,7 +18,6 @@ import org.koishi.launcher.h2co3library.browser.FileBrowser;
 import org.koishi.launcher.h2co3library.browser.options.LibMode;
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -34,15 +32,13 @@ import java.util.Optional;
 public class LegacyModpackInfoHost implements ModpackInfoHost {
 
     private final BaseActivity activity;
-    private final H2CO3LauncherUILayout parent;
     private final Profile profile;
     private final String version;
     private final String type;
     private final Map<String, String> serverUrls = new HashMap<>();
 
-    public LegacyModpackInfoHost(BaseActivity activity, H2CO3LauncherUILayout parent, Profile profile, String version, String type) {
+    public LegacyModpackInfoHost(BaseActivity activity, Profile profile, String version, String type) {
         this.activity = activity;
-        this.parent = parent;
         this.profile = profile;
         this.version = version;
         this.type = type;
@@ -115,9 +111,6 @@ public class LegacyModpackInfoHost implements ModpackInfoHost {
 
     @Override
     public void openFileSelection(ModpackExportInfo exportInfo, File file) {
-        ModpackFileSelectionPage page = new ModpackFileSelectionPage(
-                activity, PageManager.PAGE_ID_TEMP, parent,
-                profile, version, type, ModAdviser::suggestMod, exportInfo, file);
-        ManagePageManager.getInstance().showTempPage(page);
+        ManageNavigator.showModpackFileSelection(profile, version, type, ModAdviser::suggestMod, exportInfo, file);
     }
 }

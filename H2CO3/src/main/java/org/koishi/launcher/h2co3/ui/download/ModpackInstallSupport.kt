@@ -14,7 +14,7 @@ import org.koishi.launcher.h2co3core.mod.server.ServerModpackManifest
 import java.io.File
 import java.nio.charset.Charset
 
-internal class ModpackInstallDeps(
+class ModpackInstallDeps(
     val controller: ModpackInstallController
 )
 
@@ -122,7 +122,7 @@ private class ModpackInstallPageHost(
     }
 }
 
-internal fun createModpackInstallDeps(
+fun createModpackInstallDeps(
     context: Context,
     profile: Profile,
     updateVersion: String?,

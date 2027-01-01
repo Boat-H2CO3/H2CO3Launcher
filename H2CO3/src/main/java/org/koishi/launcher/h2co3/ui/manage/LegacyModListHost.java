@@ -12,7 +12,6 @@ import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.manage.ModListHost;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
-import org.koishi.launcher.h2co3.ui.PageManager;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
 import org.koishi.launcher.h2co3.util.RequestCodes;
@@ -26,7 +25,6 @@ import org.koishi.launcher.h2co3library.browser.FileBrowser;
 import org.koishi.launcher.h2co3library.browser.options.LibMode;
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 
 import java.io.File;
 import java.io.IOException;
@@ -46,11 +44,9 @@ import java.util.stream.Collectors;
 public class LegacyModListHost implements ModListHost {
 
     private final BaseActivity activity;
-    private final H2CO3LauncherUILayout parent;
 
-    public LegacyModListHost(BaseActivity activity, H2CO3LauncherUILayout parent) {
+    public LegacyModListHost(BaseActivity activity) {
         this.activity = activity;
-        this.parent = parent;
     }
 
     @Override
@@ -200,8 +196,7 @@ public class LegacyModListHost implements ModListHost {
                                     null
                             );
                         } else {
-                            ModUpdatesPage page = new ModUpdatesPage(activity, PageManager.PAGE_ID_TEMP, parent, onRefresh, modManager, result);
-                            ManagePageManager.getInstance().showTempPage(page);
+                            ManageNavigator.showModUpdates(onRefresh, modManager, result);
                         }
                     })
                     .withStagesHint(Collections.singletonList("mods.check_updates"));

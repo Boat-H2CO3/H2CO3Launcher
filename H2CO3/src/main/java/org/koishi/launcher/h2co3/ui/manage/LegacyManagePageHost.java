@@ -15,7 +15,6 @@ import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 import org.koishi.launcher.h2co3library.browser.FileBrowser;
 import org.koishi.launcher.h2co3library.browser.options.LibMode;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 
 import java.io.File;
 
@@ -27,11 +26,9 @@ import java.io.File;
 public class LegacyManagePageHost implements ManagePageHost {
 
     private final BaseActivity activity;
-    private final H2CO3LauncherUILayout parent;
 
-    public LegacyManagePageHost(BaseActivity activity, H2CO3LauncherUILayout parent) {
+    public LegacyManagePageHost(BaseActivity activity) {
         this.activity = activity;
-        this.parent = parent;
     }
 
     @Override
@@ -51,7 +48,7 @@ public class LegacyManagePageHost implements ManagePageHost {
 
     @Override
     public void updateGame(Profile profile, String version) {
-        Versions.updateVersion(activity, parent, profile, version);
+        Versions.updateVersion(activity, profile, version);
     }
 
     @Override
@@ -70,7 +67,7 @@ public class LegacyManagePageHost implements ManagePageHost {
 
     @Override
     public void export(Profile profile, String version) {
-        Versions.exportVersion(activity, parent, profile, version);
+        Versions.exportVersion(activity, profile, version);
     }
 
     @Override

@@ -5,12 +5,8 @@ import android.content.Context
 import android.net.Uri
 import android.widget.Toast
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.download.ModpackSelectionScreen
 import org.koishi.launcher.h2co3.setting.Profile
-import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.ui.TaskDialog
-import org.koishi.launcher.h2co3.ui.manage.ManagePageManager
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
@@ -25,15 +21,13 @@ import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
-import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherTempPage
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.io.IOException
 import java.net.URL
 import java.nio.file.Files
 import java.util.function.Consumer
 
-internal class ModpackSelectionHandler(
+class ModpackSelectionHandler(
     private val context: Context,
     private val activity: Activity,
     private val profile: Profile,
@@ -123,73 +117,5 @@ internal class ModpackSelectionHandler(
         )
         taskDialog.setTitle(context.getString(R.string.message_downloading))
         return taskDialog
-    }
-}
-
-/**
- * Legacy temp-page wrapper retained while the manage tab still uses the old
- * page manager for modpack updates; the download tab hosts Compose routes.
- */
-class ModpackSelectionPage private constructor(
-    context: Context,
-    id: Int,
-    parent: H2CO3LauncherUILayout,
-    private val handler: ModpackSelectionHandler
-) : H2CO3LauncherTempPage(
-    context,
-    id,
-    parent,
-    ComposePage.createView(context) {
-        ModpackSelectionScreen(
-            onChooseLocal = { handler.chooseLocal() },
-            onChooseRemote = { handler.chooseRemote() }
-        )
-    }
-) {
-
-    constructor(
-        context: Context,
-        id: Int,
-        parent: H2CO3LauncherUILayout,
-        profile: Profile,
-        updateVersion: String?
-    ) : this(
-        context,
-        id,
-        parent,
-        ModpackSelectionHandler(
-            context,
-            context as Activity,
-            profile,
-            onLocal = { file ->
-                val page = LocalModpackPage(
-                    context,
-                    PageManager.PAGE_ID_TEMP,
-                    parent,
-                    profile,
-                    updateVersion,
-                    file
-                )
-                ManagePageManager.instance?.dismissCurrentTempPage()
-                ManagePageManager.instance?.showTempPage(page)
-            },
-            onRemote = { manifest ->
-                val page = RemoteModpackPage(
-                    context,
-                    PageManager.PAGE_ID_TEMP,
-                    parent,
-                    profile,
-                    updateVersion,
-                    manifest
-                )
-                ManagePageManager.instance?.dismissCurrentTempPage()
-                ManagePageManager.instance?.showTempPage(page)
-            }
-        )
-    )
-
-    override fun refresh(vararg param: Any?): Task<*>? = null
-
-    override fun onRestart() {
     }
 }

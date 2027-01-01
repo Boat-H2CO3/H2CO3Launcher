@@ -1,7 +1,7 @@
 package org.koishi.launcher.h2co3.manage
 
-import android.view.View
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import org.koishi.launcher.h2co3.util.AppEnv
 
 private val tabTitles = listOf(
@@ -26,8 +25,8 @@ private val tabTitles = listOf(
 @Composable
 fun ManageShellScreen(
     controller: ManageShellController,
-    containerView: View,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
 ) {
     Column(
         modifier = modifier
@@ -53,9 +52,12 @@ fun ManageShellScreen(
                 )
             }
         }
-        AndroidView(
-            factory = { containerView },
-            modifier = Modifier.fillMaxSize()
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .weight(1f)
+        ) {
+            content()
+        }
     }
 }

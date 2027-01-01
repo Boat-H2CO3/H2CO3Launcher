@@ -9,9 +9,7 @@ import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.setting.DownloadProviders;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
-import org.koishi.launcher.h2co3.ui.PageManager;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
-import org.koishi.launcher.h2co3.ui.download.InstallerVersionPage;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
 import org.koishi.launcher.h2co3.util.RequestCodes;
 import org.koishi.launcher.h2co3.util.TaskCancellationAction;
@@ -27,7 +25,6 @@ import org.koishi.launcher.h2co3library.browser.FileBrowser;
 import org.koishi.launcher.h2co3library.browser.options.LibMode;
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -40,16 +37,14 @@ import java.util.List;
 public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage.InstallerListHost {
 
     private final BaseActivity activity;
-    private final H2CO3LauncherUILayout parent;
 
-    public LegacyInstallerListHost(BaseActivity activity, H2CO3LauncherUILayout parent) {
+    public LegacyInstallerListHost(BaseActivity activity) {
         this.activity = activity;
-        this.parent = parent;
     }
 
     @Override
     public void openVersionChooser(Profile profile, Version version, String versionId, String gameVersion, String libraryId, String currentVersion, Runnable onRefresh) {
-        InstallerVersionPage page = new InstallerVersionPage(activity, PageManager.PAGE_ID_TEMP, parent, gameVersion, libraryId, remoteVersion -> {
+        ManageNavigator.showInstallerVersionChooser(activity, gameVersion, libraryId, remoteVersion -> {
             if (currentVersion == null) {
                 finish(profile, version, versionId, remoteVersion, onRefresh);
             } else {
@@ -65,7 +60,6 @@ public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage
                 );
             }
         });
-        ManagePageManager.getInstance().showTempPage(page);
     }
 
     @Override
@@ -167,7 +161,7 @@ public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage
                                     null,
                                     false,
                                     () -> {
-                                        ManagePageManager.getInstance().dismissCurrentTempPage();
+                                        ManageNavigator.dismissCurrentTempPage();
                                         profile.getRepository().onVersionIconChanged.fireEvent(new Event(this));
                                     },
                                     null

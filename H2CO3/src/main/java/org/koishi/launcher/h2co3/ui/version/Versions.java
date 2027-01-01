@@ -8,15 +8,12 @@ import org.koishi.launcher.h2co3.game.LauncherHelper;
 import org.koishi.launcher.h2co3.setting.Accounts;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.Profiles;
-import org.koishi.launcher.h2co3.ui.PageManager;
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.ProgressDialog;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.ui.account.CreateAccountDialog;
 import org.koishi.launcher.h2co3.ui.download.DownloadNavigator;
-import org.koishi.launcher.h2co3.ui.download.ModpackSelectionPage;
-import org.koishi.launcher.h2co3.ui.manage.ManagePageManager;
-import org.koishi.launcher.h2co3.ui.manage.ModpackTypeSelectionPage;
+import org.koishi.launcher.h2co3.ui.manage.ManageNavigator;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
 import org.koishi.launcher.h2co3.util.TaskCancellationAction;
 import org.koishi.launcher.h2co3core.auth.Account;
@@ -135,11 +132,10 @@ public class Versions {
         return dialog.getFuture();
     }
 
-    public static void exportVersion(Context context, H2CO3LauncherUILayout parent, Profile profile, String version) {
+    public static void exportVersion(Context context, Profile profile, String version) {
         if (profile == null || version == null) return;
 
-        ModpackTypeSelectionPage page = new ModpackTypeSelectionPage(context, PageManager.PAGE_ID_TEMP, parent, profile, version);
-        ManagePageManager.getInstance().showTempPage(page);
+        ManageNavigator.showModpackTypeSelection(profile, version);
     }
 
     public static void duplicateVersion(Context context, Profile profile, String version) {
@@ -164,11 +160,10 @@ public class Versions {
         dialog.show();
     }
 
-    public static void updateVersion(Context context, H2CO3LauncherUILayout parent, Profile profile, String version) {
+    public static void updateVersion(Context context, Profile profile, String version) {
         if (profile == null || version == null) return;
 
-        ModpackSelectionPage page = new ModpackSelectionPage(context, PageManager.PAGE_ID_TEMP, parent, profile, version);
-        ManagePageManager.getInstance().showTempPage(page);
+        ManageNavigator.showModpackSelection(profile, version);
     }
 
     public static void updateGameAssets(Context context, Profile profile, String version) {

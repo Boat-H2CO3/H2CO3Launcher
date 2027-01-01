@@ -6,7 +6,6 @@ import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.feature.manage.R as FeatureManageR
 import org.koishi.launcher.h2co3.manage.ManageHost
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3core.game.World
@@ -20,7 +19,6 @@ import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
 import org.koishi.launcher.h2co3library.component.BaseActivity
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.io.IOException
 import java.nio.file.FileAlreadyExistsException
@@ -37,8 +35,7 @@ import java.util.logging.Level
  * existing world import / naming dialogs.
  */
 class LegacyManageHost(
-    private val activity: BaseActivity,
-    private val parent: H2CO3LauncherUILayout
+    private val activity: BaseActivity
 ) : ManageHost {
 
     override fun addWorld(savesDir: Path, onInstalled: () -> Unit) {
@@ -63,12 +60,7 @@ class LegacyManageHost(
     }
 
     override fun showWorldInfo(world: World) {
-        try {
-            val page = WorldInfoPage(activity, PageManager.PAGE_ID_TEMP, parent, world)
-            ManagePageManager.instance?.showTempPage(page)
-        } catch (e: Exception) {
-            // Preserve the legacy behavior of ignoring info-page construction failures.
-        }
+        ManageNavigator.showWorldInfo(world)
     }
 
     override fun manageDatapacks(world: World) {
@@ -87,8 +79,7 @@ class LegacyManageHost(
             )
             return
         }
-        val page = DatapackListPage(activity, PageManager.PAGE_ID_TEMP, parent, world.file)
-        ManagePageManager.instance?.showTempPage(page)
+        ManageNavigator.showDatapacks(world.file)
     }
 
     override fun exportWorld(world: World) {

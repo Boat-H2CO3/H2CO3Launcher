@@ -30,7 +30,7 @@ object ModpackInstaller {
     fun installModpack(context: Context, task: Task<*>?, update: Boolean) {
         installModpack(context, task) {
             if (update) {
-                org.koishi.launcher.h2co3.ui.manage.ManagePageManager.instance?.dismissCurrentTempPage()
+                org.koishi.launcher.h2co3.ui.manage.ManageNavigator.dismissCurrentTempPage()
             } else {
                 DownloadNavigator.dismissCurrentTempPage()
             }

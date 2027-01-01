@@ -55,7 +55,7 @@ public class LegacyModUpdatesHost implements ModUpdatesHost {
         TaskDialog taskDialog = new TaskDialog(context, TaskCancellationAction.NORMAL);
         taskDialog.setTitle(context.getString(R.string.mods_check_updates_update));
         TaskExecutor executor = task.whenComplete(Schedulers.androidUIThread(), exception -> {
-            ManagePageManager.getInstance().dismissCurrentTempPage();
+            ManageNavigator.dismissCurrentTempPage();
             onRefresh.run();
             if (!task.getFailedMods().isEmpty()) {
                 ComposeAlertDialog.showRunnable(
@@ -130,6 +130,6 @@ public class LegacyModUpdatesHost implements ModUpdatesHost {
 
     @Override
     public void dismiss() {
-        ManagePageManager.getInstance().dismissCurrentTempPage();
+        ManageNavigator.dismissCurrentTempPage();
     }
 }

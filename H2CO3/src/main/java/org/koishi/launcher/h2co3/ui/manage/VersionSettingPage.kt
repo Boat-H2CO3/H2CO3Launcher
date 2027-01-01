@@ -7,51 +7,6 @@ import org.koishi.launcher.h2co3.ui.setting.JavaManageDialog
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.settings.VersionSettingsController
 import org.koishi.launcher.h2co3.settings.VersionSettingsHost
-import org.koishi.launcher.h2co3.settings.VersionSettingsScreen
-import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3core.task.Task
-import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherCommonPage
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
-
-class VersionSettingPage private constructor(
-    context: Context,
-    id: Int,
-    parent: H2CO3LauncherUILayout,
-    private val controller: VersionSettingsController
-) : H2CO3LauncherCommonPage(
-    context,
-    id,
-    parent,
-    ComposePage.createView(context) {
-        VersionSettingsScreen(controller = controller)
-    }
-), ManageUI.VersionLoadable {
-
-    constructor(
-        context: Context,
-        id: Int,
-        parent: H2CO3LauncherUILayout,
-        globalSetting: Boolean
-    ) : this(context, id, parent, createVersionSettingsController(context, id, globalSetting))
-
-    override fun loadVersion(profile: Profile?, version: String?) {
-        if (profile != null) {
-            controller.loadVersion(profile, version)
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        controller.onResume()
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        controller.dispose()
-    }
-
-    override fun refresh(vararg param: Any?): Task<*>? = null
-}
 
 internal fun createVersionSettingsController(
     context: Context,
@@ -90,7 +45,7 @@ internal fun createVersionSettingsController(
         }
 
         override fun onRunDirectoryChange(profile: Profile, versionId: String?) {
-            ManagePageManager.instance?.onRunDirectoryChange(profile, versionId)
+            ManageNavigator.onRunDirectoryChange(profile, versionId)
         }
     }
     return VersionSettingsController(
@@ -98,6 +53,6 @@ internal fun createVersionSettingsController(
         pageId = id,
         globalSetting = globalSetting,
         host = host,
-        trackRunDirectoryChange = id == ManagePageManager.PAGE_ID_MANAGE_SETTING
+        trackRunDirectoryChange = id == ManageNavigator.PAGE_ID_MANAGE_SETTING
     )
 }

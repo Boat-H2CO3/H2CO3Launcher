@@ -21,7 +21,6 @@ import org.koishi.launcher.h2co3core.task.TaskListener;
 import org.koishi.launcher.h2co3core.util.Lang;
 import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 
 import java.io.File;
 import java.util.Collection;
@@ -36,13 +35,11 @@ import static org.koishi.launcher.h2co3.setting.ConfigHolder.config;
 public class LegacyModpackFileSelectionHost implements ModpackFileSelectionHost {
 
     private final BaseActivity activity;
-    private final H2CO3LauncherUILayout parent;
     private final Profile profile;
     private final String version;
 
-    public LegacyModpackFileSelectionHost(BaseActivity activity, H2CO3LauncherUILayout parent, Profile profile, String version) {
+    public LegacyModpackFileSelectionHost(BaseActivity activity, Profile profile, String version) {
         this.activity = activity;
-        this.parent = parent;
         this.profile = profile;
         this.version = version;
     }
@@ -71,7 +68,7 @@ public class LegacyModpackFileSelectionHost implements ModpackFileSelectionHost 
                                 context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
                                 null,
                                 false,
-                                () -> ManagePageManager.getInstance().dismissAllTempPagesCreatedByPage(ManagePageManager.PAGE_ID_MANAGE_MANAGE),
+                                () -> ManageNavigator.dismissAllTempPagesCreatedByPage(ManageNavigator.PAGE_ID_MANAGE_MANAGE),
                                 null
                         );
                     } else {

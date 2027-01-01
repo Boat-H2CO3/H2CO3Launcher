@@ -52,7 +52,7 @@ public class LegacyWorldExportHost implements WorldExportHost {
                                 context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
                                 null,
                                 false,
-                                () -> ManagePageManager.getInstance().dismissAllTempPagesCreatedByPage(ManagePageManager.PAGE_ID_MANAGE_MANAGE),
+                                () -> ManageNavigator.dismissAllTempPagesCreatedByPage(ManageNavigator.PAGE_ID_MANAGE_MANAGE),
                                 null
                         );
                     } else {
