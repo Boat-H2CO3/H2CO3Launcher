@@ -1,0 +1,71 @@
+# 全量 Compose UI 重构：行为基线与验收清单
+
+本文件记录 H2CO3Launcher 全量 Compose UI 重构的范围边界、已确认决策、必须保持不变的用户可见行为，以及各阶段验证与真机手测清单。
+
+## 1. 已确认架构决策
+
+1. **UI 模块策略**：所有 UI 保持单一 `:ui` Gradle 模块，不再拆 `feature-*` 子模块；`:ui` 内部用包分层。`:H2CO3` 逐步收敛为 Activity 薄壳、游戏 JVM/Surface 桥接与原生触控容器。
+2. **范围边界（决策 1 = A）**
+   - 100% Compose：启动器全部页面、全部业务对话框、进度/任务弹窗、颜色选择器、文件浏览器界面、两个崩溃页界面、消息通知浮层、控制按键样式与键位编辑的配置对话框、手柄菜单编辑界面。
+   - Compose 外壳 + `AndroidView` 嵌入原生内核：离线皮肤 3D 预览（`SkinCanvas` / `GLSurfaceView`）、`JVMActivity` 中的游戏渲染 `TextureView`。
+   - 保留原生：运行中虚拟按键的高频多点触控采样内核（`TouchPad`、`ControlButton`/`ControlDirection` 的 `MotionEvent` 分发、`ViewManager`）与游戏 GL 渲染器。
+3. **视觉幅度（决策 2 = A）**：行为等价 + 细节统一。保留 Rikka/Material3 配色语义、动态色默认开启（Android 12+）、`Josefin Sans` 字体与各页面信息架构；统一圆角、间距、弹窗样式与转场。
+4. **状态持有者（决策 3 = A）**：保留 `*Controller` 类名，演进为继承 `androidx.lifecycle.ViewModel`，内部输出 `StateFlow<UiState>`，UI 通过 `collectAsStateWithLifecycle()` 订阅；Screen 拆分为有状态接线的 `Route` 与无状态纯 UI 的 `Screen(state, onAction)`。
+5. **导航（决策 4 = A）**：`navigation-compose:2.8.5` + `@Serializable` 类型安全路由 + `LauncherNavigator` 门面；顶层 5 个主 Tab 各自独立 back stack（`saveState`/`restoreState`）。
+6. **图片加载（决策 5 = A）**：`io.coil-kt:coil-compose:2.7.0`，统一封装 `H2AsyncImage`，替换 7 处 Glide `ImageView` `AndroidView`。
+
+## 2. 环境与技术版本护栏
+
+- JDK 17（`C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot`），Android SDK（`%LOCALAPPDATA%\Android\Sdk`）。
+- 冻结编译器与 BOM：AGP `8.10.0`、Kotlin `2.0.21`、Compose Compiler Plugin `2.0.21`、Compose BOM `2024.10.01`（重构期间不升级）。
+- 新增依赖基线：`lifecycle-*:2.8.7`、`navigation-compose:2.8.5`、`kotlinx-serialization-json:1.7.3`、`kotlinx-coroutines-*:1.7.3`、`coil-compose:2.7.0`。
+- `androidx.appcompat:appcompat` 排除说明：`dev.rikka.rikkax.material:material:2.7.0` 传递引入分叉包 `dev.rikka.rikkax.appcompat:appcompat:1.6.1`（内含 `androidx.appcompat` 包类）。在旧 `H2CO3LauncherDialog`/`BaseActivity`（Rikka `MaterialActivity`）清零前，必须保留 `exclude group: 'androidx.appcompat', module: 'appcompat'`，避免与官方 `appcompat` 出现 `Duplicate class`。
+
+## 3. 测试真实性约束
+
+- 已移除模板占位测试 `ExampleUnitTest`（`2+2=4`）。
+- 每次报告“单元测试通过”时，必须检查 `build/test-results/testDebugUnitTest/*.xml` 中的 `tests` 总数与 `failures`/`errors`，确认 `tests > 0` 且全部通过，不以 `NO-SOURCE` 任务成功冒充测试通过。
+- 遵循用户约束：不运行模拟器、`adb`、`adb shell`、`emulator` 命令；真机测试由用户完成。
+
+## 4. 不变行为合同（各阶段不得回退）
+
+- 启动流程：`SplashActivity` → 首次/权限/EULA 引导（`WelcomeFlow`）→ 主壳 `H2CO3MainActivity`；默认选中 HOME Tab。
+- 主壳 5 个一级 Tab：HOME（`app_name` 标题）、MANAGE（无选中版本时自动落到 DOWNLOAD 并显示下载标题）、DOWNLOAD、CONTROLLER、SETTING。
+- 主题与语言：默认跟随系统深浅色；Android 12+ 默认动态取色；语言支持系统默认、英语、简体中文、俄语、巴西葡萄牙语、波斯语，切换后 UI 文案即时生效。
+- 下载与管理跨 Tab 共享：管理 Tab 中可进入整合包安装/导出、Mod 更新、安装器版本选择（复用下载域页面），返回时回到管理 Tab 原路径。
+- 账户流程：离线、正版（Microsoft OAuth）、第三方 Authlib-Injector、外置登录/角色选择、皮肤设置均可用，任务失败给出可读错误提示。
+- 文件选择：支持文件单选/多选、文件夹选择、后缀过滤（如 `.jar`/`.zip`/`.litemod`），`content://` Uri 能复制到缓存目录后按路径处理。
+- 游戏崩溃与日志：`JVMCrashActivity` 保持在 `:crash` 独立进程运行，支持查看、复制、分享、重启；`FLAG_SECURE` 保留。
+- 动态图片资源：`AppEnv.getDrawable("img_...")` 动态引用的 `img_*` drawable 资源必须保留，不得被静态未使用资源清理删除。
+
+## 5. 每阶段通用验证命令
+
+```powershell
+$env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
+$env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
+.\gradlew.bat :ui:testDebugUnitTest --console=plain
+.\gradlew.bat :H2CO3:assembleDebug -Darch=all --console=plain
+# 关键里程碑（P0 后可选、P3/P4/P6 必跑）：
+.\gradlew.bat :H2CO3:assembleRelease -Darch=arm64 --console=plain
+```
+
+## 6. 阶段进度与真机手测清单
+
+- [ ] Phase 0：测试护栏、依赖对齐、基线文档
+- [ ] Phase 1：设计系统 2.0、图片 Coil 化、fakefx 生命周期安全桥、Edge-to-Edge 与语言即时重组
+  - 真机手测：5 Tab 切换视觉正常；系统状态栏/导航栏/挖孔无遮挡；切换语言后各页面文案立即变化；深色模式切换正常；Mod 图标与截图加载正常。
+- [ ] Phase 2：统一 Navigation Compose 导航与 `LauncherNavigator`
+  - 真机手测：5 Tab 切换保留各自页面栈；二级页面连续进入后逐级返回；跨 Tab 跳转（如无版本时点 MANAGE 跳 DOWNLOAD）；手势返回与返回键均优先关弹窗、再退子页、再回 HOME。
+- [ ] Phase 3：业务弹窗去窗口化（26 个窗口 Dialog + ComposeAlertDialog）
+  - 真机手测：全部账户登录/创建/角色弹窗、Mod/世界/整合包/版本对话框、任务进度弹窗打开与关闭正常；后台下载中进度弹窗不卡死；切换语言/屏幕方向相关配置后无 `ViewTreeLifecycleOwner` 崩溃。
+- [ ] Phase 4：文件浏览器、皮肤编辑、颜色选择、崩溃页与消息浮层 Compose 化
+  - 真机手测：Mod/整合包/世界文件与目录选择正常；离线皮肤 3D 预览旋转与参数保存正常；颜色选择保存准确；人为制造崩溃后 `:crash` 页复制/分享/重启正常；右下角消息通知出现与消失正常。
+- [ ] Phase 5：游戏内菜单与 `control` 配置对话框 Compose 化
+  - 真机手测：游戏正常进入并渲染；多点触控与摇杆跟手无回退；游戏菜单展开/收起、按键添加/编辑/样式/颜色/键码/手柄绑定全部保存生效；软键盘弹出时游戏画面偏移正常；返回键优先关菜单而非退出游戏。
+- [ ] Phase 6：遗留 View/XML/旧依赖清理、namespace/R 统一、Lint/静态门禁与文档
+
+## 7. Git 提交纪律
+
+- 分支：`Compose`（worktree `misty-sailor`）。
+- 每完成一个阶段或阶段内可独立编译验证的子批：本地 `git commit` 后立即 `git push origin Compose`。
+- 禁止推送到 `H2CO3_main` 或任何其他分支。
