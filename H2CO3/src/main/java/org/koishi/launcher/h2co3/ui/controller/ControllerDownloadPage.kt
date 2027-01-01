@@ -12,12 +12,12 @@ import org.koishi.launcher.h2co3.controller.ControllerDownloadHeader
 import org.koishi.launcher.h2co3.controller.ControllerDownloadHost
 import org.koishi.launcher.h2co3.controller.ControllerDownloadScreen
 import org.koishi.launcher.h2co3.controller.ControllerDownloadVersion
+import org.koishi.launcher.h2co3.controller.ControllerManageController
 import org.koishi.launcher.h2co3.controller.ControllerRepoUrls
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3.setting.DownloadProviders
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
@@ -31,8 +31,6 @@ import org.koishi.launcher.h2co3core.util.gson.JsonUtils
 import org.koishi.launcher.h2co3core.util.gson.fakefx.factories.JavaFxPropertyTypeAdapterFactory
 import org.koishi.launcher.h2co3core.util.io.FileUtils
 import org.koishi.launcher.h2co3core.util.io.NetworkUtils
-import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherTempPage
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.util.concurrent.Callable
 import java.util.concurrent.CancellationException
@@ -41,16 +39,15 @@ import java.util.function.Consumer
 private class LegacyControllerDownloadHost(
     private val context: Context,
     private val source: Int,
-    private val index: ControllerIndex
+    private val index: ControllerIndex,
+    private val manageController: () -> ControllerManageController?
 ) : ControllerDownloadHost {
 
     private val url: String =
         ControllerRepoUrls.baseFor(source) +
             "repo_json/" + index.getId() + "/"
 
-    private fun managePage(): ControllerManagePage? =
-        ControllerPageManager.instance
-            ?.getPageById(ControllerPageManager.PAGE_ID_CONTROLLER_MANAGER) as? ControllerManagePage
+    private fun managePage(): ControllerManageController? = manageController()
 
     override fun loadDetail(
         onLoaded: (ControllerDownloadDetail) -> Unit,
@@ -196,17 +193,14 @@ private class LegacyControllerDownloadHost(
     }
 }
 
-private class ControllerDownloadPageDeps(
-    val controller: ControllerDownloadController
-)
-
-private fun createControllerDownloadPageDeps(
+internal fun createControllerDownloadController(
     context: Context,
     source: Int,
     categories: ArrayList<String>,
-    index: ControllerIndex
-): ControllerDownloadPageDeps {
-    val host = LegacyControllerDownloadHost(context, source, index)
+    index: ControllerIndex,
+    manageController: () -> ControllerManageController?
+): ControllerDownloadController {
+    val host = LegacyControllerDownloadHost(context, source, index, manageController)
     val url = ControllerRepoUrls.baseFor(source) +
         "repo_json/" + index.getId() + "/"
     val header = ControllerDownloadHeader(
@@ -215,49 +209,5 @@ private fun createControllerDownloadPageDeps(
         introduction = index.getIntroduction().orEmpty(),
         iconUrl = url + "icon.png"
     )
-    return ControllerDownloadPageDeps(ControllerDownloadController(header, host))
-}
-
-/**
- * Compose replacement for the legacy controller repository detail/download
- * temp page. Still extends [H2CO3LauncherTempPage] so the temp page stack and
- * animations stay unchanged.
- */
-class ControllerDownloadPage private constructor(
-    context: Context,
-    id: Int,
-    parent: H2CO3LauncherUILayout,
-    private val deps: ControllerDownloadPageDeps
-) : H2CO3LauncherTempPage(
-    context,
-    id,
-    parent,
-    ComposePage.createView(context) {
-        ControllerDownloadScreen(controller = deps.controller)
-    }
-) {
-
-    constructor(
-        context: Context,
-        id: Int,
-        parent: H2CO3LauncherUILayout,
-        @Suppress("UNUSED_PARAMETER") resId: Int,
-        source: Int,
-        categories: ArrayList<String>,
-        index: ControllerIndex
-    ) : this(
-        context,
-        id,
-        parent,
-        createControllerDownloadPageDeps(context, source, categories, index)
-    )
-
-    init {
-        deps.controller.load()
-    }
-
-    override fun refresh(vararg param: Any?): Task<*>? = null
-
-    override fun onRestart() {
-    }
+    return ControllerDownloadController(header, host).also { it.load() }
 }

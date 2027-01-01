@@ -8,19 +8,18 @@ import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.control.download.ControllerCategory
 import org.koishi.launcher.h2co3.control.download.ControllerIndex
 import org.koishi.launcher.h2co3.control.download.ControllerVersion
+import org.koishi.launcher.h2co3.controller.ControllerDownloadController
+import org.koishi.launcher.h2co3.controller.ControllerManageController
 import org.koishi.launcher.h2co3.controller.ControllerRepoCategory
 import org.koishi.launcher.h2co3.controller.ControllerRepoController
 import org.koishi.launcher.h2co3.controller.ControllerRepoHost
 import org.koishi.launcher.h2co3.controller.ControllerRepoItem
 import org.koishi.launcher.h2co3.controller.ControllerRepoResult
-import org.koishi.launcher.h2co3.controller.ControllerRepoScreen
 import org.koishi.launcher.h2co3.controller.ControllerRepoUrls
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3.setting.DownloadProviders
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
@@ -37,8 +36,6 @@ import org.koishi.launcher.h2co3core.util.gson.JsonUtils
 import org.koishi.launcher.h2co3core.util.gson.fakefx.factories.JavaFxPropertyTypeAdapterFactory
 import org.koishi.launcher.h2co3core.util.io.FileUtils
 import org.koishi.launcher.h2co3core.util.io.NetworkUtils
-import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherCommonPage
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.Callable
@@ -49,7 +46,8 @@ import java.util.regex.Pattern
 
 private class LegacyControllerRepoHost(
     private val context: Context,
-    private val parent: H2CO3LauncherUILayout
+    private val manageController: () -> ControllerManageController?,
+    private val openDetail: (ControllerDownloadController) -> Unit
 ) : ControllerRepoHost {
 
     private var currentIndexes: ArrayList<ControllerIndex>? = null
@@ -245,16 +243,15 @@ private class LegacyControllerRepoHost(
     override fun openDetail(item: ControllerRepoItem, sourceIndex: Int) {
         val index = currentIndexes?.firstOrNull { it.getId() == item.id } ?: return
         val categories = currentCategories ?: ArrayList()
-        val page = ControllerDownloadPage(
-            context,
-            PageManager.PAGE_ID_TEMP,
-            parent,
-            0,
-            sourceIndex,
-            ControllerCategory.getLocaledCategories(context, categories, index.getCategories()),
-            index
+        openDetail(
+            createControllerDownloadController(
+                context = context,
+                source = sourceIndex,
+                categories = ControllerCategory.getLocaledCategories(context, categories, index.getCategories()),
+                index = index,
+                manageController = manageController
+            )
         )
-        ControllerPageManager.instance?.showTempPage(page)
     }
 
     override fun observeControllers(onChanged: () -> Unit) {
@@ -263,9 +260,7 @@ private class LegacyControllerRepoHost(
         }
     }
 
-    private fun managePage(): ControllerManagePage? =
-        ControllerPageManager.instance
-            ?.getPageById(ControllerPageManager.PAGE_ID_CONTROLLER_MANAGER) as? ControllerManagePage
+    private fun managePage(): ControllerManageController? = manageController()
 
     private fun downloadFile(id: String, url: String) {
         FileUtils.deleteDirectoryQuietly(File(H2CO3LauncherTools.CACHE_DIR + "/control"))
@@ -339,50 +334,11 @@ private class LegacyControllerRepoHost(
     }
 }
 
-internal class ControllerRepoPageDeps(
-    val controller: ControllerRepoController
-)
-
-private fun createControllerRepoPageDeps(
+internal fun createControllerRepoController(
     context: Context,
-    parent: H2CO3LauncherUILayout
-): ControllerRepoPageDeps {
-    val host = LegacyControllerRepoHost(context, parent)
-    return ControllerRepoPageDeps(ControllerRepoController(host))
-}
-
-/**
- * Compose replacement for the legacy controller repository search page.
- */
-class ControllerRepoPage internal constructor(
-    context: Context,
-    id: Int,
-    parent: H2CO3LauncherUILayout,
-    private val deps: ControllerRepoPageDeps
-) : H2CO3LauncherCommonPage(
-    context,
-    id,
-    parent,
-    ComposePage.createView(context) {
-        ControllerRepoScreen(controller = deps.controller)
-    }
-) {
-
-    constructor(
-        context: Context,
-        id: Int,
-        parent: H2CO3LauncherUILayout
-    ) : this(
-        context,
-        id,
-        parent,
-        createControllerRepoPageDeps(context, parent)
-    )
-
-    init {
-        deps.controller.search()
-        deps.controller.observeControllers()
-    }
-
-    override fun refresh(vararg param: Any?): Task<*>? = null
+    manageController: () -> ControllerManageController?,
+    openDetail: (ControllerDownloadController) -> Unit
+): ControllerRepoController {
+    val host = LegacyControllerRepoHost(context, manageController, openDetail)
+    return ControllerRepoController(host)
 }

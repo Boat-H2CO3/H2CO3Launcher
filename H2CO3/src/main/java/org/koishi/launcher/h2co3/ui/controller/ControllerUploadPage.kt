@@ -9,9 +9,7 @@ import org.koishi.launcher.h2co3.control.download.ControllerIndex
 import org.koishi.launcher.h2co3.control.download.ControllerVersion
 import org.koishi.launcher.h2co3.controller.ControllerUploadController
 import org.koishi.launcher.h2co3.controller.ControllerUploadHost
-import org.koishi.launcher.h2co3.controller.ControllerUploadScreen
 import org.koishi.launcher.h2co3.setting.Controller
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.ProgressDialog
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
 import org.koishi.launcher.h2co3core.task.Schedulers
@@ -21,8 +19,6 @@ import org.koishi.launcher.h2co3core.util.function.ExceptionalConsumer
 import org.koishi.launcher.h2co3core.util.gson.JsonUtils
 import org.koishi.launcher.h2co3core.util.io.FileUtils
 import org.koishi.launcher.h2co3core.util.io.Zipper
-import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherTempPage
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -162,51 +158,10 @@ private class LegacyControllerUploadHost(
     }
 }
 
-private class ControllerUploadPageDeps(
-    val controller: ControllerUploadController
-)
-
-private fun createControllerUploadPageDeps(
+internal fun createControllerUploadController(
     context: Context,
     controller: Controller
-): ControllerUploadPageDeps {
+): ControllerUploadController {
     val host = LegacyControllerUploadHost(context, controller)
-    return ControllerUploadPageDeps(ControllerUploadController(host, controller))
-}
-
-/**
- * Compose replacement for the legacy controller upload temp page. Still
- * extends [H2CO3LauncherTempPage] so the page manager temp stack and
- * back/dismiss animations stay unchanged.
- */
-class ControllerUploadPage private constructor(
-    context: Context,
-    id: Int,
-    parent: H2CO3LauncherUILayout,
-    private val deps: ControllerUploadPageDeps
-) : H2CO3LauncherTempPage(
-    context,
-    id,
-    parent,
-    ComposePage.createView(context) {
-        ControllerUploadScreen(controller = deps.controller)
-    }
-) {
-
-    constructor(
-        context: Context,
-        id: Int,
-        parent: H2CO3LauncherUILayout,
-        controller: Controller
-    ) : this(
-        context,
-        id,
-        parent,
-        createControllerUploadPageDeps(context, controller)
-    )
-
-    override fun refresh(vararg param: Any?): Task<*>? = null
-
-    override fun onRestart() {
-    }
+    return ControllerUploadController(host, controller)
 }
