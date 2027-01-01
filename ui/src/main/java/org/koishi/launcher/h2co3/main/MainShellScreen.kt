@@ -3,12 +3,26 @@ package org.koishi.launcher.h2co3.main
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,10 +33,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import org.koishi.launcher.h2co3.compose.event.H2EventHost
 import org.koishi.launcher.h2co3.ui.R
 
@@ -34,10 +52,6 @@ enum class MainShellTab {
     SETTING
 }
 
-/**
- * Localized labels supplied by the application shell so the feature module
- * keeps its own resource namespace while following the app locale.
- */
 data class MainShellLabels(
     val home: String,
     val manage: String,
@@ -63,11 +77,6 @@ private fun MainShellTab.iconRes(): Int = when (this) {
     MainShellTab.SETTING -> R.drawable.feature_main_ic_nav_setting
 }
 
-/**
- * Compose shell for the launcher: full-height navigation rail on the left and
- * a top bar with home/settings actions above the active tab content. Hosts the
- * composition-tree dialog/snackbar event overlay above the shell content.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainShellScreen(
@@ -89,29 +98,43 @@ fun MainShellScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             NavigationRail(
-                modifier = Modifier.fillMaxHeight(),
-                containerColor = MaterialTheme.colorScheme.surface
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .widthIn(min = 72.dp, max = 104.dp),
+                containerColor = MaterialTheme.colorScheme.surface,
+                windowInsets = WindowInsets.safeDrawing.only(
+                    WindowInsetsSides.Start + WindowInsetsSides.Top + WindowInsetsSides.Bottom
+                )
             ) {
-                MainShellTab.entries.forEach { tab ->
-                    NavigationRailItem(
-                        selected = selectedTab == tab,
-                        onClick = { onTabSelected(tab) },
-                        icon = {
-                            Icon(
-                                painter = painterResource(tab.iconRes()),
-                                contentDescription = labels.title(tab)
-                            )
-                        },
-                        label = {
-                            Text(
-                                text = labels.title(tab),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    MainShellTab.entries.forEach { tab ->
+                        NavigationRailItem(
+                            selected = selectedTab == tab,
+                            onClick = { onTabSelected(tab) },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(tab.iconRes()),
+                                    contentDescription = labels.title(tab)
+                                )
+                            },
+                            label = {
+                                Text(
+                                    text = labels.title(tab),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = TextAlign.Center,
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                        )
+                    }
                 }
-                Spacer(Modifier.weight(1f))
                 NavigationRailItem(
                     selected = false,
                     onClick = onBack,
@@ -132,10 +155,11 @@ fun MainShellScreen(
                     title = {
                         Text(
                             text = title,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     },
+                    windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top),
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent
                     ),

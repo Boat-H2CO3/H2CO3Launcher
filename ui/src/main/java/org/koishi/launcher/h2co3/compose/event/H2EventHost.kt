@@ -1,9 +1,24 @@
 package org.koishi.launcher.h2co3.compose.event
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -15,15 +30,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.DialogProperties
 import org.koishi.launcher.h2co3.ui.R
 
-/**
- * Renders queued alert dialogs (inside the composition tree, without opening a
- * separate MaterialDialog window) and snackbars from an [H2EventBus].
- * Place inside a full-size parent such as MainShellScreen's root Box.
- */
 @Composable
 fun H2EventHost(
     bus: H2EventBus = LocalH2EventBus.current,
@@ -53,14 +65,12 @@ fun H2EventHost(
     }
 
     Box(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().imePadding(),
         contentAlignment = Alignment.BottomCenter
     ) {
-        // Bottom snackbar overlay; clicks pass through to underlying content
-        // because SnackbarHost itself only occupies its snackbar bounds.
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp).widthIn(max = 560.dp)
         )
     }
 
@@ -72,16 +82,33 @@ fun H2EventHost(
                     dialogQueue.dismissCurrent()
                 }
             },
-            title = current.title?.let { { Text(it) } },
-            text = { Text(current.message) },
+            modifier = Modifier.widthIn(min = 280.dp, max = 520.dp),
+            title = current.title?.let {
+                { Text(text = it, style = MaterialTheme.typography.titleLarge) }
+            },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(
+                        text = current.message,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
                         dialogQueue.dismissCurrent()
                         current.onPositive?.invoke()
-                    }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text(current.positiveText ?: defaultPositive)
+                    Text(current.positiveText ?: defaultPositive, textAlign = TextAlign.Center, maxLines = 2)
                 }
             },
             dismissButton = if (current.negativeText != null || current.onNegative != null) {
@@ -90,9 +117,10 @@ fun H2EventHost(
                         onClick = {
                             dialogQueue.dismissCurrent()
                             current.onNegative?.invoke()
-                        }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Text(current.negativeText ?: defaultNegative)
+                        Text(current.negativeText ?: defaultNegative, textAlign = TextAlign.Center, maxLines = 2)
                     }
                 }
             } else {
@@ -100,7 +128,8 @@ fun H2EventHost(
             },
             properties = DialogProperties(
                 dismissOnBackPress = current.cancelable,
-                dismissOnClickOutside = current.cancelable
+                dismissOnClickOutside = current.cancelable,
+                usePlatformDefaultWidth = false
             )
         )
     }

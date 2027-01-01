@@ -1,51 +1,52 @@
 package org.koishi.launcher.h2co3.compose
 
 import android.content.res.Configuration
-import android.os.LocaleList
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Shapes
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.unit.dp
-import org.koishi.launcher.h2co3core.util.LocaleUtils
-import java.util.Locale
 import android.os.Build
+import android.os.LocaleList
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.util.Locale
 import org.koishi.launcher.h2co3.ui.R
+import org.koishi.launcher.h2co3core.util.LocaleUtils
 
 private val H2JosefinSans: FontFamily = FontFamily(Font(R.font.josefin_sans))
 
 private val H2Typography: Typography = Typography().let { base ->
     base.copy(
-        displayLarge = base.displayLarge.copy(fontFamily = H2JosefinSans),
-        displayMedium = base.displayMedium.copy(fontFamily = H2JosefinSans),
-        displaySmall = base.displaySmall.copy(fontFamily = H2JosefinSans),
-        headlineLarge = base.headlineLarge.copy(fontFamily = H2JosefinSans),
-        headlineMedium = base.headlineMedium.copy(fontFamily = H2JosefinSans),
-        headlineSmall = base.headlineSmall.copy(fontFamily = H2JosefinSans),
-        titleLarge = base.titleLarge.copy(fontFamily = H2JosefinSans),
-        titleMedium = base.titleMedium.copy(fontFamily = H2JosefinSans),
-        titleSmall = base.titleSmall.copy(fontFamily = H2JosefinSans),
-        bodyLarge = base.bodyLarge.copy(fontFamily = H2JosefinSans),
-        bodyMedium = base.bodyMedium.copy(fontFamily = H2JosefinSans),
-        bodySmall = base.bodySmall.copy(fontFamily = H2JosefinSans),
-        labelLarge = base.labelLarge.copy(fontFamily = H2JosefinSans),
-        labelMedium = base.labelMedium.copy(fontFamily = H2JosefinSans),
-        labelSmall = base.labelSmall.copy(fontFamily = H2JosefinSans)
+        displayLarge = base.displayLarge.copy(fontFamily = H2JosefinSans, lineHeight = 64.sp),
+        displayMedium = base.displayMedium.copy(fontFamily = H2JosefinSans, lineHeight = 52.sp),
+        displaySmall = base.displaySmall.copy(fontFamily = H2JosefinSans, lineHeight = 44.sp),
+        headlineLarge = base.headlineLarge.copy(fontFamily = H2JosefinSans, lineHeight = 40.sp),
+        headlineMedium = base.headlineMedium.copy(fontFamily = H2JosefinSans, lineHeight = 36.sp),
+        headlineSmall = base.headlineSmall.copy(fontFamily = H2JosefinSans, lineHeight = 32.sp),
+        titleLarge = base.titleLarge.copy(fontFamily = H2JosefinSans, lineHeight = 28.sp),
+        titleMedium = base.titleMedium.copy(fontFamily = H2JosefinSans, lineHeight = 24.sp),
+        titleSmall = base.titleSmall.copy(fontFamily = H2JosefinSans, lineHeight = 20.sp),
+        bodyLarge = base.bodyLarge.copy(fontFamily = H2JosefinSans, lineHeight = 24.sp),
+        bodyMedium = base.bodyMedium.copy(fontFamily = H2JosefinSans, lineHeight = 20.sp),
+        bodySmall = base.bodySmall.copy(fontFamily = H2JosefinSans, lineHeight = 16.sp),
+        labelLarge = base.labelLarge.copy(fontFamily = H2JosefinSans, lineHeight = 20.sp),
+        labelMedium = base.labelMedium.copy(fontFamily = H2JosefinSans, lineHeight = 16.sp),
+        labelSmall = base.labelSmall.copy(fontFamily = H2JosefinSans, lineHeight = 16.sp)
     )
 }
 

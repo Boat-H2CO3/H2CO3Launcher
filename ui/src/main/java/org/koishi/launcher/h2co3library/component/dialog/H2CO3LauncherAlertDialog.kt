@@ -3,13 +3,19 @@ package org.koishi.launcher.h2co3library.component.dialog
 import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -28,9 +34,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import java.io.IOException
 import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import org.koishi.launcher.h2co3.ui.R
-import java.io.IOException
 
 /**
  * Pure Compose replacement for the legacy XML-backed alert dialog.
@@ -142,7 +149,7 @@ private fun AlertDialogContent(
     onPositive: () -> Unit,
     onNegative: () -> Unit
 ) {
-    val maxContentHeight = (LocalConfiguration.current.screenHeightDp - 170).coerceAtLeast(120).dp
+    val maxContentHeight = (LocalConfiguration.current.screenHeightDp - 190).coerceIn(100, 360).dp
     Column(
         modifier = Modifier
             .widthIn(min = 280.dp, max = 420.dp)
@@ -173,7 +180,8 @@ private fun AlertDialogContent(
                     }),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
         }
 
@@ -195,14 +203,14 @@ private fun AlertDialogContent(
             horizontalArrangement = Arrangement.End
         ) {
             if (negativeText != null) {
-                OutlinedButton(onClick = onNegative) {
-                    Text(negativeText)
+                OutlinedButton(onClick = onNegative, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(negativeText, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
                 }
                 Spacer(Modifier.width(10.dp))
             }
             if (positiveText != null) {
-                Button(onClick = onPositive) {
-                    Text(positiveText)
+                Button(onClick = onPositive, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(positiveText, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
                 }
             }
         }

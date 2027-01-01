@@ -1,23 +1,33 @@
 package org.koishi.launcher.h2co3.compose
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,15 +38,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/**
- * Generic settings row: title + optional summary on the left, optional
- * trailing content on the right. Matches the visual language of the legacy
- * RikkaX preference rows.
- */
+private val H2MinTouchTarget = 48.dp
+private val H2MinRowHeight = 56.dp
+
 @Composable
 fun H2SettingRow(
     title: String,
@@ -46,39 +54,44 @@ fun H2SettingRow(
     onClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null
 ) {
-    val baseModifier = if (onClick != null) {
-        modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick)
+    val clickableModifier = if (onClick != null) {
+        Modifier.clickable(enabled = enabled, onClick = onClick)
     } else {
-        modifier.fillMaxWidth()
+        Modifier
     }
     Row(
-        modifier = baseModifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = H2MinRowHeight)
+            .then(clickableModifier)
+            .padding(horizontal = H2Spacing.lg, vertical = H2Spacing.md),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).fillMaxWidth()) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface
-                    .let { if (enabled) it else it.copy(alpha = 0.38f) },
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                    .let { if (enabled) it else it.copy(alpha = 0.38f) }
             )
             if (!summary.isNullOrEmpty()) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(H2Spacing.xs))
                 Text(
                     text = summary,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                        .let { if (enabled) it else it.copy(alpha = 0.38f) },
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
+                        .let { if (enabled) it else it.copy(alpha = 0.38f) }
                 )
             }
         }
         if (trailing != null) {
-            Spacer(Modifier.width(12.dp))
-            trailing()
+            Spacer(Modifier.width(H2Spacing.md))
+            Box(
+                modifier = Modifier.heightIn(min = H2MinTouchTarget),
+                contentAlignment = Alignment.Center
+            ) {
+                trailing()
+            }
         }
     }
 }
@@ -101,7 +114,7 @@ fun H2SwitchRow(
         trailing = {
             Switch(
                 checked = checked,
-                onCheckedChange = onCheckedChange,
+                onCheckedChange = null,
                 enabled = enabled
             )
         }
@@ -129,21 +142,25 @@ fun <T> H2DropdownRow(
             Box {
                 TextButton(
                     onClick = { expanded = true },
-                    enabled = enabled
+                    enabled = enabled,
+                    modifier = Modifier.heightIn(min = H2MinTouchTarget)
                 ) {
                     Text(
-                        text = selected?.let(label) ?: "",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        text = selected?.let(label).orEmpty(),
+                        maxLines = 2,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.widthIn(max = 240.dp)
                     )
                 }
                 DropdownMenu(
                     expanded = expanded,
-                    onDismissRequest = { expanded = false }
+                    onDismissRequest = { expanded = false },
+                    modifier = Modifier.widthIn(min = 200.dp, max = 360.dp)
                 ) {
                     options.forEach { option ->
                         DropdownMenuItem(
                             text = { Text(label(option)) },
+                            modifier = Modifier.heightIn(min = 48.dp),
                             onClick = {
                                 expanded = false
                                 onSelected(option)
@@ -161,14 +178,47 @@ fun H2Button(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    danger: Boolean = false
 ) {
+    val colors = if (danger) {
+        ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.error,
+            contentColor = MaterialTheme.colorScheme.onError
+        )
+    } else {
+        ButtonDefaults.buttonColors()
+    }
     Button(
         onClick = onClick,
-        modifier = modifier,
-        enabled = enabled
+        modifier = modifier.heightIn(min = H2MinTouchTarget),
+        enabled = enabled,
+        colors = colors,
+        contentPadding = PaddingValues(horizontal = H2Spacing.lg, vertical = H2Spacing.sm)
     ) {
-        Text(text = text)
+        Text(
+            text = text,
+            textAlign = TextAlign.Center,
+            maxLines = 2
+        )
+    }
+}
+
+@Composable
+fun H2OutlinedDangerButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = H2MinTouchTarget),
+        enabled = enabled,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        contentPadding = PaddingValues(horizontal = H2Spacing.lg, vertical = H2Spacing.sm)
+    ) {
+        Text(text = text, textAlign = TextAlign.Center, maxLines = 2)
     }
 }
 
@@ -189,27 +239,21 @@ fun H2Card(
     }
 }
 
-/**
- * Indeterminate when [progress] is null, otherwise a 0f..1f determinate bar.
- */
 @Composable
 fun H2Progress(
     progress: Float?,
     modifier: Modifier = Modifier
 ) {
     if (progress == null) {
-        LinearProgressIndicator(modifier = modifier)
+        LinearProgressIndicator(modifier = modifier.fillMaxWidth())
     } else {
         LinearProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) },
-            modifier = modifier
+            modifier = modifier.fillMaxWidth()
         )
     }
 }
 
-/**
- * Centered indeterminate circular spinner used by blocking progress dialogs.
- */
 @Composable
 fun H2LoadingIndicator(
     modifier: Modifier = Modifier
@@ -234,43 +278,49 @@ fun H2ListItem(
     horizontalPadding: Dp = 16.dp,
     verticalPadding: Dp = 12.dp
 ) {
-    val baseModifier = if (onClick != null) {
-        modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick)
+    val clickableModifier = if (onClick != null) {
+        Modifier.clickable(enabled = enabled, onClick = onClick)
     } else {
-        modifier.fillMaxWidth()
+        Modifier
     }
     Row(
-        modifier = baseModifier.padding(horizontal = horizontalPadding, vertical = verticalPadding),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = H2MinRowHeight)
+            .then(clickableModifier)
+            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Start
     ) {
         if (leading != null) {
             leading()
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(H2Spacing.md))
         }
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).fillMaxWidth()) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface
-                    .let { if (enabled) it else it.copy(alpha = 0.38f) },
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                    .let { if (enabled) it else it.copy(alpha = 0.38f) }
             )
             if (!summary.isNullOrEmpty()) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(H2Spacing.xs))
                 Text(
                     text = summary,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
-                        .let { if (enabled) it else it.copy(alpha = 0.38f) },
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
+                        .let { if (enabled) it else it.copy(alpha = 0.38f) }
                 )
             }
         }
         if (trailing != null) {
-            Spacer(Modifier.width(12.dp))
-            trailing()
+            Spacer(Modifier.width(H2Spacing.md))
+            Box(
+                modifier = Modifier.heightIn(min = H2MinTouchTarget),
+                contentAlignment = Alignment.Center
+            ) {
+                trailing()
+            }
         }
     }
 }

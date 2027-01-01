@@ -8,9 +8,20 @@ import android.os.Looper
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
@@ -19,20 +30,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import org.koishi.launcher.h2co3.compose.H2ComposeTheme
 import java.lang.ref.WeakReference
+import org.koishi.launcher.h2co3.compose.H2ComposeTheme
 
 /**
  * Functional dismiss callback compatible with both Kotlin `setOnDismissListener { ... }`
@@ -258,33 +271,63 @@ object H2DialogCenter {
 @Composable
 fun H2DialogHost(activity: Activity) {
     val visibleDialogs = H2DialogCenter.items.filter { (it.hostActivity ?: it.ownerActivity) === activity }
-    visibleDialogs.forEach { dialog ->
-        key(dialog) {
-            val cancelable by dialog.cancelableState
-            val touchOutside by dialog.touchOutsideState
-            val fillW by dialog.fillWidthState
-            val fillH by dialog.fillHeightState
-            val content by dialog.contentState
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val windowMaxWidth: Dp = maxWidth
+        val windowMaxHeight: Dp = maxHeight
+        val availableMaxWidth = (windowMaxWidth - 24.dp).coerceAtLeast(200.dp)
+        val availableMaxHeight = (windowMaxHeight - 24.dp).coerceAtLeast(160.dp)
 
-            Dialog(
-                onDismissRequest = { dialog.dismiss() },
-                properties = DialogProperties(
-                    dismissOnBackPress = cancelable,
-                    dismissOnClickOutside = cancelable && touchOutside,
-                    usePlatformDefaultWidth = !fillW
-                )
-            ) {
-                val surfaceModifier = Modifier
-                    .then(if (fillW) Modifier.fillMaxWidth() else Modifier.wrapContentWidth())
-                    .then(if (fillH) Modifier.fillMaxHeight() else Modifier.wrapContentHeight())
-                Surface(
-                    modifier = surfaceModifier,
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 6.dp
+        visibleDialogs.forEach { dialog ->
+            key(dialog) {
+                val cancelable by dialog.cancelableState
+                val touchOutside by dialog.touchOutsideState
+                val fillW by dialog.fillWidthState
+                val fillH by dialog.fillHeightState
+                val content by dialog.contentState
+
+                Dialog(
+                    onDismissRequest = { dialog.dismiss() },
+                    properties = DialogProperties(
+                        dismissOnBackPress = cancelable,
+                        dismissOnClickOutside = cancelable && touchOutside,
+                        usePlatformDefaultWidth = false
+                    )
                 ) {
-                    Box(modifier = if (fillW || fillH) Modifier.fillMaxSize() else Modifier) {
-                        content?.invoke()
+                    val widthCap = if (fillW) {
+                        minOf(availableMaxWidth, 960.dp)
+                    } else {
+                        minOf(availableMaxWidth, 480.dp)
+                    }
+                    val minWidth = minOf(300.dp, widthCap)
+                    val heightCap = if (fillH) availableMaxHeight else minOf(availableMaxHeight, (windowMaxHeight * 0.92f).coerceAtLeast(160.dp))
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .imePadding()
+                            .padding(8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val surfaceModifier = Modifier
+                            .then(if (fillW) Modifier.fillMaxWidth() else Modifier.widthIn(min = minWidth, max = widthCap))
+                            .widthIn(max = widthCap)
+                            .then(if (fillH) Modifier.fillMaxHeight() else Modifier)
+                            .heightIn(max = heightCap)
+                        Surface(
+                            modifier = surfaceModifier,
+                            shape = MaterialTheme.shapes.large,
+                            color = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 6.dp
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .then(if (fillW) Modifier.fillMaxWidth() else Modifier)
+                                    .then(if (fillH) Modifier.fillMaxHeight() else Modifier),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                content?.invoke()
+                            }
+                        }
                     }
                 }
             }
