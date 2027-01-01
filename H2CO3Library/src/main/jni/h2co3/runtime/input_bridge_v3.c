@@ -15,6 +15,7 @@
 #include <jni.h>
 #include <libgen.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 #include <stdatomic.h>
 #include <math.h>
@@ -22,6 +23,7 @@
 
 #include "environ/environ.h"
 #include "h2co3_launcher_internal.h"
+#include "native_hooks.h"
 
 #define EVENT_TYPE_CHAR 1000
 #define EVENT_TYPE_CHAR_MODS 1001
@@ -36,54 +38,100 @@ jint (*orig_ProcessImpl_forkAndExec)(JNIEnv *env, jobject process, jint mode, jb
 
 static void registerFunctions(JNIEnv *env);
 
+static jmethodID method_notifyLauncher = NULL;
+static jmethodID method_startSdlIme = NULL;
+static jmethodID method_stopSdlIme = NULL;
+
 void hookExec();
 extern void h2co3_runtime_installLwjglDlopenHook(void);
 void installEMUIIteratorMititgation();
 JNIEXPORT jstring JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeClipboard(JNIEnv* env, jclass clazz, jint action, jbyteArray copySrc);
+JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetGrabbing(JNIEnv*, jclass, jboolean);
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetInputReady(JNIEnv*, jclass, jboolean);
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeNotifyLauncher(JNIEnv*, jclass, jint, jintArray);
+JNIEXPORT jboolean JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeEnableGamepadDirectInput(JNIEnv*, jclass);
+JNIEXPORT jobject JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeCreateGamepadButtonBuffer(JNIEnv*, jclass);
+JNIEXPORT jobject JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeCreateGamepadAxisBuffer(JNIEnv*, jclass);
+
+static void registerGuestCallbackBridge(JNIEnv *env) {
+    jclass clazz = (*env)->FindClass(env, "org/lwjgl/glfw/CallbackBridge");
+    if (clazz == NULL) {
+        (*env)->ExceptionClear(env);
+        return;
+    }
+    JNINativeMethod methods[] = {
+            {"nativeSetGrabbing", "(Z)V", (void *) Java_org_lwjgl_glfw_CallbackBridge_nativeSetGrabbing},
+            {"nativeSetInputReady", "(Z)Z", (void *) Java_org_lwjgl_glfw_CallbackBridge_nativeSetInputReady},
+            {"nativeNotifyLauncher", "(I[I)Z", (void *) Java_org_lwjgl_glfw_CallbackBridge_nativeNotifyLauncher},
+            {"nativeClipboard", "(I[B)Ljava/lang/String;", (void *) Java_org_lwjgl_glfw_CallbackBridge_nativeClipboard},
+            {"nativeEnableGamepadDirectInput", "()Z", (void *) Java_org_lwjgl_glfw_CallbackBridge_nativeEnableGamepadDirectInput},
+            {"nativeCreateGamepadButtonBuffer", "()Ljava/nio/ByteBuffer;", (void *) Java_org_lwjgl_glfw_CallbackBridge_nativeCreateGamepadButtonBuffer},
+            {"nativeCreateGamepadAxisBuffer", "()Ljava/nio/ByteBuffer;", (void *) Java_org_lwjgl_glfw_CallbackBridge_nativeCreateGamepadAxisBuffer},
+    };
+    jint reg = (*env)->RegisterNatives(env, clazz, methods, sizeof(methods) / sizeof(methods[0]));
+    if (reg != 0) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3-JNI", "RegisterNatives failed: %d", reg);
+        (*env)->ExceptionClear(env);
+    }
+    (*env)->DeleteLocalRef(env, clazz);
+}
 
 jint h2co3_runtime_onload(JavaVM* vm) {
-    if (pojav_environ->dalvikJavaVMPtr == NULL) {
+    if (h2co3_environ->dalvikJavaVMPtr == NULL) {
         __android_log_print(ANDROID_LOG_INFO, "Native", "Saving DVM environ...");
         //Save dalvik global JavaVM pointer
-        pojav_environ->dalvikJavaVMPtr = vm;
-        (*vm)->GetEnv(vm, (void**) &pojav_environ->dalvikJNIEnvPtr_ANDROID, JNI_VERSION_1_4);
-        pojav_environ->bridgeClazz = (*pojav_environ->dalvikJNIEnvPtr_ANDROID)->NewGlobalRef(pojav_environ->dalvikJNIEnvPtr_ANDROID,(*pojav_environ->dalvikJNIEnvPtr_ANDROID) ->FindClass(pojav_environ->dalvikJNIEnvPtr_ANDROID,"org/lwjgl/glfw/CallbackBridge"));
-        pojav_environ->method_accessAndroidClipboard = (*pojav_environ->dalvikJNIEnvPtr_ANDROID)->GetStaticMethodID(pojav_environ->dalvikJNIEnvPtr_ANDROID, pojav_environ->bridgeClazz, "accessAndroidClipboard", "(ILjava/lang/String;)Ljava/lang/String;");
-        pojav_environ->method_onGrabStateChanged = (*pojav_environ->dalvikJNIEnvPtr_ANDROID)->GetStaticMethodID(pojav_environ->dalvikJNIEnvPtr_ANDROID, pojav_environ->bridgeClazz, "onGrabStateChanged", "(Z)V");
-        pojav_environ->isUseStackQueueCall = JNI_FALSE;
-    } else if (pojav_environ->dalvikJavaVMPtr != vm) {
+        h2co3_environ->dalvikJavaVMPtr = vm;
+        (*vm)->GetEnv(vm, (void**) &h2co3_environ->dalvikJNIEnvPtr_ANDROID, JNI_VERSION_1_4);
+        h2co3_environ->bridgeClazz = (*h2co3_environ->dalvikJNIEnvPtr_ANDROID)->NewGlobalRef(h2co3_environ->dalvikJNIEnvPtr_ANDROID,(*h2co3_environ->dalvikJNIEnvPtr_ANDROID) ->FindClass(h2co3_environ->dalvikJNIEnvPtr_ANDROID,"org/lwjgl/glfw/CallbackBridge"));
+        h2co3_environ->method_accessAndroidClipboard = (*h2co3_environ->dalvikJNIEnvPtr_ANDROID)->GetStaticMethodID(h2co3_environ->dalvikJNIEnvPtr_ANDROID, h2co3_environ->bridgeClazz, "accessAndroidClipboard", "(ILjava/lang/String;)Ljava/lang/String;");
+        h2co3_environ->method_onGrabStateChanged = (*h2co3_environ->dalvikJNIEnvPtr_ANDROID)->GetStaticMethodID(h2co3_environ->dalvikJNIEnvPtr_ANDROID, h2co3_environ->bridgeClazz, "onGrabStateChanged", "(Z)V");
+        method_notifyLauncher = (*h2co3_environ->dalvikJNIEnvPtr_ANDROID)->GetStaticMethodID(h2co3_environ->dalvikJNIEnvPtr_ANDROID, h2co3_environ->bridgeClazz, "notifyLauncher", "(I[I)Z");
+        if ((*h2co3_environ->dalvikJNIEnvPtr_ANDROID)->ExceptionCheck(h2co3_environ->dalvikJNIEnvPtr_ANDROID)) {
+            (*h2co3_environ->dalvikJNIEnvPtr_ANDROID)->ExceptionClear(h2co3_environ->dalvikJNIEnvPtr_ANDROID);
+            method_notifyLauncher = NULL;
+        }
+        method_startSdlIme = (*h2co3_environ->dalvikJNIEnvPtr_ANDROID)->GetStaticMethodID(h2co3_environ->dalvikJNIEnvPtr_ANDROID, h2co3_environ->bridgeClazz, "startSdlIme", "()V");
+        method_stopSdlIme = (*h2co3_environ->dalvikJNIEnvPtr_ANDROID)->GetStaticMethodID(h2co3_environ->dalvikJNIEnvPtr_ANDROID, h2co3_environ->bridgeClazz, "stopSdlIme", "()V");
+        if ((*h2co3_environ->dalvikJNIEnvPtr_ANDROID)->ExceptionCheck(h2co3_environ->dalvikJNIEnvPtr_ANDROID)) {
+            (*h2co3_environ->dalvikJNIEnvPtr_ANDROID)->ExceptionClear(h2co3_environ->dalvikJNIEnvPtr_ANDROID);
+            method_startSdlIme = NULL;
+            method_stopSdlIme = NULL;
+        }
+        h2co3_environ->isUseStackQueueCall = JNI_FALSE;
+    } else if (h2co3_environ->dalvikJavaVMPtr != vm) {
         __android_log_print(ANDROID_LOG_INFO, "Native", "Saving JVM environ...");
-        pojav_environ->runtimeJavaVMPtr = vm;
-        (*vm)->GetEnv(vm, (void**) &pojav_environ->runtimeJNIEnvPtr_JRE, JNI_VERSION_1_4);
-        pojav_environ->vmGlfwClass = (*pojav_environ->runtimeJNIEnvPtr_JRE)->NewGlobalRef(pojav_environ->runtimeJNIEnvPtr_JRE, (*pojav_environ->runtimeJNIEnvPtr_JRE)->FindClass(pojav_environ->runtimeJNIEnvPtr_JRE, "org/lwjgl/glfw/GLFW"));
-        pojav_environ->method_glftSetWindowAttrib = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetStaticMethodID(pojav_environ->runtimeJNIEnvPtr_JRE, pojav_environ->vmGlfwClass, "glfwSetWindowAttrib", "(JII)V");
-        pojav_environ->method_internalWindowSizeChanged = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetStaticMethodID(pojav_environ->runtimeJNIEnvPtr_JRE, pojav_environ->vmGlfwClass, "internalWindowSizeChanged", "(JII)V");
-        jfieldID field_keyDownBuffer = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetStaticFieldID(pojav_environ->runtimeJNIEnvPtr_JRE, pojav_environ->vmGlfwClass, "keyDownBuffer", "Ljava/nio/ByteBuffer;");
-        jobject keyDownBufferJ = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetStaticObjectField(pojav_environ->runtimeJNIEnvPtr_JRE, pojav_environ->vmGlfwClass, field_keyDownBuffer);
-        pojav_environ->keyDownBuffer = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetDirectBufferAddress(pojav_environ->runtimeJNIEnvPtr_JRE, keyDownBufferJ);
-        jfieldID field_mouseDownBuffer = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetStaticFieldID(pojav_environ->runtimeJNIEnvPtr_JRE, pojav_environ->vmGlfwClass, "mouseDownBuffer", "Ljava/nio/ByteBuffer;");
-        jobject mouseDownBufferJ = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetStaticObjectField(pojav_environ->runtimeJNIEnvPtr_JRE, pojav_environ->vmGlfwClass, field_mouseDownBuffer);
-        pojav_environ->mouseDownBuffer = (*pojav_environ->runtimeJNIEnvPtr_JRE)->GetDirectBufferAddress(pojav_environ->runtimeJNIEnvPtr_JRE, mouseDownBufferJ);
+        h2co3_environ->runtimeJavaVMPtr = vm;
+        (*vm)->GetEnv(vm, (void**) &h2co3_environ->runtimeJNIEnvPtr_JRE, JNI_VERSION_1_4);
+        h2co3_environ->vmGlfwClass = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->NewGlobalRef(h2co3_environ->runtimeJNIEnvPtr_JRE, (*h2co3_environ->runtimeJNIEnvPtr_JRE)->FindClass(h2co3_environ->runtimeJNIEnvPtr_JRE, "org/lwjgl/glfw/GLFW"));
+        h2co3_environ->method_glftSetWindowAttrib = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->GetStaticMethodID(h2co3_environ->runtimeJNIEnvPtr_JRE, h2co3_environ->vmGlfwClass, "glfwSetWindowAttrib", "(JII)V");
+        h2co3_environ->method_internalWindowSizeChanged = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->GetStaticMethodID(h2co3_environ->runtimeJNIEnvPtr_JRE, h2co3_environ->vmGlfwClass, "internalWindowSizeChanged", "(JII)V");
+        jfieldID field_keyDownBuffer = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->GetStaticFieldID(h2co3_environ->runtimeJNIEnvPtr_JRE, h2co3_environ->vmGlfwClass, "keyDownBuffer", "Ljava/nio/ByteBuffer;");
+        jobject keyDownBufferJ = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->GetStaticObjectField(h2co3_environ->runtimeJNIEnvPtr_JRE, h2co3_environ->vmGlfwClass, field_keyDownBuffer);
+        h2co3_environ->keyDownBuffer = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->GetDirectBufferAddress(h2co3_environ->runtimeJNIEnvPtr_JRE, keyDownBufferJ);
+        jfieldID field_mouseDownBuffer = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->GetStaticFieldID(h2co3_environ->runtimeJNIEnvPtr_JRE, h2co3_environ->vmGlfwClass, "mouseDownBuffer", "Ljava/nio/ByteBuffer;");
+        jobject mouseDownBufferJ = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->GetStaticObjectField(h2co3_environ->runtimeJNIEnvPtr_JRE, h2co3_environ->vmGlfwClass, field_mouseDownBuffer);
+        h2co3_environ->mouseDownBuffer = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->GetDirectBufferAddress(h2co3_environ->runtimeJNIEnvPtr_JRE, mouseDownBufferJ);
         hookExec();
         h2co3_runtime_installLwjglDlopenHook();
         installEMUIIteratorMititgation();
+        registerGuestCallbackBridge(h2co3_environ->runtimeJNIEnvPtr_JRE);
     }
 
-    if(pojav_environ->dalvikJavaVMPtr == vm) {
+    if(h2co3_environ->dalvikJavaVMPtr == vm) {
         //perform in all DVM instances, not only during first ever set up
         JNIEnv *env;
         (*vm)->GetEnv(vm, (void**) &env, JNI_VERSION_1_4);
         registerFunctions(env);
     }
-    pojav_environ->isGrabbing = JNI_FALSE;
+    h2co3_environ->isGrabbing = JNI_FALSE;
     
     return JNI_VERSION_1_4;
 }
 
 #define ADD_CALLBACK_WWIN(NAME) \
 JNIEXPORT jlong JNICALL Java_org_lwjgl_glfw_GLFW_nglfwSet##NAME##Callback(JNIEnv * env, jclass cls, jlong window, jlong callbackptr) { \
-    void** oldCallback = (void**) &pojav_environ->GLFW_invoke_##NAME; \
-    pojav_environ->GLFW_invoke_##NAME = (GLFW_invoke_##NAME##_func*) (uintptr_t) callbackptr; \
+    void** oldCallback = (void**) &h2co3_environ->GLFW_invoke_##NAME; \
+    h2co3_environ->GLFW_invoke_##NAME = (GLFW_invoke_##NAME##_func*) (uintptr_t) callbackptr; \
     return (jlong) (uintptr_t) *oldCallback; \
 }
 
@@ -100,43 +148,43 @@ ADD_CALLBACK_WWIN(WindowSize)
 #undef ADD_CALLBACK_WWIN
 
 void handleFramebufferSizeJava(long window, int w, int h) {
-    (*pojav_environ->runtimeJNIEnvPtr_JRE)->CallStaticVoidMethod(pojav_environ->runtimeJNIEnvPtr_JRE, pojav_environ->vmGlfwClass, pojav_environ->method_internalWindowSizeChanged, (long)window, w, h);
+    (*h2co3_environ->runtimeJNIEnvPtr_JRE)->CallStaticVoidMethod(h2co3_environ->runtimeJNIEnvPtr_JRE, h2co3_environ->vmGlfwClass, h2co3_environ->method_internalWindowSizeChanged, (long)window, w, h);
 }
 
-void pojavPumpEvents(void* window) {
-    if (pojav_environ->shouldUpdateMouse) {
-        pojav_environ->GLFW_invoke_CursorPos(window, floor(pojav_environ->cursorX),
-                                             floor(pojav_environ->cursorY));
+void h2co3PumpEvents(void* window) {
+    if (h2co3_environ->shouldUpdateMouse) {
+        h2co3_environ->GLFW_invoke_CursorPos(window, floor(h2co3_environ->cursorX),
+                                             floor(h2co3_environ->cursorY));
     }
 
-    size_t index = pojav_environ->outEventIndex;
-    size_t targetIndex = pojav_environ->outTargetIndex;
+    size_t index = h2co3_environ->outEventIndex;
+    size_t targetIndex = h2co3_environ->outTargetIndex;
 
     while (targetIndex != index) {
-        GLFWInputEvent event = pojav_environ->events[index];
+        GLFWInputEvent event = h2co3_environ->events[index];
         switch (event.type) {
             case EVENT_TYPE_CHAR:
-                if(pojav_environ->GLFW_invoke_Char) pojav_environ->GLFW_invoke_Char(window, event.i1);
+                if(h2co3_environ->GLFW_invoke_Char) h2co3_environ->GLFW_invoke_Char(window, event.i1);
                 break;
             case EVENT_TYPE_CHAR_MODS:
-                if(pojav_environ->GLFW_invoke_CharMods) pojav_environ->GLFW_invoke_CharMods(window, event.i1, event.i2);
+                if(h2co3_environ->GLFW_invoke_CharMods) h2co3_environ->GLFW_invoke_CharMods(window, event.i1, event.i2);
                 break;
             case EVENT_TYPE_KEY:
-                if(pojav_environ->GLFW_invoke_Key) pojav_environ->GLFW_invoke_Key(window, event.i1, event.i2, event.i3, event.i4);
+                if(h2co3_environ->GLFW_invoke_Key) h2co3_environ->GLFW_invoke_Key(window, event.i1, event.i2, event.i3, event.i4);
                 break;
             case EVENT_TYPE_MOUSE_BUTTON:
-                if(pojav_environ->GLFW_invoke_MouseButton) pojav_environ->GLFW_invoke_MouseButton(window, event.i1, event.i2, event.i3);
+                if(h2co3_environ->GLFW_invoke_MouseButton) h2co3_environ->GLFW_invoke_MouseButton(window, event.i1, event.i2, event.i3);
                 break;
             case EVENT_TYPE_SCROLL:
-                if(pojav_environ->GLFW_invoke_Scroll) pojav_environ->GLFW_invoke_Scroll(window, event.i1, event.i2);
+                if(h2co3_environ->GLFW_invoke_Scroll) h2co3_environ->GLFW_invoke_Scroll(window, event.i1, event.i2);
                 break;
             case EVENT_TYPE_FRAMEBUFFER_SIZE:
-                handleFramebufferSizeJava(pojav_environ->showingWindow, event.i1, event.i2);
-                if(pojav_environ->GLFW_invoke_FramebufferSize) pojav_environ->GLFW_invoke_FramebufferSize(window, event.i1, event.i2);
+                handleFramebufferSizeJava(h2co3_environ->showingWindow, event.i1, event.i2);
+                if(h2co3_environ->GLFW_invoke_FramebufferSize) h2co3_environ->GLFW_invoke_FramebufferSize(window, event.i1, event.i2);
                 break;
             case EVENT_TYPE_WINDOW_SIZE:
-                handleFramebufferSizeJava(pojav_environ->showingWindow, event.i1, event.i2);
-                if(pojav_environ->GLFW_invoke_WindowSize) pojav_environ->GLFW_invoke_WindowSize(window, event.i1, event.i2);
+                handleFramebufferSizeJava(h2co3_environ->showingWindow, event.i1, event.i2);
+                if(h2co3_environ->GLFW_invoke_WindowSize) h2co3_environ->GLFW_invoke_WindowSize(window, event.i1, event.i2);
                 break;
         }
 
@@ -147,60 +195,60 @@ void pojavPumpEvents(void* window) {
 }
 
 /** Prepare the library for sending out callbacks to all windows */
-void pojavStartPumping() {
-    size_t counter = atomic_load_explicit(&pojav_environ->eventCounter, memory_order_acquire);
-    size_t index = pojav_environ->outEventIndex;
+void h2co3StartPumping() {
+    size_t counter = atomic_load_explicit(&h2co3_environ->eventCounter, memory_order_acquire);
+    size_t index = h2co3_environ->outEventIndex;
 
     unsigned targetIndex = index + counter;
     if (targetIndex >= EVENT_WINDOW_SIZE)
         targetIndex -= EVENT_WINDOW_SIZE;
 
     // Only accessed by one unique thread, no need for atomic store
-    pojav_environ->inEventCount = counter;
-    pojav_environ->outTargetIndex = targetIndex;
+    h2co3_environ->inEventCount = counter;
+    h2co3_environ->outTargetIndex = targetIndex;
 
     //PumpEvents is called for every window, so this logic should be there in order to correctly distribute events to all windows.
-    if ((pojav_environ->cLastX != pojav_environ->cursorX ||
-         pojav_environ->cLastY != pojav_environ->cursorY) && pojav_environ->GLFW_invoke_CursorPos) {
-        pojav_environ->cLastX = pojav_environ->cursorX;
-        pojav_environ->cLastY = pojav_environ->cursorY;
-        pojav_environ->shouldUpdateMouse = true;
+    if ((h2co3_environ->cLastX != h2co3_environ->cursorX ||
+         h2co3_environ->cLastY != h2co3_environ->cursorY) && h2co3_environ->GLFW_invoke_CursorPos) {
+        h2co3_environ->cLastX = h2co3_environ->cursorX;
+        h2co3_environ->cLastY = h2co3_environ->cursorY;
+        h2co3_environ->shouldUpdateMouse = true;
     }
 }
 
 /** Prepare the library for the next round of new events */
-void pojavStopPumping() {
-    pojav_environ->outEventIndex = pojav_environ->outTargetIndex;
+void h2co3StopPumping() {
+    h2co3_environ->outEventIndex = h2co3_environ->outTargetIndex;
 
     // New events may have arrived while pumping, so remove only the difference before the start and end of execution
-    atomic_fetch_sub_explicit(&pojav_environ->eventCounter, pojav_environ->inEventCount, memory_order_acquire);
+    atomic_fetch_sub_explicit(&h2co3_environ->eventCounter, h2co3_environ->inEventCount, memory_order_acquire);
     // Make sure the next frame won't send mouse updates if it's unnecessary
-    pojav_environ->shouldUpdateMouse = false;
+    h2co3_environ->shouldUpdateMouse = false;
 }
 
 JNIEXPORT void JNICALL
 Java_org_lwjgl_glfw_GLFW_nglfwGetCursorPos(JNIEnv *env, __attribute__((unused)) jclass clazz, __attribute__((unused)) jlong window, jobject xpos,
                                           jobject ypos) {
-    *(double*)(*env)->GetDirectBufferAddress(env, xpos) = pojav_environ->cursorX;
-    *(double*)(*env)->GetDirectBufferAddress(env, ypos) = pojav_environ->cursorY;
+    *(double*)(*env)->GetDirectBufferAddress(env, xpos) = h2co3_environ->cursorX;
+    *(double*)(*env)->GetDirectBufferAddress(env, ypos) = h2co3_environ->cursorY;
 }
 
 JNIEXPORT void JNICALL JavaCritical_org_lwjgl_glfw_GLFW_nglfwGetCursorPosA(__attribute__((unused)) jlong window, jint lengthx, jdouble* xpos, jint lengthy, jdouble* ypos) {
-    *xpos = pojav_environ->cursorX;
-    *ypos = pojav_environ->cursorY;
+    *xpos = h2co3_environ->cursorX;
+    *ypos = h2co3_environ->cursorY;
 }
 
 JNIEXPORT void JNICALL
 Java_org_lwjgl_glfw_GLFW_nglfwGetCursorPosA(JNIEnv *env, __attribute__((unused)) jclass clazz, __attribute__((unused)) jlong window,
                                             jdoubleArray xpos, jdoubleArray ypos) {
-    (*env)->SetDoubleArrayRegion(env, xpos, 0,1, &pojav_environ->cursorX);
-    (*env)->SetDoubleArrayRegion(env, ypos, 0,1, &pojav_environ->cursorY);
+    (*env)->SetDoubleArrayRegion(env, xpos, 0,1, &h2co3_environ->cursorX);
+    (*env)->SetDoubleArrayRegion(env, ypos, 0,1, &h2co3_environ->cursorY);
 }
 
 JNIEXPORT void JNICALL JavaCritical_org_lwjgl_glfw_GLFW_glfwSetCursorPos(__attribute__((unused)) jlong window, jdouble xpos,
                                                                          jdouble ypos) {
-    pojav_environ->cLastX = pojav_environ->cursorX = xpos;
-    pojav_environ->cLastY = pojav_environ->cursorY = ypos;
+    h2co3_environ->cLastX = h2co3_environ->cursorX = xpos;
+    h2co3_environ->cLastY = h2co3_environ->cursorY = ypos;
 }
 
 JNIEXPORT void JNICALL
@@ -212,17 +260,17 @@ Java_org_lwjgl_glfw_GLFW_glfwSetCursorPos(__attribute__((unused)) JNIEnv *env, _
 
 
 void sendData(int type, int i1, int i2, int i3, int i4) {
-    GLFWInputEvent *event = &pojav_environ->events[pojav_environ->inEventIndex];
+    GLFWInputEvent *event = &h2co3_environ->events[h2co3_environ->inEventIndex];
     event->type = type;
     event->i1 = i1;
     event->i2 = i2;
     event->i3 = i3;
     event->i4 = i4;
 
-    if (++pojav_environ->inEventIndex >= EVENT_WINDOW_SIZE)
-        pojav_environ->inEventIndex -= EVENT_WINDOW_SIZE;
+    if (++h2co3_environ->inEventIndex >= EVENT_WINDOW_SIZE)
+        h2co3_environ->inEventIndex -= EVENT_WINDOW_SIZE;
 
-    atomic_fetch_add_explicit(&pojav_environ->eventCounter, 1, memory_order_acquire);
+    atomic_fetch_add_explicit(&h2co3_environ->eventCounter, 1, memory_order_acquire);
 }
 
 /**
@@ -249,14 +297,14 @@ void hookExec() {
     orig_ProcessImpl_forkAndExec = dlsym(RTLD_DEFAULT, "Java_java_lang_UNIXProcess_forkAndExec");
     if (!orig_ProcessImpl_forkAndExec) {
         orig_ProcessImpl_forkAndExec = dlsym(RTLD_DEFAULT, "Java_java_lang_ProcessImpl_forkAndExec");
-        cls = (*pojav_environ->runtimeJNIEnvPtr_JRE)->FindClass(pojav_environ->runtimeJNIEnvPtr_JRE, "java/lang/ProcessImpl");
+        cls = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->FindClass(h2co3_environ->runtimeJNIEnvPtr_JRE, "java/lang/ProcessImpl");
     } else {
-        cls = (*pojav_environ->runtimeJNIEnvPtr_JRE)->FindClass(pojav_environ->runtimeJNIEnvPtr_JRE, "java/lang/UNIXProcess");
+        cls = (*h2co3_environ->runtimeJNIEnvPtr_JRE)->FindClass(h2co3_environ->runtimeJNIEnvPtr_JRE, "java/lang/UNIXProcess");
     }
     JNINativeMethod methods[] = {
         {"forkAndExec", "(I[B[B[BI[BI[B[IZ)I", (void *)&hooked_ProcessImpl_forkAndExec}
     };
-    (*pojav_environ->runtimeJNIEnvPtr_JRE)->RegisterNatives(pojav_environ->runtimeJNIEnvPtr_JRE, cls, methods, 1);
+    (*h2co3_environ->runtimeJNIEnvPtr_JRE)->RegisterNatives(h2co3_environ->runtimeJNIEnvPtr_JRE, cls, methods, 1);
     printf("Registered forkAndExec\n");
 }
 
@@ -281,7 +329,7 @@ jint getLibraryPath_fix(__attribute__((unused)) JNIEnv *env,
 void installEMUIIteratorMititgation() {
     if(getenv("POJAV_EMUI_ITERATOR_MITIGATE") == NULL) return;
     __android_log_print(ANDROID_LOG_INFO, "EMUIIteratorFix", "Installing...");
-    JNIEnv* env = pojav_environ->runtimeJNIEnvPtr_JRE;
+    JNIEnv* env = h2co3_environ->runtimeJNIEnvPtr_JRE;
     jclass sharedLibraryUtil = (*env)->FindClass(env, "org/lwjgl/system/SharedLibraryUtil");
     if(sharedLibraryUtil == NULL) {
         __android_log_print(ANDROID_LOG_ERROR, "EMUIIteratorFix", "Failed to find the target class");
@@ -298,7 +346,7 @@ void installEMUIIteratorMititgation() {
 }
 
 void critical_set_stackqueue(jboolean use_input_stack_queue) {
-    pojav_environ->isUseStackQueueCall = (int) use_input_stack_queue;
+    h2co3_environ->isUseStackQueueCall = (int) use_input_stack_queue;
 }
 
 void noncritical_set_stackqueue(__attribute__((unused)) JNIEnv *env, __attribute__((unused)) jclass clazz, jboolean use_input_stack_queue) {
@@ -318,13 +366,13 @@ jstring convertStringJVM(JNIEnv* srcEnv, JNIEnv* dstEnv, jstring srcStr) {
 
 JNIEXPORT jstring JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeClipboard(JNIEnv* env, __attribute__((unused)) jclass clazz, jint action, jbyteArray copySrc) {
 #ifdef DEBUG
-    H2CO3LAUNCHER_INTERNAL_LOG("Debug: Clipboard access is going on\n", pojav_environ->isUseStackQueueCall);
+    H2CO3LAUNCHER_INTERNAL_LOG("Debug: Clipboard access is going on\n", h2co3_environ->isUseStackQueueCall);
 #endif
 
     JNIEnv *dalvikEnv;
-    (*pojav_environ->dalvikJavaVMPtr)->AttachCurrentThread(pojav_environ->dalvikJavaVMPtr, &dalvikEnv, NULL);
+    (*h2co3_environ->dalvikJavaVMPtr)->AttachCurrentThread(h2co3_environ->dalvikJavaVMPtr, &dalvikEnv, NULL);
     assert(dalvikEnv != NULL);
-    assert(pojav_environ->bridgeClazz != NULL);
+    assert(h2co3_environ->bridgeClazz != NULL);
     
     H2CO3LAUNCHER_INTERNAL_LOG("Clipboard: Converting string\n");
     char *copySrcC;
@@ -335,23 +383,23 @@ JNIEXPORT jstring JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeClipboard(JNI
     }
 
     H2CO3LAUNCHER_INTERNAL_LOG("Clipboard: Calling 2nd\n");
-    jstring pasteDst = convertStringJVM(dalvikEnv, env, (jstring) (*dalvikEnv)->CallStaticObjectMethod(dalvikEnv, pojav_environ->bridgeClazz, pojav_environ->method_accessAndroidClipboard, action, copyDst));
+    jstring pasteDst = convertStringJVM(dalvikEnv, env, (jstring) (*dalvikEnv)->CallStaticObjectMethod(dalvikEnv, h2co3_environ->bridgeClazz, h2co3_environ->method_accessAndroidClipboard, action, copyDst));
 
     if (copySrc) {
         (*dalvikEnv)->DeleteLocalRef(dalvikEnv, copyDst);    
         (*env)->ReleaseByteArrayElements(env, copySrc, (jbyte *)copySrcC, 0);
     }
-    (*pojav_environ->dalvikJavaVMPtr)->DetachCurrentThread(pojav_environ->dalvikJavaVMPtr);
+    (*h2co3_environ->dalvikJavaVMPtr)->DetachCurrentThread(h2co3_environ->dalvikJavaVMPtr);
     return pasteDst;
 }
 
 JNIEXPORT jboolean JNICALL JavaCritical_org_lwjgl_glfw_CallbackBridge_nativeSetInputReady(jboolean inputReady) {
 #ifdef DEBUG
-    H2CO3LAUNCHER_INTERNAL_LOG("Debug: Changing input state, isReady=%d, pojav_environ->isUseStackQueueCall=%d\n", inputReady, pojav_environ->isUseStackQueueCall);
+    H2CO3LAUNCHER_INTERNAL_LOG("Debug: Changing input state, isReady=%d, h2co3_environ->isUseStackQueueCall=%d\n", inputReady, h2co3_environ->isUseStackQueueCall);
 #endif
     __android_log_print(ANDROID_LOG_INFO, "NativeInput", "Input ready: %i", inputReady);
-    pojav_environ->isInputReady = inputReady;
-    return pojav_environ->isUseStackQueueCall;
+    h2co3_environ->isInputReady = inputReady;
+    return h2co3_environ->isUseStackQueueCall;
 }
 
 JNIEXPORT jboolean JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetInputReady(__attribute__((unused)) JNIEnv* env, __attribute__((unused)) jclass clazz, jboolean inputReady) {
@@ -360,18 +408,18 @@ JNIEXPORT jboolean JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetInputRead
 
 JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetGrabbing(__attribute__((unused)) JNIEnv* env, __attribute__((unused)) jclass clazz, jboolean grabbing) {
     JNIEnv *dalvikEnv;
-    (*pojav_environ->dalvikJavaVMPtr)->AttachCurrentThread(pojav_environ->dalvikJavaVMPtr, &dalvikEnv, NULL);
-    (*dalvikEnv)->CallStaticVoidMethod(dalvikEnv, pojav_environ->bridgeClazz, pojav_environ->method_onGrabStateChanged, grabbing);
-    (*pojav_environ->dalvikJavaVMPtr)->DetachCurrentThread(pojav_environ->dalvikJavaVMPtr);
-    pojav_environ->isGrabbing = grabbing;
+    (*h2co3_environ->dalvikJavaVMPtr)->AttachCurrentThread(h2co3_environ->dalvikJavaVMPtr, &dalvikEnv, NULL);
+    (*dalvikEnv)->CallStaticVoidMethod(dalvikEnv, h2co3_environ->bridgeClazz, h2co3_environ->method_onGrabStateChanged, grabbing);
+    (*h2co3_environ->dalvikJavaVMPtr)->DetachCurrentThread(h2co3_environ->dalvikJavaVMPtr);
+    h2co3_environ->isGrabbing = grabbing;
 }
 
 jboolean critical_send_char(jchar codepoint) {
-    if (pojav_environ->GLFW_invoke_Char && pojav_environ->isInputReady) {
-        if (pojav_environ->isUseStackQueueCall) {
+    if (h2co3_environ->GLFW_invoke_Char && h2co3_environ->isInputReady) {
+        if (h2co3_environ->isUseStackQueueCall) {
             sendData(EVENT_TYPE_CHAR, codepoint, 0, 0, 0);
         } else {
-            pojav_environ->GLFW_invoke_Char((void*) pojav_environ->showingWindow, (unsigned int) codepoint);
+            h2co3_environ->GLFW_invoke_Char((void*) h2co3_environ->showingWindow, (unsigned int) codepoint);
         }
         return JNI_TRUE;
     }
@@ -383,11 +431,11 @@ jboolean noncritical_send_char(__attribute__((unused)) JNIEnv* env, __attribute_
 }
 
 jboolean critical_send_char_mods(jchar codepoint, jint mods) {
-    if (pojav_environ->GLFW_invoke_CharMods && pojav_environ->isInputReady) {
-        if (pojav_environ->isUseStackQueueCall) {
+    if (h2co3_environ->GLFW_invoke_CharMods && h2co3_environ->isInputReady) {
+        if (h2co3_environ->isUseStackQueueCall) {
             sendData(EVENT_TYPE_CHAR_MODS, (int) codepoint, mods, 0, 0);
         } else {
-            pojav_environ->GLFW_invoke_CharMods((void*) pojav_environ->showingWindow, codepoint, mods);
+            h2co3_environ->GLFW_invoke_CharMods((void*) h2co3_environ->showingWindow, codepoint, mods);
         }
         return JNI_TRUE;
     }
@@ -399,8 +447,8 @@ jboolean noncritical_send_char_mods(__attribute__((unused)) JNIEnv* env, __attri
 }
 /*
 JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSendCursorEnter(JNIEnv* env, jclass clazz, jint entered) {
-    if (pojav_environ->GLFW_invoke_CursorEnter && pojav_environ->isInputReady) {
-        pojav_environ->GLFW_invoke_CursorEnter(pojav_environ->showingWindow, entered);
+    if (h2co3_environ->GLFW_invoke_CursorEnter && h2co3_environ->isInputReady) {
+        h2co3_environ->GLFW_invoke_CursorEnter(h2co3_environ->showingWindow, entered);
     }
 }
 */
@@ -409,30 +457,30 @@ void critical_send_cursor_pos(jfloat x, jfloat y) {
 #ifdef DEBUG
     H2CO3LAUNCHER_INTERNAL_LOG("Sending cursor position \n");
 #endif
-    if (pojav_environ->GLFW_invoke_CursorPos && pojav_environ->isInputReady) {
+    if (h2co3_environ->GLFW_invoke_CursorPos && h2co3_environ->isInputReady) {
 #ifdef DEBUG
-        H2CO3LAUNCHER_INTERNAL_LOG("pojav_environ->GLFW_invoke_CursorPos && pojav_environ->isInputReady \n");
+        H2CO3LAUNCHER_INTERNAL_LOG("h2co3_environ->GLFW_invoke_CursorPos && h2co3_environ->isInputReady \n");
 #endif
-        if (!pojav_environ->isCursorEntered) {
-            if (pojav_environ->GLFW_invoke_CursorEnter) {
-                pojav_environ->isCursorEntered = true;
-                if (pojav_environ->isUseStackQueueCall) {
+        if (!h2co3_environ->isCursorEntered) {
+            if (h2co3_environ->GLFW_invoke_CursorEnter) {
+                h2co3_environ->isCursorEntered = true;
+                if (h2co3_environ->isUseStackQueueCall) {
                     sendData(EVENT_TYPE_CURSOR_ENTER, 1, 0, 0, 0);
                 } else {
-                    pojav_environ->GLFW_invoke_CursorEnter((void*) pojav_environ->showingWindow, 1);
+                    h2co3_environ->GLFW_invoke_CursorEnter((void*) h2co3_environ->showingWindow, 1);
                 }
-            } else if (pojav_environ->isGrabbing) {
+            } else if (h2co3_environ->isGrabbing) {
                 // Some Minecraft versions does not use GLFWCursorEnterCallback
                 // This is a smart check, as Minecraft will not in grab mode if already not.
-                pojav_environ->isCursorEntered = true;
+                h2co3_environ->isCursorEntered = true;
             }
         }
 
-        if (!pojav_environ->isUseStackQueueCall) {
-            pojav_environ->GLFW_invoke_CursorPos((void*) pojav_environ->showingWindow, (double) (x), (double) (y));
+        if (!h2co3_environ->isUseStackQueueCall) {
+            h2co3_environ->GLFW_invoke_CursorPos((void*) h2co3_environ->showingWindow, (double) (x), (double) (y));
         } else {
-            pojav_environ->cursorX = x;
-            pojav_environ->cursorY = y;
+            h2co3_environ->cursorX = x;
+            h2co3_environ->cursorY = y;
         }
     }
 }
@@ -445,12 +493,12 @@ void noncritical_send_cursor_pos(__attribute__((unused)) JNIEnv* env, __attribut
        __typeof__ (b) _b = (b); \
      _a > _b ? _a : _b; })
 void critical_send_key(jint key, jint scancode, jint action, jint mods) {
-    if (pojav_environ->GLFW_invoke_Key && pojav_environ->isInputReady) {
-        pojav_environ->keyDownBuffer[max(0, key-31)] = (jbyte) action;
-        if (pojav_environ->isUseStackQueueCall) {
+    if (h2co3_environ->GLFW_invoke_Key && h2co3_environ->isInputReady) {
+        h2co3_environ->keyDownBuffer[max(0, key-31)] = (jbyte) action;
+        if (h2co3_environ->isUseStackQueueCall) {
             sendData(EVENT_TYPE_KEY, key, scancode, action, mods);
         } else {
-            pojav_environ->GLFW_invoke_Key((void*) pojav_environ->showingWindow, key, scancode, action, mods);
+            h2co3_environ->GLFW_invoke_Key((void*) h2co3_environ->showingWindow, key, scancode, action, mods);
         }
     }
 }
@@ -459,12 +507,12 @@ void noncritical_send_key(__attribute__((unused)) JNIEnv* env, __attribute__((un
 }
 
 void critical_send_mouse_button(jint button, jint action, jint mods) {
-    if (pojav_environ->GLFW_invoke_MouseButton && pojav_environ->isInputReady) {
-        pojav_environ->mouseDownBuffer[max(0, button)] = (jbyte) action;
-        if (pojav_environ->isUseStackQueueCall) {
+    if (h2co3_environ->GLFW_invoke_MouseButton && h2co3_environ->isInputReady) {
+        h2co3_environ->mouseDownBuffer[max(0, button)] = (jbyte) action;
+        if (h2co3_environ->isUseStackQueueCall) {
             sendData(EVENT_TYPE_MOUSE_BUTTON, button, action, mods, 0);
         } else {
-            pojav_environ->GLFW_invoke_MouseButton((void*) pojav_environ->showingWindow, button, action, mods);
+            h2co3_environ->GLFW_invoke_MouseButton((void*) h2co3_environ->showingWindow, button, action, mods);
         }
     }
 }
@@ -474,22 +522,22 @@ void noncritical_send_mouse_button(__attribute__((unused)) JNIEnv* env, __attrib
 }
 
 void critical_send_screen_size(jint width, jint height) {
-    pojav_environ->savedWidth = width;
-    pojav_environ->savedHeight = height;
-    if (pojav_environ->isInputReady) {
-        if (pojav_environ->GLFW_invoke_FramebufferSize) {
-            if (pojav_environ->isUseStackQueueCall) {
+    h2co3_environ->savedWidth = width;
+    h2co3_environ->savedHeight = height;
+    if (h2co3_environ->isInputReady) {
+        if (h2co3_environ->GLFW_invoke_FramebufferSize) {
+            if (h2co3_environ->isUseStackQueueCall) {
                 sendData(EVENT_TYPE_FRAMEBUFFER_SIZE, width, height, 0, 0);
             } else {
-                pojav_environ->GLFW_invoke_FramebufferSize((void*) pojav_environ->showingWindow, width, height);
+                h2co3_environ->GLFW_invoke_FramebufferSize((void*) h2co3_environ->showingWindow, width, height);
             }
         }
 
-        if (pojav_environ->GLFW_invoke_WindowSize) {
-            if (pojav_environ->isUseStackQueueCall) {
+        if (h2co3_environ->GLFW_invoke_WindowSize) {
+            if (h2co3_environ->isUseStackQueueCall) {
                 sendData(EVENT_TYPE_WINDOW_SIZE, width, height, 0, 0);
             } else {
-                pojav_environ->GLFW_invoke_WindowSize((void*) pojav_environ->showingWindow, width, height);
+                h2co3_environ->GLFW_invoke_WindowSize((void*) h2co3_environ->showingWindow, width, height);
             }
         }
     }
@@ -500,11 +548,11 @@ void noncritical_send_screen_size(__attribute__((unused)) JNIEnv* env, __attribu
 }
 
 void critical_send_scroll(jdouble xoffset, jdouble yoffset) {
-    if (pojav_environ->GLFW_invoke_Scroll && pojav_environ->isInputReady) {
-        if (pojav_environ->isUseStackQueueCall) {
+    if (h2co3_environ->GLFW_invoke_Scroll && h2co3_environ->isInputReady) {
+        if (h2co3_environ->isUseStackQueueCall) {
             sendData(EVENT_TYPE_SCROLL, (int)xoffset, (int)yoffset, 0, 0);
         } else {
-            pojav_environ->GLFW_invoke_Scroll((void*) pojav_environ->showingWindow, (double) xoffset, (double) yoffset);
+            h2co3_environ->GLFW_invoke_Scroll((void*) h2co3_environ->showingWindow, (double) xoffset, (double) yoffset);
         }
     }
 }
@@ -515,17 +563,17 @@ void noncritical_send_scroll(__attribute__((unused)) JNIEnv* env, __attribute__(
 
 
 JNIEXPORT void JNICALL Java_org_lwjgl_glfw_GLFW_nglfwSetShowingWindow(__attribute__((unused)) JNIEnv* env, __attribute__((unused)) jclass clazz, jlong window) {
-    pojav_environ->showingWindow = (long) window;
+    h2co3_environ->showingWindow = (long) window;
 }
 
 JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetWindowAttrib(__attribute__((unused)) JNIEnv* env, __attribute__((unused)) jclass clazz, jint attrib, jint value) {
     // Check for stack queue no longer necessary here as the JVM crash's origin is resolved
-    if (!pojav_environ->showingWindow) {
+    if (!h2co3_environ->showingWindow) {
         // If the window is not shown, there is nothing to do yet.
         return;
     }
 
-    // We cannot use pojav_environ->runtimeJNIEnvPtr_JRE here because that environment is attached
+    // We cannot use h2co3_environ->runtimeJNIEnvPtr_JRE here because that environment is attached
     // on the thread that loaded libh2co3 (which is the thread that first references the GLFW class)
     // But this method is only called from the Android UI thread
 
@@ -533,7 +581,7 @@ JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetWindowAttrib(
     // in environ for the Android UI thread but this is the only place that uses it
     // (very rarely, only in lifecycle callbacks) so i dont care
 
-    JavaVM* jvm = pojav_environ->runtimeJavaVMPtr;
+    JavaVM* jvm = h2co3_environ->runtimeJavaVMPtr;
     JNIEnv *jvm_env = NULL;
     jint env_result = (*jvm)->GetEnv(jvm, (void**)&jvm_env, JNI_VERSION_1_4);
     if(env_result == JNI_EDETACHED) {
@@ -545,9 +593,9 @@ JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetWindowAttrib(
     }
 
     (*jvm_env)->CallStaticVoidMethod(
-            jvm_env, pojav_environ->vmGlfwClass,
-            pojav_environ->method_glftSetWindowAttrib,
-            (jlong) pojav_environ->showingWindow, attrib, value
+            jvm_env, h2co3_environ->vmGlfwClass,
+            h2co3_environ->method_glftSetWindowAttrib,
+            (jlong) h2co3_environ->showingWindow, attrib, value
     );
 
     // Attaching every time is annoying, so stick the attachment to the Android GUI thread around
@@ -615,4 +663,229 @@ static void registerFunctions(JNIEnv *env) {
                             bridge_class,
                             use_critical_cc ? critical_fcns : noncritical_fcns,
                             sizeof(critical_fcns)/sizeof(critical_fcns[0]));
+}
+
+/* ---- LWJGL 3.4 compatibility engine JNI ----
+ * The LWJGL 3.4.1 shim calls these when present. Gamepad buffers stay zeroed
+ * until the launcher feeds real controller state; SDL lifecycle notifications
+ * are accepted as a no-op. */
+
+static uint8_t h2co3_gamepad_buttons[15];
+static float h2co3_gamepad_axes[6];
+static uint32_t h2co3_gamepad_state_stub;
+
+JNIEXPORT jlong JNICALL
+Java_org_lwjgl_glfw_GLFW_internalGetGamepadDataPointer(JNIEnv *env, jclass clazz) {
+    (void) env; (void) clazz;
+    return (jlong) (intptr_t) &h2co3_gamepad_state_stub;
+}
+
+JNIEXPORT jboolean JNICALL
+Java_org_lwjgl_glfw_CallbackBridge_nativeEnableGamepadDirectInput(JNIEnv *env, jclass clazz) {
+    (void) env; (void) clazz;
+    return JNI_TRUE;
+}
+
+JNIEXPORT jobject JNICALL
+Java_org_lwjgl_glfw_CallbackBridge_nativeCreateGamepadButtonBuffer(JNIEnv *env, jclass clazz) {
+    (void) clazz;
+    return (*env)->NewDirectByteBuffer(env, h2co3_gamepad_buttons, (jlong) sizeof(h2co3_gamepad_buttons));
+}
+
+JNIEXPORT jobject JNICALL
+Java_org_lwjgl_glfw_CallbackBridge_nativeCreateGamepadAxisBuffer(JNIEnv *env, jclass clazz) {
+    (void) clazz;
+    return (*env)->NewDirectByteBuffer(env, h2co3_gamepad_axes, (jlong) sizeof(h2co3_gamepad_axes));
+}
+
+JNIEXPORT void JNICALL
+Java_org_lwjgl_glfw_CallbackBridge_nativeSendData(JNIEnv *env, jclass clazz, jboolean isAndroid, jint type, jstring data) {
+    (void) env; (void) clazz; (void) isAndroid; (void) type; (void) data;
+}
+
+typedef bool (*sdlPushEvent_t)(void *event);
+typedef uint32_t (*sdlGetWindowID_t)(void *window);
+
+#define SDL_TEXT_BUFFER_COUNT 256
+static char *sdlTextBuffers[SDL_TEXT_BUFFER_COUNT];
+static size_t sdlTextBufferIndex = 0;
+
+JNIEXPORT void JNICALL
+Java_org_lwjgl_glfw_CallbackBridge_nativeInjectSdlText(JNIEnv *env, jclass clazz, jbyteArray utf8) {
+    (void) clazz;
+    if (utf8 == NULL) return;
+    jsize length = (*env)->GetArrayLength(env, utf8);
+    if (length <= 0) return;
+    if (length > 65535) length = 65535;
+    void *sdl = dlopen("libSDL3.so", RTLD_NOW);
+    if (sdl == NULL) return;
+    sdlPushEvent_t pushEvent = (sdlPushEvent_t) dlsym(sdl, "SDL_PushEvent");
+    sdlGetWindowID_t getWindowID = (sdlGetWindowID_t) dlsym(sdl, "SDL_GetWindowID");
+    if (pushEvent == NULL || getWindowID == NULL) return;
+    struct SDL_Window *window = sdlHookGetPrimaryWindow();
+    if (window == NULL) return;
+
+    // SDL_PushEvent only copies the event struct; text must outlive asynchronous SDL_PollEvent on the render thread.
+    char *text = (char *) malloc((size_t) length + 1);
+    if (text == NULL) return;
+    (*env)->GetByteArrayRegion(env, utf8, 0, length, (jbyte *) text);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        free(text);
+        return;
+    }
+    text[length] = '\0';
+
+    if (sdlTextBuffers[sdlTextBufferIndex] != NULL) {
+        free(sdlTextBuffers[sdlTextBufferIndex]);
+    }
+    sdlTextBuffers[sdlTextBufferIndex] = text;
+    sdlTextBufferIndex = (sdlTextBufferIndex + 1) % SDL_TEXT_BUFFER_COUNT;
+
+    uint64_t event[32];
+    memset(event, 0, sizeof(event));
+    uint32_t *u32 = (uint32_t *) event;
+    u32[0] = 771u; // SDL_EVENT_TEXT_INPUT
+    u32[4] = (uint32_t) getWindowID(window); // windowID at offset 16
+    uint64_t *textField = (uint64_t *) ((uint8_t *) event + 24);
+    *textField = (uint64_t) (uintptr_t) text;
+    pushEvent((void *) event);
+}
+
+void h2co3_request_sdl_ime(bool show) {
+    JavaVM *vm = h2co3_environ->dalvikJavaVMPtr;
+    if (vm == NULL || h2co3_environ->bridgeClazz == NULL) return;
+    jmethodID mid = show ? method_startSdlIme : method_stopSdlIme;
+    if (mid == NULL) return;
+    JNIEnv *env = NULL;
+    if ((*vm)->GetEnv(vm, (void **) &env, JNI_VERSION_1_4) != JNI_OK || env == NULL) {
+        if ((*vm)->AttachCurrentThread(vm, (JNIEnv **) &env, NULL) != JNI_OK || env == NULL) return;
+    }
+    (*env)->CallStaticVoidMethod(env, h2co3_environ->bridgeClazz, mid);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionDescribe(env);
+        (*env)->ExceptionClear(env);
+    }
+}
+
+bool h2co3_notify_launcher(JNIEnv *dvm_env, int type, int actions[], int len) {
+    if (dvm_env == NULL || method_notifyLauncher == NULL || h2co3_environ->bridgeClazz == NULL) {
+        return false;
+    }
+    jintArray actionArray = (*dvm_env)->NewIntArray(dvm_env, len);
+    if (actionArray == NULL) {
+        return false;
+    }
+    if (len > 0) {
+        (*dvm_env)->SetIntArrayRegion(dvm_env, actionArray, 0, len, (const jint *) actions);
+    }
+    jboolean result = (*dvm_env)->CallStaticBooleanMethod(dvm_env, h2co3_environ->bridgeClazz,
+                                                          method_notifyLauncher, type, actionArray);
+    if ((*dvm_env)->ExceptionCheck(dvm_env)) {
+        (*dvm_env)->ExceptionDescribe(dvm_env);
+        (*dvm_env)->ExceptionClear(dvm_env);
+        result = JNI_FALSE;
+    }
+    (*dvm_env)->DeleteLocalRef(dvm_env, actionArray);
+    return result == JNI_TRUE;
+}
+
+JNIEXPORT jboolean JNICALL
+Java_org_lwjgl_glfw_CallbackBridge_nativeNotifyLauncher(JNIEnv *env, jclass clazz, jint type, jintArray action) {
+    (void) clazz;
+    JavaVM *vm = h2co3_environ->dalvikJavaVMPtr;
+    if (vm == NULL || method_notifyLauncher == NULL || h2co3_environ->bridgeClazz == NULL) {
+        return JNI_FALSE;
+    }
+    JNIEnv *dvm_env = NULL;
+    if ((*vm)->GetEnv(vm, (void **) &dvm_env, JNI_VERSION_1_4) != JNI_OK || dvm_env == NULL) {
+        if ((*vm)->AttachCurrentThread(vm, (JNIEnv **) &dvm_env, NULL) != JNI_OK || dvm_env == NULL) {
+            return JNI_FALSE;
+        }
+    }
+    jsize len = action == NULL ? 0 : (*env)->GetArrayLength(env, action);
+    jintArray d_action = (*dvm_env)->NewIntArray(dvm_env, len);
+    if (d_action == NULL) {
+        return JNI_FALSE;
+    }
+    if (len > 0) {
+        jint *values = (jint *) malloc((size_t) len * sizeof(jint));
+        if (values == NULL) {
+            (*dvm_env)->DeleteLocalRef(dvm_env, d_action);
+            return JNI_FALSE;
+        }
+        (*env)->GetIntArrayRegion(env, action, 0, len, values);
+        (*dvm_env)->SetIntArrayRegion(dvm_env, d_action, 0, len, values);
+        free(values);
+    }
+    jboolean result = (*dvm_env)->CallStaticBooleanMethod(dvm_env, h2co3_environ->bridgeClazz,
+                                                          method_notifyLauncher, type, d_action);
+    if ((*dvm_env)->ExceptionCheck(dvm_env)) {
+        (*dvm_env)->ExceptionDescribe(dvm_env);
+        (*dvm_env)->ExceptionClear(dvm_env);
+        result = JNI_FALSE;
+    }
+    (*dvm_env)->DeleteLocalRef(dvm_env, d_action);
+    return result;
+}
+
+JNIEXPORT void JNICALL
+Java_org_koishi_launcher_h2co3_sdl_SdlBridge_initializeControllerSubsystems(JNIEnv *env, jclass clazz) {
+    (void) env; (void) clazz;
+    typedef int (*SDL_Init_Func)(unsigned int flags);
+    void *handle = dlopen("libSDL3.so", RTLD_NOW);
+    if (handle == NULL) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3-SDL", "initializeControllerSubsystems: libSDL3.so dlopen failed");
+        return;
+    }
+    SDL_Init_Func SDL_Init = (SDL_Init_Func) dlsym(handle, "SDL_Init");
+    if (SDL_Init == NULL) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3-SDL", "initializeControllerSubsystems: SDL_Init not found");
+        return;
+    }
+    SDL_Init(0x2000u | 0x200u | 0x4000u);
+    __android_log_print(ANDROID_LOG_INFO, "H2CO3-SDL", "initializeControllerSubsystems: SDL controller subsystems initialized");
+}
+
+typedef struct SDL_Window SDL_Window;
+typedef uint32_t SDL_PropertiesID;
+typedef void (*SDL_MainThreadCallback)(void *userdata);
+typedef bool (*sdlStartTextInput_t)(SDL_Window *, SDL_PropertiesID);
+typedef bool (*sdlStopTextInput_t)(SDL_Window *);
+typedef bool (*sdlRunOnMainThread_t)(SDL_MainThreadCallback, void *, bool);
+
+extern bool h2co3_sdl_text_input_start_real(void);
+extern bool h2co3_sdl_text_input_stop_real(void);
+extern bool h2co3_sdl_text_input_active_real(void);
+
+static void sdlTextInputMainThreadCallback(void *userdata) {
+    (void) userdata;
+    // The native SDL Android text backend crashes in this embedded JVM; text input is served by SdlImeController.
+}
+
+JNIEXPORT jboolean JNICALL
+Java_org_koishi_launcher_h2co3_sdl_SdlBridge_isSdlRenderActive(JNIEnv *env, jclass clazz) {
+    (void) env; (void) clazz;
+    return sdlHookGetPrimaryWindow() != NULL ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL
+Java_org_koishi_launcher_h2co3_sdl_SdlBridge_setNativeTextInputActive(JNIEnv *env, jclass clazz, jboolean active) {
+    (void) env; (void) clazz;
+    if (sdlHookGetPrimaryWindow() == NULL) {
+        return JNI_FALSE;
+    }
+    void *handle = dlopen("libSDL3.so", RTLD_NOW);
+    if (handle == NULL) return JNI_FALSE;
+    sdlRunOnMainThread_t runOnMain = (sdlRunOnMainThread_t) dlsym(handle, "SDL_RunOnMainThread");
+    if (runOnMain == NULL) return JNI_FALSE;
+    bool result = runOnMain(sdlTextInputMainThreadCallback, (void *) (intptr_t) (active ? 1 : 0), JNI_FALSE);
+    return result ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean JNICALL
+Java_org_koishi_launcher_h2co3_sdl_SdlBridge_isNativeTextInputActive(JNIEnv *env, jclass clazz) {
+    (void) env; (void) clazz;
+    if (sdlHookGetPrimaryWindow() == NULL) return JNI_FALSE;
+    return h2co3_sdl_text_input_active_real() ? JNI_TRUE : JNI_FALSE;
 }

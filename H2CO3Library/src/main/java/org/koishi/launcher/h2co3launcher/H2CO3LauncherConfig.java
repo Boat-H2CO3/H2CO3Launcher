@@ -1,12 +1,12 @@
 package org.koishi.launcher.h2co3launcher;
 
-import android.content.Context;
-
-import androidx.annotation.NonNull;
-
 import java.io.Serializable;
 
+import android.content.Context;
+import androidx.annotation.NonNull;
+
 public class H2CO3LauncherConfig implements Serializable {
+    private static final long serialVersionUID = 121751569L;
 
     private final Context context;
     private final String logDir;
@@ -16,7 +16,8 @@ public class H2CO3LauncherConfig implements Serializable {
     private final String[] args;
 
     private boolean useVKDriverSystem = false;
-    private boolean pojavBigCore = false;
+    private boolean bigCore = false;
+    private boolean compatLwjgl = false;
     private InstalledModLoaders installedModLoaders = null;
 
     public H2CO3LauncherConfig(Context context, String logDir, String javaPath, String workingDir, Renderer renderer, String[] args) {
@@ -60,12 +61,20 @@ public class H2CO3LauncherConfig implements Serializable {
         this.useVKDriverSystem = useVKDriverSystem;
     }
 
-    public boolean isPojavBigCore() {
-        return pojavBigCore;
+    public boolean isBigCore() {
+        return bigCore;
     }
 
-    public void setPojavBigCore(boolean pojavBigCore) {
-        this.pojavBigCore = pojavBigCore;
+    public void setBigCore(boolean bigCore) {
+        this.bigCore = bigCore;
+    }
+
+    public boolean isCompatLwjgl() {
+        return compatLwjgl;
+    }
+
+    public void setCompatLwjgl(boolean compatLwjgl) {
+        this.compatLwjgl = compatLwjgl;
     }
 
     public InstalledModLoaders getInstalledModLoaders() {
@@ -83,7 +92,8 @@ public class H2CO3LauncherConfig implements Serializable {
         RENDERER_ZINK("Zink:libOSMesa_8.so:libEGL.so"),
         RENDERER_FREEDRENO("Freedreno:libOSMesa_8.so:libEGL.so"),
         RENDERER_GL4ESPLUS("GL4ES+:libgl4es_plus.so:libEGL.so"),
-        RENDERER_CUSTOM("Custom:libCustom.so:libEGL.so");
+        RENDERER_CUSTOM("Custom:libCustom.so:libEGL.so"),
+        RENDERER_MOBILEGLUES("MobileGlues:libmobileglues.so:libmobileglues.so");
 
         private final String glInfo;
         private String glVersion;

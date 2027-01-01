@@ -1,17 +1,16 @@
 package org.koishi.launcher.h2co3launcher;
 
-import static org.koishi.launcher.h2co3launcher.utils.Architecture.ARCH_X86;
-import static org.koishi.launcher.h2co3launcher.utils.Architecture.is64BitsDevice;
-
-import android.content.Context;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.os.Build;
-import android.system.Os;
-import android.util.ArrayMap;
-
-import com.jaredrummler.android.device.DeviceName;
-import com.oracle.dalvik.VMLauncher;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.InputStreamReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin;
@@ -20,17 +19,18 @@ import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin;
 import org.koishi.launcher.h2co3launcher.utils.Architecture;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import com.jaredrummler.android.device.DeviceName;
+import com.oracle.dalvik.VMLauncher;
+
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.system.Os;
+import android.util.ArrayMap;
+
+import static org.koishi.launcher.h2co3launcher.utils.Architecture.ARCH_X86;
+import static org.koishi.launcher.h2co3launcher.utils.Architecture.is64BitsDevice;
 
 public class H2CO3Launcher {
 
@@ -70,27 +70,27 @@ public class H2CO3Launcher {
 
     private static Map<String, String> readJREReleaseProperties(String javaPath) throws IOException {
         Map<String, String> jreReleaseMap = new ArrayMap<>();
-        BufferedReader jreReleaseReader = new BufferedReader(new FileReader(javaPath + "/release"));
-        String currLine;
-        while ((currLine = jreReleaseReader.readLine()) != null) {
-            if (currLine.contains("=")) {
-                String[] keyValue = currLine.split("=");
-                jreReleaseMap.put(keyValue[0], keyValue[1].replace("\"", ""));
+        try (BufferedReader jreReleaseReader = new BufferedReader(new FileReader(javaPath + "/release"))) {
+            String currLine;
+            while ((currLine = jreReleaseReader.readLine()) != null) {
+                int separator = currLine.indexOf('=');
+                if (separator > 0) {
+                    jreReleaseMap.put(currLine.substring(0, separator), currLine.substring(separator + 1).replace("\"", ""));
+                }
             }
         }
-        jreReleaseReader.close();
         return jreReleaseMap;
     }
 
     public static String getJreLibDir(String javaPath) throws IOException {
         String jreArchitecture = readJREReleaseProperties(javaPath).get("OS_ARCH");
+        if (jreArchitecture == null) {
+            throw new IOException("Unsupported architecture!");
+        }
         if (Architecture.archAsInt(jreArchitecture) == ARCH_X86) {
             jreArchitecture = "i386/i486/i586";
         }
         String jreLibDir = "/lib";
-        if (jreArchitecture == null) {
-            throw new IOException("Unsupported architecture!");
-        }
         for (String arch : jreArchitecture.split("/")) {
             File file = new File(javaPath, "lib/" + arch);
             if (file.exists() && file.isDirectory()) {
@@ -100,84 +100,87 @@ public class H2CO3Launcher {
         return jreLibDir;
     }
 
-    private static String getJvmLibDir(String javaPath) throws IOException {
-        String jvmLibDir;
-        File jvmFile = new File(javaPath + getJreLibDir(javaPath) + "/server/libjvm.so");
-        jvmLibDir = jvmFile.exists() ? "/server" : "/client";
-        return jvmLibDir;
+    private static String getJvmLibDir(String javaPath, String jreLibDir) {
+        File jvmFile = new File(javaPath + jreLibDir + "/server/libjvm.so");
+        return jvmFile.exists() ? "/server" : "/client";
     }
 
-    private static String getLibraryPath(Context context, String javaPath, String pluginLibPath) throws IOException {
+    private static String getCompatLwjglNativesDir(H2CO3LauncherConfig config) {
+        if (!config.isCompatLwjgl()) {
+            return null;
+        }
+        String abi = Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture());
+        File dir = new File(H2CO3LauncherTools.LWJGL_DIR + "-h2co3/3.4.1/natives", abi);
+        return dir.isDirectory() ? dir.getAbsolutePath() : null;
+    }
+
+    private static String joinLibraryPaths(String... paths) {
+        StringBuilder builder = new StringBuilder();
+        for (String path : paths) {
+            if (path == null || path.isEmpty()) {
+                continue;
+            }
+            if (builder.length() > 0) {
+                builder.append(':');
+            }
+            builder.append(path);
+        }
+        return builder.toString();
+    }
+
+    private static String getLibraryPath(Context context, String javaPath, String pluginLibPath, String lwjglNativeDir) throws IOException {
         String nativeDir = context.getApplicationInfo().nativeLibraryDir;
         String libDirName = is64BitsDevice() ? "lib64" : "lib";
         String jreLibDir = getJreLibDir(javaPath);
-        String jvmLibDir = getJvmLibDir(javaPath);
-        String jliLibDir = "/jli";
-        String split = ":";
-        return javaPath +
-                jreLibDir +
-                split +
-
-                javaPath +
-                jreLibDir +
-                jliLibDir +
-                split +
-
-                javaPath +
-                jreLibDir +
-                jvmLibDir +
-                split +
-
-                "/system/" +
-                libDirName +
-                split +
-
-                "/vendor/" +
-                libDirName +
-                split +
-
-                "/vendor/" +
-                libDirName +
-                "/hw" +
-                split +
-
-                H2CO3LauncherTools.RUNTIME_DIR + "/jna" +
-                split +
-
-                ((pluginLibPath != null) ? pluginLibPath + split : "") +
-
-                nativeDir;
+        String jvmLibDir = getJvmLibDir(javaPath, jreLibDir);
+        String javaLibraries = javaPath + jreLibDir;
+        return joinLibraryPaths(
+                javaLibraries,
+                javaLibraries + "/jli",
+                javaLibraries + jvmLibDir,
+                "/system/" + libDirName,
+                "/vendor/" + libDirName,
+                "/vendor/" + libDirName + "/hw",
+                H2CO3LauncherTools.RUNTIME_DIR + "/jna",
+                pluginLibPath,
+                lwjglNativeDir,
+                nativeDir);
     }
 
-    private static String getLibraryPath(Context context, String pluginLibPath) {
+    private static String getLibraryPath(Context context, String pluginLibPath, String lwjglNativeDir) {
         String nativeDir = context.getApplicationInfo().nativeLibraryDir;
         String libDirName = is64BitsDevice() ? "lib64" : "lib";
-        String split = ":";
-        return "/system/" +
-                libDirName +
-                split +
-
-                "/vendor/" +
-                libDirName +
-                split +
-
-                "/vendor/" +
-                libDirName +
-                "/hw" +
-                split +
-
-                ((pluginLibPath != null) ? pluginLibPath + split : "") +
-
-                nativeDir;
+        return joinLibraryPaths(
+                "/system/" + libDirName,
+                "/vendor/" + libDirName,
+                "/vendor/" + libDirName + "/hw",
+                pluginLibPath,
+                lwjglNativeDir,
+                nativeDir);
     }
 
     private static String[] rebaseArgs(H2CO3LauncherConfig config) throws IOException {
+        String pluginLibPath = config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM
+                ? RendererPlugin.getSelected().getPath() : null;
+        String libraryPath = getLibraryPath(config.getContext(), config.getJavaPath(), pluginLibPath, getCompatLwjglNativesDir(config));
+        String glLibName = config.getRenderer() == null ? null
+                : (config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM
+                ? RendererPlugin.getSelected().getPath() + "/" + RendererPlugin.getSelected().getGlName()
+                : config.getRenderer().getGlLibName());
         ArrayList<String> argList = new ArrayList<>(Arrays.asList(config.getArgs()));
         argList.add(0, config.getJavaPath() + "/bin/java");
         String[] args = new String[argList.size()];
         for (int i = 0; i < argList.size(); i++) {
-            String a = argList.get(i).replace("${natives_directory}", getLibraryPath(config.getContext(), config.getJavaPath(), config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM ? RendererPlugin.getSelected().getPath() : null));
-            args[i] = config.getRenderer() == null ? a : a.replace("${gl_lib_name}", config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM ? RendererPlugin.getSelected().getPath() + "/" + RendererPlugin.getSelected().getGlName() : config.getRenderer().getGlLibName());
+            String a = argList.get(i);
+            if (a.contains("-Djava.library.path")) {
+                // 26.x version JSON templates append subdirectories such as ${natives_directory}/java.
+                a = "-Djava.library.path=${natives_directory}";
+            }
+            a = a.replace("${natives_directory}", libraryPath);
+            if (glLibName != null) {
+                a = a.replace("${gl_lib_name}", glLibName);
+            }
+            args[i] = a;
         }
         return args;
     }
@@ -193,7 +196,7 @@ public class H2CO3Launcher {
         envMap.put("DRIVER_PATH", DriverPlugin.getSelected().getPath());
         envMap.put("TMPDIR", config.getContext().getCacheDir().getAbsolutePath());
         envMap.put("PATH", config.getJavaPath() + "/bin:" + Os.getenv("PATH"));
-        envMap.put("LD_LIBRARY_PATH", getLibraryPath(config.getContext(), config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM ? RendererPlugin.getSelected().getPath() : null));
+        envMap.put("LD_LIBRARY_PATH", getLibraryPath(config.getContext(), config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM ? RendererPlugin.getSelected().getPath() : null, getCompatLwjglNativesDir(config)));
         envMap.put("FORCE_VSYNC", "false");
         FFmpegPlugin.discover(config.getContext());
         if (FFmpegPlugin.isAvailable) {
@@ -203,7 +206,7 @@ public class H2CO3Launcher {
         if (config.isUseVKDriverSystem()) {
             envMap.put("VULKAN_DRIVER_SYSTEM", "1");
         }
-        if (config.isPojavBigCore()) {
+        if (config.isBigCore()) {
             envMap.put("POJAV_BIG_CORE_AFFINITY", "1");
         }
     }
@@ -239,56 +242,26 @@ public class H2CO3Launcher {
             if (eglName.startsWith("/")) {
                 eglName = RendererPlugin.getSelected().getPath() + "/" + eglName;
             }
-            List<String> envList;
-            if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-                envMap.put("LIBGL_STRING", RendererPlugin.getSelected().getName());
-                envMap.put("LIBGL_NAME", RendererPlugin.getSelected().getGlName());
-                envMap.put("LIBEGL_NAME", eglName);
-                envList = RendererPlugin.getSelected().getH2co3Env();
-            } else {
-                envMap.put("POJAVEXEC_EGL", eglName);
-                envList = RendererPlugin.getSelected().getPojavEnv();
-            }
-            envList.forEach(env -> {
-                String[] split = env.split("=");
-                if (split[0].equals("DLOPEN") || split.length < 2) {
-                    return;
-                }
-                if (split[0].equals("LIB_MESA_NAME")) {
-                    envMap.put(split[0], RendererPlugin.getSelected().getPath() + "/" + split[1]);
-                } else if (split[0].equals("MESA_LIBRARY")) {
-                    envMap.put(split[0], RendererPlugin.getSelected().getPath() + "/" + split[1]);
-                } else {
-                    envMap.put(split[0], split[1]);
-                }
-            });
+            envMap.put("LIBGL_STRING", RendererPlugin.getSelected().getName());
+            envMap.put("LIBGL_NAME", RendererPlugin.getSelected().getGlName());
+            envMap.put("LIBEGL_NAME", eglName);
+            envMap.put("POJAVEXEC_EGL", eglName);
+            // Standard engine reads the H2CO3 variables, LWJGL 3.4 compatibility engine reads the compatibility ones.
+            applyRendererEnvList(RendererPlugin.getSelected().getH2co3Env(), envMap);
+            applyRendererEnvList(RendererPlugin.getSelected().getCompatEnv(), envMap);
             return;
         }
-        boolean useAngle = false;
-        if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-            envMap.put("LIBGL_STRING", renderer.toString());
-            envMap.put("LIBGL_NAME", renderer.getGlLibName());
-            if (useAngle && renderer == H2CO3LauncherConfig.Renderer.RENDERER_GL4ESPLUS) {
-                envMap.put("LIBEGL_NAME", "libEGL_angle.so");
-                envMap.put("LIBGL_BACKEND_ANGLE", "1");
-            } else {
-                envMap.put("LIBEGL_NAME", renderer.getEglLibName());
-                envMap.put("LIBGL_BACKEND_ANGLE", "0");
-            }
-        }
+        envMap.put("LIBGL_STRING", renderer.toString());
+        envMap.put("LIBGL_NAME", renderer.getGlLibName());
+        envMap.put("LIBEGL_NAME", renderer.getEglLibName());
+        envMap.put("LIBGL_BACKEND_ANGLE", "0");
         if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_GL4ES || renderer == H2CO3LauncherConfig.Renderer.RENDERER_VGPU) {
             envMap.put("LIBGL_ES", "2");
             envMap.put("LIBGL_MIPMAP", "3");
             envMap.put("LIBGL_NORMALIZE", "1");
             envMap.put("LIBGL_NOINTOVLHACK", "1");
             envMap.put("LIBGL_NOERROR", "1");
-            if (!H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-                if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_GL4ES) {
-                    envMap.put("POJAV_RENDERER", "opengles2");
-                } else {
-                    envMap.put("POJAV_RENDERER", "opengles2_vgpu");
-                }
-            }
+            envMap.put("POJAV_RENDERER", renderer == H2CO3LauncherConfig.Renderer.RENDERER_GL4ES ? "opengles2" : "opengles2_vgpu");
         } else if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_GL4ESPLUS) {
             envMap.put("LIBGL_ES", "3");
             envMap.put("LIBGL_MIPMAP", "3");
@@ -297,10 +270,20 @@ public class H2CO3Launcher {
             envMap.put("LIBGL_SHADERCONVERTER", "1");
             envMap.put("LIBGL_GL", "21");
             envMap.put("LIBGL_USEVBO", "1");
-            if (!H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-                envMap.put("POJAV_RENDERER", "opengles3");
-                envMap.put("POJAVEXEC_EGL", useAngle ? "libEGL_angle.so" : renderer.getEglLibName());
-            }
+            envMap.put("POJAV_RENDERER", "opengles3");
+            envMap.put("POJAVEXEC_EGL", renderer.getEglLibName());
+        } else if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_MOBILEGLUES) {
+            envMap.put("LIBGL_ES", "3");
+            envMap.put("LIBGL_EGL", "libmobileglues.so");
+            envMap.put("POJAV_RENDERER", "opengles3_mobileglues");
+            envMap.put("POJAVEXEC_EGL", "libmobileglues.so");
+            String mgLib = new File(config.getContext().getApplicationInfo().nativeLibraryDir, "libmobileglues.so").getAbsolutePath();
+            envMap.put("SDL_OPENGL_LIBRARY", mgLib);
+            envMap.put("SDL_EGL_LIBRARY", mgLib);
+            File mgDir = new File(config.getContext().getFilesDir(), "mobileglues");
+            org.koishi.launcher.h2co3launcher.utils.MobileGluesConfig.writeDefaults(mgDir);
+            envMap.put("MG_DIR_PATH", mgDir.getAbsolutePath());
+            envMap.put("MG_COUNT_LAUNCH", "1");
         } else {
             envMap.put("MESA_GLSL_CACHE_DIR", config.getContext().getCacheDir().getAbsolutePath());
             envMap.put("MESA_GL_VERSION_OVERRIDE", renderer == H2CO3LauncherConfig.Renderer.RENDERER_VIRGL ? "4.3" : "4.6");
@@ -311,27 +294,35 @@ public class H2CO3Launcher {
             envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "zink");
             envMap.put("VTEST_SOCKET_NAME", new File(config.getContext().getCacheDir().getAbsolutePath(), ".virgl_test").getAbsolutePath());
             if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_VIRGL) {
-                if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-                    envMap.put("GALLIUM_DRIVER", "virpipe");
-                } else {
-                    envMap.put("POJAV_RENDERER", "gallium_virgl");
-                }
+                envMap.put("GALLIUM_DRIVER", "virpipe");
+                envMap.put("POJAV_RENDERER", "gallium_virgl");
                 envMap.put("OSMESA_NO_FLUSH_FRONTBUFFER", "1");
             } else if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_ZINK) {
-                if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-                    envMap.put("GALLIUM_DRIVER", "zink");
-                } else {
-                    envMap.put("POJAV_RENDERER", "vulkan_zink");
-                }
+                envMap.put("GALLIUM_DRIVER", "zink");
+                envMap.put("POJAV_RENDERER", "vulkan_zink");
             } else if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_FREEDRENO) {
-                if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-                    envMap.put("GALLIUM_DRIVER", "freedreno");
-                    envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "kgsl");
-                } else {
-                    envMap.put("POJAV_RENDERER", "gallium_freedreno");
-                }
+                envMap.put("GALLIUM_DRIVER", "freedreno");
+                envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "kgsl");
+                envMap.put("POJAV_RENDERER", "gallium_freedreno");
             }
         }
+    }
+
+    private static void applyRendererEnvList(List<String> envList, HashMap<String, String> envMap) {
+        if (envList == null) {
+            return;
+        }
+        envList.forEach(env -> {
+            String[] split = env.split("=", 2);
+            if (split[0].equals("DLOPEN") || split.length < 2) {
+                return;
+            }
+            if (split[0].equals("LIB_MESA_NAME") || split[0].equals("MESA_LIBRARY")) {
+                envMap.put(split[0], RendererPlugin.getSelected().getPath() + "/" + split[1]);
+            } else {
+                envMap.put(split[0], split[1]);
+            }
+        });
     }
 
     private static void setEnv(H2CO3LauncherConfig config, H2CO3LauncherBridge bridge, boolean render) {
@@ -349,9 +340,10 @@ public class H2CO3Launcher {
     }
 
     private static void setUpJavaRuntime(H2CO3LauncherConfig config, H2CO3LauncherBridge bridge) throws IOException {
-        String jreLibDir = config.getJavaPath() + getJreLibDir(config.getJavaPath());
+        String jreRelativeLibDir = getJreLibDir(config.getJavaPath());
+        String jreLibDir = config.getJavaPath() + jreRelativeLibDir;
         String jliLibDir = new File(jreLibDir + "/jli/libjli.so").exists() ? jreLibDir + "/jli" : jreLibDir;
-        String jvmLibDir = jreLibDir + getJvmLibDir(config.getJavaPath());
+        String jvmLibDir = jreLibDir + getJvmLibDir(config.getJavaPath(), jreRelativeLibDir);
         // dlopen jre
         bridge.dlopen(jliLibDir + "/libjli.so");
         bridge.dlopen(jvmLibDir + "/libjvm.so");
@@ -388,23 +380,24 @@ public class H2CO3Launcher {
     private static void setupGraphicAndSoundEngine(H2CO3LauncherConfig config, H2CO3LauncherBridge bridge) {
         String nativeDir = config.getContext().getApplicationInfo().nativeLibraryDir;
 
+        // OSHI 7.7 FFM looks up utmp symbols that bionic does not provide; expose the stub library globally.
+        bridge.dlopen(nativeDir + "/libosshim.so");
         bridge.dlopen(nativeDir + "/libopenal.so");
         if (config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM) {
-            List<String> envList;
-            if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-                envList = RendererPlugin.getSelected().getH2co3Env();
-            } else {
-                envList = RendererPlugin.getSelected().getPojavEnv();
-            }
-            envList.forEach(env -> {
-                String[] split = env.split("=");
-                if (split[0].equals("DLOPEN")) {
-                    String[] libs = split[1].split(",");
-                    for (String lib : libs) {
-                        bridge.dlopen(RendererPlugin.getSelected().getPath() + "/" + lib);
-                    }
+            for (List<String> envList : Arrays.asList(RendererPlugin.getSelected().getH2co3Env(), RendererPlugin.getSelected().getCompatEnv())) {
+                if (envList == null) {
+                    continue;
                 }
-            });
+                envList.forEach(env -> {
+                    String[] split = env.split("=", 2);
+                    if (split[0].equals("DLOPEN") && split.length > 1) {
+                        String[] libs = split[1].split(",");
+                        for (String lib : libs) {
+                            bridge.dlopen(RendererPlugin.getSelected().getPath() + "/" + lib);
+                        }
+                    }
+                });
+            }
             bridge.dlopen(RendererPlugin.getSelected().getPath() + "/" + RendererPlugin.getSelected().getGlName());
 //            bridge.dlopen(RendererPlugin.getSelected().getPath() + "/" + RendererPlugin.getSelected().getEglName());
         } else {
@@ -436,124 +429,70 @@ public class H2CO3Launcher {
                 isToken = true;
             log(bridge, prefix + arg);
         }
-        bridge.setLdLibraryPath(getLibraryPath(config.getContext(), config.getJavaPath(), config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM ? RendererPlugin.getSelected().getPath() : null));
+        bridge.setLdLibraryPath(getLibraryPath(config.getContext(), config.getJavaPath(), config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM ? RendererPlugin.getSelected().getPath() : null, getCompatLwjglNativesDir(config)));
         bridge.setupExitTrap(bridge);
         log(bridge, "Hook success");
         int exitCode = VMLauncher.launchJVM(args);
         bridge.onExit(exitCode);
     }
 
-    public static H2CO3LauncherBridge launchMinecraft(H2CO3LauncherConfig config) {
-
-        // initialize H2CO3LauncherBridge
+    private static H2CO3LauncherBridge launchTask(H2CO3LauncherConfig config, String logName, String task,
+                                                  boolean render, boolean includeMods, boolean maxPriority,
+                                                  boolean compatLwjgl) {
+        H2CO3LauncherBridge.setCompatLwjgl(compatLwjgl);
         H2CO3LauncherBridge bridge = new H2CO3LauncherBridge();
-        bridge.setLogPath(config.getLogDir() + "/latest_game.log");
-        Thread gameThread = new Thread(() -> {
+        bridge.setLogPath(config.getLogDir() + "/" + logName);
+        Thread thread = new Thread(() -> {
             try {
-                logStartInfo(config, bridge, "Minecraft");
-                logModList(bridge);
-
-                // env
-                setEnv(config, bridge, true);
-
-                // setup java runtime
+                logStartInfo(config, bridge, task);
+                if (includeMods) {
+                    logModList(bridge);
+                }
+                setEnv(config, bridge, render);
                 setUpJavaRuntime(config, bridge);
-
-                // setup graphic and sound engine
-                setupGraphicAndSoundEngine(config, bridge);
-
-                // set working directory
+                if (render) {
+                    setupGraphicAndSoundEngine(config, bridge);
+                }
                 log(bridge, "Working directory: " + config.getWorkingDir());
                 bridge.chdir(config.getWorkingDir());
-
-                // launch game
-                launch(config, bridge, "Minecraft");
+                launch(config, bridge, task);
             } catch (IOException e) {
                 e.printStackTrace();
+                bridge.onExit(-1);
             }
         });
-
-        gameThread.setPriority(Thread.MAX_PRIORITY);
-        bridge.setThread(gameThread);
-
+        if (maxPriority) {
+            thread.setPriority(Thread.MAX_PRIORITY);
+        }
+        bridge.setThread(thread);
         return bridge;
+    }
+
+    public static H2CO3LauncherBridge launchMinecraft(H2CO3LauncherConfig config) {
+        return launchTask(config, "latest_game.log", "Minecraft", true, true, true, config.isCompatLwjgl());
     }
 
     public static H2CO3LauncherBridge launchJarExecutor(H2CO3LauncherConfig config) {
-
-        // initialize H2CO3LauncherBridge
-        H2CO3LauncherBridge bridge = new H2CO3LauncherBridge();
-        bridge.setLogPath(config.getLogDir() + "/latest_jar_executor.log");
-        Thread javaGUIThread = new Thread(() -> {
-            try {
-
-                logStartInfo(config, bridge, "Jar Executor");
-
-                // env
-                setEnv(config, bridge, true);
-
-                // setup java runtime
-                setUpJavaRuntime(config, bridge);
-
-                // setup graphic and sound engine
-                setupGraphicAndSoundEngine(config, bridge);
-
-                // set working directory
-                log(bridge, "Working directory: " + config.getWorkingDir());
-                bridge.chdir(config.getWorkingDir());
-
-                // launch jar executor
-                launch(config, bridge, "Jar Executor");
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        });
-
-        bridge.setThread(javaGUIThread);
-
-        return bridge;
+        return launchTask(config, "latest_jar_executor.log", "Jar Executor", true, false, false, false);
     }
 
     public static H2CO3LauncherBridge launchAPIInstaller(H2CO3LauncherConfig config) {
-
-        // initialize H2CO3LauncherBridge
-        H2CO3LauncherBridge bridge = new H2CO3LauncherBridge();
-        bridge.setLogPath(config.getLogDir() + "/latest_api_installer.log");
-        Thread apiInstallerThread = new Thread(() -> {
-            try {
-
-                logStartInfo(config, bridge, "API Installer");
-
-                // env
-                setEnv(config, bridge, false);
-
-                // setup java runtime
-                setUpJavaRuntime(config, bridge);
-
-                // set working directory
-                log(bridge, "Working directory: " + config.getWorkingDir());
-                bridge.chdir(config.getWorkingDir());
-
-                // launch api installer
-                launch(config, bridge, "API Installer");
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        });
-
-        bridge.setThread(apiInstallerThread);
-
-        return bridge;
+        return launchTask(config, "latest_api_installer.log", "API Installer", false, false, false, false);
     }
 
     public static String getSocName() {
         String name = null;
+        Process process = null;
         try {
-            Process process = Runtime.getRuntime().exec("getprop ro.soc.model");
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            name = reader.readLine();
-            reader.close();
+            process = Runtime.getRuntime().exec("getprop ro.soc.model");
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+                name = reader.readLine();
+            }
         } catch (Exception ignore) {
+        } finally {
+            if (process != null) {
+                process.destroy();
+            }
         }
         return (name == null || name.trim().isEmpty()) ? Build.HARDWARE : name;
     }

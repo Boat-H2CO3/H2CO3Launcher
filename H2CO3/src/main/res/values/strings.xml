@@ -483,7 +483,7 @@
     <string name="jar_executor_crash_title">Jar Executor Crashed</string>
     <string name="jar_executor_crash_reason">Jar Executor crash reason analyse is not supported now.</string>
 
-    <string name="launch">Pojav</string>
+    <string name="launch">Launch</string>
     <string name="launch_h2co3">H2CO3</string>
     <string name="launch_error_java">You are using a deprecated Java version, are you sure you want to continue?</string>
     <string name="launch_error_java_auto">Auto select</string>
@@ -784,13 +784,14 @@
     <string name="settings_h2co3Launcher_controller_injector">BE Gesture</string>
     <string name="settings_h2co3Launcher_vulkan_driver_system">Allow zink to use System Vulkan driver</string>
     <string name="settings_h2co3Launcher_renderer">Renderer</string>
-    <string name="settings_h2co3Launcher_pojav_bigcore">Force the renderer to run on the big core(Pojav backend)</string>
+    <string name="settings_h2co3Launcher_bigcore">Force the renderer to run on the big core</string>
     <string name="settings_h2co3Launcher_renderer_gl4es" translatable="false">Holy GL4ES (OpenGL 2.1)</string>
     <string name="settings_h2co3Launcher_renderer_virgl" translatable="false">VirGLRenderer (OpenGL 4.3)</string>
     <string name="settings_h2co3Launcher_renderer_vgpu" >VGPU (OpenGL 2.1+, only support 1.17-)</string>
     <string name="settings_h2co3Launcher_renderer_zink" translatable="false">Vulkan Zink (OpenGL 4.6)</string>
     <string name="settings_h2co3Launcher_renderer_freedreno" >Freedreno (OpenGL 4.6, only support GPU a616-a660)</string>
     <string name="settings_h2co3Launcher_renderer_gl4esp" translatable="false">GL4ES+ (unstable)(OpenGL 2.1)</string>
+    <string name="settings_h2co3Launcher_renderer_mobileglues" translatable="false">MobileGlues (OpenGL 3.3+)</string>
 
     <string name="settings_h2co3Launcher_driver">Vulkan Driver</string>
 

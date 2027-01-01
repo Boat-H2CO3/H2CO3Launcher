@@ -1,26 +1,26 @@
 package org.koishi.launcher.h2co3.util;
 
-import android.content.Context;
-import android.system.Os;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.IOException;
+import java.util.logging.Level;
+import java.util.Objects;
 
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.xz.XZCompressorInputStream;
-import org.koishi.launcher.h2co3core.util.Logging;
-import org.koishi.launcher.h2co3core.util.Pack200Utils;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
 import org.koishi.launcher.h2co3core.util.io.IOUtils;
 import org.koishi.launcher.h2co3core.util.io.Unzipper;
+import org.koishi.launcher.h2co3core.util.Logging;
+import org.koishi.launcher.h2co3core.util.Pack200Utils;
 import org.koishi.launcher.h2co3launcher.H2CO3Launcher;
 import org.koishi.launcher.h2co3launcher.utils.Architecture;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Objects;
-import java.util.logging.Level;
+import android.content.Context;
+import android.system.Os;
 
 public class RuntimeUtils {
 
@@ -150,6 +150,12 @@ public class RuntimeUtils {
         File fileLib = new File(dest, "/" + libFolder + "/libawt_xawt.so");
         fileLib.delete();
         FileUtils.copyFile(new File(context.getApplicationInfo().nativeLibraryDir, "libawt_xawt.so"), fileLib);
+        File jsound = new File(context.getApplicationInfo().nativeLibraryDir, "libjsound.so");
+        if (jsound.exists()) {
+            File jsoundDest = new File(dest, "/" + libFolder + "/libjsound.so");
+            jsoundDest.delete();
+            FileUtils.copyFile(jsound, jsoundDest);
+        }
     }
 
 }

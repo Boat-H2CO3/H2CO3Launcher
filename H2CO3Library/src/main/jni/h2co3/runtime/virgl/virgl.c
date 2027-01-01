@@ -9,6 +9,7 @@
 #include <assert.h>
 #include <malloc.h>
 #include <stdlib.h>
+#include <string.h>
 #include "virgl.h"
 #include "environ/environ.h"
 #include "ctxbridges/osm_bridge.h"
@@ -33,8 +34,8 @@ void virglMakeCurrent(void *window) {
     OSMesaMakeCurrent_p((OSMesaContext) window,
                         setbuffer,
                         GL_UNSIGNED_BYTE,
-                        pojav_environ->savedWidth,
-                        pojav_environ->savedHeight);
+                        h2co3_environ->savedWidth,
+                        h2co3_environ->savedHeight);
 
     printf("OSMDroid: vendor: %s\n", glGetString_p(GL_VENDOR));
     printf("OSMDroid: renderer: %s\n", glGetString_p(GL_RENDERER));
@@ -59,18 +60,26 @@ void loadSymbolsVirGL() {
     dlsym_OSMesa();
     dlsym_EGL();
 
-    char *fileName = calloc(1, 1024);
+    const char *nativeDir = getenv("POJAV_NATIVEDIR");
+    if (nativeDir == NULL) {
+        printf("VirGL: POJAV_NATIVEDIR is not set\n");
+        return;
+    }
+    const char *suffix = "/libvirgl_test_server.so";
+    size_t fileNameLength = strlen(nativeDir) + strlen(suffix) + 1;
+    char *fileName = (char *) malloc(fileNameLength);
+    if (fileName == NULL) return;
 
-    sprintf(fileName, "%s/libvirgl_test_server.so", getenv("POJAV_NATIVEDIR"));
+    snprintf(fileName, fileNameLength, "%s%s", nativeDir, suffix);
     void *handle = dlopen(fileName, RTLD_LAZY);
     printf("VirGL: libvirgl_test_server = %p\n", handle);
+    free(fileName);
     if (!handle) {
         printf("VirGL: %s\n", dlerror());
+        return;
     }
     vtest_main_p = dlsym(handle, "vtest_main");
     vtest_swap_buffers_p = dlsym(handle, "vtest_swap_buffers");
-
-    free(fileName);
 }
 
 void *egl_make_current(void *window) {
@@ -82,14 +91,17 @@ void *egl_make_current(void *window) {
     );
 
     if (success == EGL_FALSE) {
-        printf("EGLBridge: Error: eglMakeCurrent() failed: %p\n", eglGetError_p());
+        printf("EGLBridge: Error: eglMakeCurrent() failed: 0x%x\n", (unsigned int) eglGetError_p());
     } else {
         printf("EGLBridge: eglMakeCurrent() succeed!\n");
     }
 
-    printf("VirGL: vtest_main = %p\n", vtest_main_p);
+    printf("VirGL: vtest_main = %p\n", (void *) vtest_main_p);
+    if (vtest_main_p == NULL) return NULL;
     printf("VirGL: Calling VTest server's main function\n");
-    vtest_main_p(3, (const char *[]) {"vtest", "--no-loop-or-fork", "--use-gles", NULL, NULL});
+    char *vtest_argv[] = {"vtest", "--no-loop-or-fork", "--use-gles", NULL};
+    vtest_main_p(4, vtest_argv);
+    return NULL;
 }
 
 void virglSwapInterval(int interval) {
@@ -100,16 +112,16 @@ int virglInit() {
     if (potatoBridge.eglDisplay == NULL || potatoBridge.eglDisplay == EGL_NO_DISPLAY) {
         potatoBridge.eglDisplay = eglGetDisplay_p(EGL_DEFAULT_DISPLAY);
         if (potatoBridge.eglDisplay == EGL_NO_DISPLAY) {
-            printf("EGLBridge: Error eglGetDefaultDisplay() failed: %p\n", eglGetError_p());
+            printf("EGLBridge: Error eglGetDefaultDisplay() failed: 0x%x\n", (unsigned int) eglGetError_p());
             return 0;
         }
     }
 
     printf("EGLBridge: Initializing\n");
-    // printf("EGLBridge: ANativeWindow pointer = %p\n", pojav_environ->pojavWindow);
+    // printf("EGLBridge: ANativeWindow pointer = %p\n", h2co3_environ->h2co3Window);
     //(*env)->ThrowNew(env,(*env)->FindClass(env,"java/lang/Exception"),"Trace exception");
     if (!eglInitialize_p(potatoBridge.eglDisplay, NULL, NULL)) {
-        printf("EGLBridge: Error eglInitialize() failed: %s\n", eglGetError_p());
+        printf("EGLBridge: Error eglInitialize() failed: 0x%x\n", (unsigned int) eglGetError_p());
         return 0;
     }
 
@@ -128,7 +140,7 @@ int virglInit() {
     EGLint vid;
 
     if (!eglChooseConfig_p(potatoBridge.eglDisplay, attribs, &config, 1, &num_configs)) {
-        printf("EGLBridge: Error couldn't get an EGL visual config: %s\n", eglGetError_p());
+        printf("EGLBridge: Error couldn't get an EGL visual config: 0x%x\n", (unsigned int) eglGetError_p());
         return 0;
     }
 
@@ -136,19 +148,19 @@ int virglInit() {
     assert(num_configs > 0);
 
     if (!eglGetConfigAttrib_p(potatoBridge.eglDisplay, config, EGL_NATIVE_VISUAL_ID, &vid)) {
-        printf("EGLBridge: Error eglGetConfigAttrib() failed: %s\n", eglGetError_p());
+        printf("EGLBridge: Error eglGetConfigAttrib() failed: 0x%x\n", (unsigned int) eglGetError_p());
         return 0;
     }
 
-    ANativeWindow_setBuffersGeometry(pojav_environ->pojavWindow, 0, 0, vid);
+    ANativeWindow_setBuffersGeometry(h2co3_environ->h2co3Window, 0, 0, vid);
 
     eglBindAPI_p(EGL_OPENGL_ES_API);
 
     potatoBridge.eglSurface = eglCreateWindowSurface_p(potatoBridge.eglDisplay, config,
-                                                       pojav_environ->pojavWindow, NULL);
+                                                       h2co3_environ->h2co3Window, NULL);
 
     if (!potatoBridge.eglSurface) {
-        printf("EGLBridge: Error eglCreateWindowSurface failed: %p\n", eglGetError_p());
+        printf("EGLBridge: Error eglCreateWindowSurface failed: 0x%x\n", (unsigned int) eglGetError_p());
         //(*env)->ThrowNew(env,(*env)->FindClass(env,"java/lang/Exception"),"Trace exception");
         return 0;
     }

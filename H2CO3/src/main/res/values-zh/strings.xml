@@ -452,7 +452,7 @@
     <string name="jar_executor_crash_title">Jar Executor 意外退出</string>
     <string name="jar_executor_crash_reason">尚不支持 Jar Executor 崩溃原因分析。</string>
 
-    <string name="launch">Pojav</string>
+    <string name="launch">启动</string>
     <string name="launch_h2co3">H2CO3</string>
     <string name="launch_error_java">你正在使用不推荐的 Java 版本，确定要继续吗？</string>
     <string name="launch_error_java_auto">自动选择</string>
@@ -747,7 +747,7 @@
     <string name="settings_h2co3Launcher_controller_injector">基岩版触控手势</string>
     <string name="settings_h2co3Launcher_vulkan_driver_system">允许Zink使用系统Vulkan驱动</string>
     <string name="settings_h2co3Launcher_renderer">渲染器</string>
-    <string name="settings_h2co3Launcher_pojav_bigcore">强制渲染器在大核上运行(Pojav后端)</string>
+    <string name="settings_h2co3Launcher_bigcore">强制渲染器在大核上运行</string>
     <string name="settings_h2co3Launcher_renderer_vgpu" >VGPU (OpenGL 2.1+, 仅支持 1.17-)</string>
 
     <string name="settings_h2co3Launcher_driver">Vulkan驱动</string>

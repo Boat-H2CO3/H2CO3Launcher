@@ -1,12 +1,12 @@
 package org.koishi.launcher.h2co3core.util;
 
-import static org.koishi.launcher.h2co3core.util.gson.JsonUtils.GSON;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.koishi.launcher.h2co3core.game.Library;
 import org.koishi.launcher.h2co3core.game.Version;
 
-import java.util.ArrayList;
-import java.util.List;
+import static org.koishi.launcher.h2co3core.util.gson.JsonUtils.GSON;
 
 public class LibFilter {
 
@@ -52,7 +52,9 @@ public class LibFilter {
     public static List<Library> filterLibs(List<Library> libraries) {
         ArrayList<Library> newLibraries = new ArrayList<>();
         for (Library library : libraries) {
-            if (!library.getName().contains("org.lwjgl") && !library.getName().contains("jinput-platform") && !library.getName().contains("twitch-platform")) {
+            // Keep org.lwjgl declarations: GameRepository uses them to pick the merged LWJGL runtime,
+            // and skips them when building the classpath.
+            if (!library.getName().contains("jinput-platform") && !library.getName().contains("twitch-platform")) {
                 String[] version = library.getName().split(":")[2].split("\\.");
                 if (library.getArtifactId().equals("asm-all") && Integer.parseInt(version[0]) < 5) {
                     newLibraries.add(ASM_ALL_5_0_4);

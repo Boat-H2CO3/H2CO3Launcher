@@ -8,21 +8,21 @@
 #include <string.h>
 #include "environ.h"
 
-struct pojav_environ_s *pojav_environ;
+struct h2co3_environ_s *h2co3_environ;
 
-__attribute__((constructor)) void pojav_environ_init() {
+__attribute__((constructor)) void h2co3_environ_init() {
     char *strptr_env = getenv("POJAV_ENVIRON");
     if (strptr_env == NULL) {
-        __android_log_print(ANDROID_LOG_INFO, "Environ", "No Pojav environ found, creating...");
-        pojav_environ = malloc(sizeof(struct pojav_environ_s));
-        assert(pojav_environ);
-        memset(pojav_environ, 0, sizeof(struct pojav_environ_s));
-        if (asprintf(&strptr_env, "%p", pojav_environ) == -1) abort();
+        __android_log_print(ANDROID_LOG_INFO, "Environ", "No H2CO3 environ found, creating...");
+        h2co3_environ = malloc(sizeof(struct h2co3_environ_s));
+        assert(h2co3_environ);
+        memset(h2co3_environ, 0, sizeof(struct h2co3_environ_s));
+        if (asprintf(&strptr_env, "%p", h2co3_environ) == -1) abort();
         setenv("POJAV_ENVIRON", strptr_env, 1);
         free(strptr_env);
     } else {
-        __android_log_print(ANDROID_LOG_INFO, "Environ", "Foun Pojavd existing environ: %s", strptr_env);
-        pojav_environ = (void *) strtoul(strptr_env, NULL, 0x10);
+        __android_log_print(ANDROID_LOG_INFO, "Environ", "Found existing H2CO3 environ: %s", strptr_env);
+        h2co3_environ = (void *) strtoul(strptr_env, NULL, 0x10);
     }
-    __android_log_print(ANDROID_LOG_INFO, "Environ", "%p", pojav_environ);
+    __android_log_print(ANDROID_LOG_INFO, "Environ", "%p", h2co3_environ);
 }

@@ -640,7 +640,7 @@
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"
                             android:singleLine="true"
-                            android:text="@string/settings_h2co3Launcher_pojav_bigcore"
+                            android:text="@string/settings_h2co3Launcher_bigcore"
                             app:auto_text_tint="true"/>
 
                         <View
@@ -649,7 +649,7 @@
                             android:layout_weight="1"/>
 
                         <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherSwitch
-                            android:id="@+id/pojav_big_core"
+                            android:id="@+id/big_core"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center"/>

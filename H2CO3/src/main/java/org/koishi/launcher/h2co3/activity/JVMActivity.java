@@ -1,5 +1,24 @@
 package org.koishi.launcher.h2co3.activity;
 
+import java.util.logging.Level;
+import java.util.Objects;
+
+import org.koishi.launcher.h2co3.control.GameMenu;
+import org.koishi.launcher.h2co3.control.JarExecutorMenu;
+import org.koishi.launcher.h2co3.control.MenuCallback;
+import org.koishi.launcher.h2co3.control.MenuType;
+import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.sdl.SdlBridge;
+import org.koishi.launcher.h2co3.setting.GameOption;
+import org.koishi.launcher.h2co3core.util.Logging;
+import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
+import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes;
+import org.koishi.launcher.h2co3launcher.keycodes.LwjglGlfwKeycode;
+import org.koishi.launcher.h2co3library.component.BaseActivity;
+import org.libsdl.app.SDLActivity;
+import org.lwjgl.glfw.CallbackBridge;
+
+import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.graphics.SurfaceTexture;
@@ -9,25 +28,9 @@ import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.TextureView;
 import android.view.ViewGroup;
-
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-
-import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.control.GameMenu;
-import org.koishi.launcher.h2co3.control.JarExecutorMenu;
-import org.koishi.launcher.h2co3.control.MenuCallback;
-import org.koishi.launcher.h2co3.control.MenuType;
-import org.koishi.launcher.h2co3.setting.GameOption;
-import org.koishi.launcher.h2co3core.util.Logging;
-import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
-import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes;
-import org.koishi.launcher.h2co3launcher.keycodes.LwjglGlfwKeycode;
-import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.lwjgl.glfw.CallbackBridge;
-
-import java.util.Objects;
-import java.util.logging.Level;
 
 public class JVMActivity extends BaseActivity implements TextureView.SurfaceTextureListener {
 
@@ -37,6 +40,7 @@ public class JVMActivity extends BaseActivity implements TextureView.SurfaceText
     private MenuCallback menu;
     private boolean isTranslated = false;
     private static boolean isRunning = false;
+    private boolean sdlWindowFocused = true;
     private int output = 0;
 
     public static void setH2CO3LauncherBridge(H2CO3LauncherBridge h2co3LauncherBridge, MenuType menuType) {
@@ -85,21 +89,22 @@ public class JVMActivity extends BaseActivity implements TextureView.SurfaceText
 
     @Override
     public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surfaceTexture, int i, int i1) {
+        int width = menuType == MenuType.GAME ? (int) ((i + ((GameMenu) menu).getMenuSetting().getCursorOffset()) * h2co3LauncherBridge.getScaleFactor()) : H2CO3LauncherBridge.DEFAULT_WIDTH;
+        int height = menuType == MenuType.GAME ? (int) (i1 * h2co3LauncherBridge.getScaleFactor()) : H2CO3LauncherBridge.DEFAULT_HEIGHT;
+        CallbackBridge.windowWidth = width;
+        CallbackBridge.windowHeight = height;
+        Surface surface = new Surface(surfaceTexture);
         if (isRunning) {
             h2co3LauncherBridge.setSurfaceTexture(surfaceTexture);
-            if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-                h2co3LauncherBridge.setH2CO3LauncherNativeWindow(new Surface(surfaceTexture));
-            } else {
-                CallbackBridge.setupBridgeWindow(new Surface(surfaceTexture));
-            }
+            h2co3LauncherBridge.setH2CO3LauncherNativeWindow(surface);
+            SdlBridge.prepareSurface(this, surface, (ViewGroup) textureView.getParent());
+            SdlBridge.syncResolution(width, height);
             menu.onGraphicOutput();
             return;
         }
         isRunning = true;
         Logging.LOG.log(Level.INFO, "surface ready, start jvm now!");
         h2co3LauncherBridge.setSurfaceDestroyed(false);
-        int width = menuType == MenuType.GAME ? (int) ((i + ((GameMenu) menu).getMenuSetting().getCursorOffset()) * h2co3LauncherBridge.getScaleFactor()) : H2CO3LauncherBridge.DEFAULT_WIDTH;
-        int height = menuType == MenuType.GAME ? (int) (i1 * h2co3LauncherBridge.getScaleFactor()) : H2CO3LauncherBridge.DEFAULT_HEIGHT;
         if (menuType == MenuType.GAME) {
             menu.getInput().initExternalController(textureView);
             GameOption gameOption = new GameOption(Objects.requireNonNull(menu.getBridge()).getGameDir());
@@ -109,7 +114,8 @@ public class JVMActivity extends BaseActivity implements TextureView.SurfaceText
             gameOption.save();
         }
         surfaceTexture.setDefaultBufferSize(width, height);
-        h2co3LauncherBridge.execute(new Surface(surfaceTexture), menu.getCallbackBridge());
+        SdlBridge.prepareSurface(this, surface, (ViewGroup) textureView.getParent());
+        h2co3LauncherBridge.execute(surface, menu.getCallbackBridge());
         h2co3LauncherBridge.setSurfaceTexture(surfaceTexture);
         h2co3LauncherBridge.pushEventWindow(width, height);
     }
@@ -118,12 +124,16 @@ public class JVMActivity extends BaseActivity implements TextureView.SurfaceText
     public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surfaceTexture, int i, int i1) {
         int width = menuType == MenuType.GAME ? (int) ((i + ((GameMenu) menu).getMenuSetting().getCursorOffset()) * h2co3LauncherBridge.getScaleFactor()) : H2CO3LauncherBridge.DEFAULT_WIDTH;
         int height = menuType == MenuType.GAME ? (int) (i1 * h2co3LauncherBridge.getScaleFactor()) : H2CO3LauncherBridge.DEFAULT_HEIGHT;
+        CallbackBridge.windowWidth = width;
+        CallbackBridge.windowHeight = height;
         surfaceTexture.setDefaultBufferSize(width, height);
         h2co3LauncherBridge.pushEventWindow(width, height);
+        SdlBridge.syncResolution(width, height);
     }
 
     @Override
     public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture surfaceTexture) {
+        SdlBridge.notifySurfaceDestroyed();
         h2co3LauncherBridge.setSurfaceDestroyed(true);
         return true;
     }
@@ -144,6 +154,7 @@ public class JVMActivity extends BaseActivity implements TextureView.SurfaceText
         if (menu != null) {
             menu.onPause();
         }
+        setSdlWindowFocus(false);
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 0);
         super.onPause();
     }
@@ -153,6 +164,7 @@ public class JVMActivity extends BaseActivity implements TextureView.SurfaceText
         if (menu != null) {
             menu.onResume();
         }
+        setSdlWindowFocus(true);
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1);
         super.onResume();
     }
@@ -209,5 +221,39 @@ public class JVMActivity extends BaseActivity implements TextureView.SurfaceText
         if (textureView != null && textureView.getSurfaceTexture() != null) {
             textureView.post(() -> onSurfaceTextureSizeChanged(textureView.getSurfaceTexture(), textureView.getWidth(), textureView.getHeight()));
         }
+    }
+
+    private void setSdlWindowFocus(boolean focused) {
+        if (sdlWindowFocused == focused) {
+            return;
+        }
+        sdlWindowFocused = focused;
+        if (!SdlBridge.getSdlEnabled()) {
+            return;
+        }
+        try {
+            SDLActivity.nativeFocusChanged(focused);
+        } catch (Throwable throwable) {
+            Logging.LOG.log(Level.WARNING, "Failed to forward window focus to SDL", throwable);
+        }
+    }
+
+    @Override
+    public void setRequestedOrientation(int requestedOrientation) {
+        super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+    }
+
+    @Keep
+    public int messageboxShowMessageBox(int flags, String title, String message,
+                                        int[] buttonFlags, int[] buttonIds,
+                                        String[] buttonTexts, int[] colors) {
+        return SDLActivity.messageboxShowMessageBox(this, flags, title, message,
+                buttonFlags, buttonIds, buttonTexts, colors);
+    }
+
+    @Override
+    protected void onDestroy() {
+        SdlBridge.reset();
+        super.onDestroy();
     }
 }

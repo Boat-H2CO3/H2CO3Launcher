@@ -20,6 +20,9 @@ LOCAL_SRC_FILES         := h2co3/jni_entry.c \
                            h2co3/runtime/input_bridge_v3.c \
                            h2co3/runtime/virgl/virgl.c \
                            h2co3/runtime/lwjgl_dlopen_hook.c \
+                           h2co3/runtime/sdl_hook.c \
+                           h2co3/runtime/sdl_dlopen_hook.c \
+                           osshim/osshim.c \
                            h2co3/runtime/jre_launcher.c
 LOCAL_C_INCLUDES        := $(LOCAL_PATH)/h2co3/include \
                            $(LOCAL_PATH)/h2co3/runtime
@@ -82,6 +85,12 @@ LOCAL_LDFLAGS := -z global
 include $(BUILD_SHARED_LIBRARY)
 
 include $(CLEAR_VARS)
+LOCAL_MODULE := osshim
+LOCAL_SRC_FILES := osshim/osshim.c
+LOCAL_CFLAGS := -fvisibility=default
+include $(BUILD_SHARED_LIBRARY)
+
+include $(CLEAR_VARS)
 LOCAL_MODULE            := awt_headless
 include $(BUILD_SHARED_LIBRARY)
 
@@ -93,10 +102,31 @@ LOCAL_SRC_FILES         := awt_xawt/xawt_fake.c
 include $(BUILD_SHARED_LIBRARY)
 
 include $(CLEAR_VARS)
-LOCAL_MODULE            := pojavexec_awt
+LOCAL_MODULE            := h2co3exec_awt
 LOCAL_SHARED_LIBRARIES  := h2co3
 LOCAL_SRC_FILES         := awt/awt_bridge.c
 LOCAL_C_INCLUDES        := $(LOCAL_PATH)/h2co3/include
+include $(BUILD_SHARED_LIBRARY)
+
+# OpenJDK javax.sound.sampled native core bridged to OpenAL.
+include $(CLEAR_VARS)
+LOCAL_MODULE            := jsound
+LOCAL_SRC_FILES         := jsound/Utilities.c \
+                           jsound/Platform.c \
+                           jsound/DirectAudioDevice.c \
+                           jsound/DirectAudioDeviceProvider.c \
+                           jsound/PortMixer.c \
+                           jsound/PortMixerProvider.c \
+                           jsound/MidiOutDevice.c \
+                           jsound/MidiOutDeviceProvider.c \
+                           jsound/MidiInDevice.c \
+                           jsound/MidiInDeviceProvider.c \
+                           jsound/PlatformMidi.c \
+                           jsound/jsound_openal.c \
+                           jsound/jdk8_compat.c
+LOCAL_C_INCLUDES        := $(LOCAL_PATH)/jsound
+LOCAL_CFLAGS            := -DX_PLATFORM=X_LINUX -D_LITTLE_ENDIAN -DUSE_DAUDIO=TRUE -DUSE_PORTS=FALSE -DUSE_PLATFORM_MIDI_OUT=FALSE -DUSE_PLATFORM_MIDI_IN=FALSE
+LOCAL_LDLIBS            := -llog -ldl
 include $(BUILD_SHARED_LIBRARY)
 
 $(call import-module,prefab/bytehook)

@@ -386,7 +386,7 @@ public class H2CO3LauncherGameRepository extends DefaultGameRepository {
                 .setJavaAgents(javaAgents)
                 .setBEGesture(vs.isBeGesture())
                 .setVkDriverSystem(vs.isVKDriverSystem())
-                .setPojavBigCore(vs.isPojavBigCore())
+                .setBigCore(vs.isBigCore())
                 .setRenderer(vs.getRenderer());
 
         File json = getModpackConfiguration(version);

@@ -1,26 +1,16 @@
 package org.koishi.launcher.h2co3.ui.main;
 
-import android.content.Context;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.view.Window;
-import android.view.WindowManager;
-import android.widget.ListView;
+import java.io.IOException;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.function.Consumer;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.stream.Stream;
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.content.res.AppCompatResources;
-import androidx.constraintlayout.widget.ConstraintLayout;
-import androidx.recyclerview.widget.LinearLayoutManager;
-
-import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-
-import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.game.JarExecutorHelper;
 import org.koishi.launcher.h2co3.game.TexturesLoader;
+import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.setting.Accounts;
 import org.koishi.launcher.h2co3.setting.Controllers;
 import org.koishi.launcher.h2co3.setting.Profile;
@@ -52,11 +42,10 @@ import org.koishi.launcher.h2co3core.mod.RemoteMod;
 import org.koishi.launcher.h2co3core.mod.RemoteModRepository;
 import org.koishi.launcher.h2co3core.task.Schedulers;
 import org.koishi.launcher.h2co3core.task.Task;
-import org.koishi.launcher.h2co3core.util.LocaleUtils;
-import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.fakefx.BindingMapping;
 import org.koishi.launcher.h2co3core.util.io.HttpRequest;
-import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
+import org.koishi.launcher.h2co3core.util.LocaleUtils;
+import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin;
 import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin;
 import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
@@ -70,13 +59,22 @@ import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 import org.koishi.launcher.h2co3library.component.view.H2CO3RecyclerView;
 import org.koishi.launcher.h2co3library.util.ConvertUtils;
 
-import java.io.IOException;
-import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Consumer;
-import java.util.logging.Level;
-import java.util.stream.Stream;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import android.content.Context;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.ListView;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.content.res.AppCompatResources;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 public class MainUI extends H2CO3LauncherCommonUI implements View.OnClickListener {
 
@@ -482,7 +480,6 @@ public class MainUI extends H2CO3LauncherCommonUI implements View.OnClickListene
         } else if (view == executeJar) {
             JarExecutorHelper.start(getActivity(), getActivity());
         } else if (view == launchH2CO3) {
-            H2CO3LauncherBridge.BACKEND_IS_H2CO3 = true;
             launchGame();
         } else if (view == addOfflineAccount) {
             CreateAccountDialog dialog = new CreateAccountDialog(getContext(), Accounts.FACTORY_OFFLINE);

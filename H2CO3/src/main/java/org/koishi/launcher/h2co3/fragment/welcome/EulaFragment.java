@@ -135,8 +135,7 @@ public class EulaFragment extends H2CO3LauncherFragment implements View.OnClickL
 
     private void checkLwjglRuntimeState() {
         try {
-            lwjgl = RuntimeUtils.isLatest(H2CO3LauncherTools.LWJGL_DIR, "/assets/runtime/lwjgl") &&
-                    RuntimeUtils.isLatest(H2CO3LauncherTools.LWJGL_DIR + "-h2co3", "/assets/runtime/lwjgl-h2co3");
+            lwjgl = RuntimeUtils.isLatest(H2CO3LauncherTools.LWJGL_DIR + "-h2co3", "/assets/runtime/lwjgl-h2co3");
         } catch (IOException e) {
             H2CO3LauncherTools.showMessage(H2CO3MessageManager.NotificationItem.Type.ERROR, e.getMessage());
         }

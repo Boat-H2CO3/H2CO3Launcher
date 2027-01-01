@@ -1,5 +1,23 @@
 package org.koishi.launcher.h2co3.fragment.welcome;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.Locale;
+
+import org.koishi.launcher.h2co3.activity.H2CO3MainActivity;
+import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.util.RuntimeUtils;
+import org.koishi.launcher.h2co3core.task.Schedulers;
+import org.koishi.launcher.h2co3core.util.io.FileUtils;
+import org.koishi.launcher.h2co3core.util.java.JavaManager;
+import org.koishi.launcher.h2co3core.util.LocaleUtils;
+import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin;
+import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin;
+import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
+import org.koishi.launcher.h2co3library.component.H2CO3LauncherFragment;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -7,28 +25,9 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
-
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.constraintlayout.widget.ConstraintLayout;
-
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-
-import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.activity.H2CO3MainActivity;
-import org.koishi.launcher.h2co3.util.RuntimeUtils;
-import org.koishi.launcher.h2co3core.task.Schedulers;
-import org.koishi.launcher.h2co3core.util.LocaleUtils;
-import org.koishi.launcher.h2co3core.util.io.FileUtils;
-import org.koishi.launcher.h2co3core.util.java.JavaManager;
-import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin;
-import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin;
-import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
-import org.koishi.launcher.h2co3library.component.H2CO3LauncherFragment;
-
-import java.io.File;
-import java.io.IOException;
-import java.util.Locale;
 
 public class InstallFragment extends H2CO3LauncherFragment implements View.OnClickListener {
     private FloatingActionButton nextButton;
@@ -87,7 +86,7 @@ public class InstallFragment extends H2CO3LauncherFragment implements View.OnCli
 
     private void initState() {
         try {
-            lwjgl = RuntimeUtils.isLatest(H2CO3LauncherTools.LWJGL_DIR, "/assets/runtime/lwjgl") && RuntimeUtils.isLatest(H2CO3LauncherTools.LWJGL_DIR + "-h2co3", "/assets/runtime/lwjgl-h2co3");
+            lwjgl = RuntimeUtils.isLatest(H2CO3LauncherTools.LWJGL_DIR + "-h2co3", "/assets/runtime/lwjgl-h2co3");
             cacio = RuntimeUtils.isLatest(H2CO3LauncherTools.CACIOCAVALLO_8_DIR, "/assets/runtime/caciocavallo");
             cacio11 = RuntimeUtils.isLatest(H2CO3LauncherTools.CACIOCAVALLO_11_DIR, "/assets/runtime/caciocavallo11");
             cacio17 = RuntimeUtils.isLatest(H2CO3LauncherTools.CACIOCAVALLO_17_DIR, "/assets/runtime/caciocavallo17");
@@ -167,7 +166,6 @@ public class InstallFragment extends H2CO3LauncherFragment implements View.OnCli
                 lwjglProgress.setVisibility(View.VISIBLE);
                 new Thread(() -> {
                     try {
-                        RuntimeUtils.install(getContext(), H2CO3LauncherTools.LWJGL_DIR, "runtime/lwjgl");
                         RuntimeUtils.install(getContext(), H2CO3LauncherTools.LWJGL_DIR + "-h2co3", "runtime/lwjgl-h2co3");
                         lwjgl = true;
                     } catch (IOException e) {

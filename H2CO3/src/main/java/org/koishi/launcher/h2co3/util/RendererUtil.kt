@@ -39,6 +39,7 @@ class RendererUtil {
                     add(context.getString(R.string.settings_h2co3Launcher_renderer_zink))
                     add(context.getString(R.string.settings_h2co3Launcher_renderer_freedreno))
                     add(context.getString(R.string.settings_h2co3Launcher_renderer_gl4esp))
+                    add(context.getString(R.string.settings_h2co3Launcher_renderer_mobileglues))
                     RendererPlugin.rendererList.forEach {
                         add(it.des)
                     }
@@ -52,6 +53,7 @@ class RendererUtil {
                     add(H2CO3LauncherConfig.Renderer.RENDERER_ZINK)
                     add(H2CO3LauncherConfig.Renderer.RENDERER_FREEDRENO)
                     add(H2CO3LauncherConfig.Renderer.RENDERER_GL4ESPLUS)
+                    add(H2CO3LauncherConfig.Renderer.RENDERER_MOBILEGLUES)
                 }
                 if (position > rendererList.size - 1) {
                     versionSetting.renderer = H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM

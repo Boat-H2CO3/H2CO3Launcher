@@ -51,7 +51,7 @@ static jlong ndlopen_bugfix(__attribute__((unused)) JNIEnv *env,
  */
 void h2co3_runtime_installLwjglDlopenHook(void) {
     H2CO3LAUNCHER_INTERNAL_LOG("LwjglLinkerHook:%s", "Installing LWJGL dlopen() hook");
-    JNIEnv* env = pojav_environ->runtimeJNIEnvPtr_JRE;
+    JNIEnv* env = h2co3_environ->runtimeJNIEnvPtr_JRE;
     jclass dynamicLinkLoader = (*env)->FindClass(env, "org/lwjgl/system/linux/DynamicLinkLoader");
     if(dynamicLinkLoader == NULL) {
         H2CO3LAUNCHER_INTERNAL_LOG( "LwjglLinkerHook:%s", "Failed to find the target class");

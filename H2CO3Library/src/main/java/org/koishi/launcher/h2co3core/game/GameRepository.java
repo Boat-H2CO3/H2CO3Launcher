@@ -26,7 +26,6 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.koishi.launcher.h2co3core.task.Task;
-import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
 /**
@@ -247,20 +246,18 @@ public interface GameRepository extends VersionProvider {
 
     default Set<String> getClasspath(Version version) {
         Set<String> classpath = new LinkedHashSet<>();
-        if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-            classpath.add(H2CO3LauncherTools.LWJGL_DIR + "-h2co3/lwjgl.jar");
-        } else {
-            String lwjgl = H2CO3LauncherTools.LWJGL_DIR + "/lwjgl.jar";
-            if (requiresLwjgl341(version)) {
-                File lwjgl341 = new File(H2CO3LauncherTools.LWJGL_DIR + "/3.4.1/lwjgl.jar");
-                if (lwjgl341.isFile()) {
-                    lwjgl = lwjgl341.getAbsolutePath();
-                }
+        // Single H2CO3 runtime: standard LWJGL 3.3.3 (real GLFW) by default,
+        // LWJGL 3.4.1 compatibility engine for games that declare LWJGL 3.4.x.
+        String lwjgl = H2CO3LauncherTools.LWJGL_DIR + "-h2co3/lwjgl.jar";
+        if (requiresLwjgl341(version)) {
+            File compat = new File(H2CO3LauncherTools.LWJGL_DIR + "-h2co3/3.4.1/lwjgl.jar");
+            if (compat.isFile()) {
+                lwjgl = compat.getAbsolutePath();
             }
-            classpath.add(lwjgl);
         }
+        classpath.add(lwjgl);
         for (Library library : version.getLibraries())
-            if (library.appliesToCurrentEnvironment() && !library.isNative()) {
+            if (!"org.lwjgl".equals(library.getGroupId()) && library.appliesToCurrentEnvironment() && !library.isNative()) {
                 File f = getLibraryFile(version, library);
                 if (f.exists() && f.isFile())
                     classpath.add(f.getAbsolutePath());

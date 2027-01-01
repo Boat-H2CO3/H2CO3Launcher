@@ -83,7 +83,7 @@ public class VersionSettingPage extends H2CO3LauncherCommonPage implements Manag
     private H2CO3LauncherSwitch isolateWorkingDirSwitch;
     private H2CO3LauncherSwitch beGestureSwitch;
     private H2CO3LauncherSwitch vulkanDriverSystemSwitch;
-    private H2CO3LauncherSwitch pojavBigCoreSwitch;
+    private H2CO3LauncherSwitch bigCoreSwitch;
     private H2CO3LauncherSwitch noGameCheckSwitch;
     private H2CO3LauncherSwitch noJVMCheckSwitch;
     private H2CO3LauncherImageButton javaButton;
@@ -129,7 +129,7 @@ public class VersionSettingPage extends H2CO3LauncherCommonPage implements Manag
         isolateWorkingDirSwitch = findViewById(R.id.edit_game_dir);
         beGestureSwitch = findViewById(R.id.edit_controller_injector);
         vulkanDriverSystemSwitch = findViewById(R.id.vulkan_driver_system);
-        pojavBigCoreSwitch = findViewById(R.id.pojav_big_core);
+        bigCoreSwitch = findViewById(R.id.big_core);
         noGameCheckSwitch = findViewById(R.id.edit_not_check_game);
         noJVMCheckSwitch = findViewById(R.id.edit_not_check_java);
 
@@ -285,7 +285,7 @@ public class VersionSettingPage extends H2CO3LauncherCommonPage implements Manag
             FXUtils.unbind(txtServerIP, lastVersionSetting.getServerIpProperty());
             FXUtils.unbindBoolean(chkAutoAllocate, lastVersionSetting.getAutoMemoryProperty());
             FXUtils.unbindBoolean(isolateWorkingDirSwitch, lastVersionSetting.getIsolateGameDirProperty());
-            FXUtils.unbindBoolean(pojavBigCoreSwitch, lastVersionSetting.getPojavBigCoreProperty());
+            FXUtils.unbindBoolean(bigCoreSwitch, lastVersionSetting.getBigCoreProperty());
             FXUtils.unbindBoolean(noGameCheckSwitch, lastVersionSetting.getNotCheckGameProperty());
             FXUtils.unbindBoolean(noJVMCheckSwitch, lastVersionSetting.getNotCheckJVMProperty());
             FXUtils.unbindBoolean(beGestureSwitch, lastVersionSetting.getBeGestureProperty());
@@ -306,7 +306,7 @@ public class VersionSettingPage extends H2CO3LauncherCommonPage implements Manag
         FXUtils.bindString(txtServerIP, versionSetting.getServerIpProperty());
         FXUtils.bindBoolean(chkAutoAllocate, versionSetting.getAutoMemoryProperty());
         FXUtils.bindBoolean(isolateWorkingDirSwitch, versionSetting.getIsolateGameDirProperty());
-        FXUtils.bindBoolean(pojavBigCoreSwitch, versionSetting.getPojavBigCoreProperty());
+        FXUtils.bindBoolean(bigCoreSwitch, versionSetting.getBigCoreProperty());
         FXUtils.bindBoolean(noGameCheckSwitch, versionSetting.getNotCheckGameProperty());
         FXUtils.bindBoolean(noJVMCheckSwitch, versionSetting.getNotCheckJVMProperty());
         FXUtils.bindBoolean(beGestureSwitch, versionSetting.getBeGestureProperty());

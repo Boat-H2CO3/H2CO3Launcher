@@ -47,7 +47,7 @@ public class LaunchOptions implements Serializable {
     private String serverIp;
     private boolean beGesture;
     private boolean vulkanDriverSystem;
-    private boolean pojavBigCore;
+    private boolean bigCore;
     private H2CO3LauncherConfig.Renderer renderer;
 
     /**
@@ -174,8 +174,8 @@ public class LaunchOptions implements Serializable {
         return vulkanDriverSystem;
     }
 
-    public boolean isPojavBigCore() {
-        return pojavBigCore;
+    public boolean isBigCore() {
+        return bigCore;
     }
 
     /**
@@ -414,8 +414,8 @@ public class LaunchOptions implements Serializable {
             return this;
         }
 
-        public Builder setPojavBigCore(boolean pojavBigCore) {
-            options.pojavBigCore = pojavBigCore;
+        public Builder setBigCore(boolean bigCore) {
+            options.bigCore = bigCore;
             return this;
         }
 

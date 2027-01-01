@@ -17,6 +17,15 @@
  */
 package org.koishi.launcher.h2co3core.download.game;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.FileSystem;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
+
 import org.koishi.launcher.h2co3core.download.AbstractDependencyManager;
 import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
 import org.koishi.launcher.h2co3core.game.GameRepository;
@@ -24,21 +33,12 @@ import org.koishi.launcher.h2co3core.game.Library;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.FileDownloadTask;
 import org.koishi.launcher.h2co3core.task.Task;
-import org.koishi.launcher.h2co3core.util.LibFilter;
-import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.io.CompressingUtils;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
+import org.koishi.launcher.h2co3core.util.LibFilter;
+import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.versioning.GameVersionNumber;
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
-
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.FileSystem;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.logging.Level;
 
 /**
  * This task is to download game libraries.
@@ -111,7 +111,7 @@ public final class GameLibrariesTask extends Task<Void> {
     public void execute() throws IOException {
         GameRepository gameRepository = dependencyManager.getGameRepository();
         for (Library library : libraries) {
-            if (!library.appliesToCurrentEnvironment()) {
+            if (!library.appliesToCurrentEnvironment() || "org.lwjgl".equals(library.getGroupId())) {
                 continue;
             }
             File file = gameRepository.getLibraryFile(version, library);
