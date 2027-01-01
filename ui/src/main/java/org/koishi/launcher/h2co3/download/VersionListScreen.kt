@@ -7,13 +7,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -28,8 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koishi.launcher.h2co3.ui.R
@@ -57,29 +63,53 @@ fun VersionListScreen(
     ) {
         if (controller.showTypeFilters) {
             FilterBar(controller)
-            Box(modifier = Modifier.size(10.dp))
+            Spacer(modifier = Modifier.size(10.dp))
         }
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
             when {
                 controller.loading -> {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
 
                 controller.failed -> {
-                    IconButton(
-                        onClick = { controller.refreshList() },
-                        modifier = Modifier.align(Alignment.Center)
+                    Column(
+                        modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            painter = painterResource(R.drawable.feature_download_ic_refresh),
-                            contentDescription = null
+                        IconButton(
+                            onClick = { controller.refreshList() },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.feature_download_ic_refresh),
+                                contentDescription = AppEnv.getString("action_refresh")
+                            )
+                        }
+                        Text(
+                            text = AppEnv.getString("action_refresh"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
 
+                controller.items.isEmpty() -> {
+                    Text(
+                        text = stringResource(R.string.ui_state_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.align(Alignment.Center).padding(16.dp)
+                    )
+                }
+
                 else -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(controller.items) { item ->
+                        itemsIndexed(
+                            controller.items,
+                            key = { index, item -> "${item.version}|$index" }
+                        ) { _, item ->
                             VersionRow(
                                 item = item,
                                 onClick = { controller.selectVersion(item.version) },
@@ -93,57 +123,75 @@ fun VersionListScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FilterBar(controller: VersionListController) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            FilterCheck(
-                label = AppEnv.getString("version_game_release"),
-                checked = controller.checkRelease,
-                onCheckedChange = { controller.setRelease(it) }
-            )
-            Box(modifier = Modifier.size(10.dp))
-            FilterCheck(
-                label = AppEnv.getString("version_game_snapshot"),
-                checked = controller.checkSnapshot,
-                onCheckedChange = { controller.setSnapshot(it) }
-            )
-            Box(modifier = Modifier.size(10.dp))
-            FilterCheck(
-                label = AppEnv.getString("version_game_old"),
-                checked = controller.checkOld,
-                onCheckedChange = { controller.setOld(it) }
-            )
-            if (controller.showSearch) {
-                Box(modifier = Modifier.size(10.dp))
-                OutlinedTextField(
-                    value = controller.search,
-                    onValueChange = { controller.updateSearch(it) },
-                    singleLine = true,
-                    placeholder = { Text(AppEnv.getString("search")) },
-                    textStyle = TextStyle(fontSize = 13.sp),
-                    modifier = Modifier.weight(1f)
-                )
-            } else {
-                Box(modifier = Modifier.weight(1f))
-            }
-            Box(modifier = Modifier.size(10.dp))
-            IconButton(
-                onClick = { controller.refreshList() },
-                enabled = !controller.loading
+        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.feature_download_ic_refresh),
-                    contentDescription = null
+                FilterCheck(
+                    label = AppEnv.getString("version_game_release"),
+                    checked = controller.checkRelease,
+                    onCheckedChange = { controller.setRelease(it) }
                 )
+                FilterCheck(
+                    label = AppEnv.getString("version_game_snapshot"),
+                    checked = controller.checkSnapshot,
+                    onCheckedChange = { controller.setSnapshot(it) }
+                )
+                FilterCheck(
+                    label = AppEnv.getString("version_game_old"),
+                    checked = controller.checkOld,
+                    onCheckedChange = { controller.setOld(it) }
+                )
+            }
+            if (controller.showSearch) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = controller.search,
+                        onValueChange = { controller.updateSearch(it) },
+                        singleLine = true,
+                        placeholder = { Text(AppEnv.getString("search")) },
+                        textStyle = TextStyle(fontSize = 13.sp),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    IconButton(
+                        onClick = { controller.refreshList() },
+                        enabled = !controller.loading,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.feature_download_ic_refresh),
+                            contentDescription = AppEnv.getString("action_refresh")
+                        )
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    IconButton(
+                        onClick = { controller.refreshList() },
+                        enabled = !controller.loading,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.feature_download_ic_refresh),
+                            contentDescription = AppEnv.getString("action_refresh")
+                        )
+                    }
+                }
             }
         }
     }
@@ -157,10 +205,17 @@ private fun FilterCheck(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.clickable { onCheckedChange(!checked) }
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clickable { onCheckedChange(!checked) }
     ) {
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-        Text(text = label, fontSize = 13.sp)
+        Checkbox(checked = checked, onCheckedChange = null)
+        Text(
+            text = label,
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = 4.dp)
+        )
     }
 }
 
@@ -174,19 +229,20 @@ private fun VersionRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 10.dp)
+            .heightIn(min = 56.dp)
             .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
                 painter = painterResource(iconRes(item.version)),
                 contentDescription = null,
-                modifier = Modifier.size(30.dp)
+                modifier = Modifier.size(32.dp)
             )
             Column(
                 modifier = Modifier
@@ -194,20 +250,18 @@ private fun VersionRow(
                     .padding(start = 10.dp),
                 verticalArrangement = Arrangement.Center
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = item.title,
-                        fontSize = 14.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
+                Text(
+                    text = item.title,
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (item.tag.isNotBlank()) {
                     Text(
                         text = item.tag,
                         fontSize = 11.sp,
-                        maxLines = 1,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
-                            .padding(start = 10.dp)
+                            .padding(top = 2.dp)
                             .background(
                                 MaterialTheme.colorScheme.surface,
                                 RoundedCornerShape(4.dp)
@@ -219,13 +273,16 @@ private fun VersionRow(
                     Text(
                         text = item.date,
                         fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             if (item.wikiVisible) {
-                IconButton(onClick = onWikiClick) {
+                Spacer(Modifier.width(8.dp))
+                IconButton(
+                    onClick = onWikiClick,
+                    modifier = Modifier.size(48.dp)
+                ) {
                     Icon(
                         painter = painterResource(R.drawable.feature_download_ic_wiki),
                         contentDescription = null

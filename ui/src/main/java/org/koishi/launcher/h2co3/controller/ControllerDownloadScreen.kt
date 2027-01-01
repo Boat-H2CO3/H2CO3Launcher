@@ -6,7 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,9 +20,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -33,9 +38,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
@@ -58,13 +64,24 @@ fun ControllerDownloadScreen(
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
             controller.failed -> {
-                IconButton(
-                    onClick = { controller.load() },
-                    modifier = Modifier.align(Alignment.Center)
+                Column(
+                    modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(
-                        painter = painterResource(R.drawable.feature_controller_ic_refresh),
-                        contentDescription = null
+                    IconButton(
+                        onClick = { controller.load() },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.feature_controller_ic_refresh),
+                            contentDescription = AppEnv.getString("action_refresh")
+                        )
+                    }
+                    Text(
+                        text = AppEnv.getString("action_refresh"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
@@ -72,6 +89,14 @@ fun ControllerDownloadScreen(
                 val detail = controller.detail
                 if (detail != null) {
                     DetailContent(controller, detail)
+                } else {
+                    Text(
+                        text = stringResource(R.string.ui_state_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.align(Alignment.Center).padding(16.dp)
+                    )
                 }
             }
         }
@@ -81,39 +106,60 @@ fun ControllerDownloadScreen(
         val history = controller.detail?.history.orEmpty()
         AlertDialog(
             onDismissRequest = { },
+            modifier = Modifier.widthIn(min = 280.dp, max = 480.dp),
             properties = DialogProperties(
                 dismissOnBackPress = false,
-                dismissOnClickOutside = false
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
             ),
-            title = { Text(AppEnv.getString("control_download_history")) },
+            title = {
+                Text(
+                    AppEnv.getString("control_download_history"),
+                    maxLines = 2
+                )
+            },
             text = {
                 Column(
                     modifier = Modifier
-                        .heightIn(max = 180.dp)
+                        .heightIn(max = 280.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
                     history.forEach { version ->
-                        Text(
-                            text = version.versionName,
-                            color = Color.Gray,
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(8.dp))
                                 .clickable { controller.selectHistory(version.versionCode) }
-                                .padding(10.dp)
-                        )
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            Text(
+                                text = version.versionName,
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                     }
                 }
             },
             confirmButton = { },
             dismissButton = {
-                TextButton(onClick = { controller.dismissHistory() }) {
-                    Text(AppEnv.getString("dialog_negative"))
+                TextButton(
+                    onClick = { controller.dismissHistory() },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(
+                        AppEnv.getString("dialog_negative"),
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         )
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DetailContent(
     controller: ControllerDownloadController,
@@ -127,103 +173,148 @@ private fun DetailContent(
                     MaterialTheme.colorScheme.surfaceVariant,
                     MaterialTheme.shapes.medium
                 )
-                .padding(start = 10.dp, top = 8.dp, end = 10.dp, bottom = 8.dp)
+                .padding(horizontal = 10.dp, vertical = 8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RemoteImage(
                     url = controller.header.iconUrl,
-                    modifier = Modifier.size(30.dp)
+                    modifier = Modifier.size(36.dp)
                 )
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         Text(
                             text = controller.header.name,
                             fontSize = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(Modifier.width(10.dp))
                         Text(
                             text = controller.header.categoriesText,
                             fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .background(
                                     MaterialTheme.colorScheme.surface,
                                     MaterialTheme.shapes.small
                                 )
-                                .padding(start = 4.dp, top = 2.dp, end = 4.dp, bottom = 2.dp)
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                     Text(
                         text = controller.header.introduction,
                         fontSize = 12.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 3
                     )
                 }
             }
         }
         Spacer(Modifier.height(10.dp))
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-            LazyColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .padding(end = 5.dp),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                items(detail.screenshotUrls) { url ->
-                    RemoteImage(
-                        url = url,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 120.dp, max = 280.dp)
+            val infoPane: @Composable (Modifier) -> Unit = { paneModifier ->
+                Column(
+                    modifier = paneModifier
+                        .background(
+                            MaterialTheme.colorScheme.surfaceVariant,
+                            MaterialTheme.shapes.medium
+                        )
+                        .verticalScroll(rememberScrollState())
+                        .padding(12.dp)
+                ) {
+                    InfoRow(
+                        label = AppEnv.getString("control_info_author"),
+                        value = detail.author
                     )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    InfoRow(
+                        label = AppEnv.getString("control_info_version"),
+                        value = detail.latestVersionName
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    InfoRow(
+                        label = AppEnv.getString("control_info_device"),
+                        value = detail.deviceText
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Column(modifier = Modifier.padding(top = 10.dp)) {
+                        Text(
+                            text = AppEnv.getString("control_info_description"),
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = detail.description,
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
                 }
             }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .padding(start = 5.dp)
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant,
-                        MaterialTheme.shapes.medium
+
+            val shotsPane: @Composable (Modifier) -> Unit = { paneModifier ->
+                if (detail.screenshotUrls.isEmpty()) {
+                    Box(modifier = paneModifier, contentAlignment = Alignment.Center) {
+                        Text(
+                            text = stringResource(R.string.ui_state_empty),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = paneModifier,
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        itemsIndexed(
+                            detail.screenshotUrls,
+                            key = { index, url -> "$url|$index" }
+                        ) { _, url ->
+                            RemoteImage(
+                                url = url,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 120.dp, max = 280.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (maxWidth >= 520.dp) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    shotsPane(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
                     )
-                    .verticalScroll(rememberScrollState())
-                    .padding(10.dp)
-            ) {
-                InfoRow(
-                    label = AppEnv.getString("control_info_author"),
-                    value = detail.author
-                )
-                HorizontalDivider(color = Color.Gray)
-                InfoRow(
-                    label = AppEnv.getString("control_info_version"),
-                    value = detail.latestVersionName
-                )
-                HorizontalDivider(color = Color.Gray)
-                InfoRow(
-                    label = AppEnv.getString("control_info_device"),
-                    value = detail.deviceText
-                )
-                HorizontalDivider(color = Color.Gray)
-                Column(modifier = Modifier.padding(top = 10.dp)) {
-                    Text(
-                        text = AppEnv.getString("control_info_description"),
-                        fontSize = 12.sp
+                    infoPane(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(start = 10.dp)
                     )
-                    Text(
-                        text = detail.description,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 10.dp)
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    shotsPane(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 140.dp)
+                    )
+                    infoPane(
+                        Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .padding(top = 8.dp)
                     )
                 }
             }
@@ -237,22 +328,24 @@ private fun DetailContent(
         ) {
             Button(
                 onClick = { controller.openHistory() },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
             ) {
                 Text(
                     text = AppEnv.getString("control_download_history"),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    textAlign = TextAlign.Center
                 )
             }
             Button(
                 onClick = { controller.downloadLatest() },
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
             ) {
                 Text(
                     text = AppEnv.getString("control_download_latest"),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -272,14 +365,15 @@ private fun InfoRow(
     ) {
         Text(
             text = label,
-            fontSize = 12.sp
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(10.dp))
         Text(
             text = value,
             fontSize = 12.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.End,
             modifier = Modifier.weight(1f)
         )
     }

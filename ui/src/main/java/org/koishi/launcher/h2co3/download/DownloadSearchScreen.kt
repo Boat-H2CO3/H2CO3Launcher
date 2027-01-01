@@ -1,19 +1,24 @@
 package org.koishi.launcher.h2co3.download
 
 import org.koishi.launcher.h2co3.compose.H2AsyncImage
-import android.view.ViewGroup
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -39,8 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koishi.launcher.h2co3.ui.R
@@ -51,19 +57,46 @@ fun DownloadSearchScreen(
     controller: DownloadSearchController,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(10.dp)
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        SearchPanel(
-            controller = controller,
-            modifier = Modifier.weight(0.3f).fillMaxHeight()
-        )
-        ResultPanel(
-            controller = controller,
-            modifier = Modifier.weight(0.7f).fillMaxHeight().padding(start = 10.dp)
-        )
+        BoxWithConstraints(
+            modifier = Modifier
+                .widthIn(max = 1200.dp)
+                .fillMaxSize()
+        ) {
+            val sideBySide = maxWidth >= 600.dp
+            val searchPaneMaxHeight = maxHeight * 0.46f
+            if (sideBySide) {
+                Row(modifier = Modifier.fillMaxSize().padding(10.dp)) {
+                    SearchPanel(
+                        controller = controller,
+                        modifier = Modifier.weight(0.3f).fillMaxHeight()
+                    )
+                    ResultPanel(
+                        controller = controller,
+                        modifier = Modifier.weight(0.7f).fillMaxHeight().padding(start = 10.dp)
+                    )
+                }
+            } else {
+                Column(modifier = Modifier.fillMaxSize().padding(8.dp)) {
+                    SearchPanel(
+                        controller = controller,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = searchPaneMaxHeight)
+                    )
+                    ResultPanel(
+                        controller = controller,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f)
+                            .padding(top = 8.dp)
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -136,21 +169,25 @@ private fun SearchPanel(
             )
         }
         if (controller.showInstallModpack) {
-            Spacer(Modifier.size(10.dp))
             Button(
                 onClick = { controller.installModpack() },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .heightIn(min = 48.dp)
             ) {
-                Text(AppEnv.getString("install_modpack"))
+                Text(AppEnv.getString("install_modpack"), textAlign = TextAlign.Center)
             }
         }
-        Spacer(Modifier.size(10.dp))
         Button(
             onClick = { controller.searchFromUi() },
             enabled = enabled,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 4.dp)
+                .heightIn(min = 48.dp)
         ) {
-            Text(AppEnv.getString("search"))
+            Text(AppEnv.getString("search"), textAlign = TextAlign.Center)
         }
     }
 }
@@ -168,19 +205,21 @@ private fun SelectorField(
         Text(
             text = title,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.size(4.dp))
         Box(modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 onClick = { expanded = true },
                 enabled = enabled,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
             ) {
                 Text(
                     text = options.getOrElse(selectedIndex) { "" }.ifEmpty { " " },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    textAlign = TextAlign.Start,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -202,59 +241,97 @@ private fun SelectorField(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ResultPanel(
     controller: DownloadSearchController,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
             Text(
                 text = controller.pageLabel,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f).padding(vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
             )
-            TextButton(onClick = { controller.previousPage() }) {
-                Text(AppEnv.getString("search_previous_page"))
-            }
-            TextButton(onClick = { controller.nextPage() }) {
-                Text(AppEnv.getString("search_next_page"))
-            }
-            TextButton(onClick = { controller.firstPage() }) {
-                Text(AppEnv.getString("search_first_page"))
-            }
-            TextButton(onClick = { controller.lastPage() }) {
-                Text(AppEnv.getString("search_last_page"))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                TextButton(
+                    onClick = { controller.previousPage() },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(AppEnv.getString("search_previous_page"), textAlign = TextAlign.Center)
+                }
+                TextButton(
+                    onClick = { controller.nextPage() },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(AppEnv.getString("search_next_page"), textAlign = TextAlign.Center)
+                }
+                TextButton(
+                    onClick = { controller.firstPage() },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(AppEnv.getString("search_first_page"), textAlign = TextAlign.Center)
+                }
+                TextButton(
+                    onClick = { controller.lastPage() },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(AppEnv.getString("search_last_page"), textAlign = TextAlign.Center)
+                }
             }
         }
         Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-            if (controller.loading) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-            } else if (controller.failed) {
-                IconButton(
-                    onClick = { controller.retry() },
-                    modifier = Modifier.align(Alignment.Center)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.feature_download_ic_refresh),
-                        contentDescription = null
+            when {
+                controller.loading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
+                controller.failed -> {
+                    Column(
+                        modifier = Modifier.align(Alignment.Center).padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        IconButton(
+                            onClick = { controller.retry() },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.feature_download_ic_refresh),
+                                contentDescription = AppEnv.getString("action_refresh")
+                            )
+                        }
+                        Text(
+                            text = AppEnv.getString("action_refresh"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+                controller.results.isEmpty() -> {
+                    Text(
+                        text = stringResource(R.string.ui_state_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.align(Alignment.Center).padding(16.dp)
                     )
                 }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(
-                        controller.results,
-                        key = { it.mod.modID + ":" + it.mod.slug + ":" + it.mod.title }
-                    ) { item ->
-                        DownloadItemCard(controller, item)
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(
+                            controller.results,
+                            key = { it.mod.modID + ":" + it.mod.slug + ":" + it.mod.title }
+                        ) { item ->
+                            DownloadItemCard(controller, item)
+                        }
                     }
                 }
             }
@@ -270,18 +347,19 @@ private fun DownloadItemCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clickable { controller.openAddon(item.mod) },
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(10.dp),
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             H2AsyncImage(
                 model = item.iconUrl,
-                modifier = Modifier.size(30.dp)
+                modifier = Modifier.size(36.dp)
             )
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -289,24 +367,21 @@ private fun DownloadItemCard(
                     text = item.title,
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2
                 )
                 if (item.tag.isNotEmpty()) {
                     Text(
                         text = item.tag,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 2
                     )
                 }
                 Text(
                     text = item.description,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 3
                 )
             }
         }

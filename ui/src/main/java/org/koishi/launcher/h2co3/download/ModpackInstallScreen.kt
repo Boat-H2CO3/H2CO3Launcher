@@ -1,12 +1,14 @@
 package org.koishi.launcher.h2co3.download
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +24,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.util.AppEnv
 
 @Composable
@@ -41,10 +46,24 @@ fun ModpackInstallScreen(controller: ModpackInstallController) {
                 modifier = Modifier.align(Alignment.Center)
             )
 
-            !controller.loaded -> Box(modifier = Modifier.fillMaxSize())
+            !controller.loaded -> Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.ui_state_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
 
             else -> Column(modifier = Modifier.fillMaxSize()) {
-                Card(modifier = Modifier.fillMaxWidth()) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -56,20 +75,35 @@ fun ModpackInstallScreen(controller: ModpackInstallController) {
                                 onValueChange = controller::updateName,
                                 enabled = controller.nameEnabled,
                                 singleLine = true,
-                                modifier = Modifier.width(220.dp)
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         FormRow(label = AppEnv.getString("modpack_name")) {
-                            Text(text = controller.modpackName, maxLines = 1)
+                            Text(
+                                text = controller.modpackName,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         FormRow(label = AppEnv.getString("archive_version")) {
-                            Text(text = controller.modpackVersion, maxLines = 1)
+                            Text(
+                                text = controller.modpackVersion,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         FormRow(label = AppEnv.getString("archive_author")) {
-                            Text(text = controller.modpackAuthor, maxLines = 1)
+                            Text(
+                                text = controller.modpackAuthor,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
                 }
@@ -77,17 +111,21 @@ fun ModpackInstallScreen(controller: ModpackInstallController) {
                 if (controller.describeVisible) {
                     Button(
                         onClick = controller::onDescribe,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
                     ) {
-                        Text(text = AppEnv.getString("modpack_description"))
+                        Text(text = AppEnv.getString("modpack_description"), textAlign = TextAlign.Center)
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                 }
                 Button(
                     onClick = controller::onInstallClick,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
                 ) {
-                    Text(text = AppEnv.getString("button_install"))
+                    Text(text = AppEnv.getString("button_install"), textAlign = TextAlign.Center)
                 }
                 Spacer(modifier = Modifier.height(10.dp))
             }
@@ -100,14 +138,18 @@ private fun FormRow(
     label: String,
     content: @Composable () -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        Text(text = label)
-        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(6.dp))
         content()
     }
 }
