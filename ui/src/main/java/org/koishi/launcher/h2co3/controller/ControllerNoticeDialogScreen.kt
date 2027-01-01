@@ -60,6 +60,7 @@ fun ControllerNoticeDialogScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .fillMaxWidth()
+                .weight(1f, fill = false)
                 .heightIn(max = 280.dp)
                 .verticalScroll(rememberScrollState())
         )

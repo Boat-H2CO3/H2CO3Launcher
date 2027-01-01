@@ -87,6 +87,7 @@ class QuickInputDialog(
         Column(
             modifier = Modifier
                 .widthIn(min = 280.dp, max = 420.dp)
+                .fillMaxWidth()
                 .padding(20.dp)
         ) {
             Text(
@@ -102,14 +103,14 @@ class QuickInputDialog(
                         }
                     }).show()
                 },
-                modifier = Modifier.padding(top = 10.dp)
+                modifier = Modifier.heightIn(min = 48.dp).padding(top = 10.dp)
             ) {
                 Text(stringResource(R.string.quick_input_add), fontSize = 13.sp)
             }
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 320.dp)
+                    .weight(1f, fill = false)
                     .padding(top = 8.dp)
             ) {
                 items(items, key = { it }) { inputText ->
@@ -117,6 +118,7 @@ class QuickInputDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 56.dp)
                             .clickable { sendInputText(inputText) }
                             .padding(vertical = 6.dp, horizontal = 4.dp)
                     ) {
@@ -133,7 +135,7 @@ class QuickInputDialog(
                             Icon(
                                 painter = painterResource(R.drawable.ic_baseline_delete_24),
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                tint = MaterialTheme.colorScheme.error
                             )
                         }
                     }
@@ -145,7 +147,9 @@ class QuickInputDialog(
                     .fillMaxWidth()
                     .padding(top = 10.dp)
             ) {
-                Button(onClick = { dismiss() }) {
+                Button(onClick = { dismiss() },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }
             }

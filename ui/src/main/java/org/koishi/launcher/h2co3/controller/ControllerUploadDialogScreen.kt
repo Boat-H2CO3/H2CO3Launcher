@@ -4,12 +4,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.util.AppEnv
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ControllerUploadDialogScreen(
     controller: ControllerUploadDialogController,
@@ -133,9 +137,10 @@ fun ControllerUploadDialogScreen(
             }
             Spacer(Modifier.height(6.dp))
             Text(AppEnv.getString("control_info_device"))
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 DeviceCheckItem(
                     label = AppEnv.getString("control_download_device_phone"),
@@ -230,23 +235,25 @@ fun ControllerUploadDialogScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextButton(
-                onClick = onCancel,
-                modifier = Modifier.heightIn(min = 48.dp)
-            ) {
-                Text(
-                    text = AppEnv.getString("dialog_negative"),
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            TextButton(
                 onClick = { controller.submit() },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text(
                     text = AppEnv.getString("action_share"),
                     fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+            }
+            TextButton(
+                onClick = onCancel,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(
+                    text = AppEnv.getString("dialog_negative"),
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -268,7 +275,8 @@ private fun DeviceCheckItem(
     ) {
         Checkbox(
             checked = checked,
-            onCheckedChange = null
+            onCheckedChange = null,
+            modifier = Modifier.size(24.dp)
         )
         Text(
             text = label,

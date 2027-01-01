@@ -120,23 +120,25 @@ fun ControllerInfoDialogScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextButton(
-                onClick = { controller.cancel() },
-                modifier = Modifier.heightIn(min = 48.dp)
-            ) {
-                Text(
-                    text = AppEnv.getString("dialog_negative"),
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            TextButton(
                 onClick = { controller.submit() },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text(
                     text = AppEnv.getString("dialog_positive"),
                     fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+            }
+            TextButton(
+                onClick = { controller.cancel() },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(
+                    text = AppEnv.getString("dialog_negative"),
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
             }
         }

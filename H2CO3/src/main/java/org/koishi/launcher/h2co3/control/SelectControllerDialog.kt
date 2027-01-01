@@ -111,6 +111,7 @@ class SelectControllerDialog(
         Column(
             modifier = Modifier
                 .widthIn(min = 280.dp, max = 440.dp)
+                .fillMaxWidth()
                 .padding(20.dp)
         ) {
             Text(
@@ -121,7 +122,7 @@ class SelectControllerDialog(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 360.dp)
+                    .weight(1f, fill = false)
                     .padding(top = 8.dp)
             ) {
                 items(list, key = { it.id }) { controller ->
@@ -129,12 +130,13 @@ class SelectControllerDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 56.dp)
                             .clickable { setSelectedController(controller) }
                             .padding(vertical = 6.dp)
                     ) {
                         RadioButton(
                             selected = controller == current,
-                            onClick = { setSelectedController(controller) }
+                            onClick = null
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -150,7 +152,7 @@ class SelectControllerDialog(
                             if (!controller.description.isNullOrBlank()) {
                                 Text(
                                     text = controller.description,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -167,7 +169,9 @@ class SelectControllerDialog(
                 Button(onClick = {
                     callback.onControllerSelected(selectedController.get())
                     dismiss()
-                }) {
+                },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }
             }

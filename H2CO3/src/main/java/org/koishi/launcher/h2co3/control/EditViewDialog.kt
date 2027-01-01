@@ -1,5 +1,4 @@
 package org.koishi.launcher.h2co3.control
-import org.koishi.launcher.h2co3.compose.control.ControlDimensionLogic
 
 import android.content.Context
 import android.view.WindowManager
@@ -7,11 +6,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -39,10 +40,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.koishi.launcher.h2co3.R
+import java.util.ArrayList
+import org.koishi.launcher.h2co3.compose.control.ControlDimensionLogic
 import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import org.koishi.launcher.h2co3.control.data.BaseInfoData
 import org.koishi.launcher.h2co3.control.data.ButtonEventData
@@ -51,6 +53,7 @@ import org.koishi.launcher.h2co3.control.data.ControlDirectionData
 import org.koishi.launcher.h2co3.control.data.ControlViewGroup
 import org.koishi.launcher.h2co3.control.data.CustomControl
 import org.koishi.launcher.h2co3.control.data.DirectionEventData
+import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.ui.manage.EditDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener
@@ -59,7 +62,6 @@ import org.koishi.launcher.h2co3core.fakefx.beans.property.BooleanProperty
 import org.koishi.launcher.h2co3core.fakefx.collections.FXCollections
 import org.koishi.launcher.h2co3core.fakefx.collections.ObservableList
 import org.koishi.launcher.h2co3library.util.ConvertUtils
-import java.util.ArrayList
 
 class EditViewDialog(
     context: Context,
@@ -80,6 +82,7 @@ class EditViewDialog(
 
     init {
         setCancelable(false)
+        setPreferredMaxWidth(540f)
         window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
         setDialogContent {
             EditViewDialogContent()
@@ -94,13 +97,14 @@ class EditViewDialog(
         }
     }
 
+    @OptIn(ExperimentalLayoutApi::class)
     @Composable
     private fun EditViewDialogContent() {
         var page by remember { mutableIntStateOf(0) }
 
         Column(
             modifier = Modifier
-                .widthIn(min = 380.dp, max = 540.dp)
+                .widthIn(min = 280.dp).fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             Row(
@@ -137,7 +141,7 @@ class EditViewDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 360.dp)
+                    .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
                     .padding(vertical = 4.dp)
             ) {
@@ -150,9 +154,9 @@ class EditViewDialog(
                 }
             }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
@@ -164,8 +168,10 @@ class EditViewDialog(
                             dismiss()
                         },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                    ) {
-                        Text(stringResource(R.string.edit_view_clone), fontSize = 12.sp)
+                    ,
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
+                        Text(stringResource(R.string.edit_view_clone), fontSize = 12.sp, textAlign = TextAlign.Center)
                     }
                 }
                 TextButton(
@@ -174,14 +180,18 @@ class EditViewDialog(
                         dismiss()
                     },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                ) {
-                    Text(stringResource(R.string.edit_view_delete), fontSize = 12.sp)
+                ,
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
+                    Text(stringResource(R.string.edit_view_delete), fontSize = 12.sp, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
                 }
                 TextButton(
                     onClick = { dismiss() },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                ) {
-                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_negative), fontSize = 12.sp)
+                ,
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
+                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_negative), fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
                 Button(
                     onClick = {
@@ -189,8 +199,10 @@ class EditViewDialog(
                         dismiss()
                     },
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                ) {
-                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive), fontSize = 12.sp)
+                ,
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
+                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive), fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -248,8 +260,10 @@ class EditViewDialog(
                 modifier = Modifier.weight(1f)
             )
             Box {
-                OutlinedButton(onClick = { expanded = true }) {
-                    Text(text = "$selectedLabel ▾", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                OutlinedButton(onClick = { expanded = true },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
+                    Text(text = "$selectedLabel ▾", fontSize = 12.sp, maxLines = 2, )
                 }
                 DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     options.forEach { (label, action) ->
@@ -420,8 +434,7 @@ class EditViewDialog(
                 text = data.getStyle().getName() ?: "",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 8.dp)
@@ -432,7 +445,9 @@ class EditViewDialog(
                         if (style != null) data.setStyle(style)
                     }
                 }).show()
-            }) {
+            },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                 Text(stringResource(R.string.menu_control_set), fontSize = 12.sp)
             }
         }
@@ -526,7 +541,9 @@ class EditViewDialog(
                 )
                 OutlinedButton(onClick = {
                     SelectKeycodeDialog(context, e.outputKeycodesList(), false, true).show()
-                }) {
+                },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(R.string.menu_control_set), fontSize = 12.sp)
                 }
             }
@@ -558,7 +575,9 @@ class EditViewDialog(
                             e.setBindViewGroup(FXCollections.observableList(ids))
                         }
                     ).show()
-                }) {
+                },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(R.string.menu_control_set), fontSize = 12.sp)
                 }
             }
@@ -638,8 +657,7 @@ class EditViewDialog(
                 text = data.getStyle().getName() ?: "",
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
                 modifier = Modifier
                     .weight(1f)
                     .padding(horizontal = 8.dp)
@@ -650,7 +668,9 @@ class EditViewDialog(
                         if (style != null) data.setStyle(style)
                     }
                 }).show()
-            }) {
+            },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                 Text(stringResource(R.string.menu_control_set), fontSize = 12.sp)
             }
         }
@@ -727,7 +747,9 @@ class EditViewDialog(
                 val dialog = SelectKeycodeDialog(context, list, true, false)
                 propProvider().bind(dialog.selectionProperty())
                 dialog.show()
-            }) {
+            },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                 Text(stringResource(R.string.menu_control_set), fontSize = 12.sp)
             }
         }

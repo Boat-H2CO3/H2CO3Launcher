@@ -1,5 +1,4 @@
 package org.koishi.launcher.h2co3.control
-import org.koishi.launcher.h2co3.compose.control.KeycodeSelectionLogic
 
 import android.content.Context
 import android.view.LayoutInflater
@@ -8,11 +7,13 @@ import android.view.ViewGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,10 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import org.koishi.launcher.h2co3.R
+import org.koishi.launcher.h2co3.compose.control.KeycodeSelectionLogic
 import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import org.koishi.launcher.h2co3.control.view.KeycodeView
 import org.koishi.launcher.h2co3.control.view.KeycodeView.OnKeycodeChangeListener
+import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3core.fakefx.beans.property.SimpleIntegerProperty
 import org.koishi.launcher.h2co3core.fakefx.collections.ObservableList
 
@@ -45,6 +47,7 @@ class SelectKeycodeDialog(
     }
 
     init {
+        setPreferredMaxWidth(880f)
         setCancelable(false)
         if (singleSelection && !list.isEmpty()) {
             selectionProperty.set(list[0])
@@ -68,9 +71,16 @@ class SelectKeycodeDialog(
     private fun KeycodeDialogContent() {
         Column(
             modifier = Modifier
+                .widthIn(min = 280.dp)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+            ) {
             AndroidView(
                 factory = { ctx ->
                     val root = LayoutInflater.from(ctx).inflate(R.layout.dialog_select_keycode, null) as ViewGroup
@@ -93,6 +103,7 @@ class SelectKeycodeDialog(
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
             )
+            }
             Row(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
@@ -103,7 +114,9 @@ class SelectKeycodeDialog(
                 Button(onClick = {
                     onConfirm(this@SelectKeycodeDialog)
                     dismiss()
-                }) {
+                },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }
             }

@@ -63,13 +63,13 @@ class GamepadButtonBindingDialog(
         OutlinedButton(
             onClick = { bindingAction(keyCode) },
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 4.dp),
-            modifier = modifier.padding(2.dp)
+            modifier = modifier.heightIn(min = 48.dp).padding(2.dp)
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(label, fontSize = 11.sp, textAlign = TextAlign.Center)
                 Text(
                     value.toString(),
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center
                 )
@@ -82,7 +82,8 @@ class GamepadButtonBindingDialog(
         val revision = bindingRevision
         Column(
             modifier = Modifier
-                .widthIn(min = 300.dp, max = 460.dp)
+                .widthIn(min = 280.dp, max = 480.dp)
+                .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
             Text(
@@ -93,7 +94,7 @@ class GamepadButtonBindingDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 400.dp)
+                    .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
                     .padding(top = 10.dp)
             ) {
@@ -172,7 +173,9 @@ class GamepadButtonBindingDialog(
                     .fillMaxWidth()
                     .padding(top = 12.dp)
             ) {
-                Button(onClick = { dismiss() }) {
+                Button(onClick = { dismiss() },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }
             }

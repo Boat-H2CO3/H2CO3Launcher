@@ -6,10 +6,10 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -30,12 +30,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import org.koishi.launcher.h2co3.control.data.ButtonStyles
 import org.koishi.launcher.h2co3.control.data.ControlButtonStyle
+import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3core.fakefx.beans.Observable
 import org.koishi.launcher.h2co3core.util.StringUtils
 
@@ -54,6 +55,7 @@ class AddButtonStyleDialog(
 
     init {
         setCancelable(false)
+        setPreferredMaxWidth(480f)
         window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
         setDialogContent {
             AddButtonStyleContent()
@@ -78,7 +80,8 @@ class AddButtonStyleDialog(
 
         Column(
             modifier = Modifier
-                .widthIn(min = 320.dp, max = 440.dp)
+                .widthIn(min = 280.dp)
+                .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
             Text(
@@ -110,18 +113,18 @@ class AddButtonStyleDialog(
                 Tab(
                     selected = tabIndex == 0,
                     onClick = { tabIndex = 0 },
-                    text = { Text(stringResource(R.string.style_button_normal), fontSize = 12.sp) }
+                    text = { Text(stringResource(R.string.style_button_normal), fontSize = 12.sp, maxLines = 2, textAlign = TextAlign.Center) }
                 )
                 Tab(
                     selected = tabIndex == 1,
                     onClick = { tabIndex = 1 },
-                    text = { Text(stringResource(R.string.style_button_pressed), fontSize = 12.sp) }
+                    text = { Text(stringResource(R.string.style_button_pressed), fontSize = 12.sp, maxLines = 2, textAlign = TextAlign.Center) }
                 )
             }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 280.dp)
+                    .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
                     .padding(top = 6.dp)
             ) {
@@ -182,7 +185,9 @@ class AddButtonStyleDialog(
                     .fillMaxWidth()
                     .padding(top = 12.dp)
             ) {
-                TextButton(onClick = { dismiss() }) {
+                TextButton(onClick = { dismiss() },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_negative))
                 }
                 Button(
@@ -197,7 +202,7 @@ class AddButtonStyleDialog(
                             callback.onStyleAdd(style)
                         }
                     },
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.heightIn(min = 48.dp).padding(start = 8.dp)
                 ) {
                     Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }

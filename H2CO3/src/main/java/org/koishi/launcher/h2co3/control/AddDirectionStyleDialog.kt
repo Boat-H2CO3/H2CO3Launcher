@@ -72,6 +72,7 @@ class AddDirectionStyleDialog(
 
     init {
         setCancelable(false)
+        setPreferredMaxWidth(480f)
         window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
         setDialogContent {
             AddDirectionStyleContent()
@@ -122,7 +123,8 @@ class AddDirectionStyleDialog(
 
         Column(
             modifier = Modifier
-                .widthIn(min = 320.dp, max = 450.dp)
+                .widthIn(min = 280.dp)
+                .fillMaxWidth()
                 .padding(horizontal = 20.dp, vertical = 16.dp)
         ) {
             Text(
@@ -163,7 +165,7 @@ class AddDirectionStyleDialog(
                     modifier = Modifier.weight(1f)
                 )
                 Box {
-                    OutlinedButton(onClick = { typeExpanded = true }) {
+                    OutlinedButton(onClick = { typeExpanded = true }, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(
                             text = (if (isButtonType) buttonTypeLabel else rockerTypeLabel) + " ▾",
                             fontSize = 12.sp
@@ -191,7 +193,7 @@ class AddDirectionStyleDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 280.dp)
+                    .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
                     .padding(top = 8.dp)
             ) {
@@ -225,7 +227,9 @@ class AddDirectionStyleDialog(
                                     }
                                 }
                             }).show()
-                        }) {
+                        },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                             Text(stringResource(R.string.menu_control_set), fontSize = 12.sp)
                         }
                     }
@@ -276,7 +280,9 @@ class AddDirectionStyleDialog(
                 TextButton(onClick = {
                     restoreButtonSnapshot(style.getButtonStyle(), buttonStyleSnapshot)
                     dismiss()
-                }) {
+                },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_negative))
                 }
                 Button(
@@ -291,7 +297,7 @@ class AddDirectionStyleDialog(
                             callback.onStyleAdd(style)
                         }
                     },
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.heightIn(min = 48.dp).padding(start = 8.dp)
                 ) {
                     Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }

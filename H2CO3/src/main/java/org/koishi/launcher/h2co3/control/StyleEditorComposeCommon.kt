@@ -1,23 +1,25 @@
 package org.koishi.launcher.h2co3.control
-import org.koishi.launcher.h2co3.compose.control.StyleNumericInputParser
 
 import android.content.Context
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,27 +29,28 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import org.koishi.launcher.h2co3.R
+import java.util.function.Consumer
+import kotlin.math.roundToInt
+import org.koishi.launcher.h2co3.compose.control.StyleNumericInputParser
 import org.koishi.launcher.h2co3.control.data.BaseInfoData
 import org.koishi.launcher.h2co3.control.data.ControlButtonStyle
 import org.koishi.launcher.h2co3.control.data.ControlDirectionStyle
 import org.koishi.launcher.h2co3.control.view.ControlDirection
+import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.ui.manage.EditDialog
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener
 import org.koishi.launcher.h2co3core.fakefx.beans.Observable
 import org.koishi.launcher.h2co3core.fakefx.beans.property.IntegerProperty
 import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherColorPickerDialog
-import java.util.function.Consumer
-import kotlin.math.roundToInt
 
 @Composable
 internal fun rememberStyleTick(vararg observables: Observable): Int {
@@ -154,15 +157,16 @@ internal fun StyleSeekBarRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .padding(vertical = 2.dp)
     ) {
         Text(
             text = stringResource(labelRes),
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.widthIn(min = 76.dp)
+            modifier = Modifier.widthIn(min = 64.dp, max = 96.dp)
         )
-        IconButton(onClick = { property.set((current - 1).coerceIn(min, max)) }, modifier = Modifier.size(32.dp)) {
+        IconButton(onClick = { property.set((current - 1).coerceIn(min, max)) }, modifier = Modifier.size(48.dp)) {
             Icon(
                 painter = painterResource(org.koishi.launcher.h2co3.ui.R.drawable.ic_baseline_remove_24),
                 contentDescription = null,
@@ -178,7 +182,7 @@ internal fun StyleSeekBarRow(
                 .weight(1f)
                 .padding(horizontal = 2.dp)
         )
-        IconButton(onClick = { property.set((current + 1).coerceIn(min, max)) }, modifier = Modifier.size(32.dp)) {
+        IconButton(onClick = { property.set((current + 1).coerceIn(min, max)) }, modifier = Modifier.size(48.dp)) {
             Icon(
                 painter = painterResource(org.koishi.launcher.h2co3.ui.R.drawable.ic_baseline_add_24),
                 contentDescription = null,
@@ -186,16 +190,21 @@ internal fun StyleSeekBarRow(
                 modifier = Modifier.size(16.dp)
             )
         }
-        Text(
-            text = valueText,
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.End,
+        Box(
             modifier = Modifier
-                .widthIn(min = 52.dp)
+                .widthIn(min = 56.dp)
+                .heightIn(min = 48.dp)
                 .clickable { onOpenExactInput() }
-                .padding(horizontal = 4.dp, vertical = 6.dp)
-        )
+                .padding(horizontal = 4.dp),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            Text(
+                text = valueText,
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 2
+            )
+        }
     }
 }
 
@@ -209,14 +218,16 @@ internal fun StyleColorRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .padding(vertical = 3.dp)
     ) {
         Text(
             text = stringResource(labelRes),
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.widthIn(min = 96.dp)
+            modifier = Modifier.widthIn(min = 56.dp)
         )
+        Spacer(Modifier.size(8.dp))
         Box(
             modifier = Modifier
                 .size(22.dp)
@@ -225,14 +236,15 @@ internal fun StyleColorRow(
         )
         Text(
             text = hexColorString(colorValue),
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 8.dp)
         )
-        androidx.compose.material3.OutlinedButton(onClick = onSetClick) {
-            Text(text = stringResource(R.string.menu_control_set), fontSize = 12.sp)
+        OutlinedButton(onClick = onSetClick, modifier = Modifier.heightIn(min = 48.dp)) {
+            Text(text = stringResource(R.string.menu_control_set), fontSize = 12.sp, textAlign = TextAlign.Center)
         }
     }
 }

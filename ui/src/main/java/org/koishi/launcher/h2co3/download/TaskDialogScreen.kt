@@ -3,20 +3,21 @@ package org.koishi.launcher.h2co3.download
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,37 +65,45 @@ fun TaskDialogScreen(
                 textAlign = androidx.compose.ui.text.style.TextAlign.End
             )
         }
-        Row(
+        BoxWithConstraints(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-            LazyColumn(
-                modifier = Modifier
-                    .weight(0.45f)
-                    .fillMaxHeight(),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(controller.stages, key = { it.stage }) { stage ->
-                    TaskStageRow(stage)
+            val stacked = maxWidth < 480.dp
+            val stageList: @Composable (Modifier) -> Unit = { m ->
+                LazyColumn(
+                    modifier = m,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(controller.stages, key = { it.stage }) { stage ->
+                        TaskStageRow(stage)
+                    }
                 }
             }
-            Box(
-                modifier = Modifier
-                    .width(1.dp)
-                    .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.outlineVariant)
-            )
-            LazyColumn(
-                modifier = Modifier
-                    .weight(0.55f)
-                    .fillMaxHeight(),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(controller.activeTasks, key = { it.task }) { task ->
-                    TaskProgressRow(task)
+            val taskList: @Composable (Modifier) -> Unit = { m ->
+                LazyColumn(
+                    modifier = m,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(controller.activeTasks, key = { it.task }) { task ->
+                        TaskProgressRow(task)
+                    }
+                }
+            }
+            if (stacked) {
+                Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
+                    stageList(Modifier.fillMaxWidth().weight(0.38f))
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                    taskList(Modifier.fillMaxWidth().weight(0.62f))
+                }
+            } else {
+                Row(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
+                    stageList(Modifier.weight(0.45f).fillMaxHeight())
+                    Box(Modifier.width(1.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outlineVariant))
+                    taskList(Modifier.weight(0.55f).fillMaxHeight())
                 }
             }
         }

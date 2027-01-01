@@ -83,7 +83,8 @@ class ViewGroupDialog(
 
         Column(
             modifier = Modifier
-                .widthIn(min = 300.dp, max = 440.dp)
+                .widthIn(min = 280.dp, max = 480.dp)
+                .fillMaxWidth()
                 .padding(20.dp)
         ) {
             Text(
@@ -110,7 +111,7 @@ class ViewGroupDialog(
                             }
                         ).show()
                     },
-                    modifier = Modifier.padding(top = 10.dp)
+                    modifier = Modifier.heightIn(min = 48.dp).padding(top = 10.dp)
                 ) {
                     Text(stringResource(R.string.menu_control_view_group_add), fontSize = 13.sp)
                 }
@@ -118,7 +119,7 @@ class ViewGroupDialog(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 360.dp)
+                    .weight(1f, fill = false)
                     .padding(top = 8.dp)
             ) {
                 itemsIndexed(groups, key = { _, g -> g.id }) { index, group ->
@@ -126,6 +127,7 @@ class ViewGroupDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 56.dp)
                             .padding(vertical = 2.dp)
                     ) {
                         if (select) {
@@ -212,7 +214,7 @@ class ViewGroupDialog(
                                 Icon(
                                     painter = painterResource(R.drawable.ic_baseline_delete_24),
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    tint = MaterialTheme.colorScheme.error
                                 )
                             }
                         }
@@ -230,7 +232,9 @@ class ViewGroupDialog(
                         callback.onSelect(selectedGroups)
                     }
                     dismiss()
-                }) {
+                },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }
             }

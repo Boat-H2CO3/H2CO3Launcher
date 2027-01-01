@@ -5,14 +5,17 @@ import android.view.WindowManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,13 +32,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import org.koishi.launcher.h2co3.control.data.ControlDirectionStyle
 import org.koishi.launcher.h2co3.control.data.DirectionStyles
+import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 
 class DirectionStyleDialog(
@@ -54,6 +58,7 @@ class DirectionStyleDialog(
 
     init {
         setCancelable(false)
+        setPreferredMaxWidth(680f)
         window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
         selectedStyleState.value = initialSelection()
         setDialogContent {
@@ -75,6 +80,7 @@ class DirectionStyleDialog(
 
     fun getSelectedStyle(): ControlDirectionStyle? = selectedStyleState.value
 
+    @OptIn(ExperimentalLayoutApi::class)
     @Composable
     private fun StyleDialogContent() {
         val tick = rememberStyleTick(DirectionStyles.getStyles(), selectedStyleState.value ?: DirectionStyles.getStyles())
@@ -91,8 +97,9 @@ class DirectionStyleDialog(
                 fontSize = 16.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Row(
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(top = 8.dp)
             ) {
                 OutlinedButton(onClick = {
@@ -102,7 +109,9 @@ class DirectionStyleDialog(
                             refreshList()
                         }
                     }).show()
-                }) {
+                },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(R.string.menu_control_style_add), fontSize = 13.sp)
                 }
                 if (select) {
@@ -118,7 +127,9 @@ class DirectionStyleDialog(
                                 }
                             }).show()
                         }
-                    ) {
+                    ,
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                         Text(stringResource(R.string.menu_control_style_edit), fontSize = 13.sp)
                     }
                 }
@@ -129,7 +140,7 @@ class DirectionStyleDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 10.dp)
-                    .height(156.dp)
+                    .heightIn(min = 204.dp)
             ) {
                 items(list, key = { System.identityHashCode(it) }) { style ->
                     val itemTick = rememberStyleTick(style)
@@ -138,18 +149,18 @@ class DirectionStyleDialog(
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         tonalElevation = 2.dp,
                         modifier = Modifier
-                            .width(150.dp)
-                            .height(152.dp)
+                            .width(156.dp)
+                            .heightIn(min = 196.dp)
                     ) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.SpaceBetween,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(8.dp)
                                 .clickable {
                                     if (select) selectedStyleState.value = style
                                 }
+                                .padding(8.dp)
                         ) {
                             DirectionStylePreview(
                                 style = style,
@@ -159,15 +170,16 @@ class DirectionStyleDialog(
                             Text(
                                 text = style.name ?: "",
                                 fontSize = 12.sp,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                color = MaterialTheme.colorScheme.onSurface
+                                maxLines = 2,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.fillMaxWidth()
                             )
                             if (select) {
                                 RadioButton(
                                     selected = selected === style,
-                                    onClick = { selectedStyleState.value = style },
-                                    modifier = Modifier.size(28.dp)
+                                    onClick = null,
+                                    modifier = Modifier.size(48.dp)
                                 )
                             } else {
                                 IconButton(
@@ -187,12 +199,12 @@ class DirectionStyleDialog(
                                         builder.setNegativeButton(null)
                                         builder.create().show()
                                     },
-                                    modifier = Modifier.size(32.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         painter = painterResource(R.drawable.ic_baseline_delete_24),
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        tint = MaterialTheme.colorScheme.error
                                     )
                                 }
                             }
@@ -213,7 +225,9 @@ class DirectionStyleDialog(
                     if (callback != null && select) {
                         callback.onStyleSelect(sel)
                     }
-                }) {
+                },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }
             }

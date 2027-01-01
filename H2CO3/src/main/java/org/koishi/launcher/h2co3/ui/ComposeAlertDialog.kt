@@ -3,12 +3,14 @@ package org.koishi.launcher.h2co3.ui
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -16,12 +18,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.koishi.launcher.h2co3.ui.R as UiKitR
 import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import org.koishi.launcher.h2co3.compose.dialog.H2DialogHandle
+import org.koishi.launcher.h2co3.ui.R as UiKitR
 
 /**
  * Lightweight Compose alert dialog used by legacy host bridges that still need
@@ -41,6 +44,7 @@ object ComposeAlertDialog {
     ): H2DialogHandle {
         val dialog = H2ComposeDialog(context)
         dialog.setCancelable(cancelable)
+        dialog.setPreferredMaxWidth(440f)
         dialog.setCanceledOnTouchOutside(cancelable)
         dialog.setDialogContent {
             ComposeAlertContent(
@@ -89,6 +93,7 @@ object ComposeAlertDialog {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun ComposeAlertContent(
     title: String?,
@@ -100,7 +105,8 @@ private fun ComposeAlertContent(
 ) {
     Column(
         modifier = Modifier
-            .width(340.dp)
+            .widthIn(min = 280.dp, max = 440.dp)
+            .fillMaxWidth()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -118,19 +124,23 @@ private fun ComposeAlertContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
+                .weight(1f, fill = false)
                 .heightIn(max = 320.dp)
                 .verticalScroll(rememberScrollState())
         )
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             if (negativeText != null) {
-                OutlinedButton(onClick = onNegative) {
-                    Text(negativeText)
+                OutlinedButton(onClick = onNegative, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(negativeText, textAlign = TextAlign.Center)
                 }
-                Spacer(Modifier.width(8.dp))
             }
             if (positiveText != null) {
-                Button(onClick = onPositive) {
-                    Text(positiveText)
+                Button(onClick = onPositive, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(positiveText, textAlign = TextAlign.Center)
                 }
             }
         }
