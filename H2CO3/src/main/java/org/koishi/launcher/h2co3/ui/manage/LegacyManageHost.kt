@@ -3,7 +3,6 @@ package org.koishi.launcher.h2co3.ui.manage
 import android.app.Activity
 import android.net.Uri
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.feature.manage.R as FeatureManageR
 import org.koishi.launcher.h2co3.manage.ManageHost
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
@@ -98,7 +97,7 @@ class LegacyManageHost(
         val installDialog = ComposeAlertDialog.show(
             context = activity,
             title = activity.getString(UiKitR.string.dialog_info),
-            message = activity.getString(FeatureManageR.string.world_add),
+            message = activity.getString(UiKitR.string.world_add),
             cancelable = false
         )
 

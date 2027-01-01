@@ -27,7 +27,7 @@ import java.util.function.Consumer
 /**
  * Compose replacement for the launcher update dialog.
  *
- * Update details and actions live in :feature-settings; ignore persistence,
+ * Update details and actions live in :ui; ignore persistence,
  * APK download, installer launch and netdisk link stay in the app layer.
  */
 class UpdateDialog(

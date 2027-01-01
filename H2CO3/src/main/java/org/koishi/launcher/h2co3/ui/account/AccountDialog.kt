@@ -24,7 +24,7 @@ import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
  * Compose replacement for the legacy main account dialog.
  *
  * Account list rows, authlib-injector server rows and the add-account actions
- * live in :feature-account; legacy create/login/skin dialogs and task handling
+ * live in :ui; legacy create/login/skin dialogs and task handling
  * stay behind [AccountDialogHost].
  */
 class AccountDialog(

@@ -185,17 +185,8 @@ configurations.configureEach {
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation fileTree(dir: 'libs', include: ['*.aar'])
-    implementation project(path: ':ui-kit')
+    implementation project(path: ':ui')
     implementation project(path: ':app-core')
-    implementation project(path: ':ui-compose')
-    implementation project(path: ':feature-welcome')
-    implementation project(path: ':feature-settings')
-    implementation project(path: ':feature-main')
-    implementation project(path: ':feature-manage')
-    implementation project(path: ':feature-version')
-    implementation project(path: ':feature-download')
-    implementation project(path: ':feature-controller')
-    implementation project(path: ':feature-account')
     implementation project(path: ':core')
     implementation project(path: ':native')
 

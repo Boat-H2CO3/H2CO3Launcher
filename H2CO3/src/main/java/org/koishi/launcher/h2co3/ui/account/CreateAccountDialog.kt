@@ -20,7 +20,7 @@ import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 /**
  * Compose replacement for the legacy account creation dialog.
  *
- * Tabs/details/login state live in :feature-account; character selection,
+ * Tabs/details/login state live in :ui; character selection,
  * warning/error dialogs and link/clipboard actions stay behind the host bridge.
  */
 class CreateAccountDialog(

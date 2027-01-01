@@ -31,7 +31,7 @@ import java.util.concurrent.CompletableFuture
 /**
  * Compose replacement for the legacy Java management dialog.
  *
- * The version list, selection and removal confirmation live in :feature-settings;
+ * The version list, selection and removal confirmation live in :ui;
  * file picking, archive extraction and compatibility warnings stay behind
  * [JavaManageHost].
  */

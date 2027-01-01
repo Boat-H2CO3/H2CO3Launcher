@@ -13,7 +13,7 @@ import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
  * Compose replacement for the shared task progress dialog.
  *
  * Stage list, active task progress list and speed indicator live in
- * :feature-download; task cancellation and dialog window lifetime stay here.
+ * :ui; task cancellation and dialog window lifetime stay here.
  */
 class TaskDialog(
     context: Context,
