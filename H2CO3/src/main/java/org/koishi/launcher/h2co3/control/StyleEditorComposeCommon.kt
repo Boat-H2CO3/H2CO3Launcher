@@ -1,4 +1,5 @@
 package org.koishi.launcher.h2co3.control
+import org.koishi.launcher.h2co3.compose.control.StyleNumericInputParser
 
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
@@ -77,14 +78,9 @@ internal fun openStyleColorPicker(context: Context, initialColor: Int, onResult:
 
 internal fun openStyleNumericInput(context: Context, property: IntegerProperty, isPercentage: Boolean) {
     val dialog = EditDialog(context, Consumer<String> { s ->
-        if (s.matches(Regex("\\d+(\\.\\d+)?"))) {
-            var progress = s.toFloat()
-            if (isPercentage) {
-                if (progress > 100f) progress = 100f
-                property.set((progress * 10f).toInt())
-            } else {
-                property.set(progress.toInt())
-            }
+        val parsed = StyleNumericInputParser.parse(s, isPercentage)
+        if (parsed != null) {
+            property.set(parsed)
         }
     })
     dialog.show()

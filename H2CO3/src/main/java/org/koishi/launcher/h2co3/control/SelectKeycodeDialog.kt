@@ -1,4 +1,5 @@
 package org.koishi.launcher.h2co3.control
+import org.koishi.launcher.h2co3.compose.control.KeycodeSelectionLogic
 
 import android.content.Context
 import android.view.LayoutInflater
@@ -113,12 +114,7 @@ class SelectKeycodeDialog(
         for (i in 0 until container.childCount) {
             val child = container.getChildAt(i)
             if (child is KeycodeView) {
-                val l = ArrayList<Int>()
-                if (singleSelection) {
-                    l.add(selectionProperty.get())
-                } else {
-                    l.addAll(list)
-                }
+                val l = KeycodeSelectionLogic.selectionSnapshot(list, singleSelection, selectionProperty.get())
                 child.checkSelection(l)
             } else if (child is ViewGroup) {
                 checkSelection(child)
@@ -132,24 +128,17 @@ class SelectKeycodeDialog(
             if (child is KeycodeView) {
                 child.setOnKeycodeChangeListener(object : OnKeycodeChangeListener {
                     override fun onKeycodeAdd(view: KeycodeView, keycode: Int) {
+                        val nextSingle = KeycodeSelectionLogic.onKeycodeAdd(list, singleSelection, keycode, selectionProperty.get())
                         if (singleSelection) {
-                            selectionProperty.set(keycode)
+                            selectionProperty.set(nextSingle)
                             checkSelection(container)
-                        } else {
-                            list.add(keycode)
                         }
                     }
 
                     override fun onKeycodeRemove(view: KeycodeView, keycode: Int) {
-                        if (singleSelection) {
+                        val allowUnselect = KeycodeSelectionLogic.onKeycodeRemove(list, singleSelection, keycode)
+                        if (!allowUnselect) {
                             view.setSelectedWithoutCallback(true)
-                        } else {
-                            for (j in list.indices) {
-                                if (list[j] == keycode) {
-                                    list.removeAt(j)
-                                    break
-                                }
-                            }
                         }
                     }
                 })

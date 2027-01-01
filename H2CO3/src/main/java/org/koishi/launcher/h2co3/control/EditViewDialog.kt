@@ -1,4 +1,5 @@
 package org.koishi.launcher.h2co3.control
+import org.koishi.launcher.h2co3.compose.control.ControlDimensionLogic
 
 import android.content.Context
 import android.view.WindowManager
@@ -381,10 +382,10 @@ class EditViewDialog(
             ReferenceDropdown(R.string.view_info_width_reference, baseInfo.getPercentageWidth())
         }
         val widthProp = if (isPercent) baseInfo.getPercentageWidth().sizeProperty() else baseInfo.absoluteWidthProperty()
-        val widthMax = if (isPercent) 1000 else ConvertUtils.px2dip(context, AndroidUtils.getScreenWidth(menu.getActivity()).toFloat()).coerceAtLeast(10)
+        val widthMax = ControlDimensionLogic.maxDimensionInDp(isPercent, ConvertUtils.px2dip(context, AndroidUtils.getScreenWidth(menu.getActivity()).toFloat()))
         StyleSeekBarRow(
             labelRes = R.string.view_info_width,
-            valueText = if (isPercent) "${baseInfo.getPercentageWidth().getSize() / 10f} %" else "${baseInfo.getAbsoluteWidth()} dp",
+            valueText = ControlDimensionLogic.formatDimensionLabel(isPercent, baseInfo.getPercentageWidth().getSize(), baseInfo.getAbsoluteWidth()),
             min = 1, max = widthMax,
             property = widthProp,
             onOpenExactInput = { openStyleNumericInput(context, widthProp, isPercent) }
@@ -394,10 +395,10 @@ class EditViewDialog(
             ReferenceDropdown(R.string.view_info_height_reference, baseInfo.getPercentageHeight())
         }
         val heightProp = if (isPercent) baseInfo.getPercentageHeight().sizeProperty() else baseInfo.absoluteHeightProperty()
-        val heightMax = if (isPercent) 1000 else ConvertUtils.px2dip(context, AndroidUtils.getScreenHeight(menu.getActivity()).toFloat()).coerceAtLeast(10)
+        val heightMax = ControlDimensionLogic.maxDimensionInDp(isPercent, ConvertUtils.px2dip(context, AndroidUtils.getScreenHeight(menu.getActivity()).toFloat()))
         StyleSeekBarRow(
             labelRes = R.string.view_info_height,
-            valueText = if (isPercent) "${baseInfo.getPercentageHeight().getSize() / 10f} %" else "${baseInfo.getAbsoluteHeight()} dp",
+            valueText = ControlDimensionLogic.formatDimensionLabel(isPercent, baseInfo.getPercentageHeight().getSize(), baseInfo.getAbsoluteHeight()),
             min = 1, max = heightMax,
             property = heightProp,
             onOpenExactInput = { openStyleNumericInput(context, heightProp, isPercent) }
@@ -612,10 +613,10 @@ class EditViewDialog(
             ReferenceDropdown(R.string.view_info_reference, baseInfo.getPercentageWidth())
         }
         val sizeProp = if (isPercent) baseInfo.getPercentageWidth().sizeProperty() else baseInfo.absoluteWidthProperty()
-        val sizeMax = if (isPercent) 1000 else ConvertUtils.px2dip(context, AndroidUtils.getScreenHeight(menu.getActivity()).toFloat()).coerceAtLeast(10)
+        val sizeMax = ControlDimensionLogic.maxDimensionInDp(isPercent, ConvertUtils.px2dip(context, AndroidUtils.getScreenHeight(menu.getActivity()).toFloat()))
         StyleSeekBarRow(
             labelRes = R.string.view_info_size,
-            valueText = if (isPercent) "${baseInfo.getPercentageWidth().getSize() / 10f} %" else "${baseInfo.getAbsoluteWidth()} dp",
+            valueText = ControlDimensionLogic.formatDimensionLabel(isPercent, baseInfo.getPercentageWidth().getSize(), baseInfo.getAbsoluteWidth()),
             min = 1, max = sizeMax,
             property = sizeProp,
             onOpenExactInput = { openStyleNumericInput(context, sizeProp, isPercent) }
