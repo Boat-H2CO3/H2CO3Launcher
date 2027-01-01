@@ -12,7 +12,6 @@ import org.koishi.launcher.h2co3.settings.JavaManageDialogScreen
 import org.koishi.launcher.h2co3.settings.JavaManageHost
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
-import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3.util.RuntimeUtils
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.util.io.FileUtils
@@ -71,15 +70,8 @@ class JavaManageDialog(
         val builder = FileBrowser.Builder(context)
         builder.setLibMode(LibMode.FILE_CHOOSER)
         builder.setSelectionMode(SelectionMode.SINGLE_SELECTION)
-        builder.create().browse(
-            H2CO3LauncherApplication.getCurrentActivity(),
-            RequestCodes.SELECT_JAVA_CODE
-        ) { requestCode: Int, resultCode: Int, data: Intent? ->
-            if (requestCode == RequestCodes.SELECT_JAVA_CODE &&
-                resultCode == Activity.RESULT_OK &&
-                data != null
-            ) {
-                val path = FileBrowser.getSelectedFiles(data)[0]
+        builder.create().browse(H2CO3LauncherApplication.getCurrentActivity()) { paths ->
+                val path = paths[0]
                 val uri = Uri.parse(path)
                 val fileName = if (AndroidUtils.isDocUri(uri)) {
                     AndroidUtils.getFileName(context, uri)
@@ -165,7 +157,7 @@ class JavaManageDialog(
                 } catch (e: IOException) {
                     e.printStackTrace()
                 }
-            }
+
         }
     }
 

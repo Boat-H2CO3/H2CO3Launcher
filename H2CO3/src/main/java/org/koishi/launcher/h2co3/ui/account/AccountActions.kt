@@ -8,7 +8,6 @@ import org.koishi.launcher.h2co3.activity.H2CO3MainActivity
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.navigation.LauncherNavigator
 import org.koishi.launcher.h2co3.util.AndroidUtils
-import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3core.auth.Account
 import org.koishi.launcher.h2co3core.auth.AuthInfo
 import org.koishi.launcher.h2co3core.auth.AuthenticationException
@@ -133,47 +132,51 @@ object AccountActions {
         builder.setSuffix(ArrayList(listOf(".png")))
         val latch = CountDownLatch(1)
         Schedulers.androidUIThread().execute {
-            builder.create().browse(H2CO3MainActivity.getInstance(), RequestCodes.SELECT_SKIN_CODE) { requestCode, resultCode, data ->
-                if (requestCode == RequestCodes.SELECT_SKIN_CODE && resultCode == Activity.RESULT_OK && data != null) {
-                    val selectedFile = FileBrowser.getSelectedFiles(data).get(0)
-                    if (selectedFile == null) {
-                        completableFuture.complete(null)
-                    } else {
-                        val uploadTask = refreshAsync(context, yggdrasilAccount)
-                            .thenRunAsync<Exception> {
-                                val skinImg = try {
-                                    BitmapFactory.decodeFile(selectedFile)
-                                } catch (e: Exception) {
-                                    throw InvalidSkinException("Failed to read skin image", e)
-                                }
-                                if (skinImg == null) {
-                                    throw InvalidSkinException("Failed to read skin image")
-                                }
-                                val skin = NormalizedSkin(skinImg)
-                                val model = if (skin.isSlim) "slim" else ""
-                                LOG.info("Uploading skin [$selectedFile], model [$model]")
-                                yggdrasilAccount.uploadSkin(model, File(selectedFile).toPath())
-                            }
-                            .thenComposeAsync(refreshAsync(context, yggdrasilAccount))
-                            .whenComplete(
-                                Schedulers.androidUIThread(),
-                                Task.FinalizedCallback { e ->
-                                    if (e != null) {
-                                        ComposeAlertDialog.show(
-                                            context = context,
-                                            message = Accounts.localizeErrorMessage(context, e),
-                                            positiveText = context.getString(UiKitR.string.dialog_positive)
-                                        )
+            builder.setExternalFileImport(false)
+            builder.create().browse(
+                H2CO3MainActivity.getInstance(),
+                { paths ->
+                            val selectedFile = paths[0]
+                            if (selectedFile.isEmpty()) {
+                                completableFuture.complete(null)
+                            } else {
+                                val uploadTask = refreshAsync(context, yggdrasilAccount)
+                                    .thenRunAsync<Exception> {
+                                        val skinImg = try {
+                                            BitmapFactory.decodeFile(selectedFile)
+                                        } catch (e: Exception) {
+                                            throw InvalidSkinException("Failed to read skin image", e)
+                                        }
+                                        if (skinImg == null) {
+                                            throw InvalidSkinException("Failed to read skin image")
+                                        }
+                                        val skin = NormalizedSkin(skinImg)
+                                        val model = if (skin.isSlim) "slim" else ""
+                                        LOG.info("Uploading skin [$selectedFile], model [$model]")
+                                        yggdrasilAccount.uploadSkin(model, File(selectedFile).toPath())
                                     }
-                                }
-                            )
-                        completableFuture.complete(uploadTask)
-                    }
-                } else {
+                                    .thenComposeAsync(refreshAsync(context, yggdrasilAccount))
+                                    .whenComplete(
+                                        Schedulers.androidUIThread(),
+                                        Task.FinalizedCallback { e ->
+                                            if (e != null) {
+                                                ComposeAlertDialog.show(
+                                                    context = context,
+                                                    message = Accounts.localizeErrorMessage(context, e),
+                                                    positiveText = context.getString(UiKitR.string.dialog_positive)
+                                                )
+                                            }
+                                        }
+                                    )
+                                completableFuture.complete(uploadTask)
+                            }
+                            latch.countDown()
+                },
+                {
                     completableFuture.complete(null)
+                    latch.countDown()
                 }
-                latch.countDown()
-            }
+            )
         }
         try {
             latch.await()

@@ -14,14 +14,12 @@ import org.koishi.launcher.h2co3.controller.ControllerManageHost
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
-import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
 import org.koishi.launcher.h2co3core.util.Logging
 import org.koishi.launcher.h2co3core.util.io.FileUtils
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
-import org.koishi.launcher.h2co3library.component.ResultListener
 import java.io.File
 import java.io.IOException
 import java.util.logging.Level
@@ -39,15 +37,8 @@ private class ControllerManagePageHost(
         suffix.add(".json")
         builder.setSuffix(suffix)
         builder.setTitle(activity.getString(R.string.control_import))
-        builder.create().browse(
-            activity,
-            RequestCodes.SELECT_CONTROLLER_CODE,
-            ResultListener.Listener { requestCode, resultCode, data ->
-                if (requestCode == RequestCodes.SELECT_CONTROLLER_CODE &&
-                    resultCode == Activity.RESULT_OK &&
-                    data != null
-                ) {
-                    var path = FileBrowser.getSelectedFiles(data)[0]
+        builder.create().browse(activity) { paths ->
+                    var path = paths[0]
                     val uri = Uri.parse(path)
                     if (AndroidUtils.isDocUri(uri)) {
                         path = AndroidUtils.copyFileToDir(
@@ -74,9 +65,8 @@ private class ControllerManagePageHost(
                     } catch (e: IOException) {
                         Logging.LOG.log(Level.SEVERE, "Failed to import controller", e)
                     }
-                }
-            }
-        )
+
+        }
     }
 
     override fun createController(onCreated: (Controller) -> Unit) {

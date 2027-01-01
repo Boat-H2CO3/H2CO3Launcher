@@ -277,7 +277,7 @@ public class H2CO3LauncherInput implements View.OnCapturedPointerListener, Gamep
         }
         sendKeyEvent(convertGamepadInput(dpadLastKey), (xAxis != 0 || yAxis != 0));
     }
-    
+
     private int convertGamepadInput(int gamepadKey){
         return GamepadKeycodeMap.convert(menu.getMenuSetting().getGamepadButtonBindingProperty(),gamepadKey);
     }

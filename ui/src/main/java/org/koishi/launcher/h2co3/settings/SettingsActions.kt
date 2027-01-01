@@ -6,14 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import org.koishi.launcher.h2co3library.R
-import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3core.util.LauncherPaths
 import org.koishi.launcher.h2co3core.util.Logging
 import org.koishi.launcher.h2co3core.util.io.FileUtils
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
-import org.koishi.launcher.h2co3library.component.ResultListener
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -88,17 +86,13 @@ internal object SettingsActions {
             .setSelectionMode(SelectionMode.SINGLE_SELECTION)
             .setSuffix(suffix)
             .create()
-            .browse(activity, RequestCodes.SELECT_CURSOR_CODE, ResultListener.Listener { requestCode, resultCode, data ->
-                if (requestCode == RequestCodes.SELECT_CURSOR_CODE &&
-                    resultCode == Activity.RESULT_OK &&
-                    data != null
-                ) {
-                    val path = FileBrowser.getSelectedFiles(data)?.firstOrNull()
+            .browse(activity) { paths ->
+                    val path = paths?.firstOrNull()
                     if (path != null) {
                         copySelectedFile(activity, Uri.parse(path), path, File(LauncherPaths.FILES_DIR, "cursor.png"))
                     }
+
                 }
-            })
     }
 
     fun pickMenuIcon(activity: Activity) {
@@ -108,12 +102,8 @@ internal object SettingsActions {
             .setSelectionMode(SelectionMode.SINGLE_SELECTION)
             .setSuffix(suffix)
             .create()
-            .browse(activity, RequestCodes.SELECT_CURSOR_CODE, ResultListener.Listener { requestCode, resultCode, data ->
-                if (requestCode == RequestCodes.SELECT_CURSOR_CODE &&
-                    resultCode == Activity.RESULT_OK &&
-                    data != null
-                ) {
-                    val path = FileBrowser.getSelectedFiles(data)?.firstOrNull()
+            .browse(activity) { paths ->
+                    val path = paths?.firstOrNull()
                     if (path != null) {
                         val uri = Uri.parse(path)
                         val mime = activity.contentResolver.getType(uri)
@@ -130,8 +120,8 @@ internal object SettingsActions {
                             File(LauncherPaths.FILES_DIR, "menu_icon.$type")
                         )
                     }
+
                 }
-            })
     }
 
     fun resetCursor() {

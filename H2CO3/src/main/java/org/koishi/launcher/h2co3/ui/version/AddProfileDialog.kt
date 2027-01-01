@@ -7,7 +7,6 @@ import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.activity.H2CO3MainActivity
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.setting.Profiles
-import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3.version.AddProfileController
 import org.koishi.launcher.h2co3.version.AddProfileHost
 import org.koishi.launcher.h2co3.version.AddProfileScreen
@@ -35,17 +34,10 @@ class AddProfileDialog(context: Context) : H2ComposeDialog(context) {
                 val builder = FileBrowser.Builder(context)
                 builder.setLibMode(LibMode.FOLDER_CHOOSER)
                 builder.setTitle(context.getString(R.string.profile_select))
-                builder.create().browse(
-                    H2CO3MainActivity.getInstance(),
-                    RequestCodes.SELECT_PROFILE_CODE
-                ) { requestCode, resultCode, data ->
-                    if (requestCode == RequestCodes.SELECT_PROFILE_CODE &&
-                        resultCode == Activity.RESULT_OK &&
-                        data != null
-                    ) {
-                        val strings = FileBrowser.getSelectedFiles(data)
+                builder.create().browse(H2CO3MainActivity.getInstance()) { paths ->
+                        val strings = paths
                         if (strings.isNotEmpty()) onPicked(strings[0])
-                    }
+
                 }
             }
         }

@@ -6,7 +6,6 @@ import android.content.Context
 import org.koishi.launcher.h2co3.controller.ControllerUploadDialogController
 import org.koishi.launcher.h2co3.controller.ControllerUploadDialogScreen
 import org.koishi.launcher.h2co3.setting.Controller
-import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
@@ -56,15 +55,12 @@ class ControllerUploadDialog(
         builder.setLibMode(LibMode.FILE_CHOOSER)
         builder.setSelectionMode(SelectionMode.SINGLE_SELECTION)
         builder.setSuffix(arrayListOf("png"))
-        builder.create().browse(activity, RequestCodes.SELECT_CONTROLLER_ICON_CODE) { requestCode, resultCode, data ->
-            if (requestCode == RequestCodes.SELECT_CONTROLLER_ICON_CODE &&
-                resultCode == Activity.RESULT_OK && data != null
-            ) {
-                val results = FileBrowser.getSelectedFiles(data)
+        builder.create().browse(activity) { paths ->
+                val results = paths
                 if (results.size == 1) {
                     state.updateIcon(results[0])
                 }
-            }
+
         }
     }
 
@@ -74,15 +70,12 @@ class ControllerUploadDialog(
         builder.setLibMode(LibMode.FILE_CHOOSER)
         builder.setSelectionMode(SelectionMode.MULTIPLE_SELECTION)
         builder.setSuffix(arrayListOf("png"))
-        builder.create().browse(activity, RequestCodes.SELECT_CONTROLLER_SCREENSHOT_CODE) { requestCode, resultCode, data ->
-            if (requestCode == RequestCodes.SELECT_CONTROLLER_SCREENSHOT_CODE &&
-                resultCode == Activity.RESULT_OK && data != null
-            ) {
-                val results = FileBrowser.getSelectedFiles(data)
+        builder.create().browse(activity) { paths ->
+                val results = paths
                 if (!results.isEmpty()) {
                     state.addScreenshots(results)
                 }
-            }
+
         }
     }
 

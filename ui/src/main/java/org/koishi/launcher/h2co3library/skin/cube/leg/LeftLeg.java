@@ -5,7 +5,7 @@ import org.koishi.launcher.h2co3library.skin.cube.LimbCube;
 public class LeftLeg extends LimbCube {
 
     protected float[] leftLegTexCoordinates;
-    
+
     public LeftLeg(float scale) {
         super(4.0f * scale, 12.0f * scale, 4.0f * scale, 2.0f * scale, -10.0f * scale, 0.0f * scale,
                 1.0f, 0.0f, 0.0f,

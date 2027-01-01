@@ -7,7 +7,6 @@ import org.koishi.launcher.h2co3.download.RemoteModVersionController
 import org.koishi.launcher.h2co3.download.RemoteModVersionHost
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.ui.TaskDialog
-import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
 import org.koishi.launcher.h2co3core.mod.RemoteMod
 import org.koishi.launcher.h2co3core.task.FileDownloadTask
@@ -56,12 +55,8 @@ internal class RemoteModVersionSession(
         val builder = FileBrowser.Builder(context)
         builder.setLibMode(LibMode.FOLDER_CHOOSER)
         builder.setSelectionMode(SelectionMode.SINGLE_SELECTION)
-        builder.create().browse(activityContext(), RequestCodes.SELECT_DOWNLOAD_FOLDER_CODE) { requestCode, resultCode, data ->
-            if (requestCode == RequestCodes.SELECT_DOWNLOAD_FOLDER_CODE &&
-                resultCode == Activity.RESULT_OK &&
-                data != null
-            ) {
-                val folder = FileBrowser.getSelectedFiles(data)[0] ?: return@browse
+        builder.create().browse(activityContext()) { paths ->
+                val folder = paths[0] ?: return@browse
                 val dialog = TaskDialog(
                     context,
                     TaskCancellationAction(Consumer<TaskDialog> { d -> d.dismissDialog() })
@@ -81,7 +76,7 @@ internal class RemoteModVersionSession(
                     dialog.createDialog()
                     executor.start()
                 }
-            }
+
         }
     }
 

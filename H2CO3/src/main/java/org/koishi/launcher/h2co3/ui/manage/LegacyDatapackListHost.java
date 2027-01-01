@@ -43,9 +43,9 @@ public class LegacyDatapackListHost implements DatapackListHost {
         ArrayList<String> suffix = new ArrayList<>();
         suffix.add(".zip");
         builder.setSuffix(suffix);
-        builder.create().browse(activity, RequestCodes.SELECT_DATAPACK_CODE, (requestCode, resultCode, data) -> {
-            if (requestCode == RequestCodes.SELECT_DATAPACK_CODE && resultCode == Activity.RESULT_OK && data != null) {
-                ArrayList<String> path = FileBrowser.getSelectedFiles(data);
+        builder.setExternalFileImport(false);
+        builder.create().browse(activity, paths -> {
+                ArrayList<String> path = paths;
                 List<File> res = path.stream().map(File::new).collect(Collectors.toList());
                 H2DialogHandle installDialog = ComposeAlertDialog.showRunnable(
                         activity,
@@ -72,7 +72,7 @@ public class LegacyDatapackListHost implements DatapackListHost {
                         onFinished.run();
                     });
                 }).start();
-            }
+
         });
     }
 

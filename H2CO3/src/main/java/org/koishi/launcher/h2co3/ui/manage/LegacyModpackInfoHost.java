@@ -101,11 +101,10 @@ public class LegacyModpackInfoHost implements ModpackInfoHost {
         FileBrowser.Builder builder = new FileBrowser.Builder(activity);
         builder.setLibMode(LibMode.FOLDER_CHOOSER);
         builder.setSelectionMode(SelectionMode.SINGLE_SELECTION);
-        builder.create().browse(activity, RequestCodes.SELECT_EXPORT_FOLDER_CODE, (requestCode, resultCode, data) -> {
-            if (requestCode == RequestCodes.SELECT_EXPORT_FOLDER_CODE && resultCode == Activity.RESULT_OK && data != null) {
-                String selected = FileBrowser.getSelectedFiles(data).get(0);
+        builder.create().browse(activity, paths -> {
+                String selected = paths.get(0);
                 onSelected.onSelected(selected);
-            }
+
         });
     }
 

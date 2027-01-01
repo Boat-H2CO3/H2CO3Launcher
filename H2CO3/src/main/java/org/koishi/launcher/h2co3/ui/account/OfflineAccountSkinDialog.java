@@ -216,12 +216,12 @@ public class OfflineAccountSkinDialog extends H2CO3LauncherDialog implements Vie
             ArrayList<String> suffix = new ArrayList<>();
             suffix.add(".png");
             builder.setSuffix(suffix);
-            builder.create().browse(H2CO3MainActivity.getInstance(), RequestCodes.SELECT_SKIN_CODE, ((requestCode, resultCode, data) -> {
-                if (requestCode == RequestCodes.SELECT_SKIN_CODE && resultCode == Activity.RESULT_OK && data != null) {
-                    String path = FileBrowser.getSelectedFiles(data).get(0);
+            builder.setExternalFileImport(false);
+            builder.create().browse(H2CO3MainActivity.getInstance(), paths -> {
+                    String path = paths.get(0);
                     skinPathText.setString(path);
-                }
-            }));
+
+            });
         }
         if (view == capePath) {
             FileBrowser.Builder builder = new FileBrowser.Builder(getContext());
@@ -230,12 +230,12 @@ public class OfflineAccountSkinDialog extends H2CO3LauncherDialog implements Vie
             ArrayList<String> suffix = new ArrayList<>();
             suffix.add(".png");
             builder.setSuffix(suffix);
-            builder.create().browse(H2CO3MainActivity.getInstance(), RequestCodes.SELECT_CAPE_CODE, ((requestCode, resultCode, data) -> {
-                if (requestCode == RequestCodes.SELECT_CAPE_CODE && resultCode == Activity.RESULT_OK && data != null) {
-                    String path = FileBrowser.getSelectedFiles(data).get(0);
+            builder.setExternalFileImport(false);
+            builder.create().browse(H2CO3MainActivity.getInstance(), paths -> {
+                    String path = paths.get(0);
                     capePathText.setString(path);
-                }
-            }));
+
+            });
         }
 
         if (view == positive) {

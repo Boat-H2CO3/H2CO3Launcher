@@ -4,13 +4,13 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Bundle;
+import androidx.annotation.Nullable;
 import android.os.Environment;
 
+import org.koishi.launcher.h2co3.compose.browser.FileBrowserDialogLauncher;
 import org.koishi.launcher.h2co3library.R;
 import org.koishi.launcher.h2co3library.browser.options.LibMode;
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
-import org.koishi.launcher.h2co3library.component.ResultListener;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -20,12 +20,12 @@ public class FileBrowser implements Serializable {
 
     public static final String SELECTED_FILES = "SELECTED_FILES";
     private boolean externalSelection = true;
+    private boolean externalFileImport = true;
     private LibMode libMode = LibMode.FILE_BROWSER;
     private SelectionMode selectionMode = SelectionMode.SINGLE_SELECTION;
     private String initDir = Environment.getExternalStorageDirectory().getAbsolutePath();
     private ArrayList<String> suffix = new ArrayList<>();
     private String title;
-    private int code;
     public FileBrowser(String title) {
         this.title = title;
     }
@@ -62,17 +62,25 @@ public class FileBrowser implements Serializable {
         return title;
     }
 
-    public int getCode() {
-        return code;
+    public boolean isExternalFileImport() {
+        return externalFileImport;
     }
 
-    public void browse(Activity activity, int code, ResultListener.Listener listener) {
-        Intent intent = new Intent(activity, FileBrowserActivity.class);
-        Bundle bundle = new Bundle();
-        bundle.putSerializable("config", this);
-        intent.putExtras(bundle);
-        this.code = code;
-        ResultListener.startActivityForResult(activity, intent, code, listener);
+    /**
+     * Launches the Compose in-app file browser dialog without Activity result codes.
+     * The callback is invoked on the main thread only when the user confirms a selection.
+     */
+    public void browse(Activity activity, @Nullable OnFilesSelectedListener listener) {
+        browse(activity, listener, null);
+    }
+
+    public void browse(Activity activity, @Nullable OnFilesSelectedListener listener, @Nullable Runnable onCancel) {
+        FileBrowserDialogLauncher.show(activity, this, listener, onCancel);
+    }
+
+    @FunctionalInterface
+    public interface OnFilesSelectedListener {
+        void onSelected(ArrayList<String> paths);
     }
 
     public static class Builder {
@@ -89,6 +97,10 @@ public class FileBrowser implements Serializable {
 
         public boolean isExternalSelection() {
             return fileBrowser.externalSelection;
+        }
+        public Builder setExternalFileImport(boolean externalFileImport) {
+            fileBrowser.externalFileImport = externalFileImport;
+            return this;
         }
 
         public Builder setExternalSelection(boolean externalSelection) {

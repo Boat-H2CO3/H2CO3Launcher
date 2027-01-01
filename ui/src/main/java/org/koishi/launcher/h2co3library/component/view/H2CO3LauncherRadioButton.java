@@ -58,7 +58,7 @@ public class H2CO3LauncherRadioButton extends AppCompatRadioButton {
 
     public H2CO3LauncherRadioButton(Context context) {
         super(context);
-        
+
     }
 
     public H2CO3LauncherRadioButton(Context context, @Nullable AttributeSet attrs) {
@@ -66,7 +66,7 @@ public class H2CO3LauncherRadioButton extends AppCompatRadioButton {
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.H2CO3LauncherRadioButton);
         textWithThemeColor = typedArray.getBoolean(R.styleable.H2CO3LauncherRadioButton_text_with_theme_color, false);
         typedArray.recycle();
-        
+
     }
 
     public H2CO3LauncherRadioButton(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
@@ -74,7 +74,7 @@ public class H2CO3LauncherRadioButton extends AppCompatRadioButton {
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.H2CO3LauncherRadioButton);
         textWithThemeColor = typedArray.getBoolean(R.styleable.H2CO3LauncherRadioButton_text_with_theme_color, false);
         typedArray.recycle();
-        
+
     }
 
     public final boolean getVisibilityValue() {

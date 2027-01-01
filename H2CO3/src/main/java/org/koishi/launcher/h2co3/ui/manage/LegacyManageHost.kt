@@ -6,7 +6,6 @@ import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.manage.ManageHost
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
-import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3core.game.World
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.util.FutureCallback
@@ -44,9 +43,8 @@ class LegacyManageHost(
         val suffix = ArrayList<String>()
         suffix.add(".zip")
         builder.setSuffix(suffix)
-        builder.create().browse(activity, RequestCodes.SELECT_WORLD_CODE) { requestCode, resultCode, data ->
-            if (requestCode == RequestCodes.SELECT_WORLD_CODE && resultCode == Activity.RESULT_OK && data != null) {
-                val selected = FileBrowser.getSelectedFiles(data)
+        builder.create().browse(activity) { paths ->
+                val selected = paths
                 if (selected.isNullOrEmpty()) return@browse
                 var path = selected[0]
                 val uri = Uri.parse(path)
@@ -54,7 +52,7 @@ class LegacyManageHost(
                     path = AndroidUtils.copyFileToDir(activity, uri, File(H2CO3LauncherTools.CACHE_DIR))
                 }
                 installWorld(File(path), savesDir, onInstalled)
-            }
+
         }
     }
 
@@ -85,11 +83,10 @@ class LegacyManageHost(
         val builder = FileBrowser.Builder(activity)
         builder.setLibMode(LibMode.FOLDER_CHOOSER)
         builder.setSelectionMode(SelectionMode.SINGLE_SELECTION)
-        builder.create().browse(activity, RequestCodes.SELECT_WORLD_EXPORT_CODE) { requestCode, resultCode, data ->
-            if (requestCode == RequestCodes.SELECT_WORLD_EXPORT_CODE && resultCode == Activity.RESULT_OK && data != null) {
-                val path = FileBrowser.getSelectedFiles(data)[0]
+        builder.create().browse(activity) { paths ->
+                val path = paths[0]
                 WorldExportDialog(activity, world, path).show()
-            }
+
         }
     }
 

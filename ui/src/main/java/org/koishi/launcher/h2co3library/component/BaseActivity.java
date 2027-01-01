@@ -2,7 +2,6 @@ package org.koishi.launcher.h2co3library.component;
 
 import android.Manifest;
 import android.content.Context;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -33,7 +32,6 @@ import java.util.ArrayList;
 import rikka.material.app.MaterialActivity;
 
 public class BaseActivity extends MaterialActivity {
-    public boolean callback = true;
     public H2CO3MessageManager h2co3MessageManager;
 
     @Override
@@ -75,13 +73,6 @@ public class BaseActivity extends MaterialActivity {
         super.onPostResume();
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (callback) {
-            ResultListener.onActivityResult(requestCode, resultCode, data);
-        }
-    }
 
     protected void showMessageListView() {
         RecyclerView messageListView = new RecyclerView(this);

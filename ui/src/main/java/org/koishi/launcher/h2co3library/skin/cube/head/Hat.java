@@ -5,7 +5,7 @@ import org.koishi.launcher.h2co3library.skin.cube.MainCube;
 public class Hat extends MainCube {
 
     protected float[] hatTexCoordinates;
-    
+
     public Hat(float scale) {
         super(9.0f * scale, 9.0f * scale, 9.0f * scale, 0.0f * scale, 12.0f * scale, 0.0f * scale);
         this.hatTexCoordinates = new float[] {

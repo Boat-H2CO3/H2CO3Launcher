@@ -98,7 +98,7 @@ public class SkinModel {
         this.rotate[1] = n2;
         this.rotate[2] = n3;
     }
-    
+
     public void setRotateStep(float n1, float n2) {
         if (Math.abs(n1) >= 1.0f) {
             final float[] rotate = this.rotate;
@@ -109,7 +109,7 @@ public class SkinModel {
             rotate[0] += this.rotateStep[0] * n2;
         }
     }
-    
+
     public boolean isRunning() {
         return this.isRunning;
     }
@@ -141,7 +141,7 @@ public class SkinModel {
     public void setZRotation(int n) {
         this.rotate[2] = n;
     }
-    
+
     public void drawBodyModel(final GL10 gl10, boolean slim) {
         gl10.glMatrixMode(GL10.GL_MODELVIEW);
         gl10.glRotatef(this.rotate[0], 1.0f, 0.0f, 0.0f);

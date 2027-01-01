@@ -8,7 +8,6 @@ import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
-import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
 import org.koishi.launcher.h2co3core.mod.server.ServerModpackManifest
 import org.koishi.launcher.h2co3core.task.FileDownloadTask
@@ -40,12 +39,8 @@ class ModpackSelectionHandler(
         builder.setLibMode(LibMode.FILE_CHOOSER)
         builder.setSelectionMode(SelectionMode.SINGLE_SELECTION)
         builder.setSuffix(arrayListOf(".zip", ".mrpack"))
-        builder.create().browse(activity, RequestCodes.SELECT_MODPACK_CODE) { requestCode, resultCode, data ->
-            if (requestCode == RequestCodes.SELECT_MODPACK_CODE &&
-                resultCode == Activity.RESULT_OK &&
-                data != null
-            ) {
-                var path: String? = FileBrowser.getSelectedFiles(data)[0]
+        builder.create().browse(activity) { paths ->
+                var path: String? = paths[0]
                 val uri = Uri.parse(path)
                 if (AndroidUtils.isDocUri(uri)) {
                     path = AndroidUtils.copyFileToDir(activity, uri, File(H2CO3LauncherTools.CACHE_DIR))
@@ -55,7 +50,7 @@ class ModpackSelectionHandler(
                 Schedulers.androidUIThread().execute {
                     onLocal(selectedFile)
                 }
-            }
+
         }
     }
 

@@ -43,7 +43,7 @@ public class H2CO3LauncherTabLayout extends TabLayout {
     public H2CO3LauncherTabLayout(@NonNull Context context) {
         super(context);
         followTheme = false;
-        
+
     }
 
     public H2CO3LauncherTabLayout(@NonNull Context context, @Nullable AttributeSet attrs) {
@@ -51,7 +51,7 @@ public class H2CO3LauncherTabLayout extends TabLayout {
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.H2CO3LauncherTabLayout);
         followTheme = typedArray.getBoolean(R.styleable.H2CO3LauncherTabLayout_follow_theme, false);
         typedArray.recycle();
-        
+
     }
 
     public H2CO3LauncherTabLayout(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
@@ -59,7 +59,7 @@ public class H2CO3LauncherTabLayout extends TabLayout {
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.H2CO3LauncherTabLayout);
         followTheme = typedArray.getBoolean(R.styleable.H2CO3LauncherTabLayout_follow_theme, false);
         typedArray.recycle();
-        
+
     }
 
     public boolean isFollowTheme() {

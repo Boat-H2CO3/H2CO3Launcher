@@ -74,9 +74,11 @@ public class LegacyModListHost implements ModListHost {
         builder.setTitle(activity.getString(R.string.mods_choose_mod));
         builder.setSuffix(suffix);
         builder.setSelectionMode(SelectionMode.MULTIPLE_SELECTION);
-        builder.create().browse(activity, RequestCodes.SELECT_MODS_CODE, (requestCode, resultCode, data) -> {
-            if (requestCode == RequestCodes.SELECT_MODS_CODE && resultCode == Activity.RESULT_OK && data != null) {
-                ArrayList<Uri> selectedFiles = data.getParcelableArrayListExtra(SELECTED_FILES);
+        builder.create().browse(activity, paths -> {
+                ArrayList<Uri> selectedFiles = new ArrayList<>();
+                for (String p : paths) {
+                    if (p != null) selectedFiles.add(Uri.parse(p));
+                }
                 List<Object> res = selectedFiles.stream().filter(Objects::nonNull).map(uri -> {
                     if (Objects.equals(uri.getScheme(), ContentResolver.SCHEME_CONTENT) || Objects.equals(uri.getScheme(), ContentResolver.SCHEME_FILE)) {
                         return uri;
@@ -132,7 +134,7 @@ public class LegacyModListHost implements ModListHost {
                     );
                     onFinished.run();
                 }).start();
-            }
+
         });
     }
 

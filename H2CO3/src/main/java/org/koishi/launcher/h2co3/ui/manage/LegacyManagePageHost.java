@@ -6,7 +6,6 @@ import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.ProgressDialog;
 import org.koishi.launcher.h2co3.ui.version.Versions;
-import org.koishi.launcher.h2co3.util.RequestCodes;
 import org.koishi.launcher.h2co3core.task.Schedulers;
 import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
@@ -37,7 +36,7 @@ public class LegacyManagePageHost implements ManagePageHost {
         builder.setInitDir(
                 dir.startsWith("/") ? dir : new File(profile.getRepository().getRunDirectory(version), dir).getAbsolutePath()
         );
-        builder.create().browse(activity, RequestCodes.BROWSE_DIR_CODE, null);
+        builder.create().browse(activity, null);
     }
 
     @Override

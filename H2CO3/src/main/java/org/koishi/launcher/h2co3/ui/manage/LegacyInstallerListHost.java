@@ -83,9 +83,8 @@ public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage
         builder.setLibMode(LibMode.FILE_CHOOSER);
         builder.setSelectionMode(SelectionMode.SINGLE_SELECTION);
         builder.setSuffix(suffix);
-        builder.create().browse(activity, RequestCodes.SELECT_AUTO_INSTALLER_CODE, (requestCode, resultCode, data) -> {
-            if (requestCode == RequestCodes.SELECT_AUTO_INSTALLER_CODE && resultCode == Activity.RESULT_OK && data != null) {
-                String path = FileBrowser.getSelectedFiles(data).get(0);
+        builder.create().browse(activity, paths -> {
+                String path = paths.get(0);
                 Uri uri = Uri.parse(path);
                 if (AndroidUtils.isDocUri(uri)) {
                     path = AndroidUtils.copyFileToDir(activity, uri, new File(H2CO3LauncherTools.CACHE_DIR));
@@ -93,7 +92,7 @@ public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage
                 if (new File(path).exists()) {
                     doInstallOffline(profile, version, onRefresh, new File(path));
                 }
-            }
+
         });
     }
 

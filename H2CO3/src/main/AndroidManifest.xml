@@ -103,10 +103,6 @@
             android:process=":crash"
             android:screenOrientation="sensorLandscape"/>
         <activity
-            android:name="org.koishi.launcher.h2co3library.browser.FileBrowserActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
-            android:screenOrientation="sensorLandscape"/>
-        <activity
             android:name="org.koishi.launcher.h2co3library.crash.CrashReportActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
             android:screenOrientation="sensorLandscape"/>

@@ -143,7 +143,7 @@ public class LimbCube {
         this.normalVertexBuffer.position(0);
         this.textureBuffers = new ArrayList<>();
     }
-    
+
     public FloatBuffer addTextures(final float[] texture) {
         final ByteBuffer allocateDirect = ByteBuffer.allocateDirect(texture.length * 4);
         allocateDirect.order(ByteOrder.nativeOrder());
@@ -153,11 +153,11 @@ public class LimbCube {
         this.textureBuffers.add(floatBuffer);
         return floatBuffer;
     }
-    
+
     public void clearAllTextures() {
         this.textureBuffers.clear();
     }
-    
+
     public void draw(final GL10 gl10, final boolean isRunning) {
         gl10.glEnable(GL10.GL_BLEND);
         gl10.glBlendFunc(GL10.GL_ONE, GL10.GL_ONE_MINUS_SRC_ALPHA);

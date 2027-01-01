@@ -5,7 +5,7 @@ import org.koishi.launcher.h2co3library.skin.cube.MainCube;
 public class BodyOverlay extends MainCube {
 
     protected float[] jacketTexCoordinates;
-    
+
     public BodyOverlay(float scale) {
         super(8.470589f * scale, 12.705883f * scale, 4.2352943f * scale, 0.0f * scale, 2.0f * scale, 0.0f * scale);
         this.jacketTexCoordinates = new float[] {

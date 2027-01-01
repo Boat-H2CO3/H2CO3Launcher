@@ -11,7 +11,6 @@ import org.koishi.launcher.h2co3library.R
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.setting.VersionSetting
 import org.koishi.launcher.h2co3.util.AppEnv
-import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3core.event.Event
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener
 import org.koishi.launcher.h2co3core.task.Schedulers
@@ -23,7 +22,6 @@ import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
-import org.koishi.launcher.h2co3library.component.ResultListener
 import java.io.File
 import java.io.IOException
 import java.util.logging.Level
@@ -171,15 +169,8 @@ class VersionSettingsController(
             .setTitle(activity.getString(R.string.settings_icon))
             .setSuffix(suffix)
             .create()
-            .browse(
-                activity,
-                RequestCodes.SELECT_VERSION_ICON_CODE,
-                ResultListener.Listener { requestCode, resultCode, data ->
-                    if (requestCode == RequestCodes.SELECT_VERSION_ICON_CODE &&
-                        resultCode == Activity.RESULT_OK &&
-                        data != null
-                    ) {
-                        val files = FileBrowser.getSelectedFiles(data)
+            .browse(activity) { paths ->
+                        val files = paths
                         if (files != null && files.isNotEmpty()) {
                             var path: String? = files[0]
                             val uri = Uri.parse(path)
@@ -191,7 +182,7 @@ class VersionSettingsController(
                                 )
                             }
                             if (path != null) {
-                                val currentProfile = profile ?: return@Listener
+                                val currentProfile = profile ?: return@browse
                                 val selectedFile = File(path)
                                 val iconFile = currentProfile.repository.getVersionIconFile(currentVersionId)
                                 try {
@@ -207,9 +198,8 @@ class VersionSettingsController(
                                 }
                             }
                         }
-                    }
+
                 }
-            )
     }
 
     fun deleteIcon() {

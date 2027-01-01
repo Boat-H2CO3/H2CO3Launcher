@@ -5,7 +5,7 @@ import org.koishi.launcher.h2co3library.skin.cube.LimbCube;
 public class LeftArmSlim extends LimbCube {
 
     protected float[] leftArmSlimTexCoordinates;
-    
+
     public LeftArmSlim(float scale) {
         super(3.0f * scale, 12.0f * scale, 4.0f * scale, 5.5f * scale, 2.0f * scale, 0.0f * scale,
                 1.0f, 0.0f, 0.0f,

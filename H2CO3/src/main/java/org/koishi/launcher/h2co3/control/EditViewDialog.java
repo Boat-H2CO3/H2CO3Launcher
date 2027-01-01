@@ -201,7 +201,7 @@ public class EditViewDialog extends H2CO3LauncherDialog implements View.OnClickL
                 sizeTypeSpinner.setAdapter(sizeTypeAdapter);
                 sizeTypeSpinner.setSelection(data.getBaseInfo().getSizeType() == BaseInfoData.SizeType.PERCENTAGE ? 0 : 1);
                 FXUtils.bindSelection(sizeTypeSpinner, data.getBaseInfo().sizeTypeProperty());
-                
+
                 H2CO3LauncherLinearLayout widthReferenceLayout = findInfoView(R.id.width_reference_layout);
                 H2CO3LauncherLinearLayout heightReferenceLayout = findInfoView(R.id.height_reference_layout);
                 widthReferenceLayout.visibilityProperty().bind(Bindings.createBooleanBinding(() -> data.getBaseInfo().getSizeType() == BaseInfoData.SizeType.PERCENTAGE, data.getBaseInfo().sizeTypeProperty()));
@@ -213,7 +213,7 @@ public class EditViewDialog extends H2CO3LauncherDialog implements View.OnClickL
                 ArrayList<String> referenceString = new ArrayList<>();
                 referenceString.add(context.getString(R.string.view_info_reference_width));
                 referenceString.add(context.getString(R.string.view_info_reference_height));
-                
+
                 H2CO3LauncherSpinner<BaseInfoData.PercentageSize.Reference> widthReferenceSpinner = findInfoView(R.id.width_reference);
                 widthReferenceSpinner.setDataList(references);
                 ArrayAdapter<String> widthReferenceAdapter = new ArrayAdapter<>(context, R.layout.item_spinner, referenceString);

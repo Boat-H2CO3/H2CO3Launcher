@@ -24,22 +24,22 @@ public class H2CO3LauncherProgressBar extends ProgressBar {
 
     public H2CO3LauncherProgressBar(Context context) {
         super(context);
-        
+
     }
 
     public H2CO3LauncherProgressBar(Context context, AttributeSet attrs) {
         super(context, attrs);
-        
+
     }
 
     public H2CO3LauncherProgressBar(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        
+
     }
 
     public H2CO3LauncherProgressBar(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
-        
+
     }
 
     public final DoubleProperty percentProgressProperty() {
