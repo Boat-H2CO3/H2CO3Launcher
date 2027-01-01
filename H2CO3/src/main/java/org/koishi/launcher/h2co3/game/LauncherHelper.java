@@ -66,8 +66,7 @@ import org.koishi.launcher.h2co3core.util.io.ResponseCodeException;
 import org.koishi.launcher.h2co3core.util.java.JavaManager;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3MaterialDialog;
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.lwjgl.glfw.CallbackBridge;
 
 import java.io.File;
@@ -128,18 +127,19 @@ public final class LauncherHelper {
                     }
 
                     CompletableFuture<JavaVersion> future = new CompletableFuture<>();
-                    Runnable continueAction = () -> future.complete(javaVersion);
-                    H2CO3MaterialDialog builder = new H2CO3MaterialDialog(context);
-                    builder.setCancelable(false);
-                    builder.setMessage(context.getString(R.string.launch_error_java));
-                    builder.setPositiveButton(context.getString(R.string.launch_error_java_auto), (dialog, which) -> {
-                        setting.setJava(JavaVersion.JAVA_AUTO.getName());
-                        future.complete(suggestedJavaVersion);
-                    });
-                    builder.setNegativeButton(context.getString(R.string.launch_error_java_continue), (dialog, which) -> {
-                        continueAction.run();
-                    });
-                    builder.create().show();
+                    ComposeAlertDialog.showRunnable(
+                            context,
+                            context.getString(R.string.launch_error_java),
+                            null,
+                            context.getString(R.string.launch_error_java_auto),
+                            context.getString(R.string.launch_error_java_continue),
+                            false,
+                            () -> {
+                                setting.setJava(JavaVersion.JAVA_AUTO.getName());
+                                future.complete(suggestedJavaVersion);
+                            },
+                            () -> future.complete(javaVersion)
+                    );
                     return Task.fromCompletableFuture(future);
                 }).withStage("launch.state.java");
     }
@@ -332,12 +332,16 @@ public final class LauncherHelper {
                                 message = StringUtils.getStackTrace(ex);
                             }
 
-                            H2CO3MaterialDialog builder = new H2CO3MaterialDialog(context);
-                            builder.setCancelable(false);
-                            builder.setTitle(context.getString(R.string.launch_failed));
-                            builder.setMessage(message);
-                            builder.setNegativeButton(context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), null);
-                            builder.create().show();
+                            ComposeAlertDialog.showRunnable(
+                                    context,
+                                    message,
+                                    context.getString(R.string.launch_failed),
+                                    context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                                    null,
+                                    false,
+                                    null,
+                                    null
+                            );
                         });
                     }
                 }
@@ -380,12 +384,16 @@ public final class LauncherHelper {
                 if (!modCheckerInfo.toString().trim().isEmpty()) {
                     CompletableFuture<Task<H2CO3LauncherBridge>> future = new CompletableFuture<>();
                     Schedulers.androidUIThread().execute(() -> {
-                        H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(context);
-                        builder.setCancelable(false);
-                        builder.setMessage(modCheckerInfo.toString());
-                        builder.setPositiveButton(context.getString(R.string.button_cancel), () -> future.completeExceptionally(new CancellationException()));
-                        builder.setNegativeButton(context.getString(R.string.mod_check_continue), () -> future.complete(Task.completed(bridge)));
-                        builder.create().show();
+                        ComposeAlertDialog.showRunnable(
+                                context,
+                                modCheckerInfo.toString(),
+                                null,
+                                context.getString(R.string.button_cancel),
+                                context.getString(R.string.mod_check_continue),
+                                false,
+                                () -> future.completeExceptionally(new CancellationException()),
+                                () -> future.complete(Task.completed(bridge))
+                        );
                     });
                     return Task.fromCompletableFuture(future).thenComposeAsync(task -> task);
                 }

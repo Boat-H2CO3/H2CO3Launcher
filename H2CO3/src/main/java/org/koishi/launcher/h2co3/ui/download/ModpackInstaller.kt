@@ -19,7 +19,6 @@ import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3core.task.TaskExecutor
 import org.koishi.launcher.h2co3core.task.TaskListener
 import org.koishi.launcher.h2co3core.util.function.ExceptionalRunnable
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -42,7 +41,7 @@ object ModpackInstaller {
                         if (success) {
                             showAlert(
                                 context,
-                                H2CO3LauncherAlertDialog.AlertLevel.INFO,
+                                ModpackAlertLevel.INFO,
                                 null,
                                 context.getString(R.string.install_success)
                             ) {
@@ -54,7 +53,7 @@ object ModpackInstaller {
                                 if (exception.cause is FileNotFoundException) {
                                     showAlert(
                                         context,
-                                        H2CO3LauncherAlertDialog.AlertLevel.ALERT,
+                                        ModpackAlertLevel.ALERT,
                                         context.getString(R.string.install_failed),
                                         context.getString(R.string.modpack_type_curse_not_found)
                                     ) {
@@ -63,7 +62,7 @@ object ModpackInstaller {
                                 } else {
                                     showAlert(
                                         context,
-                                        H2CO3LauncherAlertDialog.AlertLevel.INFO,
+                                        ModpackAlertLevel.INFO,
                                         null,
                                         context.getString(R.string.install_success)
                                     ) {
@@ -176,7 +175,7 @@ object ModpackInstaller {
             if (selected == null) {
                 showAlert(
                     context,
-                    H2CO3LauncherAlertDialog.AlertLevel.ALERT,
+                    ModpackAlertLevel.ALERT,
                     context?.getString(R.string.message_error),
                     context?.getString(R.string.modpack_unsupported).orEmpty()
                 )
@@ -207,28 +206,28 @@ object ModpackInstaller {
             } catch (e: UnsupportedModpackException) {
                 showAlert(
                     context,
-                    H2CO3LauncherAlertDialog.AlertLevel.ALERT,
+                    ModpackAlertLevel.ALERT,
                     context?.getString(R.string.message_error),
                     context?.getString(R.string.modpack_unsupported).orEmpty()
                 )
             } catch (e: ManuallyCreatedModpackException) {
                 showAlert(
                     context,
-                    H2CO3LauncherAlertDialog.AlertLevel.ALERT,
+                    ModpackAlertLevel.ALERT,
                     context?.getString(R.string.message_error),
                     context?.getString(R.string.modpack_unsupported).orEmpty()
                 )
             } catch (e: MismatchedModpackTypeException) {
                 showAlert(
                     context,
-                    H2CO3LauncherAlertDialog.AlertLevel.ALERT,
+                    ModpackAlertLevel.ALERT,
                     context?.getString(R.string.message_error),
                     context?.getString(R.string.modpack_mismatched_type).orEmpty()
                 )
             } catch (e: IOException) {
                 showAlert(
                     context,
-                    H2CO3LauncherAlertDialog.AlertLevel.ALERT,
+                    ModpackAlertLevel.ALERT,
                     context?.getString(R.string.message_error),
                     context?.getString(R.string.modpack_invalid).orEmpty()
                 )
@@ -251,16 +250,21 @@ object ModpackInstaller {
         }
     }
 
+    private enum class ModpackAlertLevel {
+        INFO,
+        ALERT
+    }
+
     private fun showAlert(
         context: Context?,
-        level: H2CO3LauncherAlertDialog.AlertLevel,
+        level: ModpackAlertLevel,
         title: String?,
         message: String,
         onPositive: (() -> Unit)? = null
     ) {
         if (context == null) return
         val titleText = title ?: context.getString(
-            if (level == H2CO3LauncherAlertDialog.AlertLevel.INFO) {
+            if (level == ModpackAlertLevel.INFO) {
                 org.koishi.launcher.h2co3library.R.string.dialog_info
             } else {
                 org.koishi.launcher.h2co3library.R.string.dialog_alert
