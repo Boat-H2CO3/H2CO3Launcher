@@ -20,7 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.koishi.launcher.h2co3library.R as UiKitR
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2DialogHandle
 
 /**
  * Lightweight Compose alert dialog used by legacy host bridges that still need
@@ -37,29 +38,28 @@ object ComposeAlertDialog {
         cancelable: Boolean = true,
         onPositive: (() -> Unit)? = null,
         onNegative: (() -> Unit)? = null
-    ): H2CO3LauncherDialog {
-        val dialog = H2CO3LauncherDialog(context)
+    ): H2DialogHandle {
+        val dialog = H2ComposeDialog(context)
         dialog.setCancelable(cancelable)
-        dialog.setContentView(
-            ComposePage.createDialogView(dialog) {
-                ComposeAlertContent(
-                    title = title,
-                    message = message,
-                    positiveText = positiveText,
-                    negativeText = negativeText,
-                    onPositive = {
-                        dialog.dismiss()
-                        onPositive?.invoke()
-                    },
-                    onNegative = {
-                        dialog.dismiss()
-                        onNegative?.invoke()
-                    }
-                )
-            }
-        )
+        dialog.setCanceledOnTouchOutside(cancelable)
+        dialog.setDialogContent {
+            ComposeAlertContent(
+                title = title,
+                message = message,
+                positiveText = positiveText,
+                negativeText = negativeText,
+                onPositive = {
+                    dialog.dismiss()
+                    onPositive?.invoke()
+                },
+                onNegative = {
+                    dialog.dismiss()
+                    onNegative?.invoke()
+                }
+            )
+        }
         dialog.show()
-        return dialog
+        return H2DialogHandle { dialog.dismiss() }
     }
 
     /**
@@ -75,7 +75,7 @@ object ComposeAlertDialog {
         cancelable: Boolean,
         onPositive: Runnable?,
         onNegative: Runnable?
-    ): H2CO3LauncherDialog {
+    ): H2DialogHandle {
         return show(
             context = context,
             message = message,

@@ -59,7 +59,7 @@ open class H2DialogHandle(private val onDismissAction: () -> Unit) {
  * `androidx.compose.ui.window.Dialog` inside the host overlay's composition tree,
  * driven by [H2DialogCenter], with no manual MaterialDialog window management.
  */
-abstract class H2ComposeDialog(
+open class H2ComposeDialog(
     open val context: Context
 ) {
     internal val cancelableState = mutableStateOf(true)
@@ -75,6 +75,8 @@ abstract class H2ComposeDialog(
     var isShowing: Boolean = false
         internal set
 
+    internal var hostActivity: Activity? = null
+
     val ownerActivity: Activity? by lazy { resolveActivity(context) }
 
     val window: H2DialogWindow = H2DialogWindow(this)
@@ -86,7 +88,7 @@ abstract class H2ComposeDialog(
         }
     }
 
-    protected fun setDialogContent(content: @Composable () -> Unit) {
+    open fun setDialogContent(content: @Composable () -> Unit) {
         contentState.value = content
     }
 
@@ -200,6 +202,7 @@ object H2DialogCenter {
                 return@runOnMain
             }
             if (activity.isFinishing || activity.isDestroyed) return@runOnMain
+            dialog.hostActivity = activity
             ensureOverlayInstalled(activity)
             if (queue.addUnique(dialog)) {
                 dialog.markShown()
@@ -254,7 +257,7 @@ object H2DialogCenter {
 
 @Composable
 fun H2DialogHost(activity: Activity) {
-    val visibleDialogs = H2DialogCenter.items.filter { it.ownerActivity === activity }
+    val visibleDialogs = H2DialogCenter.items.filter { (it.hostActivity ?: it.ownerActivity) === activity }
     visibleDialogs.forEach { dialog ->
         key(dialog) {
             val cancelable by dialog.cancelableState

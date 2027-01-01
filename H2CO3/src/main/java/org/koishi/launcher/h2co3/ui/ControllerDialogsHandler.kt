@@ -1,15 +1,14 @@
 package org.koishi.launcher.h2co3.ui
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.app.Activity
 import org.koishi.launcher.h2co3.H2CO3LauncherApplication
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.controller.ControllerNoticeDialogScreen
 import org.koishi.launcher.h2co3.setting.ControllerDialogs
 import org.koishi.launcher.h2co3.setting.Controllers
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3library.R as UiKitR
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
  * Compose implementation of [ControllerDialogs.Handler], preserving the
@@ -59,10 +58,9 @@ class ControllerDialogsHandler : ControllerDialogs.Handler {
 
     private fun showNotice(activity: Activity, build: (Activity) -> Notice) {
         val notice = build(activity)
-        val dialog = H2CO3LauncherDialog(activity)
+        val dialog = H2ComposeDialog(activity)
         dialog.setCancelable(false)
-        dialog.setContentView(
-            ComposePage.createDialogView(dialog) {
+        dialog.setDialogContent {
                 ControllerNoticeDialogScreen(
                     title = notice.title,
                     message = notice.message,
@@ -74,8 +72,7 @@ class ControllerDialogsHandler : ControllerDialogs.Handler {
                     },
                     onCancel = { dialog.dismiss() }
                 )
-            }
-        )
+        }
         dialog.show()
     }
 }

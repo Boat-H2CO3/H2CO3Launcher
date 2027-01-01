@@ -13,10 +13,9 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import org.koishi.launcher.h2co3.compose.H2ComposeTheme
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
- * Helpers for hosting Compose content inside activities and legacy dialogs.
+ * Helper for hosting Compose content inside activities and legacy view pages.
  */
 object ComposePage {
 
@@ -64,16 +63,4 @@ object ComposePage {
         return composeView
     }
 
-    /**
-     * Creates Compose content for a legacy dialog. Dialog windows have their own
-     * decor view, so the activity's lifecycle/saved-state/view-model owners are
-     * attached to both that decor and the [ComposeView].
-     */
-    @JvmStatic
-    fun createDialogView(dialog: H2CO3LauncherDialog, content: @Composable () -> Unit): ComposeView {
-        val context = dialog.context
-        val owner = resolveOwnerContext(context)
-        dialog.window?.decorView?.let { decor -> attachViewTreeOwners(decor, owner) }
-        return createView(context, content)
-    }
 }

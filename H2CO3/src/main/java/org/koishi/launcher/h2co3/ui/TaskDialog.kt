@@ -1,5 +1,6 @@
 package org.koishi.launcher.h2co3.ui
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.content.Context
 import android.view.WindowManager
 import org.koishi.launcher.h2co3.download.TaskDialogScreen
@@ -7,7 +8,6 @@ import org.koishi.launcher.h2co3.download.TaskMonitorController
 import org.koishi.launcher.h2co3.download.TaskMonitorHost
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
 import org.koishi.launcher.h2co3core.task.TaskExecutor
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
  * Compose replacement for the shared task progress dialog.
@@ -18,7 +18,7 @@ import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 class TaskDialog(
     context: Context,
     cancel: TaskCancellationAction
-) : H2CO3LauncherDialog(context), TaskMonitorHost {
+) : H2ComposeDialog(context), TaskMonitorHost {
 
     private lateinit var controller: TaskMonitorController
     private var currentExecutor: TaskExecutor? = null
@@ -27,11 +27,9 @@ class TaskDialog(
     init {
         setCancelable(false)
         controller = TaskMonitorController(this)
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 TaskDialogScreen(controller = controller)
-            }
-        )
+        }
         window?.setLayout(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT

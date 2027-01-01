@@ -1,11 +1,10 @@
 package org.koishi.launcher.h2co3.ui.controller
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.controller.ControllerInfoDialogController
 import org.koishi.launcher.h2co3.controller.ControllerInfoDialogScreen
 import org.koishi.launcher.h2co3.setting.Controller
-import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
  * Compose replacement for the legacy controller metadata dialog.
@@ -15,7 +14,7 @@ class ControllerInfoDialog(
     create: Boolean,
     controller: Controller,
     private val callback: Callback
-) : H2CO3LauncherDialog(context) {
+) : H2ComposeDialog(context) {
 
     private lateinit var state: ControllerInfoDialogController
 
@@ -27,11 +26,9 @@ class ControllerInfoDialog(
             onPositive = { callback.onInfoGenerate(it) },
             onDismiss = { dismiss() }
         )
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 ControllerInfoDialogScreen(controller = state)
-            }
-        )
+        }
     }
 
     fun interface Callback {

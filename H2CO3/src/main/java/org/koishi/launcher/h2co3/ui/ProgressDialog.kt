@@ -1,8 +1,8 @@
 package org.koishi.launcher.h2co3.ui
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.compose.H2LoadingIndicator
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
  * Compose replacement for the blocking generic progress dialog.
@@ -10,15 +10,13 @@ import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
  * The caller owns the blocking task and dismisses this dialog when the task
  * completes; the spinner itself has no state or callbacks.
  */
-class ProgressDialog(context: Context) : H2CO3LauncherDialog(context) {
+class ProgressDialog(context: Context) : H2ComposeDialog(context) {
     init {
         setCancelable(false)
         setCanceledOnTouchOutside(false)
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 H2LoadingIndicator()
-            }
-        )
+        }
         show()
     }
 }

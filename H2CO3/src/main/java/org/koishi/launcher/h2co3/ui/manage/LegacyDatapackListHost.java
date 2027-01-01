@@ -13,7 +13,7 @@ import org.koishi.launcher.h2co3library.browser.FileBrowser;
 import org.koishi.launcher.h2co3library.browser.options.LibMode;
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog;
+import org.koishi.launcher.h2co3.compose.dialog.H2DialogHandle;
 
 import java.io.File;
 import java.io.IOException;
@@ -47,7 +47,7 @@ public class LegacyDatapackListHost implements DatapackListHost {
             if (requestCode == RequestCodes.SELECT_DATAPACK_CODE && resultCode == Activity.RESULT_OK && data != null) {
                 ArrayList<String> path = FileBrowser.getSelectedFiles(data);
                 List<File> res = path.stream().map(File::new).collect(Collectors.toList());
-                H2CO3LauncherDialog installDialog = ComposeAlertDialog.showRunnable(
+                H2DialogHandle installDialog = ComposeAlertDialog.showRunnable(
                         activity,
                         activity.getString(R.string.datapack_add),
                         activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_info),
