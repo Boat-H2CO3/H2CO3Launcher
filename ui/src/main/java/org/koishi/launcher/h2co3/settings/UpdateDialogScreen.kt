@@ -2,14 +2,19 @@ package org.koishi.launcher.h2co3.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.util.AppEnv
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun UpdateDialogScreen(
     controller: UpdateDialogController,
@@ -37,7 +44,7 @@ fun UpdateDialogScreen(
     val content = controller.content
     Column(
         modifier = modifier
-            .widthIn(min = 320.dp, max = 480.dp)
+            .widthIn(min = 280.dp, max = 480.dp)
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
             .padding(16.dp)
     ) {
@@ -83,56 +90,38 @@ fun UpdateDialogScreen(
             )
         }
         Spacer(Modifier.height(8.dp))
-        Row(modifier = Modifier.fillMaxWidth()) {
-            TextButton(
-                onClick = { controller.ignore() },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = AppEnv.getString("update_ignore"),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             TextButton(
-                onClick = { controller.openNetdisk() },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = AppEnv.getString("update_netdisk"),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Spacer(Modifier.width(4.dp))
-            Button(
-                onClick = { controller.download() },
+                onClick = { controller.ignore() },
+                modifier = Modifier.heightIn(min = 48.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
-                Text(
-                    text = AppEnv.getString("update"),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Text(AppEnv.getString("update_ignore"), textAlign = TextAlign.Center)
             }
-            Spacer(Modifier.width(4.dp))
+            TextButton(
+                onClick = { controller.openNetdisk() },
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Text(AppEnv.getString("update_netdisk"), textAlign = TextAlign.Center)
+            }
+            Button(
+                onClick = { controller.download() },
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Text(AppEnv.getString("update"), textAlign = TextAlign.Center)
+            }
             TextButton(
                 onClick = { controller.cancel() },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.feature_settings_button_cancel),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Text(stringResource(R.string.feature_settings_button_cancel), textAlign = TextAlign.Center)
             }
-        }
-    }
+        }    }
 }

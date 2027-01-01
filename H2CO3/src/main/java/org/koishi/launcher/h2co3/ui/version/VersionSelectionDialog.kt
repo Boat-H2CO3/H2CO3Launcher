@@ -28,6 +28,8 @@ class VersionSelectionDialog(context: Context) : H2ComposeDialog(context) {
         }
         controller = VersionSelectionController(host)
         setOnDismissListener { controller.dispose() }
+        setPreferredMaxWidth(680f)
+        setPreferredMaxHeight(560f)
         setDialogContent {
                 VersionSelectionScreen(controller = controller)
         }

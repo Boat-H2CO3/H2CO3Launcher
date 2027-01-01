@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="file_browser_title">Файловый менеджер</string>
+    <string name="file_browser_empty">В этой папке нет файлов</string>
 <string name="file_browser_back">Назад</string>
 <string name="file_browser_close">Выйти</string>
 <string name="file_browser_shared">Общая папка</string>

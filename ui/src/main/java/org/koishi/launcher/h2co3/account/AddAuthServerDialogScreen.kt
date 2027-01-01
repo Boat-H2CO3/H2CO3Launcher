@@ -1,19 +1,30 @@
 package org.koishi.launcher.h2co3.account
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,13 +67,17 @@ fun AddAuthServerDialogScreen(
                 Button(
                     onClick = { controller.resolve() },
                     enabled = !controller.loading
-                ) {
+                ,
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(AppEnv.getString("button_next"))
                 }
                 TextButton(
                     onClick = onDismiss,
                     enabled = !controller.loading
-                ) {
+                ,
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(AppEnv.getString("dialog_negative"))
                 }
             }
@@ -81,8 +96,7 @@ fun AddAuthServerDialogScreen(
                     text = controller.resolvedUrl,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
@@ -94,19 +108,22 @@ fun AddAuthServerDialogScreen(
                     text = controller.resolvedName,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2
                 )
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ) {
-                TextButton(onClick = { controller.back() }) {
+                TextButton(onClick = { controller.back() },
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(AppEnv.getString("button_prev"))
                 }
                 Spacer(Modifier.weight(1f))
-                TextButton(onClick = onDismiss) {
+                TextButton(onClick = onDismiss,
+    modifier = Modifier.heightIn(min = 48.dp)
+) {
                     Text(AppEnv.getString("dialog_negative"))
                 }
                 Button(
@@ -114,7 +131,7 @@ fun AddAuthServerDialogScreen(
                         controller.confirm()
                         onDismiss()
                     },
-                    modifier = Modifier.padding(start = 8.dp)
+                    modifier = Modifier.heightIn(min = 48.dp).padding(start = 8.dp)
                 ) {
                     Text(AppEnv.getString("dialog_positive"))
                 }

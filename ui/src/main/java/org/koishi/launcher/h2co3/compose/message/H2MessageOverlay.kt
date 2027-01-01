@@ -135,8 +135,8 @@ fun H2MessageOverlayContent(manager: H2ComposeMessageManager) {
     val configuration = LocalConfiguration.current
     val maxWindowWidth = configuration.screenWidthDp.coerceAtLeast(160).dp
     val maxWindowHeight = configuration.screenHeightDp.coerceAtLeast(200).dp
-    val toastWidth = (maxWindowWidth * 0.34f).coerceIn(220.dp, 360.dp)
-        .coerceAtMost(maxWindowWidth * 0.85f)
+    val toastWidth = org.koishi.launcher.h2co3.compose.H2ResponsivePolicy
+        .toastWidthDp(configuration.screenWidthDp.toFloat()).dp
 
     Column(
         modifier = Modifier

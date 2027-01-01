@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,16 +54,14 @@ fun TaskDialogScreen(
                 text = controller.title,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                modifier = Modifier.weight(1f)
             )
             Spacer(Modifier.width(12.dp))
             Text(
                 text = controller.speedText,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
-                maxLines = 1
+                textAlign = androidx.compose.ui.text.style.TextAlign.End
             )
         }
         Row(
@@ -105,7 +104,10 @@ fun TaskDialogScreen(
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.End
         ) {
-            TextButton(onClick = { controller.cancel() }) {
+            TextButton(
+                onClick = { controller.cancel() },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
                 Text(AppEnv.getString("button_cancel"))
             }
         }
@@ -116,7 +118,10 @@ fun TaskDialogScreen(
 private fun TaskStageRow(stage: TaskStageItem) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -128,7 +133,8 @@ private fun TaskStageRow(stage: TaskStageItem) {
             Text(
                 text = stage.displayText,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
         }
     }
@@ -154,9 +160,7 @@ private fun TaskProgressRow(item: ActiveTaskItem) {
         Text(
             text = item.name ?: task.name.orEmpty(),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(4.dp))
         H2Progress(
@@ -168,9 +172,7 @@ private fun TaskProgressRow(item: ActiveTaskItem) {
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

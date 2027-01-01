@@ -5,10 +5,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -33,7 +34,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
@@ -58,58 +58,106 @@ fun VersionSelectionScreen(
 
     Column(
         modifier = modifier
-            .width(600.dp)
-            .heightIn(min = 420.dp, max = 560.dp)
+            .widthIn(min = 280.dp, max = 680.dp)
+            .fillMaxWidth()
+            .heightIn(min = 300.dp, max = 560.dp)
             .padding(16.dp)
     ) {
         Text(
             text = AppEnv.getString("version"),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(Modifier.height(10.dp))
-        Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
-            Column(modifier = Modifier.weight(0.32f).fillMaxHeight()) {
+        Spacer(Modifier.height(12.dp))
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            val wideLayout = maxWidth >= 560.dp
+            val profileList: @Composable (Modifier) -> Unit = { mod ->
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    modifier = mod,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(controller.profiles, key = { it.profile.name }) { row ->
                         ProfileItem(controller, row)
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                Button(
-                    onClick = { controller.refresh() },
-                    enabled = !controller.loading,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(AppEnv.getString("action_refresh"))
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(
-                    onClick = { controller.addProfile() },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(AppEnv.getString("version_new_profile"))
-                }
             }
-            Box(modifier = Modifier.weight(0.68f).fillMaxHeight().padding(start = 10.dp)) {
-                if (controller.loading) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        items(
-                            controller.versions,
-                            key = { "${it.profile.name}:${it.version}" }
-                        ) { row ->
-                            VersionItem(controller, row)
+            val versionPane: @Composable (Modifier) -> Unit = { mod ->
+                Box(modifier = mod, contentAlignment = Alignment.Center) {
+                    if (controller.loading) {
+                        CircularProgressIndicator()
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            items(
+                                controller.versions,
+                                key = { "${it.profile.name}:${it.version}" }
+                            ) { row ->
+                                VersionItem(controller, row)
+                            }
                         }
                     }
+                }
+            }
+
+            if (wideLayout) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(modifier = Modifier.weight(0.38f)) {
+                        profileList(Modifier.fillMaxWidth().weight(1f))
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = { controller.refresh() },
+                            enabled = !controller.loading,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Text(
+                                text = AppEnv.getString("action_refresh"),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            onClick = { controller.addProfile() },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        ) {
+                            Text(
+                                text = AppEnv.getString("version_new_profile"),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+                    }
+                    versionPane(Modifier.weight(0.62f).fillMaxSize())
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    profileList(Modifier.fillMaxWidth().heightIn(max = 140.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = { controller.refresh() },
+                            enabled = !controller.loading,
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        ) {
+                            Text(AppEnv.getString("action_refresh"), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                        OutlinedButton(
+                            onClick = { controller.addProfile() },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        ) {
+                            Text(AppEnv.getString("version_new_profile"), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                    versionPane(Modifier.fillMaxWidth().weight(1f))
                 }
             }
         }
@@ -135,29 +183,27 @@ private fun ProfileItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 10.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
+                .heightIn(min = 56.dp)
+                .padding(start = 10.dp, top = 6.dp, end = 4.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = row.name,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = row.path,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             IconButton(onClick = { controller.deleteProfile(row.profile) }) {
                 Icon(
                     painter = painterResource(R.drawable.feature_version_ic_delete),
-                    contentDescription = null
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
                 )
             }
         }
@@ -183,6 +229,7 @@ private fun VersionItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(min = 56.dp)
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -197,17 +244,15 @@ private fun VersionItem(
                         text = row.version,
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     if (!row.tag.isNullOrEmpty()) {
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             text = row.tag,
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
+                            maxLines = 2
                         )
                     }
                 }
@@ -219,15 +264,14 @@ private fun VersionItem(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             IconButton(onClick = { controller.deleteVersion(row) }) {
                 Icon(
                     painter = painterResource(R.drawable.feature_version_ic_delete),
-                    contentDescription = null
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
                 )
             }
         }

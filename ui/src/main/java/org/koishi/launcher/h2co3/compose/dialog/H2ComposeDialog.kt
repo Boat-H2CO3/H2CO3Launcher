@@ -79,6 +79,12 @@ open class H2ComposeDialog(
     internal val touchOutsideState = mutableStateOf(true)
     internal val fillWidthState = mutableStateOf(false)
     internal val fillHeightState = mutableStateOf(false)
+    internal val preferredMaxWidthState = mutableStateOf(
+        org.koishi.launcher.h2co3.compose.H2ResponsivePolicy.DEFAULT_DIALOG_MAX_WIDTH_DP
+    )
+    internal val preferredMaxHeightState = mutableStateOf(
+        org.koishi.launcher.h2co3.compose.H2ResponsivePolicy.DEFAULT_DIALOG_MAX_HEIGHT_DP
+    )
     internal val titleState = mutableStateOf<CharSequence?>(null)
     internal val contentState = mutableStateOf<(@Composable () -> Unit)?>(null)
 
@@ -123,6 +129,18 @@ open class H2ComposeDialog(
 
     open fun setCanceledOnTouchOutside(cancel: Boolean) {
         touchOutsideState.value = cancel
+    }
+
+    /**
+     * Preferred maximum width in dp for standard (non fill-width) dialogs; the host still clamps
+     * this to the live window size so split-screen and freeform windows never overflow.
+     */
+    open fun setPreferredMaxWidth(widthDp: Float) {
+        preferredMaxWidthState.value = widthDp
+    }
+
+    open fun setPreferredMaxHeight(heightDp: Float) {
+        preferredMaxHeightState.value = heightDp
     }
 
     open fun setTitle(title: CharSequence?) {
@@ -272,10 +290,8 @@ object H2DialogCenter {
 fun H2DialogHost(activity: Activity) {
     val visibleDialogs = H2DialogCenter.items.filter { (it.hostActivity ?: it.ownerActivity) === activity }
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val windowMaxWidth: Dp = maxWidth
-        val windowMaxHeight: Dp = maxHeight
-        val availableMaxWidth = (windowMaxWidth - 24.dp).coerceAtLeast(200.dp)
-        val availableMaxHeight = (windowMaxHeight - 24.dp).coerceAtLeast(160.dp)
+        val windowWidthDp = maxWidth.value
+        val windowHeightDp = maxHeight.value
 
         visibleDialogs.forEach { dialog ->
             key(dialog) {
@@ -283,7 +299,24 @@ fun H2DialogHost(activity: Activity) {
                 val touchOutside by dialog.touchOutsideState
                 val fillW by dialog.fillWidthState
                 val fillH by dialog.fillHeightState
+                val preferredMaxW by dialog.preferredMaxWidthState
+                val preferredMaxH by dialog.preferredMaxHeightState
                 val content by dialog.contentState
+
+                val widthCapDp = org.koishi.launcher.h2co3.compose.H2ResponsivePolicy.dialogMaxWidth(
+                    windowWidthDp = windowWidthDp,
+                    preferredMaxWidthDp = preferredMaxW,
+                    fillWidth = fillW
+                )
+                val minWidthDp = org.koishi.launcher.h2co3.compose.H2ResponsivePolicy.dialogMinWidth(
+                    windowWidthDp = windowWidthDp,
+                    maxWidthDp = widthCapDp
+                )
+                val heightCapDp = org.koishi.launcher.h2co3.compose.H2ResponsivePolicy.dialogMaxHeight(
+                    windowHeightDp = windowHeightDp,
+                    preferredMaxHeightDp = preferredMaxH,
+                    fillHeight = fillH
+                )
 
                 Dialog(
                     onDismissRequest = { dialog.dismiss() },
@@ -293,14 +326,6 @@ fun H2DialogHost(activity: Activity) {
                         usePlatformDefaultWidth = false
                     )
                 ) {
-                    val widthCap = if (fillW) {
-                        minOf(availableMaxWidth, 960.dp)
-                    } else {
-                        minOf(availableMaxWidth, 480.dp)
-                    }
-                    val minWidth = minOf(300.dp, widthCap)
-                    val heightCap = if (fillH) availableMaxHeight else minOf(availableMaxHeight, (windowMaxHeight * 0.92f).coerceAtLeast(160.dp))
-
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -309,10 +334,15 @@ fun H2DialogHost(activity: Activity) {
                         contentAlignment = Alignment.Center
                     ) {
                         val surfaceModifier = Modifier
-                            .then(if (fillW) Modifier.fillMaxWidth() else Modifier.widthIn(min = minWidth, max = widthCap))
-                            .widthIn(max = widthCap)
+                            .then(
+                                if (fillW) {
+                                    Modifier.widthIn(max = widthCapDp.dp).fillMaxWidth()
+                                } else {
+                                    Modifier.widthIn(min = minWidthDp.dp, max = widthCapDp.dp)
+                                }
+                            )
                             .then(if (fillH) Modifier.fillMaxHeight() else Modifier)
-                            .heightIn(max = heightCap)
+                            .heightIn(max = heightCapDp.dp)
                         Surface(
                             modifier = surfaceModifier,
                             shape = MaterialTheme.shapes.large,

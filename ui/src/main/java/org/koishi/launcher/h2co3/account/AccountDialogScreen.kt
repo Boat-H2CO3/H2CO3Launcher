@@ -6,6 +6,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -40,6 +42,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,109 +70,144 @@ fun AccountDialogScreen(
 ) {
     Column(
         modifier = modifier
-            .fillMaxHeight()
-            .fillMaxWidth(0.92f)
-            .widthIn(min = 320.dp, max = 720.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+            .widthIn(min = 280.dp, max = 680.dp)
+            .fillMaxWidth()
+            .heightIn(min = 320.dp, max = 560.dp)
+            .padding(16.dp)
     ) {
         Text(
             text = AppEnv.getString("account"),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 8.dp)
+            modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            LazyColumn(
-                modifier = Modifier
-                    .weight(0.42f)
-                    .fillMaxHeight(),
-                contentPadding = PaddingValues(start = 15.dp, end = 8.dp, bottom = 15.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(controller.accounts, key = { it.identifier }) { account ->
-                    key(account.identifier) {
-                        AccountRow(
-                            account = account,
-                            selected = controller.selectedAccount == account,
-                            refreshing = controller.isRefreshing(account),
-                            uploadingSkin = controller.isUploadingSkin(account),
-                            controller = controller
-                        )
-                    }
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            if (maxWidth >= 560.dp) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    AccountListPane(controller = controller, modifier = Modifier.weight(0.45f).fillMaxHeight())
+                    AccountSidePane(controller = controller, modifier = Modifier.weight(0.55f).fillMaxHeight())
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AccountListPane(controller = controller, modifier = Modifier.weight(1f).fillMaxWidth())
+                    AccountSidePane(controller = controller, modifier = Modifier.weight(1f).fillMaxWidth())
                 }
             }
-            Card(
+        }
+    }
+}
+
+@Composable
+private fun AccountListPane(
+    controller: AccountDialogController,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(end = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(controller.accounts, key = { it.identifier }) { account ->
+            AccountRow(
+                account = account,
+                selected = controller.selectedAccount == account,
+                refreshing = controller.isRefreshing(account),
+                uploadingSkin = controller.isUploadingSkin(account),
+                controller = controller
+            )
+        }
+    }
+}
+
+@Composable
+private fun AccountSidePane(
+    controller: AccountDialogController,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.elevatedCardColors(),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+        ) {
+            OutlinedButton(
+                onClick = { controller.addOfflineAccount() },
                 modifier = Modifier
-                    .weight(0.58f)
-                    .fillMaxHeight()
-                    .padding(start = 7.dp, end = 15.dp, bottom = 15.dp),
-                colors = CardDefaults.elevatedCardColors(),
-                elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp),
-                shape = RoundedCornerShape(12.dp)
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(top = 8.dp, bottom = 15.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = { controller.addOfflineAccount() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 15.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.feature_account_ic_person_add),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(AppEnv.getString("account_methods_offline"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    OutlinedButton(
-                        onClick = { controller.addMicrosoftAccount() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 15.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.feature_account_ic_microsoft),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(AppEnv.getString("account_methods_microsoft"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    LazyColumn(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .padding(top = 10.dp)
-                    ) {
-                        items(controller.servers, key = { it.url }) { server ->
-                            ServerRow(server = server, controller = controller)
-                        }
-                    }
-                    OutlinedButton(
-                        onClick = { controller.addAuthServer() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 15.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.feature_account_ic_add),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(AppEnv.getString("account_create_server"), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+                Icon(
+                    painter = painterResource(R.drawable.feature_account_ic_person_add),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = AppEnv.getString("account_methods_offline"),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { controller.addMicrosoftAccount() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.feature_account_ic_microsoft),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = AppEnv.getString("account_methods_microsoft"),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center
+                )
+            }
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            ) {
+                items(controller.servers, key = { it.url }) { server ->
+                    ServerRow(server = server, controller = controller)
                 }
+            }
+            OutlinedButton(
+                onClick = { controller.addAuthServer() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.feature_account_ic_add),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = AppEnv.getString("account_create_server"),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }
@@ -216,15 +254,13 @@ private fun AccountRow(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 3
                     )
                     Text(
                         text = subtitle,
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 3
                     )
                 }
             }
@@ -274,6 +310,7 @@ private fun AccountRow(
                     Icon(
                         painter = painterResource(R.drawable.feature_account_ic_delete),
                         contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -380,8 +417,9 @@ private fun ServerRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clickable { controller.addServerAccount(server) }
-            .padding(start = 15.dp, top = 10.dp, end = 5.dp, bottom = 10.dp),
+            .padding(start = 8.dp, top = 6.dp, end = 2.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -390,28 +428,25 @@ private fun ServerRow(
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(20.dp)
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = serverName ?: server.url,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = server.url,
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         IconButton(onClick = { controller.removeServer(server) }) {
             Icon(
                 painter = painterResource(R.drawable.feature_account_ic_close),
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(20.dp)
             )
         }
     }

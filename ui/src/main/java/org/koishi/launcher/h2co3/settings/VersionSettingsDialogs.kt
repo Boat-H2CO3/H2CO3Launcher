@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -42,9 +45,19 @@ internal fun VersionMessageDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        text = { Text(message) },
+        modifier = Modifier.widthIn(min = 280.dp, max = 480.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        text = {
+            Text(
+                text = message,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState())
+            )
+        },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.dialog_positive))
             }
         }
@@ -59,7 +72,9 @@ internal fun MemoryValueEditDialog(
     var input by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.widthIn(min = 280.dp, max = 480.dp),
         properties = DialogProperties(
+            usePlatformDefaultWidth = false,
             dismissOnBackPress = false,
             dismissOnClickOutside = false
         ),
@@ -74,16 +89,19 @@ internal fun MemoryValueEditDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = {
-                if (input.trim().isNotEmpty()) {
-                    onConfirm(input)
-                }
-            }) {
+            TextButton(
+                onClick = {
+                    if (input.trim().isNotEmpty()) {
+                        onConfirm(input)
+                    }
+                },
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
                 Text(stringResource(R.string.dialog_positive))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.dialog_negative))
             }
         }
@@ -98,33 +116,46 @@ internal fun InstallLinksDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.widthIn(min = 280.dp, max = 480.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(stringResource(spec.titleRes)) },
         text = {
-            Column(Modifier.fillMaxWidth()) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
                 spec.links.forEach { (label, url) ->
                     Text(
                         text = label,
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 48.dp)
                             .clickable {
                                 onDismiss()
                                 onOpenLink(url)
                             }
-                            .padding(vertical = 12.dp),
-                        style = MaterialTheme.typography.bodyLarge
+                            .padding(vertical = 10.dp)
+                            .wrapContentHeightSafe(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
         },
         confirmButton = {
             if (spec.showCancel) {
-                TextButton(onClick = onDismiss) {
+                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.feature_settings_button_cancel))
                 }
             }
         }
     )
 }
+
+private fun Modifier.wrapContentHeightSafe(): Modifier =
+    this.then(Modifier.wrapContentHeight(align = Alignment.CenterVertically))
 
 @Composable
 private fun PickerRow(
@@ -136,8 +167,10 @@ private fun PickerRow(
         text = label,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
+            .padding(vertical = 10.dp)
+            .wrapContentHeightSafe(),
         style = MaterialTheme.typography.bodyLarge,
         color = if (selected) {
             MaterialTheme.colorScheme.primary
@@ -172,6 +205,8 @@ internal fun RendererPickerDialog(
     val plugins = RendererPlugin.rendererList
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.widthIn(min = 280.dp, max = 480.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(stringResource(R.string.settings_h2co3Launcher_renderer)) },
         text = {
             Column(
@@ -200,7 +235,7 @@ internal fun RendererPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.feature_settings_button_cancel))
             }
         }
@@ -216,6 +251,8 @@ internal fun DriverPickerDialog(
     val drivers = DriverPlugin.driverList
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.widthIn(min = 280.dp, max = 480.dp),
+        properties = DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(stringResource(R.string.settings_h2co3Launcher_driver)) },
         text = {
             Column(
@@ -235,7 +272,7 @@ internal fun DriverPickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.feature_settings_button_cancel))
             }
         }

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 <string name="file_browser_title">文件浏览器</string>
+    <string name="file_browser_empty">当前文件夹为空</string>
 <string name="file_browser_back">返回</string>
 <string name="file_browser_close">退出</string>
 <string name="file_browser_shared">共有目录</string>

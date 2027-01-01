@@ -1,10 +1,11 @@
 package org.koishi.launcher.h2co3.settings
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -25,12 +25,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import org.koishi.launcher.h2co3.util.AppEnv
 import org.koishi.launcher.h2co3core.game.JavaVersion
 import org.koishi.launcher.h2co3.ui.R
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun JavaManageDialogScreen(
     controller: JavaManageController,
@@ -38,8 +40,8 @@ fun JavaManageDialogScreen(
 ) {
     Column(
         modifier = modifier
-            .widthIn(min = 340.dp, max = 480.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
+            .widthIn(min = 280.dp, max = 480.dp)
+            .fillMaxWidth()
     ) {
         Text(
             text = "Java",
@@ -68,47 +70,44 @@ fun JavaManageDialogScreen(
                 }
             }
         }
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Button(
                 onClick = { controller.importJava() },
                 enabled = !controller.loading,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Text(
                     text = AppEnv.getString("import_java"),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    textAlign = TextAlign.Center
                 )
             }
             TextButton(
                 onClick = { controller.selectAuto() },
                 enabled = !controller.loading,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 4.dp)
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Text(
                     text = AppEnv.getString("settings_game_java_version_auto"),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    textAlign = TextAlign.Center
                 )
             }
             TextButton(
                 onClick = { controller.cancel() },
                 enabled = !controller.loading,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 4.dp)
+                modifier = Modifier.heightIn(min = 48.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Text(
                     text = AppEnv.getString("button_cancel"),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -117,14 +116,22 @@ fun JavaManageDialogScreen(
     controller.pendingRemove?.let {
         AlertDialog(
             onDismissRequest = { controller.cancelRemove() },
+            modifier = Modifier.widthIn(min = 280.dp, max = 440.dp),
+            properties = DialogProperties(usePlatformDefaultWidth = false),
             text = { Text(AppEnv.getString("button_remove_confirm")) },
             confirmButton = {
-                TextButton(onClick = { controller.confirmRemove() }) {
-                    Text(stringResource(R.string.dialog_positive))
+                TextButton(
+                    onClick = { controller.confirmRemove() },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(stringResource(R.string.dialog_positive), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { controller.cancelRemove() }) {
+                TextButton(
+                    onClick = { controller.cancelRemove() },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
                     Text(stringResource(R.string.dialog_negative))
                 }
             }
@@ -146,36 +153,34 @@ private fun JavaVersionRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clickable(enabled = !controller.loading) { controller.select(version) }
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = displayName,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = version.versionName,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         if (!internal) {
             TextButton(
                 onClick = { controller.requestRemove(version) },
                 enabled = !controller.loading,
+                modifier = Modifier.heightIn(min = 48.dp),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Text(
                     text = AppEnv.getString("button_remove"),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.End
                 )
             }
         }

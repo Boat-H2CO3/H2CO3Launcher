@@ -41,7 +41,8 @@ fun CreateAccountDialogScreen(
     Column(
         modifier = modifier
             .padding(16.dp)
-            .widthIn(min = 320.dp, max = 400.dp)
+            .widthIn(min = 280.dp, max = 400.dp)
+            .fillMaxWidth()
     ) {
         Text(
             text = controller.title,
@@ -60,19 +61,19 @@ fun CreateAccountDialogScreen(
                     selected = controller.selectedTab == 0,
                     onClick = { controller.selectTab(0) },
                     enabled = !controller.loading,
-                    text = { Text(AppEnv.getString("account_methods_offline"), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    text = { Text(AppEnv.getString("account_methods_offline"), style = MaterialTheme.typography.labelLarge, maxLines = 2, textAlign = TextAlign.Center) }
                 )
                 Tab(
                     selected = controller.selectedTab == 1,
                     onClick = { controller.selectTab(1) },
                     enabled = !controller.loading,
-                    text = { Text(AppEnv.getString("account_methods_microsoft"), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    text = { Text(AppEnv.getString("account_methods_microsoft"), style = MaterialTheme.typography.labelLarge, maxLines = 2, textAlign = TextAlign.Center) }
                 )
                 Tab(
                     selected = controller.selectedTab == 2,
                     onClick = { controller.selectTab(2) },
                     enabled = !controller.loading,
-                    text = { Text(AppEnv.getString("account_methods_authlib_injector"), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    text = { Text(AppEnv.getString("account_methods_authlib_injector"), style = MaterialTheme.typography.labelLarge, maxLines = 2, textAlign = TextAlign.Center) }
                 )
             }
         }
@@ -117,8 +118,6 @@ fun CreateAccountDialogScreen(
                             text = controller.serverName,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
                         )
                         if (controller.homeLink != null) {
@@ -169,15 +168,17 @@ fun CreateAccountDialogScreen(
         ) {
             Button(
                 onClick = { controller.login() },
-                enabled = !controller.loading
+                enabled = !controller.loading,
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(AppEnv.getString("account_login"))
+                Text(AppEnv.getString("account_login"), textAlign = TextAlign.Center)
             }
             TextButton(
                 onClick = { controller.cancel() },
-                enabled = !controller.loading
+                enabled = !controller.loading,
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(AppEnv.getString("dialog_negative"))
+                Text(AppEnv.getString("dialog_negative"), textAlign = TextAlign.Center)
             }
         }
     }

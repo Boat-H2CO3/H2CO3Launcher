@@ -3,6 +3,7 @@
     <string name="file_browser_provider" translatable="false">org.koishi.launcher.h2co3.provider</string>
     <string name="file_browser_document_provider" translatable="false">org.koishi.launcher.h2co3.document.provider</string>
     <string name="file_browser_title">File Browser</string>
+    <string name="file_browser_empty">No files in this folder</string>
     <string name="file_browser_back">Back</string>
     <string name="file_browser_close">Exit</string>
     <string name="file_browser_shared">Shared directory</string>

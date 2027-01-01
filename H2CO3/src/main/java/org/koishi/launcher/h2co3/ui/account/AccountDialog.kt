@@ -34,6 +34,8 @@ class AccountDialog(
 
     init {
         setCancelable(true)
+        setPreferredMaxWidth(680f)
+        setPreferredMaxHeight(680f)
         controller = AccountDialogController(this)
         setDialogContent {
                 AccountDialogScreen(controller = controller)
