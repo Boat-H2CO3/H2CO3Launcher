@@ -8,6 +8,7 @@ import android.os.Environment;
 import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.manage.ModUpdateRow;
 import org.koishi.launcher.h2co3.manage.ModUpdatesHost;
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.util.TaskCancellationAction;
 import org.koishi.launcher.h2co3core.mod.LocalModFile;
@@ -18,7 +19,6 @@ import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.task.TaskExecutor;
 import org.koishi.launcher.h2co3core.util.Pair;
 import org.koishi.launcher.h2co3core.util.io.CSVTable;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -58,22 +58,29 @@ public class LegacyModUpdatesHost implements ModUpdatesHost {
             ManagePageManager.getInstance().dismissCurrentTempPage();
             onRefresh.run();
             if (!task.getFailedMods().isEmpty()) {
-                H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(context);
-                builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-                builder.setCancelable(false);
-                builder.setTitle(context.getString(R.string.install_failed));
-                builder.setMessage(context.getString(R.string.mods_check_updates_failed) + "\n" + task.getFailedMods().stream().map(LocalModFile::getFileName).collect(Collectors.joining("\n")));
-                builder.setNegativeButton(context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), null);
-                builder.create().show();
+                ComposeAlertDialog.showRunnable(
+                        context,
+                        context.getString(R.string.mods_check_updates_failed) + "\n" + task.getFailedMods().stream().map(LocalModFile::getFileName).collect(Collectors.joining("\n")),
+                        context.getString(R.string.install_failed),
+                        context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                        null,
+                        false,
+                        null,
+                        null
+                );
             }
 
             if (exception == null) {
-                H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(context);
-                builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO);
-                builder.setCancelable(false);
-                builder.setMessage(context.getString(R.string.install_success));
-                builder.setNegativeButton(context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), null);
-                builder.create().show();
+                ComposeAlertDialog.showRunnable(
+                        context,
+                        context.getString(R.string.install_success),
+                        context.getString(org.koishi.launcher.h2co3library.R.string.dialog_info),
+                        context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                        null,
+                        false,
+                        null,
+                        null
+                );
             }
         }).executor();
         taskDialog.setExecutor(executor);
@@ -104,20 +111,17 @@ public class LegacyModUpdatesHost implements ModUpdatesHost {
 
             csvTable.write(Files.newOutputStream(path));
         }).whenComplete(Schedulers.androidUIThread(), exception -> {
-            H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(context);
-            if (exception == null) {
-                builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO);
-                builder.setCancelable(false);
-                builder.setTitle(context.getString(R.string.message_success));
-                builder.setMessage(path.toString());
-            } else {
-                builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-                builder.setCancelable(false);
-                builder.setTitle(context.getString(R.string.message_error));
-                builder.setMessage(exception.getMessage());
-            }
-            builder.setNegativeButton(context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), null);
-            builder.create().show();
+            boolean success = exception == null;
+            ComposeAlertDialog.showRunnable(
+                    context,
+                    success ? path.toString() : (exception.getMessage() != null ? exception.getMessage() : ""),
+                    context.getString(success ? R.string.message_success : R.string.message_error),
+                    context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                    null,
+                    false,
+                    null,
+                    null
+            );
         }).executor();
         taskDialog.setExecutor(executor);
         taskDialog.show();

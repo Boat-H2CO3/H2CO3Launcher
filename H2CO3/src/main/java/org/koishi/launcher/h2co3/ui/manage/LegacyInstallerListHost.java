@@ -8,6 +8,7 @@ import android.net.Uri;
 import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.setting.DownloadProviders;
 import org.koishi.launcher.h2co3.setting.Profile;
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.PageManager;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.ui.download.InstallerVersionPage;
@@ -26,7 +27,6 @@ import org.koishi.launcher.h2co3library.browser.FileBrowser;
 import org.koishi.launcher.h2co3library.browser.options.LibMode;
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 
 import java.io.File;
@@ -53,14 +53,16 @@ public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage
             if (currentVersion == null) {
                 finish(profile, version, versionId, remoteVersion, onRefresh);
             } else {
-                H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
-                builder.setCancelable(false);
-                builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO);
-                builder.setTitle(activity.getString(R.string.install_change_version));
-                builder.setMessage(AndroidUtils.getLocalizedText(activity, "install_change_version_confirm", AndroidUtils.getLocalizedText(activity, "install_installer_" + libraryId), currentVersion, remoteVersion.getSelfVersion()));
-                builder.setPositiveButton(() -> finish(profile, version, versionId, remoteVersion, onRefresh));
-                builder.setNegativeButton(null);
-                builder.create().show();
+                ComposeAlertDialog.showRunnable(
+                        activity,
+                        AndroidUtils.getLocalizedText(activity, "install_change_version_confirm", AndroidUtils.getLocalizedText(activity, "install_installer_" + libraryId), currentVersion, remoteVersion.getSelfVersion()),
+                        activity.getString(R.string.install_change_version),
+                        activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                        activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+                        false,
+                        () -> finish(profile, version, versionId, remoteVersion, onRefresh),
+                        null
+                );
             }
         });
         ManagePageManager.getInstance().showTempPage(page);
@@ -112,12 +114,16 @@ public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage
                 Schedulers.androidUIThread().execute(() -> {
                     if (success) {
                         onRefresh.run();
-                        H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
-                        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO);
-                        builder.setCancelable(false);
-                        builder.setMessage(activity.getString(R.string.install_success));
-                        builder.setNegativeButton(activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), () -> profile.getRepository().onVersionIconChanged.fireEvent(new Event(this)));
-                        builder.create().show();
+                        ComposeAlertDialog.showRunnable(
+                                activity,
+                                activity.getString(R.string.install_success),
+                                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_info),
+                                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                                null,
+                                false,
+                                () -> profile.getRepository().onVersionIconChanged.fireEvent(new Event(this)),
+                                null
+                        );
                         return;
                     }
                     if (executor.getException() == null)
@@ -153,15 +159,19 @@ public class LegacyInstallerListHost implements org.koishi.launcher.h2co3.manage
                 public void onStop(boolean success, TaskExecutor executor) {
                     Schedulers.androidUIThread().execute(() -> {
                         if (success) {
-                            H2CO3LauncherAlertDialog.Builder builder1 = new H2CO3LauncherAlertDialog.Builder(activity);
-                            builder1.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO);
-                            builder1.setCancelable(false);
-                            builder1.setMessage(activity.getString(R.string.install_success));
-                            builder1.setNegativeButton(activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), () -> {
-                                ManagePageManager.getInstance().dismissCurrentTempPage();
-                                profile.getRepository().onVersionIconChanged.fireEvent(new Event(this));
-                            });
-                            builder1.create().show();
+                            ComposeAlertDialog.showRunnable(
+                                    activity,
+                                    activity.getString(R.string.install_success),
+                                    activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_info),
+                                    activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                                    null,
+                                    false,
+                                    () -> {
+                                        ManagePageManager.getInstance().dismissCurrentTempPage();
+                                        profile.getRepository().onVersionIconChanged.fireEvent(new Event(this));
+                                    },
+                                    null
+                            );
                         } else {
                             if (executor.getException() == null)
                                 return;

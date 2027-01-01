@@ -11,6 +11,7 @@ import android.widget.Toast;
 import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.manage.ModListHost;
 import org.koishi.launcher.h2co3.setting.Profile;
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.PageManager;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
@@ -25,7 +26,6 @@ import org.koishi.launcher.h2co3library.browser.FileBrowser;
 import org.koishi.launcher.h2co3library.browser.options.LibMode;
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
 import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 
 import java.io.File;
@@ -55,13 +55,16 @@ public class LegacyModListHost implements ModListHost {
 
     @Override
     public void confirmRemove(Runnable onConfirm) {
-        H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
-        builder.setCancelable(false);
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-        builder.setMessage(activity.getString(R.string.button_remove_confirm));
-        builder.setPositiveButton(activity.getString(R.string.button_remove), () -> onConfirm.run());
-        builder.setNegativeButton(null);
-        builder.create().show();
+        ComposeAlertDialog.showRunnable(
+                activity,
+                activity.getString(R.string.button_remove_confirm),
+                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_alert),
+                activity.getString(R.string.button_remove),
+                activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+                false,
+                onConfirm,
+                null
+        );
     }
 
     @Override
@@ -121,13 +124,16 @@ public class LegacyModListHost implements ModListHost {
                         prompt.add(AndroidUtils.getLocalizedText(activity, "mods_add_success", String.join(", ", succeeded)));
                     if (!failed.isEmpty())
                         prompt.add(AndroidUtils.getLocalizedText(activity, "mods_add_failed", String.join(", ", failed)));
-                    H2CO3LauncherAlertDialog.Builder builder1 = new H2CO3LauncherAlertDialog.Builder(activity);
-                    builder1.setCancelable(false);
-                    builder1.setAlertLevel(failed.isEmpty() ? H2CO3LauncherAlertDialog.AlertLevel.INFO : H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-                    builder1.setTitle(activity.getString(R.string.mods_add));
-                    builder1.setMessage(String.join("\n", prompt));
-                    builder1.setNegativeButton(activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), null);
-                    builder1.create().show();
+                    ComposeAlertDialog.showRunnable(
+                            activity,
+                            String.join("\n", prompt),
+                            activity.getString(R.string.mods_add),
+                            activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                            null,
+                            false,
+                            null,
+                            null
+                    );
                     onFinished.run();
                 }).start();
             }
@@ -172,20 +178,27 @@ public class LegacyModListHost implements ModListHost {
                     })
                     .whenComplete(Schedulers.androidUIThread(), (result, exception) -> {
                         if (exception != null || result == null) {
-                            H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
-                            builder.setCancelable(false);
-                            builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-                            builder.setTitle(activity.getString(R.string.message_failed));
-                            builder.setMessage("Failed to check updates");
-                            builder.setNegativeButton(activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), null);
-                            builder.create().show();
+                            ComposeAlertDialog.showRunnable(
+                                    activity,
+                                    "Failed to check updates",
+                                    activity.getString(R.string.message_failed),
+                                    activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                                    null,
+                                    false,
+                                    null,
+                                    null
+                            );
                         } else if (result.isEmpty()) {
-                            H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
-                            builder.setCancelable(false);
-                            builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO);
-                            builder.setMessage(activity.getString(R.string.mods_check_updates_empty));
-                            builder.setNegativeButton(activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), null);
-                            builder.create().show();
+                            ComposeAlertDialog.showRunnable(
+                                    activity,
+                                    activity.getString(R.string.mods_check_updates_empty),
+                                    activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_info),
+                                    activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                                    null,
+                                    false,
+                                    null,
+                                    null
+                            );
                         } else {
                             ModUpdatesPage page = new ModUpdatesPage(activity, PageManager.PAGE_ID_TEMP, parent, onRefresh, modManager, result);
                             ManagePageManager.getInstance().showTempPage(page);
@@ -199,13 +212,16 @@ public class LegacyModListHost implements ModListHost {
         };
 
         if (profile.getRepository().isModpack(versionId)) {
-            H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
-            builder.setCancelable(false);
-            builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-            builder.setMessage(activity.getString(R.string.mods_update_modpack_mod_warning));
-            builder.setPositiveButton(action::run);
-            builder.setNegativeButton(null);
-            builder.create().show();
+            ComposeAlertDialog.showRunnable(
+                    activity,
+                    activity.getString(R.string.mods_update_modpack_mod_warning),
+                    activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_alert),
+                    activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                    activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+                    false,
+                    action,
+                    null
+            );
         } else {
             action.run();
         }
