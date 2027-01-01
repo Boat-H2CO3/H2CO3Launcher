@@ -9,6 +9,7 @@ import org.koishi.launcher.h2co3.setting.Accounts;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.Profiles;
 import org.koishi.launcher.h2co3.ui.PageManager;
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.ProgressDialog;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.ui.account.CreateAccountDialog;
@@ -30,7 +31,6 @@ import org.koishi.launcher.h2co3core.task.TaskExecutor;
 import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.platform.OperatingSystem;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout;
 
 import java.io.IOException;
@@ -91,17 +91,21 @@ public class Versions {
         boolean isIndependent = profile.getVersionSetting(version).isIsolateGameDir();
         String message = isIndependent ? String.format(context.getString(R.string.version_manage_remove_confirm_independent), version) : String.format(context.getString(R.string.version_manage_remove_confirm), version);
 
-        H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(context);
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-        builder.setMessage(message);
-        builder.setPositiveButton(() -> {
-            ProgressDialog progress = new ProgressDialog(context);
-            Task.runAsync(() -> profile.getRepository().removeVersionFromDisk(version))
-                    .whenComplete(Schedulers.androidUIThread(), (e) -> progress.dismiss())
-                    .start();
-        });
-        builder.setNegativeButton(null);
-        builder.create().show();
+        ComposeAlertDialog.showRunnable(
+                context,
+                message,
+                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_alert),
+                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+                true,
+                () -> {
+                    ProgressDialog progress = new ProgressDialog(context);
+                    Task.runAsync(() -> profile.getRepository().removeVersionFromDisk(version))
+                            .whenComplete(Schedulers.androidUIThread(), (e) -> progress.dismiss())
+                            .start();
+                },
+                null
+        );
     }
 
     public static CompletableFuture<String> renameVersion(Context context, Profile profile, String version) {
@@ -234,12 +238,15 @@ public class Versions {
     }
 
     private static void showAlert(Context context, String title, String message) {
-        H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(context);
-        builder.setCancelable(false);
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-        builder.setTitle(title);
-        builder.setMessage(message);
-        builder.setNegativeButton(context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive), null);
-        builder.create().show();
+        ComposeAlertDialog.showRunnable(
+                context,
+                message,
+                title,
+                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                null,
+                false,
+                null,
+                null
+        );
     }
 }

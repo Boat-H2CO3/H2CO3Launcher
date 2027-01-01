@@ -19,6 +19,7 @@ import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3.setting.DownloadProviders
 import org.koishi.launcher.h2co3.ui.ComposePage
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
@@ -36,7 +37,6 @@ import org.koishi.launcher.h2co3core.util.gson.JsonUtils
 import org.koishi.launcher.h2co3core.util.gson.fakefx.factories.JavaFxPropertyTypeAdapterFactory
 import org.koishi.launcher.h2co3core.util.io.FileUtils
 import org.koishi.launcher.h2co3core.util.io.NetworkUtils
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherCommonPage
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
@@ -215,16 +215,15 @@ private class LegacyControllerRepoHost(
                     }
                 } else {
                     for (item in data) {
-                        val builder = H2CO3LauncherAlertDialog.Builder(context)
-                        builder.setCancelable(false)
-                        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO)
-                        builder.setTitle(context.getString(R.string.update_exist))
-                        builder.setMessage(item[1] + ": " + item[2] + " ===> " + item[3])
-                        builder.setPositiveButton(context.getString(R.string.update)) {
-                            downloadFile(item[0], item[4])
-                        }
-                        builder.setNegativeButton(null)
-                        builder.create().show()
+                        ComposeAlertDialog.show(
+                            context = context,
+                            title = context.getString(R.string.update_exist),
+                            message = item[1] + ": " + item[2] + " ===> " + item[3],
+                            positiveText = context.getString(R.string.update),
+                            negativeText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+                            cancelable = false,
+                            onPositive = { downloadFile(item[0], item[4]) }
+                        )
                     }
                 }
             }
@@ -307,16 +306,13 @@ private class LegacyControllerRepoHost(
                                 Toast.LENGTH_SHORT
                             ).show()
                         } else {
-                            val builder = H2CO3LauncherAlertDialog.Builder(context)
-                            builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT)
-                            builder.setCancelable(false)
-                            builder.setTitle(context.getString(R.string.install_failed_downloading))
-                            builder.setMessage(DownloadProviders.localizeErrorMessage(context, exception))
-                            builder.setNegativeButton(
-                                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
-                                null
+                            ComposeAlertDialog.show(
+                                context = context,
+                                message = DownloadProviders.localizeErrorMessage(context, exception),
+                                title = context.getString(R.string.install_failed_downloading),
+                                positiveText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                                cancelable = false
                             )
-                            builder.create().show()
                         }
                     }
                 } else {

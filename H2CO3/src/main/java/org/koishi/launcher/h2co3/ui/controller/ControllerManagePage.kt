@@ -17,6 +17,7 @@ import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.PageManager
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.UIManager
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.RequestCodes
@@ -28,7 +29,6 @@ import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
 import org.koishi.launcher.h2co3library.component.ResultListener
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherCommonPage
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
@@ -146,13 +146,15 @@ private class ControllerManagePageHost(
     }
 
     override fun confirmRemove(controller: Controller, onConfirm: () -> Unit) {
-        val builder = H2CO3LauncherAlertDialog.Builder(activity)
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO)
-        builder.setCancelable(false)
-        builder.setMessage(activity.getString(R.string.control_delete))
-        builder.setPositiveButton { onConfirm() }
-        builder.setNegativeButton(null)
-        builder.create().show()
+        ComposeAlertDialog.show(
+            context = activity,
+            message = activity.getString(R.string.control_delete),
+            title = activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_info),
+            positiveText = activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+            negativeText = activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+            cancelable = false,
+            onPositive = onConfirm
+        )
     }
 }
 
