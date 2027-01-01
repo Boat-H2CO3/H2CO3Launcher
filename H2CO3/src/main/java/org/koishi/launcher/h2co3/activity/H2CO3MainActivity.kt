@@ -3,6 +3,7 @@ package org.koishi.launcher.h2co3.activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
+import androidx.activity.OnBackPressedCallback
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -97,6 +98,11 @@ class H2CO3MainActivity : BaseActivity() {
             }
         }
         setContentView(composeView)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                onBackPressedFromShell()
+            }
+        })
         mainTabHost.onStart()
         UpdateChecker.getInstance().checkAuto(this).start()
     }
