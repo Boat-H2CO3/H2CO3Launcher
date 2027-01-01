@@ -19,7 +19,7 @@
 - JDK 17（`C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot`），Android SDK（`%LOCALAPPDATA%\Android\Sdk`）。
 - 冻结编译器与 BOM：AGP `8.10.0`、Kotlin `2.0.21`、Compose Compiler Plugin `2.0.21`、Compose BOM `2024.10.01`（重构期间不升级）。
 - 新增依赖基线：`lifecycle-*:2.8.7`、`navigation-compose:2.8.5`、`kotlinx-serialization-json:1.7.3`、`kotlinx-coroutines-*:1.7.3`、`coil-compose:2.7.0`。
-- `androidx.appcompat:appcompat` 排除说明：`dev.rikka.rikkax.material:material:2.7.0` 传递引入分叉包 `dev.rikka.rikkax.appcompat:appcompat:1.6.1`（内含 `androidx.appcompat` 包类）。在旧 `H2CO3LauncherDialog`/`BaseActivity`（Rikka `MaterialActivity`）清零前，必须保留 `exclude group: 'androidx.appcompat', module: 'appcompat'`，避免与官方 `appcompat` 出现 `Duplicate class`。
+- `androidx.appcompat:appcompat` 策略（Phase 6A-2 已解除排除）：`dev.rikka.rikkax.material` 与 `material-preference` 依赖及 `exclude group: 'androidx.appcompat', module: 'appcompat'` 护栏已全部移除；`BaseActivity` 改继承官方 `androidx.appcompat.app.AppCompatActivity`（保留 `Theme.Material3.*` XML 主题上下文与 Compose `setContent` 能力），`ui` 直接声明官方 `androidx.appcompat:appcompat:1.7.0`；themes.xml 不再引用 Rikka 主题覆盖。
 
 ## 3. 测试真实性约束
 
@@ -59,7 +59,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-compose-guard
   - 实现要点：新增 `H2Spacing`/`H2Shapes` Token 与 `H2InputComponents.kt`（TextField/SearchBar/Slider/Checkbox/Radio/TopBar/EmptyState）；`H2AsyncImage`（Coil）替换 `:ui` 全部 7 处 `AndroidView` 图片（含截图 loading/failed/retry 状态）；`ObservableValue.asFlow()`（`Channel.CONFLATED` 保证高频更新不丢终值）与 `observeAsStateWithLifecycle()`（旧 `observeAsState()` 保留至 Phase 6 统一清理，避免大批量弃用警告）；`H2EventBus`/`H2Events`/`H2DialogQueue`/`H2EventHost` 挂载于 `MainShellScreen` 根 `Box`（组合树内 `AlertDialog` + `SnackbarHost`）；`ThemeUtils.applyFullscreen` 改用 `WindowInsetsControllerCompat` 保持隐藏系统栏沉浸（未用 `enableEdgeToEdge` 显示状态栏，避免视觉变化）；`ShellScreen` 增加 `imePadding`；`BaseActivity.setTheme` 前移到 `super.onCreate` 前；语言切换经 `H2LocaleState.applyLanguage` 刷新 Resources 缓存 + 递增 `revision` 驱动 `H2ComposeTheme` 内 `LocalConfiguration` 与 `key` 重组（不包裹全屏 Box，不影响 Dialog `wrap_content`）。
   - 验证记录：`:ui` 单测 XML 核对 `tests=28, failures=0, errors=0, skipped=0`；`:H2CO3:assembleDebug -Darch=all` 构建通过。真机未测。
   - 真机手测：5 Tab 切换视觉正常；系统状态栏/导航栏/挖孔无遮挡；切换语言后各页面文案立即变化；深色模式切换正常；Mod 图标与截图加载正常。
-- [x] Phase 2：统一 Navigation Compose 导航与 `LauncherNavigator`（分批推进中）
+- [x] Phase 2：统一 Navigation Compose 导航与 `LauncherNavigator`
   - [x] P2A：顶层 `LauncherNavigator` 门面 + 类型安全 `LauncherRoute` + 主壳顶层 `NavHost`（5 主 Tab `saveState`/`restoreState`/`launchSingleTop`）；MANAGE 无选中版本自动落 DOWNLOAD 合同保留；主壳标题改为随当前路由和 `stringResource` 即时计算；`MainTabHost` 改为 `HomeActions` 桥接并删除 `getInstance()` 静态单例（账户弹窗改走 `LauncherNavigator.Default.homeActions`）；`ManageTabHost` 回 HOME 改走 `LauncherNavigator`；删除 `H2CO3MainActivity.onKeyDown(KEYCODE_BACK)` 拦截与 `System.exit(0)`，统一由 `OnBackPressedCallback` 处理（返回优先级：当前子 Host 临时栈 → 顶层回 HOME → 回桌面 `moveTaskToBack(true)` 不强杀进程）。验证：32 个 JVM 单测全过（XML 核对），Debug 全 ABI 构建通过。真机未测。
   - 真机手测：5 Tab 切换保留各自页面栈；二级页面连续进入后逐级返回；跨 Tab 跳转（如无版本时点 MANAGE 跳 DOWNLOAD）；手势返回与返回键均优先关弹窗、再退子页、再回 HOME。
   - [x] P2B：`RoutePayloadRegistry` + `RoutePayloadHolderViewModel`（非序列化运行时参数/Controller 通过 UUID token 放入类型安全 Route，绑定 `NavBackStackEntry` 的 `ViewModelStore` 自动释放，`getAs` 用 `clazz.isInstance` 防泛型擦除）；`SettingTabHost`（5 子 Tab）与 `ControllerTabHost`（Manage/Repo/Download/Upload 子栈）迁入域内嵌套 `NavHost`；`SettingShellController` 增加 `syncSelection` 在返回弹栈时同步 TabRow 高亮；`ControllerTabHost` 补齐 `onDestroy` 清理。验证：36 个 JVM 单测全过（XML 核对），Debug 全 ABI 构建通过。真机未测。
