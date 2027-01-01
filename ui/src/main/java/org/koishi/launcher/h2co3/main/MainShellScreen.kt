@@ -127,7 +127,6 @@ fun MainShellScreen(
                                 Text(
                                     text = labels.title(tab),
                                     maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
                                     textAlign = TextAlign.Center,
                                     style = MaterialTheme.typography.labelMedium
                                 )
@@ -155,8 +154,7 @@ fun MainShellScreen(
                     title = {
                         Text(
                             text = title,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 2
                         )
                     },
                     windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top),

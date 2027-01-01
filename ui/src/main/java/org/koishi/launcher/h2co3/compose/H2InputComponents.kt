@@ -61,8 +61,8 @@ fun H2TextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
-        label = label?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-        placeholder = placeholder?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+        label = label?.let { { Text(it, maxLines = 2) } },
+        placeholder = placeholder?.let { { Text(it, maxLines = 2) } },
         supportingText = supportingText?.let { { Text(it) } },
         enabled = enabled,
         singleLine = singleLine,
@@ -86,7 +86,7 @@ fun H2SearchBar(
         value = query,
         onValueChange = onQueryChange,
         modifier = modifier.fillMaxWidth(),
-        placeholder = placeholder?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+        placeholder = placeholder?.let { { Text(it, maxLines = 2) } },
         singleLine = true,
         leadingIcon = {
             Icon(imageVector = Icons.Default.Search, contentDescription = null)
@@ -251,7 +251,7 @@ fun H2TopBar(
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     TopAppBar(
-        title = { Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        title = { Text(text = title, maxLines = 2) },
         modifier = modifier,
         navigationIcon = { navigationIcon?.invoke() },
         actions = actions

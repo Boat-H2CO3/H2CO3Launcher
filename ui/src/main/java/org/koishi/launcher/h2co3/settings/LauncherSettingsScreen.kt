@@ -1,15 +1,16 @@
 package org.koishi.launcher.h2co3.settings
 
-import org.koishi.launcher.h2co3.compose.H2LocaleState
 import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -19,8 +20,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,22 +32,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koishi.launcher.h2co3.compose.H2Card
 import org.koishi.launcher.h2co3.compose.H2DropdownRow
+import org.koishi.launcher.h2co3.compose.H2LocaleState
 import org.koishi.launcher.h2co3.compose.H2SettingRow
 import org.koishi.launcher.h2co3.compose.H2SwitchRow
 import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
-import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.setting.ConfigHolder
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.upgrade.UpdateChecker
 import org.koishi.launcher.h2co3core.task.FetchTask
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3core.util.LocaleUtils
-import kotlin.math.roundToInt
 
 private data class LanguageOption(val index: Int, val label: String)
 
@@ -274,15 +276,27 @@ fun LauncherSettingsScreen(
     dialog?.let { currentDialog ->
         AlertDialog(
             onDismissRequest = {},
+            modifier = Modifier.widthIn(min = 280.dp, max = 480.dp),
             confirmButton = {
-                TextButton(onClick = { dialog = null }) {
-                    Text(text = stringResource(R.string.dialog_positive))
+                TextButton(
+                    onClick = { dialog = null },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(text = stringResource(R.string.dialog_positive), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             },
-            text = { Text(text = currentDialog.message) },
+            text = {
+                Text(
+                    text = currentDialog.message,
+                    modifier = Modifier
+                        .heightIn(max = 320.dp)
+                        .verticalScroll(rememberScrollState())
+                )
+            },
             properties = DialogProperties(
                 dismissOnBackPress = false,
-                dismissOnClickOutside = false
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
             )
         )
     }

@@ -45,8 +45,8 @@ fun SettingShellScreen(
                     text = {
                         Text(
                             text = AppEnv.getString(key),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            maxLines = 2,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }
                 )

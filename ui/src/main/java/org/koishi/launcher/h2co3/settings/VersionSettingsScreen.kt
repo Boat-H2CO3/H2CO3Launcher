@@ -1,21 +1,23 @@
 package org.koishi.launcher.h2co3.settings
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -36,9 +38,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,17 +48,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import kotlin.math.roundToInt
 import org.koishi.launcher.h2co3.compose.H2Card
 import org.koishi.launcher.h2co3.compose.H2SettingRow
 import org.koishi.launcher.h2co3.compose.H2SwitchRow
 import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
-import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
 import org.koishi.launcher.h2co3.setting.VersionSetting
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3core.util.platform.MemoryUtils
 import org.koishi.launcher.h2co3launcher.H2CO3LauncherConfig
 import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin
-import kotlin.math.roundToInt
 
 private const val JAVA_INSTALL_GITHUB =
     "https://github.com/FCL-Team/FoldCraftLauncher/releases/tag/java"
@@ -135,7 +137,9 @@ fun VersionSettingsScreen(
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .widthIn(max = 960.dp)
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -227,13 +231,12 @@ fun VersionSettingsScreen(
                                         setting.scaleFactorProperty.set(it.roundToInt() / 100.0)
                                     },
                                     valueRange = 25f..100f,
-                                    modifier = Modifier.width(140.dp)
+                                    modifier = Modifier.widthIn(min = 72.dp, max = 140.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))
                                 Text(
                                     text = "$scalePercent %",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    maxLines = 1
+                                    style = MaterialTheme.typography.bodyMedium
                                 )
                             }
                         }
@@ -488,14 +491,19 @@ private fun MemorySection(
                 modifier = Modifier.weight(1f)
             )
             Spacer(Modifier.width(8.dp))
-            Text(
-                text = "$maxMemoryMb MB",
+            Box(
                 modifier = Modifier
+                    .heightIn(min = 48.dp)
                     .clickable(onClick = onEditValue)
-                    .padding(horizontal = 4.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+                    .padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "$maxMemoryMb MB",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
         MemoryBar(
             firstProgress = usedMemoryMb,
@@ -587,30 +595,55 @@ private fun VersionTextFieldRow(
     placeholder: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = title,
-            modifier = Modifier.weight(0.45f),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        Spacer(Modifier.width(8.dp))
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier.weight(0.55f),
-            singleLine = true,
-            placeholder = placeholder?.let { hint -> { Text(hint) } },
-            textStyle = MaterialTheme.typography.bodyMedium,
-            keyboardOptions = keyboardOptions
-        )
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        if (maxWidth < 420.dp) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = placeholder?.let { hint -> { Text(hint) } },
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    keyboardOptions = keyboardOptions
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = title,
+                    modifier = Modifier.weight(0.45f),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 3
+                )
+                Spacer(Modifier.width(8.dp))
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier.weight(0.55f),
+                    singleLine = true,
+                    placeholder = placeholder?.let { hint -> { Text(hint) } },
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    keyboardOptions = keyboardOptions
+                )
+            }
+        }
     }
 }
 
@@ -619,12 +652,11 @@ private fun ValueText(text: String) {
     Text(
         text = text,
         modifier = Modifier
-            .widthIn(max = 120.dp)
+            .widthIn(max = 180.dp)
             .padding(end = 4.dp),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
+        maxLines = 3
     )
 }
 
@@ -635,7 +667,7 @@ private fun SettingsIconButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = Modifier.size(40.dp)
+        modifier = Modifier.size(48.dp)
     ) {
         Icon(
             painter = painterResource(iconRes),
