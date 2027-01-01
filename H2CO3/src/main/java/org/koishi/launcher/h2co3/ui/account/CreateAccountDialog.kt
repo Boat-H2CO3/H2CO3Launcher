@@ -14,7 +14,7 @@ import org.koishi.launcher.h2co3core.auth.Account
 import org.koishi.launcher.h2co3core.auth.AccountFactory
 import org.koishi.launcher.h2co3core.auth.CharacterSelector
 import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorServer
-import org.koishi.launcher.h2co3library.R as UiKitR
+import org.koishi.launcher.h2co3.ui.R as UiKitR
 
 /**
  * Compose replacement for the legacy account creation dialog.

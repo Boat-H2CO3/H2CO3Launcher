@@ -17,7 +17,7 @@ import org.koishi.launcher.h2co3core.fakefx.beans.property.IntegerPropertyBase;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.StringProperty;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.StringPropertyBase;
 import org.koishi.launcher.h2co3core.task.Schedulers;
-import org.koishi.launcher.h2co3library.R;
+import org.koishi.launcher.h2co3.ui.R;
 
 public class H2CO3LauncherTextView extends MaterialTextView {
 

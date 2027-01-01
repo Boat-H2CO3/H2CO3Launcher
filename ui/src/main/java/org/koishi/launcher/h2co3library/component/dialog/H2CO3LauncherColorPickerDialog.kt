@@ -50,7 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.koishi.launcher.h2co3.compose.color.ColorHexCodec
 import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 
 /**
  * Pure Compose color picker replacing the legacy ColorPickerView + XML dialog.

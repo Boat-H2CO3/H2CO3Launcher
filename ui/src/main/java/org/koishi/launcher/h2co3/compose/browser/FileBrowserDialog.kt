@@ -52,7 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.FileOperator
 import org.koishi.launcher.h2co3library.browser.options.LibMode

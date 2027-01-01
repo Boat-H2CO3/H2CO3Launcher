@@ -9,7 +9,7 @@ import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3core.auth.AuthInfo
 import org.koishi.launcher.h2co3core.auth.ClassicAccount
-import org.koishi.launcher.h2co3library.R as UiKitR
+import org.koishi.launcher.h2co3.ui.R as UiKitR
 import java.util.function.Consumer
 
 /**

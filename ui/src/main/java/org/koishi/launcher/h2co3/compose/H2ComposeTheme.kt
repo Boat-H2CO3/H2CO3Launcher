@@ -25,7 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 
 private val H2JosefinSans: FontFamily = FontFamily(Font(R.font.josefin_sans))
 

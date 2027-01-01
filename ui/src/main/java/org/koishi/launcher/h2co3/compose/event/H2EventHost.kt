@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 
 /**
  * Renders queued alert dialogs (inside the composition tree, without opening a

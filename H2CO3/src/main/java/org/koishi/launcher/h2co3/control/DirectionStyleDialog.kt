@@ -214,7 +214,7 @@ class DirectionStyleDialog(
                         callback.onStyleSelect(sel)
                     }
                 }) {
-                    Text(stringResource(org.koishi.launcher.h2co3library.R.string.dialog_positive))
+                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }
             }
         }

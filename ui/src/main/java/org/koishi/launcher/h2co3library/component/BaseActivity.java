@@ -19,7 +19,7 @@ import org.koishi.launcher.h2co3.compose.message.H2MessageOverlayInstaller;
 import org.koishi.launcher.h2co3core.message.H2CO3MessageManager;
 import org.koishi.launcher.h2co3core.util.LauncherPaths;
 import org.koishi.launcher.h2co3core.util.LocaleUtils;
-import org.koishi.launcher.h2co3library.R;
+import org.koishi.launcher.h2co3.ui.R;
 import org.koishi.launcher.h2co3library.util.ThemeUtils;
 
 

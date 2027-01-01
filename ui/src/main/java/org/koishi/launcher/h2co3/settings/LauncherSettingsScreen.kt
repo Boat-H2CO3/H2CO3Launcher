@@ -39,7 +39,7 @@ import org.koishi.launcher.h2co3.compose.H2DropdownRow
 import org.koishi.launcher.h2co3.compose.H2SettingRow
 import org.koishi.launcher.h2co3.compose.H2SwitchRow
 import org.koishi.launcher.h2co3.compose.observeAsState
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.setting.ConfigHolder
 import org.koishi.launcher.h2co3.upgrade.UpdateChecker
 import org.koishi.launcher.h2co3core.task.FetchTask

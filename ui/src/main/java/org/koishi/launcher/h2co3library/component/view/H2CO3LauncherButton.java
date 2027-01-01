@@ -25,7 +25,7 @@ import org.koishi.launcher.h2co3core.fakefx.beans.property.IntegerPropertyBase;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.ObjectProperty;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.ObjectPropertyBase;
 import org.koishi.launcher.h2co3core.task.Schedulers;
-import org.koishi.launcher.h2co3library.R;
+import org.koishi.launcher.h2co3.ui.R;
 import org.koishi.launcher.h2co3library.util.ConvertUtils;
 
 public class H2CO3LauncherButton extends MaterialButton {

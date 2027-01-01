@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 
 /**
  * Compose replacement for the legacy custom Jar arguments input dialog.

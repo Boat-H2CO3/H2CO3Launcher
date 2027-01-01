@@ -9,7 +9,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.content.FileProvider
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3library.component.BaseActivity
 import java.io.File
 import java.io.IOException

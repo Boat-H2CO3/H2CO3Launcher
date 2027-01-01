@@ -81,7 +81,7 @@ class UpdateDialog(
                             val apkUri = FileProvider.getUriForFile(
                                 context,
                                 context.getString(
-                                    org.koishi.launcher.h2co3library.R.string.file_browser_provider
+                                    org.koishi.launcher.h2co3.ui.R.string.file_browser_provider
                                 ),
                                 File(H2CO3LauncherTools.CACHE_DIR, "H2CO3Launcher.apk")
                             )
@@ -94,7 +94,7 @@ class UpdateDialog(
                                 message = context.getString(R.string.update_failed) +
                                     "\n" + exception.message,
                                 positiveText = context.getString(
-                                    org.koishi.launcher.h2co3library.R.string.dialog_positive
+                                    org.koishi.launcher.h2co3.ui.R.string.dialog_positive
                                 ),
                                 cancelable = false
                             )

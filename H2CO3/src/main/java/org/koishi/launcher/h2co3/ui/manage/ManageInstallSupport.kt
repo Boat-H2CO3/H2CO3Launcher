@@ -167,7 +167,7 @@ private class ManageModpackInstallPageHost(
             context = context,
             title = title,
             message = message,
-            positiveText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+            positiveText = context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
             cancelable = false,
             onPositive = onDismiss
         )
@@ -178,8 +178,8 @@ private class ManageModpackInstallPageHost(
             context = context,
             title = title,
             message = message,
-            positiveText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
-            negativeText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+            positiveText = context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
+            negativeText = context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
             onPositive = onConfirm
         )
     }
@@ -189,7 +189,7 @@ private class ManageModpackInstallPageHost(
             context = context,
             title = title,
             message = Html.fromHtml(descriptionHtml, 0).toString(),
-            positiveText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+            positiveText = context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
             cancelable = false
         )
     }

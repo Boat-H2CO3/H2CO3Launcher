@@ -5,7 +5,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3core.util.LauncherPaths
 import org.koishi.launcher.h2co3core.util.Logging
 import org.koishi.launcher.h2co3core.util.io.FileUtils

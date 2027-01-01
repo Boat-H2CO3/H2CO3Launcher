@@ -12,7 +12,7 @@ import org.koishi.launcher.h2co3core.util.FutureCallback
 import org.koishi.launcher.h2co3core.util.Logging
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
-import org.koishi.launcher.h2co3library.R as UiKitR
+import org.koishi.launcher.h2co3.ui.R as UiKitR
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode

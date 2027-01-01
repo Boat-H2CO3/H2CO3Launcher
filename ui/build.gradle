@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace 'org.koishi.launcher.h2co3library'
+    namespace 'org.koishi.launcher.h2co3.ui'
     compileSdk 35
 
     defaultConfig {

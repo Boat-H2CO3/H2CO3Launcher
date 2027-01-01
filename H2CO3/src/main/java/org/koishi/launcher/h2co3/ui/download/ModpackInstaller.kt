@@ -275,9 +275,9 @@ object ModpackInstaller {
         if (context == null) return
         val titleText = title ?: context.getString(
             if (level == ModpackAlertLevel.INFO) {
-                org.koishi.launcher.h2co3library.R.string.dialog_info
+                org.koishi.launcher.h2co3.ui.R.string.dialog_info
             } else {
-                org.koishi.launcher.h2co3library.R.string.dialog_alert
+                org.koishi.launcher.h2co3.ui.R.string.dialog_alert
             }
         )
         ComposeAlertDialog.show(
@@ -285,7 +285,7 @@ object ModpackInstaller {
             title = titleText,
             message = message,
             positiveText = context.getString(
-                org.koishi.launcher.h2co3library.R.string.dialog_positive
+                org.koishi.launcher.h2co3.ui.R.string.dialog_positive
             ),
             cancelable = false,
             onPositive = onPositive

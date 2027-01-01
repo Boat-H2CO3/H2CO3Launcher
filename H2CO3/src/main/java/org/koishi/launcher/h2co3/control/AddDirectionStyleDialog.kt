@@ -277,7 +277,7 @@ class AddDirectionStyleDialog(
                     restoreButtonSnapshot(style.getButtonStyle(), buttonStyleSnapshot)
                     dismiss()
                 }) {
-                    Text(stringResource(org.koishi.launcher.h2co3library.R.string.dialog_negative))
+                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_negative))
                 }
                 Button(
                     onClick = {
@@ -293,7 +293,7 @@ class AddDirectionStyleDialog(
                     },
                     modifier = Modifier.padding(start = 8.dp)
                 ) {
-                    Text(stringResource(org.koishi.launcher.h2co3library.R.string.dialog_positive))
+                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }
             }
         }

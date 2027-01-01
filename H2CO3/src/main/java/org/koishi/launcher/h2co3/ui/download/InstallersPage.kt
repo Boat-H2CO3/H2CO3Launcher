@@ -53,7 +53,7 @@ private class InstallersPageHost(
                 title = null,
                 message = context.getString(R.string.install_installer_fabric_api_warning),
                 positiveText = context.getString(
-                    org.koishi.launcher.h2co3library.R.string.dialog_positive
+                    org.koishi.launcher.h2co3.ui.R.string.dialog_positive
                 ),
                 cancelable = false
             )
@@ -257,7 +257,7 @@ object InstallersPage {
                     title = title,
                     message = msg,
                     positiveText = context.getString(
-                        org.koishi.launcher.h2co3library.R.string.dialog_positive
+                        org.koishi.launcher.h2co3.ui.R.string.dialog_positive
                     ),
                     cancelable = false,
                     onPositive = { next.run() }

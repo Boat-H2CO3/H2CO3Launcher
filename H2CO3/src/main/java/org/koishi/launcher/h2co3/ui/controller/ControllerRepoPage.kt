@@ -218,7 +218,7 @@ private class AppControllerRepoHost(
                             title = context.getString(R.string.update_exist),
                             message = item[1] + ": " + item[2] + " ===> " + item[3],
                             positiveText = context.getString(R.string.update),
-                            negativeText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+                            negativeText = context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
                             cancelable = false,
                             onPositive = { downloadFile(item[0], item[4]) }
                         )
@@ -305,7 +305,7 @@ private class AppControllerRepoHost(
                                 context = context,
                                 message = DownloadProviders.localizeErrorMessage(context, exception),
                                 title = context.getString(R.string.install_failed_downloading),
-                                positiveText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                                positiveText = context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
                                 cancelable = false
                             )
                         }

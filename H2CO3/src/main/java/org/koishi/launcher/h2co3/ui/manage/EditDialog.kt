@@ -64,7 +64,7 @@ class EditDialog(
                         .padding(top = 12.dp)
                 ) {
                     TextButton(onClick = { dismiss() }) {
-                        Text(stringResource(org.koishi.launcher.h2co3library.R.string.dialog_negative))
+                        Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_negative))
                     }
                     Button(
                         onClick = {
@@ -75,7 +75,7 @@ class EditDialog(
                         },
                         modifier = Modifier.padding(start = 8.dp)
                     ) {
-                        Text(stringResource(org.koishi.launcher.h2co3library.R.string.dialog_positive))
+                        Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                     }
                 }
             }

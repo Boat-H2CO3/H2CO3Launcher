@@ -168,7 +168,7 @@ internal fun StyleSeekBarRow(
         )
         IconButton(onClick = { property.set((current - 1).coerceIn(min, max)) }, modifier = Modifier.size(32.dp)) {
             Icon(
-                painter = painterResource(org.koishi.launcher.h2co3library.R.drawable.ic_baseline_remove_24),
+                painter = painterResource(org.koishi.launcher.h2co3.ui.R.drawable.ic_baseline_remove_24),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp)
@@ -184,7 +184,7 @@ internal fun StyleSeekBarRow(
         )
         IconButton(onClick = { property.set((current + 1).coerceIn(min, max)) }, modifier = Modifier.size(32.dp)) {
             Icon(
-                painter = painterResource(org.koishi.launcher.h2co3library.R.drawable.ic_baseline_add_24),
+                painter = painterResource(org.koishi.launcher.h2co3.ui.R.drawable.ic_baseline_add_24),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp)

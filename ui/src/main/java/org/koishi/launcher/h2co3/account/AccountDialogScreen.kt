@@ -44,7 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.compose.observeAsState
 import org.koishi.launcher.h2co3.game.TexturesLoader
 import org.koishi.launcher.h2co3.setting.Accounts

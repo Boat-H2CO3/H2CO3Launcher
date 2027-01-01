@@ -44,7 +44,7 @@ import java.util.concurrent.atomic.AtomicLong
 import org.koishi.launcher.h2co3.compose.H2ComposeTheme
 import org.koishi.launcher.h2co3core.message.H2CO3MessageManager
 import org.koishi.launcher.h2co3core.message.MessageManagerHolder
-import org.koishi.launcher.h2co3library.R as UiKitR
+import org.koishi.launcher.h2co3.ui.R as UiKitR
 
 /**
  * Pure Compose notification manager replacing RecyclerView-based

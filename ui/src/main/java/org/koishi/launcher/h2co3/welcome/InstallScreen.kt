@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3core.util.java.JavaManager
 import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin
 import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin

@@ -180,7 +180,7 @@ class EditViewDialog(
                     onClick = { dismiss() },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
                 ) {
-                    Text(stringResource(org.koishi.launcher.h2co3library.R.string.dialog_negative), fontSize = 12.sp)
+                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_negative), fontSize = 12.sp)
                 }
                 Button(
                     onClick = {
@@ -189,7 +189,7 @@ class EditViewDialog(
                     },
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                 ) {
-                    Text(stringResource(org.koishi.launcher.h2co3library.R.string.dialog_positive), fontSize = 12.sp)
+                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive), fontSize = 12.sp)
                 }
             }
         }

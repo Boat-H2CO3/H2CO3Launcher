@@ -50,7 +50,7 @@ import org.koishi.launcher.h2co3.compose.H2Card
 import org.koishi.launcher.h2co3.compose.H2SettingRow
 import org.koishi.launcher.h2co3.compose.H2SwitchRow
 import org.koishi.launcher.h2co3.compose.observeAsState
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
 import org.koishi.launcher.h2co3.setting.VersionSetting
 import org.koishi.launcher.h2co3core.util.platform.MemoryUtils

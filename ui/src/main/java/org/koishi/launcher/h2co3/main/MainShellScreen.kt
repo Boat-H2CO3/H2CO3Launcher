@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import org.koishi.launcher.h2co3.compose.event.H2EventHost
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 
 enum class MainShellTab {
     HOME,

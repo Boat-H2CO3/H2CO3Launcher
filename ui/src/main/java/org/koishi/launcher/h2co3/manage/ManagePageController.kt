@@ -3,7 +3,7 @@ package org.koishi.launcher.h2co3.manage
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.util.AppEnv
 

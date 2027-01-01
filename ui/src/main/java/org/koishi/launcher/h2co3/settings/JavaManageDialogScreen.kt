@@ -29,7 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.koishi.launcher.h2co3.util.AppEnv
 import org.koishi.launcher.h2co3core.game.JavaVersion
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 
 @Composable
 fun JavaManageDialogScreen(

@@ -173,7 +173,7 @@ class GamepadButtonBindingDialog(
                     .padding(top = 12.dp)
             ) {
                 Button(onClick = { dismiss() }) {
-                    Text(stringResource(org.koishi.launcher.h2co3library.R.string.dialog_positive))
+                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive))
                 }
             }
         }

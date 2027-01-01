@@ -87,9 +87,9 @@ public class Versions {
         ComposeAlertDialog.showRunnable(
                 context,
                 message,
-                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_alert),
-                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
-                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+                context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_alert),
+                context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
+                context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
                 true,
                 () -> {
                     ProgressDialog progress = new ProgressDialog(context);
@@ -233,7 +233,7 @@ public class Versions {
                 context,
                 message,
                 title,
-                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+                context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
                 null,
                 false,
                 null,

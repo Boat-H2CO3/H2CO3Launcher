@@ -19,7 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.koishi.launcher.h2co3library.R as UiKitR
+import org.koishi.launcher.h2co3.ui.R as UiKitR
 import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import org.koishi.launcher.h2co3.compose.dialog.H2DialogHandle
 

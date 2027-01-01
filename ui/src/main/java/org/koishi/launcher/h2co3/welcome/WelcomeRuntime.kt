@@ -2,7 +2,7 @@ package org.koishi.launcher.h2co3.welcome
 
 import android.content.Context
 import androidx.annotation.StringRes
-import org.koishi.launcher.h2co3library.R
+import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.util.RuntimeUtils
 import org.koishi.launcher.h2co3core.message.H2CO3MessageManager
 import org.koishi.launcher.h2co3core.task.Schedulers
