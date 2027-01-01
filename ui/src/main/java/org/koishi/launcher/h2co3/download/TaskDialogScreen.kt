@@ -29,7 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.koishi.launcher.h2co3.compose.H2Progress
-import org.koishi.launcher.h2co3.compose.observeAsState
+import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.util.AppEnv
 
@@ -146,8 +146,8 @@ private fun stageIconRes(status: TaskStageStatus): Int {
 @Composable
 private fun TaskProgressRow(item: ActiveTaskItem) {
     val task = item.task
-    val progressState = task.progressProperty().observeAsState()
-    val messageState = task.messageProperty().observeAsState()
+    val progressState = task.progressProperty().observeAsStateWithLifecycle()
+    val messageState = task.messageProperty().observeAsStateWithLifecycle()
     val progress = progressState.value?.toDouble() ?: 0.0
     val message = messageState.value
     Column(modifier = Modifier.fillMaxWidth()) {

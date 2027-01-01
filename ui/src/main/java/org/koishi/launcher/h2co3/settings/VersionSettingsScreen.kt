@@ -49,7 +49,7 @@ import androidx.core.graphics.drawable.toBitmap
 import org.koishi.launcher.h2co3.compose.H2Card
 import org.koishi.launcher.h2co3.compose.H2SettingRow
 import org.koishi.launcher.h2co3.compose.H2SwitchRow
-import org.koishi.launcher.h2co3.compose.observeAsState
+import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
 import org.koishi.launcher.h2co3.setting.VersionSetting
@@ -85,23 +85,23 @@ fun VersionSettingsScreen(
     }
 
     val context = LocalContext.current
-    val javaVersion by setting.javaProperty.observeAsState()
-    val javaArgs by setting.javaArgsProperty.observeAsState()
-    val minecraftArgs by setting.minecraftArgsProperty.observeAsState()
-    val permSize by setting.permSizeProperty.observeAsState()
-    val serverIp by setting.serverIpProperty.observeAsState()
-    val autoMemory by setting.autoMemoryProperty.observeAsState()
-    val maxMemory by setting.maxMemoryProperty.observeAsState()
-    val scaleFactor by setting.scaleFactorProperty.observeAsState()
-    val isolateGameDir by setting.isolateGameDirProperty.observeAsState()
-    val beGesture by setting.beGestureProperty.observeAsState()
-    val vkDriverSystem by setting.vkDriverSystemProperty.observeAsState()
-    val pojavBigCore by setting.pojavBigCoreProperty.observeAsState()
-    val notCheckGame by setting.notCheckGameProperty.observeAsState()
-    val notCheckJvm by setting.notCheckJVMProperty.observeAsState()
-    val renderer by setting.rendererProperty.observeAsState()
-    val customRenderer by setting.customRendererProperty.observeAsState()
-    val driver by setting.driverProperty.observeAsState()
+    val javaVersion by setting.javaProperty.observeAsStateWithLifecycle()
+    val javaArgs by setting.javaArgsProperty.observeAsStateWithLifecycle()
+    val minecraftArgs by setting.minecraftArgsProperty.observeAsStateWithLifecycle()
+    val permSize by setting.permSizeProperty.observeAsStateWithLifecycle()
+    val serverIp by setting.serverIpProperty.observeAsStateWithLifecycle()
+    val autoMemory by setting.autoMemoryProperty.observeAsStateWithLifecycle()
+    val maxMemory by setting.maxMemoryProperty.observeAsStateWithLifecycle()
+    val scaleFactor by setting.scaleFactorProperty.observeAsStateWithLifecycle()
+    val isolateGameDir by setting.isolateGameDirProperty.observeAsStateWithLifecycle()
+    val beGesture by setting.beGestureProperty.observeAsStateWithLifecycle()
+    val vkDriverSystem by setting.vkDriverSystemProperty.observeAsStateWithLifecycle()
+    val pojavBigCore by setting.pojavBigCoreProperty.observeAsStateWithLifecycle()
+    val notCheckGame by setting.notCheckGameProperty.observeAsStateWithLifecycle()
+    val notCheckJvm by setting.notCheckJVMProperty.observeAsStateWithLifecycle()
+    val renderer by setting.rendererProperty.observeAsStateWithLifecycle()
+    val customRenderer by setting.customRendererProperty.observeAsStateWithLifecycle()
+    val driver by setting.driverProperty.observeAsStateWithLifecycle()
 
     val maxMemoryMb = maxMemory.toInt()
     val scalePercent = (scaleFactor.toDouble().coerceIn(0.25, 1.0) * 100).roundToInt()

@@ -30,7 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
-import org.koishi.launcher.h2co3.compose.observeAsState
+import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.game.TexturesLoader
 import org.koishi.launcher.h2co3.util.AppEnv
 import org.koishi.launcher.h2co3core.auth.yggdrasil.GameProfile
@@ -89,7 +89,7 @@ private fun CharacterRow(
     val binding = remember(service, profile.id, sizePx) {
         TexturesLoader.avatarBinding(service, profile.id, sizePx)
     }
-    val drawable by binding.observeAsState()
+    val drawable by binding.observeAsStateWithLifecycle()
     DisposableEffect(binding) {
         onDispose { binding.dispose() }
     }

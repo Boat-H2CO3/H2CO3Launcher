@@ -75,7 +75,7 @@ class FakeFxObservableContractTest {
         val prop = SimpleObjectProperty("0")
         val observed = mutableListOf<String?>()
         val listener = InvalidationListener { source ->
-            // Same pattern used by FakeFxCompose.observeAsState(): read value to revalidate.
+            // Same pattern used by FakeFxFlow.asFlow(): read value to revalidate.
             observed.add(prop.value)
         }
         prop.addListener(listener)

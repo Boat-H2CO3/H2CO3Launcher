@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.drawable.toBitmap
 import org.koishi.launcher.h2co3.ui.R
-import org.koishi.launcher.h2co3.compose.observeAsState
+import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.game.TexturesLoader
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.util.AppEnv
@@ -185,7 +185,7 @@ private fun AccountRow(
 ) {
     val title = rememberAccountTitle(account)
     val subtitle = rememberAccountSubtitle(account)
-    val portable by remember(account) { account.portableProperty() }.observeAsState()
+    val portable by remember(account) { account.portableProperty() }.observeAsStateWithLifecycle()
     val canUploadSkin = rememberCanUploadSkin(account)
 
     Card(
@@ -287,7 +287,7 @@ private fun AccountAvatar(account: Account) {
     val density = LocalDensity.current
     val sizePx = remember(density) { with(density) { 40.dp.roundToPx() } }
     val binding = remember(account, sizePx) { TexturesLoader.avatarBinding(account, sizePx) }
-    val drawable by binding.observeAsState()
+    val drawable by binding.observeAsStateWithLifecycle()
     DisposableEffect(binding) {
         onDispose { binding.dispose() }
     }
@@ -308,7 +308,7 @@ private fun rememberAccountTitle(account: Account): String {
     val binding = remember(account) {
         BindingMapping.of(account) { acc: Account -> acc.character }
     }
-    val character by binding.observeAsState()
+    val character by binding.observeAsStateWithLifecycle()
     DisposableEffect(binding) {
         onDispose { binding.dispose() }
     }
@@ -328,7 +328,7 @@ private fun rememberAccountSubtitle(account: Account): String {
         val binding = remember(server) {
             BindingMapping.of(server) { s: AuthlibInjectorServer -> s.name }
         }
-        val serverName by binding.observeAsState()
+        val serverName by binding.observeAsStateWithLifecycle()
         DisposableEffect(binding) {
             onDispose { binding.dispose() }
         }
@@ -354,7 +354,7 @@ private fun rememberCanUploadSkin(account: Account): Boolean {
                     }
                 }, profile)
             }
-            val value by binding.observeAsState()
+            val value by binding.observeAsStateWithLifecycle()
             DisposableEffect(binding) {
                 onDispose { binding.dispose() }
             }
@@ -373,7 +373,7 @@ private fun ServerRow(
     val binding = remember(server) {
         BindingMapping.of(server) { s: AuthlibInjectorServer -> s.name }
     }
-    val serverName by binding.observeAsState()
+    val serverName by binding.observeAsStateWithLifecycle()
     DisposableEffect(binding) {
         onDispose { binding.dispose() }
     }

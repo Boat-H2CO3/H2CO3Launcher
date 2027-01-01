@@ -36,7 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.koishi.launcher.h2co3.compose.observeAsState
+import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.util.AppEnv
@@ -46,8 +46,8 @@ fun VersionSelectionScreen(
     controller: VersionSelectionController,
     modifier: Modifier = Modifier
 ) {
-    val selectedProfile by Profiles.selectedProfileProperty().observeAsState()
-    val selectedVersion by Profiles.selectedVersionProperty().observeAsState()
+    val selectedProfile by Profiles.selectedProfileProperty().observeAsStateWithLifecycle()
+    val selectedVersion by Profiles.selectedVersionProperty().observeAsStateWithLifecycle()
 
     LaunchedEffect(selectedProfile) {
         controller.onSelectedProfileChanged(selectedProfile)

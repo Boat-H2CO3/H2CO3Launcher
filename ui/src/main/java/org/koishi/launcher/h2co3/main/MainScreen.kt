@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.drawable.toBitmap
 import org.koishi.launcher.h2co3.compose.H2Progress
-import org.koishi.launcher.h2co3.compose.observeAsState
+import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.game.TexturesLoader
 import org.koishi.launcher.h2co3.setting.Accounts
@@ -318,7 +318,7 @@ private fun ExecuteJarButton(onClick: () -> Unit, onLongClick: () -> Unit) {
 
 @Composable
 private fun AccountCard(controller: MainController) {
-    val accountState = Accounts.selectedAccountProperty().observeAsState()
+    val accountState = Accounts.selectedAccountProperty().observeAsStateWithLifecycle()
     val account = accountState.value
     val density = LocalDensity.current
     val avatarPx = remember(density) { with(density) { 30.dp.roundToPx() } }
@@ -372,7 +372,7 @@ private fun AccountLabels(account: Account) {
     val nameBinding = remember(account) {
         BindingMapping.of(account) { acc: Account -> acc.character }
     }
-    val name by nameBinding.observeAsState()
+    val name by nameBinding.observeAsStateWithLifecycle()
     DisposableEffect(nameBinding) {
         onDispose { nameBinding.dispose() }
     }
@@ -414,7 +414,7 @@ private fun AccountAvatar(account: Account?, sizePx: Int, revision: Int) {
         val binding = remember(account, sizePx, revision) {
             TexturesLoader.avatarBinding(account, sizePx)
         }
-        val drawable by binding.observeAsState()
+        val drawable by binding.observeAsStateWithLifecycle()
         DisposableEffect(binding) {
             onDispose { binding.dispose() }
         }

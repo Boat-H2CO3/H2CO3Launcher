@@ -34,7 +34,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.koishi.launcher.h2co3.compose.observeAsState
+import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.util.AppEnv
@@ -123,8 +123,8 @@ private fun ControllerListRow(
     onSelect: () -> Unit,
     onRemove: () -> Unit
 ) {
-    val name = controller.nameProperty().observeAsState().value ?: ""
-    val version = controller.versionProperty().observeAsState().value ?: ""
+    val name = controller.nameProperty().observeAsStateWithLifecycle().value ?: ""
+    val version = controller.versionProperty().observeAsStateWithLifecycle().value ?: ""
 
     Row(
         modifier = Modifier
@@ -196,10 +196,10 @@ private fun ControllerDetail(
     selected: Controller,
     controller: ControllerManageController
 ) {
-    val name = selected.nameProperty().observeAsState().value ?: ""
-    val version = selected.versionProperty().observeAsState().value ?: ""
-    val author = selected.authorProperty().observeAsState().value ?: ""
-    val description = selected.descriptionProperty().observeAsState().value ?: ""
+    val name = selected.nameProperty().observeAsStateWithLifecycle().value ?: ""
+    val version = selected.versionProperty().observeAsStateWithLifecycle().value ?: ""
+    val author = selected.authorProperty().observeAsStateWithLifecycle().value ?: ""
+    val description = selected.descriptionProperty().observeAsStateWithLifecycle().value ?: ""
 
     Column(
         modifier = Modifier.fillMaxSize()

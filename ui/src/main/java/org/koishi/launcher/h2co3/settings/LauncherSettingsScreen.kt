@@ -38,7 +38,7 @@ import org.koishi.launcher.h2co3.compose.H2Card
 import org.koishi.launcher.h2co3.compose.H2DropdownRow
 import org.koishi.launcher.h2co3.compose.H2SettingRow
 import org.koishi.launcher.h2co3.compose.H2SwitchRow
-import org.koishi.launcher.h2co3.compose.observeAsState
+import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.setting.ConfigHolder
 import org.koishi.launcher.h2co3.upgrade.UpdateChecker
@@ -67,11 +67,11 @@ fun LauncherSettingsScreen(
     val config = remember { ConfigHolder.config() }
 
     var languageIndex by remember { mutableIntStateOf(LocaleUtils.getLanguage(context)) }
-    val autoSource by config.autoChooseDownloadTypeProperty().observeAsState()
-    val versionListSource by config.versionListSourceProperty().observeAsState()
-    val downloadType by config.downloadTypeProperty().observeAsState()
-    val autoThreads by config.autoDownloadThreadsProperty().observeAsState()
-    val threads by config.downloadThreadsProperty().observeAsState()
+    val autoSource by config.autoChooseDownloadTypeProperty().observeAsStateWithLifecycle()
+    val versionListSource by config.versionListSourceProperty().observeAsStateWithLifecycle()
+    val downloadType by config.downloadTypeProperty().observeAsStateWithLifecycle()
+    val autoThreads by config.autoDownloadThreadsProperty().observeAsStateWithLifecycle()
+    val threads by config.downloadThreadsProperty().observeAsStateWithLifecycle()
     var updateChecking by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<MessageDialog?>(null) }
 
