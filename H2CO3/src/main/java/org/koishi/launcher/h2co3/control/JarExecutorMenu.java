@@ -30,7 +30,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.logging.Level;
 
-public class JarExecutorMenu implements MenuCallback, View.OnClickListener, View.OnTouchListener {
+public class JarExecutorMenu implements MenuCallback, View.OnTouchListener {
 
     private BaseActivity activity;
     private H2CO3LauncherBridge h2co3LauncherBridge;
@@ -41,19 +41,6 @@ public class JarExecutorMenu implements MenuCallback, View.OnClickListener, View
     private LogWindow logWindow;
     private H2CO3LauncherImageView cursorView;
     private TouchCharInput touchCharInput;
-    private H2CO3LauncherButton forceExit;
-    private H2CO3LauncherButton showLog;
-    private H2CO3LauncherButton mouseMode;
-    private H2CO3LauncherButton input;
-    private H2CO3LauncherButton copy;
-    private H2CO3LauncherButton paste;
-    private H2CO3LauncherButton mouseLeft;
-    private H2CO3LauncherButton mouseRight;
-    private H2CO3LauncherButton moveUp;
-    private H2CO3LauncherButton moveDown;
-    private H2CO3LauncherButton moveLeft;
-    private H2CO3LauncherButton moveRight;
-
     private boolean clickMode = true;
     private int downX;
     private int downY;
@@ -76,37 +63,12 @@ public class JarExecutorMenu implements MenuCallback, View.OnClickListener, View
         touchPad.setOnTouchListener(this);
         logWindow.setVisibilityValue(true);
         touchCharInput.setCharacterSender(null, new AwtCharSender(awtInput));
-
-        forceExit = findViewById(R.id.force_exit);
-        showLog = findViewById(R.id.show_log);
-        mouseMode = findViewById(R.id.mouse_mode);
-        input = findViewById(R.id.input);
-        copy = findViewById(R.id.copy);
-        paste = findViewById(R.id.paste);
-        mouseLeft = findViewById(R.id.mouse_left);
-        mouseRight = findViewById(R.id.mouse_right);
-        moveUp = findViewById(R.id.move_up);
-        moveDown = findViewById(R.id.move_down);
-        moveLeft = findViewById(R.id.move_left);
-        moveRight = findViewById(R.id.move_right);
-        forceExit.setOnClickListener(this);
-        showLog.setOnClickListener(this);
-        mouseMode.setOnClickListener(this);
-        input.setOnClickListener(this);
-        copy.setOnClickListener(this);
-        paste.setOnClickListener(this);
-        mouseLeft.setOnClickListener(this);
-        mouseRight.setOnClickListener(this);
-        moveUp.setOnClickListener(this);
-        moveDown.setOnClickListener(this);
-        moveLeft.setOnClickListener(this);
-        moveRight.setOnClickListener(this);
     }
 
     @Override
     public View getLayout() {
         if (layout == null) {
-            layout = LayoutInflater.from(activity).inflate(R.layout.view_jar_executor_menu, null);
+            layout = org.koishi.launcher.h2co3.control.compose.JarExecutorLayoutFactory.create(this, activity);
         }
         return layout;
     }
@@ -189,57 +151,60 @@ public class JarExecutorMenu implements MenuCallback, View.OnClickListener, View
         android.os.Process.killProcess(android.os.Process.myPid());
     }
 
-    @Override
-    public void onClick(View view) {
-        if (view == forceExit) {
-            H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
-            builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-            builder.setMessage(activity.getString(R.string.menu_settings_force_exit_msg));
-            builder.setPositiveButton(() -> android.os.Process.killProcess(android.os.Process.myPid()));
-            builder.setNegativeButton(null);
-            builder.setCancelable(false);
-            builder.create().show();
-        }
-        if (view == showLog) {
-            logWindow.setVisibilityValue(!logWindow.getVisibilityValue());
-        }
-        if (view == mouseMode) {
-            clickMode = !clickMode;
-            Toast.makeText(activity, clickMode ? activity.getString(R.string.menu_settings_mouse_mode_click) : activity.getString(R.string.menu_settings_mouse_mode_slide), Toast.LENGTH_SHORT).show();
-        }
-        if (view == input) {
-            touchCharInput.switchKeyboardState();
-        }
-        if (view == copy) {
-            awtInput.sendKey(' ', AWTInputEvent.VK_CONTROL, 1);
-            awtInput.sendKey(' ', AWTInputEvent.VK_C);
-            awtInput.sendKey(' ', AWTInputEvent.VK_CONTROL, 0);
-        }
-        if (view == paste) {
-            awtInput.sendKey(' ', AWTInputEvent.VK_CONTROL, 1);
-            awtInput.sendKey(' ', AWTInputEvent.VK_V);
-            awtInput.sendKey(' ', AWTInputEvent.VK_CONTROL, 0);
-        }
-        if (view == mouseLeft) {
-            awtInput.sendMousePress(AWTInputEvent.BUTTON1_DOWN_MASK);
-        }
-        if (view == mouseRight) {
-            awtInput.sendMousePress(AWTInputEvent.BUTTON3_DOWN_MASK);
-        }
-        if (view == moveUp) {
-            h2co3LauncherBridge.nativeMoveWindow(0, -10);
-        }
-        if (view == moveDown) {
-            h2co3LauncherBridge.nativeMoveWindow(0, 10);
-        }
-        if (view == moveLeft) {
-            h2co3LauncherBridge.nativeMoveWindow(-10, 0);
-        }
-        if (view == moveRight) {
-            h2co3LauncherBridge.nativeMoveWindow(10, 0);
+    public void onMenuAction(String action) {
+        switch (action) {
+            case "force_exit": {
+                H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(activity);
+                builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
+                builder.setMessage(activity.getString(R.string.menu_settings_force_exit_msg));
+                builder.setPositiveButton(() -> android.os.Process.killProcess(android.os.Process.myPid()));
+                builder.setNegativeButton(null);
+                builder.setCancelable(false);
+                builder.create().show();
+                break;
+            }
+            case "show_log":
+                logWindow.setVisibilityValue(!logWindow.getVisibilityValue());
+                break;
+            case "mouse_mode":
+                clickMode = !clickMode;
+                Toast.makeText(activity, clickMode ? activity.getString(R.string.menu_settings_mouse_mode_click) : activity.getString(R.string.menu_settings_mouse_mode_slide), Toast.LENGTH_SHORT).show();
+                break;
+            case "input":
+                touchCharInput.switchKeyboardState();
+                break;
+            case "copy":
+                awtInput.sendKey(' ', AWTInputEvent.VK_CONTROL, 1);
+                awtInput.sendKey(' ', AWTInputEvent.VK_C);
+                awtInput.sendKey(' ', AWTInputEvent.VK_CONTROL, 0);
+                break;
+            case "paste":
+                awtInput.sendKey(' ', AWTInputEvent.VK_CONTROL, 1);
+                awtInput.sendKey(' ', AWTInputEvent.VK_V);
+                awtInput.sendKey(' ', AWTInputEvent.VK_CONTROL, 0);
+                break;
+            case "mouse_left":
+                awtInput.sendMousePress(AWTInputEvent.BUTTON1_DOWN_MASK);
+                break;
+            case "mouse_right":
+                awtInput.sendMousePress(AWTInputEvent.BUTTON3_DOWN_MASK);
+                break;
+            case "move_up":
+                h2co3LauncherBridge.nativeMoveWindow(0, -10);
+                break;
+            case "move_down":
+                h2co3LauncherBridge.nativeMoveWindow(0, 10);
+                break;
+            case "move_left":
+                h2co3LauncherBridge.nativeMoveWindow(-10, 0);
+                break;
+            case "move_right":
+                h2co3LauncherBridge.nativeMoveWindow(10, 0);
+                break;
+            default:
+                break;
         }
     }
-
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouch(View view, MotionEvent motionEvent) {
