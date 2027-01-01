@@ -29,7 +29,7 @@ class AddProfileDialog(context: Context) : H2CO3LauncherDialog(context) {
 
             override fun addProfile(name: String, path: String) {
                 Profiles.getProfiles().add(Profile(name, File(path)))
-                H2CO3MainActivity.getInstance().mainTabHost.refreshProfile()
+                org.koishi.launcher.h2co3.navigation.LauncherNavigator.Default.homeActions?.refreshProfile()
             }
 
             override fun pickFolder(onPicked: (String) -> Unit) {

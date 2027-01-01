@@ -4,7 +4,8 @@ import android.app.Activity
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
-import org.koishi.launcher.h2co3.activity.H2CO3MainActivity
+import org.koishi.launcher.h2co3.main.MainShellTab
+import org.koishi.launcher.h2co3.navigation.LauncherNavigator
 import org.koishi.launcher.h2co3.download.ModpackInstallController
 import org.koishi.launcher.h2co3.download.ModpackInstallScreen
 import org.koishi.launcher.h2co3.download.ModpackInstallSource
@@ -255,7 +256,7 @@ class ManageTabHost(
         val repository = profile.repository
         if (!repository.isLoaded || !repository.hasVersion(version)) {
             Schedulers.androidUIThread().execute {
-                H2CO3MainActivity.getInstance().showHomeFromManage()
+                LauncherNavigator.Default.navigateToTab(MainShellTab.HOME)
             }
             return
         }
@@ -272,7 +273,7 @@ class ManageTabHost(
                 if (preferred != null) {
                     loadSelectedVersion(preferred, profile)
                 } else {
-                    H2CO3MainActivity.getInstance().showHomeFromManage()
+                    LauncherNavigator.Default.navigateToTab(MainShellTab.HOME)
                 }
             }
         }
@@ -292,7 +293,7 @@ class ManageTabHost(
             (!previousProfile.repository.isLoaded || !previousProfile.repository.hasVersion(version))
         ) {
             Schedulers.androidUIThread().execute {
-                H2CO3MainActivity.getInstance().showHomeFromManage()
+                LauncherNavigator.Default.navigateToTab(MainShellTab.HOME)
             }
             return
         }

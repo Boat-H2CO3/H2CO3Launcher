@@ -6,7 +6,7 @@ import android.graphics.BitmapFactory
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.activity.H2CO3MainActivity
 import org.koishi.launcher.h2co3.setting.Accounts
-import org.koishi.launcher.h2co3.ui.main.MainTabHost
+import org.koishi.launcher.h2co3.navigation.LauncherNavigator
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3core.auth.Account
@@ -44,7 +44,7 @@ object AccountActions {
 
     @JvmStatic
     fun refreshAvatar(account: Account) {
-        MainTabHost.getInstance()?.refreshAvatar(account)
+        LauncherNavigator.Default.homeActions?.refreshAvatar(account)
     }
 
     private fun logIn(context: Context, account: Account): AuthInfo {

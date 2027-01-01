@@ -2,16 +2,23 @@ package org.koishi.launcher.h2co3.activity
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.KeyEvent
 import androidx.activity.OnBackPressedCallback
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.main.MainShellLabels
 import org.koishi.launcher.h2co3.main.MainShellScreen
 import org.koishi.launcher.h2co3.main.MainShellTab
+import org.koishi.launcher.h2co3.navigation.LauncherNavigator
+import org.koishi.launcher.h2co3.navigation.LauncherRoute
+import org.koishi.launcher.h2co3.navigation.resolveMainShellTab
 import org.koishi.launcher.h2co3.setting.ConfigHolder
 import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.ui.ComposePage
@@ -28,9 +35,9 @@ import java.lang.ref.WeakReference
 import java.util.logging.Level
 
 /**
- * Single Compose shell for the launcher. The navigation rail, top bar and all
- * five tabs are rendered in one Compose composition; each tab owns its own
- * Compose route stack and lifecycle.
+ * Single Compose shell for the launcher backed by Navigation Compose.
+ * Top-level 5 tabs each keep their back-stack state via saveState/restoreState;
+ * inner temporary route stacks remain owned by each domain host during P2A.
  */
 class H2CO3MainActivity : BaseActivity() {
 
@@ -43,6 +50,9 @@ class H2CO3MainActivity : BaseActivity() {
     }
 
     lateinit var mainTabHost: MainTabHost
+        private set
+
+    private lateinit var navController: NavHostController
 
     private val manageTabDelegate = lazy { ManageTabHost(this) }
     private val downloadTabDelegate = lazy { DownloadTabHost(this) }
@@ -54,15 +64,9 @@ class H2CO3MainActivity : BaseActivity() {
     private val controllerTabHost: ControllerTabHost by controllerTabDelegate
     private val settingTabHost: SettingTabHost by settingTabDelegate
 
-    private var selectedTab by mutableStateOf<MainShellTab?>(MainShellTab.HOME)
-    private var activeTab by mutableStateOf(MainShellTab.HOME)
-    private var menuItem: MainShellTab? = MainShellTab.HOME
-    private var toolbarTitle by mutableStateOf("")
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         instance = WeakReference(this)
-        toolbarTitle = getString(R.string.app_name)
         showMessageListView()
 
         try {
@@ -73,155 +77,134 @@ class H2CO3MainActivity : BaseActivity() {
 
         mainTabHost = MainTabHost(this)
         val composeView = ComposePage.createView(this) {
+            val controller = rememberNavController()
+            navController = controller
+
+            DisposableEffect(controller) {
+                LauncherNavigator.Default.attach(controller)
+                onDispose { LauncherNavigator.Default.detach(controller) }
+            }
+
+            val backStackEntry by controller.currentBackStackEntryAsState()
+            val currentTab: MainShellTab =
+                resolveMainShellTab(backStackEntry?.destination?.route) ?: MainShellTab.HOME
+
+            LaunchedEffect(currentTab) {
+                LauncherNavigator.Default.updateCurrentTab(currentTab)
+            }
+
+            val labels = MainShellLabels(
+                home = stringResource(R.string.app_name),
+                manage = stringResource(R.string.manage),
+                download = stringResource(R.string.download),
+                controller = stringResource(R.string.controller),
+                setting = stringResource(R.string.setting)
+            )
+            val title = when (currentTab) {
+                MainShellTab.HOME -> labels.home
+                MainShellTab.MANAGE -> labels.manage
+                MainShellTab.DOWNLOAD -> labels.download
+                MainShellTab.CONTROLLER -> labels.controller
+                MainShellTab.SETTING -> labels.setting
+            }
+
             MainShellScreen(
-                title = toolbarTitle,
-                selectedTab = selectedTab,
-                labels = MainShellLabels(
-                    home = stringResource(R.string.app_name),
-                    manage = stringResource(R.string.manage),
-                    download = stringResource(R.string.download),
-                    controller = stringResource(R.string.controller),
-                    setting = stringResource(R.string.setting)
-                ),
+                title = title,
+                selectedTab = currentTab,
+                labels = labels,
                 onTabSelected = { onTabSelected(it) },
                 onBack = { onBackPressedFromShell() },
-                onHomeAction = { onHomeAction() },
-                onSettingsAction = { onSettingsAction() }
+                onHomeAction = { selectHome() },
+                onSettingsAction = { onTabSelected(MainShellTab.SETTING) }
             ) {
-                when (activeTab) {
-                    MainShellTab.HOME -> mainTabHost.Content()
-                    MainShellTab.MANAGE -> manageTabHost.Content()
-                    MainShellTab.DOWNLOAD -> downloadTabHost.Content()
-                    MainShellTab.CONTROLLER -> controllerTabHost.Content()
-                    MainShellTab.SETTING -> settingTabHost.Content()
+                NavHost(
+                    navController = controller,
+                    startDestination = LauncherRoute.Home
+                ) {
+                    composable<LauncherRoute.Home> {
+                        LaunchedEffect(Unit) { mainTabHost.onStart() }
+                        mainTabHost.Content()
+                    }
+                    composable<LauncherRoute.Manage> {
+                        LaunchedEffect(Unit) { manageTabHost.onStart() }
+                        manageTabHost.Content()
+                    }
+                    composable<LauncherRoute.Download> {
+                        downloadTabHost.Content()
+                    }
+                    composable<LauncherRoute.Controller> {
+                        controllerTabHost.Content()
+                    }
+                    composable<LauncherRoute.Setting> {
+                        LaunchedEffect(Unit) { settingTabHost.onStart() }
+                        settingTabHost.Content()
+                    }
                 }
             }
         }
         setContentView(composeView)
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 onBackPressedFromShell()
             }
         })
-        mainTabHost.onStart()
         UpdateChecker.getInstance().checkAuto(this).start()
     }
 
-    private fun switchToTab(tab: MainShellTab) {
-        if (activeTab == tab) return
-        activeTab = tab
-        when (tab) {
-            MainShellTab.HOME -> mainTabHost.onStart()
-            MainShellTab.MANAGE -> manageTabHost.onStart()
-            MainShellTab.DOWNLOAD -> Unit
-            MainShellTab.CONTROLLER -> Unit
-            MainShellTab.SETTING -> settingTabHost.onStart()
-        }
+    private fun currentMainTab(): MainShellTab {
+        if (!::navController.isInitialized) return MainShellTab.HOME
+        return resolveMainShellTab(navController.currentBackStackEntry?.destination?.route)
+            ?: MainShellTab.HOME
     }
 
     private fun onTabSelected(tab: MainShellTab) {
-        if (!::mainTabHost.isInitialized) return
-        if (selectedTab == tab) return
+        if (!::mainTabHost.isInitialized || !::navController.isInitialized) return
+        if (currentMainTab() == tab) return
 
-        menuItem = tab
-        selectedTab = tab
         when (tab) {
-            MainShellTab.HOME -> {
-                if (activeTab != MainShellTab.HOME) {
-                    toolbarTitle = getString(R.string.app_name)
-                    switchToTab(MainShellTab.HOME)
-                }
-            }
-
             MainShellTab.MANAGE -> {
-                if (activeTab != MainShellTab.MANAGE) {
-                    val selectedProfile = Profiles.getSelectedProfile()
-                    val version = selectedProfile?.selectedVersion
-                    if (version == null) {
-                        toolbarTitle = getString(R.string.download)
-                        switchToTab(MainShellTab.DOWNLOAD)
-                        menuItem = MainShellTab.DOWNLOAD
-                        selectedTab = MainShellTab.DOWNLOAD
-                    } else {
-                        toolbarTitle = getString(R.string.manage)
-                        manageTabHost.setVersion(version, selectedProfile)
-                        switchToTab(MainShellTab.MANAGE)
-                    }
+                val selectedProfile = Profiles.getSelectedProfile()
+                val version = selectedProfile?.selectedVersion
+                if (version == null) {
+                    // Preserve shell contract: MANAGE without selected version lands on DOWNLOAD.
+                    LauncherNavigator.Default.navigateToTab(MainShellTab.DOWNLOAD)
+                } else {
+                    manageTabHost.setVersion(version, selectedProfile)
+                    LauncherNavigator.Default.navigateToTab(MainShellTab.MANAGE)
                 }
             }
 
-            MainShellTab.DOWNLOAD -> {
-                if (activeTab != MainShellTab.DOWNLOAD) {
-                    toolbarTitle = getString(R.string.download)
-                    switchToTab(MainShellTab.DOWNLOAD)
-                }
-            }
-
-            MainShellTab.CONTROLLER -> {
-                if (activeTab != MainShellTab.CONTROLLER) {
-                    toolbarTitle = getString(R.string.controller)
-                    switchToTab(MainShellTab.CONTROLLER)
-                }
-            }
-
-            MainShellTab.SETTING -> {
-                if (activeTab != MainShellTab.SETTING) {
-                    toolbarTitle = getString(R.string.setting)
-                    switchToTab(MainShellTab.SETTING)
-                }
-            }
+            else -> LauncherNavigator.Default.navigateToTab(tab)
         }
     }
 
-    private fun onBackPressedFromShell() {
+    private fun selectHome() {
         if (!::mainTabHost.isInitialized) return
-        val handled = when (activeTab) {
+        LauncherNavigator.Default.navigateToTab(MainShellTab.HOME)
+    }
+
+    private fun onBackPressedFromShell() {
+        if (!::mainTabHost.isInitialized || !::navController.isInitialized) return
+        val handled = when (currentMainTab()) {
             MainShellTab.MANAGE -> manageTabHost.onBackPressed()
             MainShellTab.DOWNLOAD -> downloadTabHost.onBackPressed()
             MainShellTab.CONTROLLER -> controllerTabHost.onBackPressed()
             else -> false
         }
         if (handled) return
-        if (activeTab == MainShellTab.HOME) {
-            val i = Intent(Intent.ACTION_MAIN)
-            i.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            i.addCategory(Intent.CATEGORY_HOME)
-            startActivity(i)
-            System.exit(0)
-        } else {
-            menuItem = MainShellTab.HOME
-            selectedTab = MainShellTab.HOME
-            toolbarTitle = getString(R.string.app_name)
-            switchToTab(MainShellTab.HOME)
-        }
-    }
 
-    private fun onHomeAction() {
-        if (!::mainTabHost.isInitialized) return
-        if (activeTab != MainShellTab.HOME) {
-            setNavigationItemChecked(MainShellTab.HOME)
-            toolbarTitle = getString(R.string.app_name)
-            switchToTab(MainShellTab.HOME)
-            menuItem = MainShellTab.HOME
+        // Top-level back stack pops back to startDestination (HOME) when not on HOME.
+        if (LauncherNavigator.Default.popBackStack()) {
+            return
         }
-    }
 
-    private fun onSettingsAction() {
-        if (!::mainTabHost.isInitialized) return
-        if (activeTab != MainShellTab.SETTING) {
-            setNavigationItemChecked(MainShellTab.SETTING)
-            toolbarTitle = getString(R.string.setting)
-            switchToTab(MainShellTab.SETTING)
-            menuItem = MainShellTab.SETTING
-        }
-    }
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (event != null && event.keyCode == KeyEvent.KEYCODE_BACK) {
-            onBackPressedFromShell()
-            return true
-        }
-        return super.onKeyDown(keyCode, event)
+        // At root HOME: return to system launcher and keep process alive for background tasks.
+        val intent = Intent(Intent.ACTION_MAIN)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        intent.addCategory(Intent.CATEGORY_HOME)
+        startActivity(intent)
+        moveTaskToBack(true)
     }
 
     override fun onResume() {
@@ -248,22 +231,5 @@ class H2CO3MainActivity : BaseActivity() {
             settingTabHost.onDestroy()
         }
         super.onDestroy()
-    }
-
-    fun showHomeFromManage() {
-        if (!::mainTabHost.isInitialized) return
-        menuItem = MainShellTab.HOME
-        selectedTab = MainShellTab.HOME
-        toolbarTitle = getString(R.string.app_name)
-        switchToTab(MainShellTab.HOME)
-    }
-
-    fun setNavigationItemChecked(itemId: MainShellTab?) {
-        selectedTab = itemId
-    }
-
-    fun cleanItemChecked() {
-        menuItem = null
-        setNavigationItemChecked(null)
     }
 }

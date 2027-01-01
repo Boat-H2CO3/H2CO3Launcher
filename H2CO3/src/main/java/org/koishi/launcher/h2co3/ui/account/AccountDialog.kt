@@ -9,7 +9,7 @@ import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.setting.ConfigHolder.config
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3.ui.main.MainTabHost
+import org.koishi.launcher.h2co3.navigation.LauncherNavigator
 import org.koishi.launcher.h2co3core.auth.Account
 import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorServer
 import org.koishi.launcher.h2co3core.auth.microsoft.MicrosoftAccount
@@ -126,6 +126,6 @@ class AccountDialog(
     }
 
     override fun onAccountsChanged() {
-        MainTabHost.getInstance()?.refresh()?.start()
+        LauncherNavigator.Default.homeActions?.refreshHome()
     }
 }

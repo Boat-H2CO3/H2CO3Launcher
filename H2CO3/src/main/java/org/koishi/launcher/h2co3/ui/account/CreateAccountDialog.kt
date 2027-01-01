@@ -7,7 +7,7 @@ import org.koishi.launcher.h2co3.account.CreateAccountHost
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3.ui.main.MainTabHost
+import org.koishi.launcher.h2co3.navigation.LauncherNavigator
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.AppEnv
 import org.koishi.launcher.h2co3core.auth.Account
@@ -101,6 +101,6 @@ class CreateAccountDialog(
     }
 
     override fun onAccountCreated(account: Account) {
-        MainTabHost.getInstance()?.refresh()?.start()
+        LauncherNavigator.Default.homeActions?.refreshHome()
     }
 }
