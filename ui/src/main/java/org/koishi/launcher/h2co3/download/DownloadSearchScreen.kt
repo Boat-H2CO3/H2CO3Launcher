@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.download
 
-import android.widget.ImageView
+import org.koishi.launcher.h2co3.compose.H2AsyncImage
 import android.view.ViewGroup
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,8 +43,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import com.bumptech.glide.Glide
 import org.koishi.launcher.h2co3library.R
 import org.koishi.launcher.h2co3.util.AppEnv
 
@@ -281,15 +279,8 @@ private fun DownloadItemCard(
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AndroidView(
-                factory = { context -> ImageView(context) },
-                update = { imageView ->
-                    if (item.iconUrl.isNullOrEmpty()) {
-                        imageView.setImageDrawable(null)
-                    } else {
-                        Glide.with(imageView).load(item.iconUrl).into(imageView)
-                    }
-                },
+            H2AsyncImage(
+                model = item.iconUrl,
                 modifier = Modifier.size(30.dp)
             )
             Spacer(Modifier.width(10.dp))

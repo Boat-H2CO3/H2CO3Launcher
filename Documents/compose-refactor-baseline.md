@@ -51,8 +51,11 @@ $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
 
 ## 6. 阶段进度与真机手测清单
 
-- [ ] Phase 0：测试护栏、依赖对齐、基线文档
-- [ ] Phase 1：设计系统 2.0、图片 Coil 化、fakefx 生命周期安全桥、Edge-to-Edge 与语言即时重组
+- [x] Phase 0：测试护栏、依赖对齐、基线文档（commit `7060787` 已推送 `origin/Compose`）
+  - 验证记录：20 个真实 JVM 单测通过（XML 核对 `tests=20, failures=0`），Debug 全 ABI 构建通过。真机未测。
+- [x] Phase 1：设计系统 2.0、图片 Coil 化、fakefx 生命周期安全桥、全屏沉浸现代化与语言即时重组（真机未测）
+  - 实现要点：新增 `H2Spacing`/`H2Shapes` Token 与 `H2InputComponents.kt`（TextField/SearchBar/Slider/Checkbox/Radio/TopBar/EmptyState）；`H2AsyncImage`（Coil）替换 `:ui` 全部 7 处 `AndroidView` 图片（含截图 loading/failed/retry 状态）；`ObservableValue.asFlow()`（`Channel.CONFLATED` 保证高频更新不丢终值）与 `observeAsStateWithLifecycle()`（旧 `observeAsState()` 保留至 Phase 6 统一清理，避免大批量弃用警告）；`H2EventBus`/`H2Events`/`H2DialogQueue`/`H2EventHost` 挂载于 `MainShellScreen` 根 `Box`（组合树内 `AlertDialog` + `SnackbarHost`）；`ThemeUtils.applyFullscreen` 改用 `WindowInsetsControllerCompat` 保持隐藏系统栏沉浸（未用 `enableEdgeToEdge` 显示状态栏，避免视觉变化）；`ShellScreen` 增加 `imePadding`；`BaseActivity.setTheme` 前移到 `super.onCreate` 前；语言切换经 `H2LocaleState.applyLanguage` 刷新 Resources 缓存 + 递增 `revision` 驱动 `H2ComposeTheme` 内 `LocalConfiguration` 与 `key` 重组（不包裹全屏 Box，不影响 Dialog `wrap_content`）。
+  - 验证记录：`:ui` 单测 XML 核对 `tests=28, failures=0, errors=0, skipped=0`；`:H2CO3:assembleDebug -Darch=all` 构建通过。真机未测。
   - 真机手测：5 Tab 切换视觉正常；系统状态栏/导航栏/挖孔无遮挡；切换语言后各页面文案立即变化；深色模式切换正常；Mod 图标与截图加载正常。
 - [ ] Phase 2：统一 Navigation Compose 导航与 `LauncherNavigator`
   - 真机手测：5 Tab 切换保留各自页面栈；二级页面连续进入后逐级返回；跨 Tab 跳转（如无版本时点 MANAGE 跳 DOWNLOAD）；手势返回与返回键均优先关弹窗、再退子页、再回 HOME。

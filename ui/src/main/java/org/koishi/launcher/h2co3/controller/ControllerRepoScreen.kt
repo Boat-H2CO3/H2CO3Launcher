@@ -1,6 +1,7 @@
 package org.koishi.launcher.h2co3.controller
 
-import android.widget.ImageView
+import androidx.compose.ui.layout.ContentScale
+import org.koishi.launcher.h2co3.compose.H2AsyncImage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,9 +43,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.engine.DiskCacheStrategy
 import org.koishi.launcher.h2co3library.R
 import org.koishi.launcher.h2co3.util.AppEnv
 
@@ -323,18 +321,9 @@ private fun RemoteImage(
     url: String,
     modifier: Modifier = Modifier
 ) {
-    AndroidView(
-        factory = { context ->
-            ImageView(context).apply {
-                scaleType = ImageView.ScaleType.FIT_CENTER
-            }
-        },
-        update = { imageView ->
-            Glide.with(imageView)
-                .load(url)
-                .diskCacheStrategy(DiskCacheStrategy.NONE)
-                .into(imageView)
-        },
-        modifier = modifier
+    H2AsyncImage(
+        model = url,
+        modifier = modifier,
+        contentScale = ContentScale.Fit
     )
 }

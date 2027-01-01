@@ -1,5 +1,16 @@
 package org.koishi.launcher.h2co3.compose
 
+import android.content.res.Configuration
+import android.os.LocaleList
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
+import org.koishi.launcher.h2co3core.util.LocaleUtils
+import java.util.Locale
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
@@ -102,6 +113,12 @@ internal val H2DarkColors: ColorScheme = darkColorScheme(
     inversePrimary = Color(0xFF4359A9)
 )
 
+private val H2Shapes = Shapes(
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp)
+)
+
 /**
  * H2CO3 Compose theme: mirrors the legacy Material3/Rikka theme with the
  * existing `md_theme_*` palette, Josefin Sans typography and dynamic colors
@@ -111,6 +128,7 @@ internal val H2DarkColors: ColorScheme = darkColorScheme(
 fun H2ComposeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
+    localeRevision: Int = H2LocaleState.revision.value,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -121,9 +139,25 @@ fun H2ComposeTheme(
         darkTheme -> H2DarkColors
         else -> H2LightColors
     }
+    val baseConfig = LocalConfiguration.current
+    val langIndex = remember(localeRevision) { LocaleUtils.getLanguage(context) }
+    val themedConfig = remember(baseConfig, langIndex) {
+        val copy = Configuration(baseConfig)
+        val fallback = if (baseConfig.locales.isEmpty) Locale.getDefault() else baseConfig.locales[0]
+        val locale = H2LocaleState.resolveLocale(langIndex, fallback)
+        copy.setLocale(locale)
+        copy.setLocales(LocaleList(locale))
+        copy
+    }
     MaterialTheme(
         colorScheme = colorScheme,
         typography = H2Typography,
-        content = content
-    )
+        shapes = H2Shapes
+    ) {
+        CompositionLocalProvider(LocalConfiguration provides themedConfig) {
+            key(localeRevision, langIndex) {
+                content()
+            }
+        }
+    }
 }

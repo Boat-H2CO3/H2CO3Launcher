@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.version
 
-import android.widget.ImageView
+import org.koishi.launcher.h2co3.compose.H2AsyncImage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +36,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
 import org.koishi.launcher.h2co3.compose.observeAsState
 import org.koishi.launcher.h2co3library.R
 import org.koishi.launcher.h2co3.setting.Profiles
@@ -187,13 +186,8 @@ private fun VersionItem(
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AndroidView(
-                factory = { context ->
-                    ImageView(context).apply {
-                        scaleType = ImageView.ScaleType.FIT_CENTER
-                    }
-                },
-                update = { imageView -> imageView.setImageDrawable(row.icon) },
+            H2AsyncImage(
+                model = row.icon,
                 modifier = Modifier.size(40.dp)
             )
             Spacer(Modifier.width(10.dp))

@@ -1,5 +1,6 @@
 package org.koishi.launcher.h2co3.ui.shell
 
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -60,6 +61,7 @@ fun ShellScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black)
+            .imePadding()
             .padding(10.dp)
     ) {
         Box(

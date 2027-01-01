@@ -43,15 +43,35 @@ public class LocaleUtils {
     }
 
     public static void changeLanguage(Context context, int lang) {
+        dateTimeFormatter = null;
         SharedPreferences sharedPreferences = context.getSharedPreferences("launcher", Context.MODE_PRIVATE);
         @SuppressLint("CommitPrefEdits") SharedPreferences.Editor editor = sharedPreferences.edit();
         editor.putInt("lang", lang);
         editor.apply();
     }
 
-    private static Context updateResources(Context context, int lang) {
+    /**
+     * Applies the configured locale to an existing Context's Resources in place
+     * using a Configuration copy, so string lookups read the new locale immediately.
+     */
+    public static void applyLocaleToResources(Context context, int lang) {
+        if (context == null) {
+            return;
+        }
+        dateTimeFormatter = null;
         Locale locale = getLocale(lang);
-        Configuration configuration = context.getResources().getConfiguration();
+        Configuration configuration = new Configuration(context.getResources().getConfiguration());
+        configuration.setLocale(locale);
+        configuration.setLocales(new LocaleList(locale));
+        @SuppressWarnings("deprecation")
+        android.content.res.Resources resources = context.getResources();
+        resources.updateConfiguration(configuration, resources.getDisplayMetrics());
+    }
+
+    private static Context updateResources(Context context, int lang) {
+        dateTimeFormatter = null;
+        Locale locale = getLocale(lang);
+        Configuration configuration = new Configuration(context.getResources().getConfiguration());
         configuration.setLocale(locale);
         configuration.setLocales(new LocaleList(locale));
         return context.createConfigurationContext(configuration);

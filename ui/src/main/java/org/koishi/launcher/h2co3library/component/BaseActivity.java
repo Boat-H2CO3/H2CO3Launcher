@@ -38,6 +38,8 @@ public class BaseActivity extends MaterialActivity {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        setTheme(Build.VERSION.SDK_INT >= 31
+                ? R.style.Theme_H2CO3_DynamicColors : R.style.Theme_H2CO3);
         super.onCreate(savedInstanceState);
         boolean hasStoragePermission;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -49,8 +51,6 @@ public class BaseActivity extends MaterialActivity {
         if (hasStoragePermission) {
             LauncherPaths.loadPaths(this);
         }
-        setTheme(Build.VERSION.SDK_INT >= 31
-                ? R.style.Theme_H2CO3_DynamicColors : R.style.Theme_H2CO3);
         ThemeUtils.applyFullscreen(getWindow(), true);
     }
 

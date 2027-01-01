@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
+import org.koishi.launcher.h2co3.compose.event.H2EventHost
 import org.koishi.launcher.h2co3library.R
 
 enum class MainShellTab {
@@ -64,7 +65,8 @@ private fun MainShellTab.iconRes(): Int = when (this) {
 
 /**
  * Compose shell for the launcher: full-height navigation rail on the left and
- * a top bar with home/settings actions above the active tab content.
+ * a top bar with home/settings actions above the active tab content. Hosts the
+ * composition-tree dialog/snackbar event overlay above the shell content.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,84 +80,89 @@ fun MainShellScreen(
     onSettingsAction: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    Row(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        NavigationRail(
-            modifier = Modifier.fillMaxHeight(),
-            containerColor = MaterialTheme.colorScheme.surface
+        Row(
+            modifier = Modifier.fillMaxSize()
         ) {
-            MainShellTab.entries.forEach { tab ->
+            NavigationRail(
+                modifier = Modifier.fillMaxHeight(),
+                containerColor = MaterialTheme.colorScheme.surface
+            ) {
+                MainShellTab.entries.forEach { tab ->
+                    NavigationRailItem(
+                        selected = selectedTab == tab,
+                        onClick = { onTabSelected(tab) },
+                        icon = {
+                            Icon(
+                                painter = painterResource(tab.iconRes()),
+                                contentDescription = labels.title(tab)
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = labels.title(tab),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    )
+                }
+                Spacer(Modifier.weight(1f))
                 NavigationRailItem(
-                    selected = selectedTab == tab,
-                    onClick = { onTabSelected(tab) },
+                    selected = false,
+                    onClick = onBack,
                     icon = {
                         Icon(
-                            painter = painterResource(tab.iconRes()),
-                            contentDescription = labels.title(tab)
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = labels.title(tab),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            painter = painterResource(R.drawable.feature_main_ic_nav_back),
+                            contentDescription = null
                         )
                     }
                 )
             }
-            Spacer(Modifier.weight(1f))
-            NavigationRailItem(
-                selected = false,
-                onClick = onBack,
-                icon = {
-                    Icon(
-                        painter = painterResource(R.drawable.feature_main_ic_nav_back),
-                        contentDescription = null
-                    )
-                }
-            )
-        }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        ) {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                ),
-                actions = {
-                    IconButton(onClick = onHomeAction) {
-                        Icon(
-                            painter = painterResource(R.drawable.feature_main_ic_nav_home),
-                            contentDescription = labels.home
-                        )
-                    }
-                    IconButton(onClick = onSettingsAction) {
-                        Icon(
-                            painter = painterResource(R.drawable.feature_main_ic_action_settings),
-                            contentDescription = labels.setting
-                        )
-                    }
-                }
-            )
-            Box(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .weight(1f)
+                    .fillMaxHeight()
             ) {
-                content()
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = title,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent
+                    ),
+                    actions = {
+                        IconButton(onClick = onHomeAction) {
+                            Icon(
+                                painter = painterResource(R.drawable.feature_main_ic_nav_home),
+                                contentDescription = labels.home
+                            )
+                        }
+                        IconButton(onClick = onSettingsAction) {
+                            Icon(
+                                painter = painterResource(R.drawable.feature_main_ic_action_settings),
+                                contentDescription = labels.setting
+                            )
+                        }
+                    }
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                ) {
+                    content()
+                }
             }
         }
+        H2EventHost()
     }
 }

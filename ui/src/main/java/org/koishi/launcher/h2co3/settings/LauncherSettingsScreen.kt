@@ -1,5 +1,6 @@
 package org.koishi.launcher.h2co3.settings
 
+import org.koishi.launcher.h2co3.compose.H2LocaleState
 import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -136,8 +137,7 @@ fun LauncherSettingsScreen(
                 selected = languageOptions.firstOrNull { it.index == languageIndex } ?: languageOptions[0],
                 onSelected = { option ->
                     languageIndex = option.index
-                    LocaleUtils.changeLanguage(context, option.index)
-                    LocaleUtils.setLanguage(context)
+                    H2LocaleState.applyLanguage(context, option.index)
                 },
                 label = { it.label }
             )

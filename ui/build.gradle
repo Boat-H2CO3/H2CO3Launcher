@@ -51,6 +51,7 @@ dependencies {
     api 'androidx.compose.ui:ui'
     api 'androidx.compose.foundation:foundation'
     api 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core'
     api 'androidx.compose.ui:ui-tooling-preview'
     debugImplementation 'androidx.compose.ui:ui-tooling'
 

@@ -1,7 +1,9 @@
 package org.koishi.launcher.h2co3.download
 
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImagePainter
+import org.koishi.launcher.h2co3.compose.H2AsyncImage
 import android.graphics.drawable.Drawable
-import android.widget.ImageView
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,7 +31,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,13 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.load.engine.GlideException
-import com.bumptech.glide.request.RequestListener
-import com.bumptech.glide.request.target.Target
 import org.koishi.launcher.h2co3library.R
 import org.koishi.launcher.h2co3.util.AppEnv
 import org.koishi.launcher.h2co3core.mod.RemoteMod
@@ -111,16 +105,9 @@ private fun AddonHeader(controller: RemoteModInfoController) {
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AndroidView(
-                modifier = Modifier.size(30.dp),
-                factory = { context ->
-                    ImageView(context).apply {
-                        scaleType = ImageView.ScaleType.FIT_CENTER
-                    }
-                },
-                update = { imageView ->
-                    Glide.with(imageView).load(controller.iconUrl).into(imageView)
-                }
+            H2AsyncImage(
+                model = controller.iconUrl,
+                modifier = Modifier.size(30.dp)
             )
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -225,58 +212,29 @@ private fun ScreenshotCard(screenshot: RemoteMod.Screenshot) {
                     .height(150.dp),
                 contentAlignment = Alignment.Center
             ) {
-                key(screenshot.imageUrl, retryKey) {
-                    AndroidView(
-                        modifier = Modifier.fillMaxSize(),
-                        factory = { context ->
-                            ImageView(context).apply {
-                                scaleType = ImageView.ScaleType.FIT_CENTER
+                H2AsyncImage(
+                    model = screenshot.imageUrl,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                    retryKey = retryKey,
+                    onState = { state ->
+                        when (state) {
+                            is AsyncImagePainter.State.Loading -> {
+                                loading = true
+                                failed = false
                             }
-                        },
-                        update = { imageView ->
-                            val requestKey = screenshot.imageUrl + "#" + retryKey
-                            if (imageView.tag != requestKey) {
-                                imageView.tag = requestKey
-                                Glide.with(imageView)
-                                    .load(screenshot.imageUrl)
-                                    .diskCacheStrategy(DiskCacheStrategy.NONE)
-                                    .fitCenter()
-                                    .listener(object : RequestListener<Drawable> {
-                                        override fun onLoadFailed(
-                                            e: GlideException?,
-                                            model: Any?,
-                                            target: Target<Drawable>,
-                                            isFirstResource: Boolean
-                                        ): Boolean {
-                                            imageView.post {
-                                                loading = false
-                                                failed = true
-                                            }
-                                            return false
-                                        }
-
-                                        override fun onResourceReady(
-                                            resource: Drawable,
-                                            model: Any,
-                                            target: Target<Drawable>,
-                                            dataSource: DataSource,
-                                            isFirstResource: Boolean
-                                        ): Boolean {
-                                            imageView.post {
-                                                loading = false
-                                                failed = false
-                                            }
-                                            return false
-                                        }
-                                    })
-                                    .into(imageView)
+                            is AsyncImagePainter.State.Success -> {
+                                loading = false
+                                failed = false
                             }
-                        },
-                        onRelease = { imageView ->
-                            Glide.with(imageView).clear(imageView)
+                            is AsyncImagePainter.State.Error -> {
+                                loading = false
+                                failed = true
+                            }
+                            else -> Unit
                         }
-                    )
-                }
+                    }
+                )
                 if (loading) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp))
                 }
