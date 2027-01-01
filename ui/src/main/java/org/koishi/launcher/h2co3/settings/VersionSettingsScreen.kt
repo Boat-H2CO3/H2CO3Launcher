@@ -98,7 +98,7 @@ fun VersionSettingsScreen(
     val isolateGameDir by setting.isolateGameDirProperty.observeAsStateWithLifecycle()
     val beGesture by setting.beGestureProperty.observeAsStateWithLifecycle()
     val vkDriverSystem by setting.vkDriverSystemProperty.observeAsStateWithLifecycle()
-    val pojavBigCore by setting.pojavBigCoreProperty.observeAsStateWithLifecycle()
+    val bigCore by setting.bigCoreProperty.observeAsStateWithLifecycle()
     val notCheckGame by setting.notCheckGameProperty.observeAsStateWithLifecycle()
     val notCheckJvm by setting.notCheckJVMProperty.observeAsStateWithLifecycle()
     val renderer by setting.rendererProperty.observeAsStateWithLifecycle()
@@ -325,9 +325,9 @@ fun VersionSettingsScreen(
                     )
                     SettingsDivider()
                     H2SwitchRow(
-                        title = stringResource(R.string.settings_h2co3Launcher_pojav_bigcore),
-                        checked = pojavBigCore,
-                        onCheckedChange = { setting.pojavBigCoreProperty.set(it) }
+                        title = stringResource(R.string.settings_h2co3Launcher_bigcore),
+                        checked = bigCore,
+                        onCheckedChange = { setting.bigCoreProperty.set(it) }
                     )
                 }
 

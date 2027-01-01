@@ -3,8 +3,8 @@
 //
 #include <EGL/egl.h>
 #include <stdbool.h>
-#ifndef POJAVLAUNCHER_EGL_LOADER_H
-#define POJAVLAUNCHER_EGL_LOADER_H
+#ifndef H2CO3_EGL_LOADER_H
+#define H2CO3_EGL_LOADER_H
 
 extern EGLBoolean (*eglMakeCurrent_p) (EGLDisplay dpy, EGLSurface draw, EGLSurface read, EGLContext ctx);
 extern EGLBoolean (*eglDestroyContext_p) (EGLDisplay dpy, EGLContext ctx);
@@ -32,4 +32,4 @@ extern EGLBoolean (*eglQuerySurface_p)( 	EGLDisplay display,
 
 bool dlsym_EGL();
 
-#endif //POJAVLAUNCHER_EGL_LOADER_H
+#endif //H2CO3_EGL_LOADER_H

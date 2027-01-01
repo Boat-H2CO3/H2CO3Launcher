@@ -1,38 +1,22 @@
 package org.koishi.launcher.h2co3.control.view;
 
-import android.annotation.SuppressLint;
-import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.drawable.GradientDrawable;
-import android.os.Handler;
-import android.view.Gravity;
-import android.view.MotionEvent;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Toast;
+import java.util.Objects;
+import java.util.UUID;
 
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatButton;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
-
-import org.koishi.launcher.h2co3.H2CO3LauncherApplication;
-import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.control.EditViewDialog;
-import org.koishi.launcher.h2co3.control.GameMenu;
-import org.koishi.launcher.h2co3.control.GestureMode;
-import org.koishi.launcher.h2co3.control.MouseMoveMode;
 import org.koishi.launcher.h2co3.control.data.BaseInfoData;
 import org.koishi.launcher.h2co3.control.data.ButtonEventData;
 import org.koishi.launcher.h2co3.control.data.ControlButtonData;
 import org.koishi.launcher.h2co3.control.data.ControlViewGroup;
 import org.koishi.launcher.h2co3.control.data.CustomControl;
+import org.koishi.launcher.h2co3.control.EditViewDialog;
+import org.koishi.launcher.h2co3.control.GameMenu;
+import org.koishi.launcher.h2co3.control.GestureMode;
+import org.koishi.launcher.h2co3.control.MouseMoveMode;
+import org.koishi.launcher.h2co3.H2CO3LauncherApplication;
+import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
-import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener;
 import org.koishi.launcher.h2co3core.fakefx.beans.binding.Bindings;
+import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.BooleanProperty;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.BooleanPropertyBase;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.ObjectProperty;
@@ -46,8 +30,23 @@ import org.koishi.launcher.h2co3launcher.keycodes.LwjglKeycodeMap;
 import org.koishi.launcher.h2co3library.util.ConvertUtils;
 import org.lwjgl.glfw.CallbackBridge;
 
-import java.util.Objects;
-import java.util.UUID;
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.os.Handler;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatButton;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 /**
  * Custom game control button.
@@ -573,11 +572,9 @@ public class ControlButton extends AppCompatButton implements CustomView {
         for (int keycode : event.outputKeycodesList()) {
             keycodeOutputting = press;
             menu.getInput().sendKeyEvent(keycode, press);
-            if (!H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-                int code = LwjglKeycodeMap.convertKeycode(keycode);
-                if (code >= 0) {
-                    CallbackBridge.setModifiers(code, press);
-                }
+            int code = LwjglKeycodeMap.convertKeycode(keycode);
+            if (code >= 0) {
+                CallbackBridge.setModifiers(code, press);
             }
         }
     }
@@ -619,8 +616,6 @@ public class ControlButton extends AppCompatButton implements CustomView {
             autoClickHandler.post(autoClickRunnable);
         }
     }
-
-
 
     /**
      * Handle event
@@ -762,8 +757,5 @@ public class ControlButton extends AppCompatButton implements CustomView {
         visibilityListener = null;
         alphaListener = null;
     }
-
-
-
 
 }

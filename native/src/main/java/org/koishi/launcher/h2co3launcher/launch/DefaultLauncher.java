@@ -17,14 +17,25 @@
  */
 package org.koishi.launcher.h2co3launcher.launch;
 
-import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
-import static org.koishi.launcher.h2co3core.util.Logging.LOG;
-import static org.koishi.launcher.h2co3core.util.Pair.pair;
-
-import android.content.Context;
-import android.os.Build;
-
-import com.google.gson.GsonBuilder;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.Charset;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.function.Supplier;
+import java.util.List;
+import java.util.Locale;
+import java.util.logging.Level;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.TimeZone;
 
 import org.koishi.launcher.h2co3core.auth.AuthInfo;
 import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
@@ -34,38 +45,27 @@ import org.koishi.launcher.h2co3core.game.GameRepository;
 import org.koishi.launcher.h2co3core.game.JavaVersion;
 import org.koishi.launcher.h2co3core.game.LaunchOptions;
 import org.koishi.launcher.h2co3core.game.Version;
-import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.gson.UUIDTypeAdapter;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
 import org.koishi.launcher.h2co3core.util.io.IOUtils;
 import org.koishi.launcher.h2co3core.util.platform.CommandBuilder;
 import org.koishi.launcher.h2co3core.util.platform.OperatingSystem;
+import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
+import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.H2CO3Launcher;
 import org.koishi.launcher.h2co3launcher.H2CO3LauncherConfig;
-import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3core.util.platform.Architecture;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.charset.Charset;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.TimeZone;
-import java.util.function.Supplier;
-import java.util.logging.Level;
-import java.util.stream.Collectors;
+import com.google.gson.GsonBuilder;
+
+import android.content.Context;
+import android.os.Build;
+
+import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
+import static org.koishi.launcher.h2co3core.util.Logging.LOG;
+import static org.koishi.launcher.h2co3core.util.Pair.pair;
 
 public class DefaultLauncher extends Launcher {
     private final Map<String, Supplier<Boolean>> forbiddens = mapOf(
@@ -86,6 +86,7 @@ public class DefaultLauncher extends Launcher {
         }
         boolean isJava8 = javaVersion.getVersion() == JavaVersion.JAVA_VERSION_8;
         boolean isJava11 = javaVersion.getVersion() == JavaVersion.JAVA_VERSION_11;
+        boolean isJava17OrNewer = !isJava8 && !isJava11;
 
         res.addDefault("-Djava.awt.headless=", "false");
         res.addDefault("-Dcacio.managed.screensize=", options.getWidth() + "x" + options.getHeight());
@@ -98,7 +99,12 @@ public class DefaultLauncher extends Launcher {
         } else {
             res.addDefault("-Dawt.toolkit=", "com.github.caciocavallosilano.cacio.ctc.CTCToolkit");
             res.addDefault("-Djava.awt.graphicsenv=", "com.github.caciocavallosilano.cacio.ctc.CTCGraphicsEnvironment");
-            res.addDefault("-Djava.system.class.loader=", "com.github.caciocavallosilano.cacio.ctc.CTCPreloadClassLoader");
+            if (isJava11) {
+                res.addDefault("-Djava.system.class.loader=", "com.github.caciocavallosilano.cacio.ctc.CTCPreloadClassLoader");
+            } else if (isJava17OrNewer) {
+                // Cacio 1.19+ uses a javaagent instead of a custom system class loader, which Java 25 rejects during VM init.
+                res.addDefault("-javaagent:", H2CO3LauncherTools.CACIOCAVALLO_17_DIR + "/cacio-agent.jar");
+            }
 
             res.add("--add-exports=java.desktop/java.awt=ALL-UNNAMED");
             res.add("--add-exports=java.desktop/java.awt.peer=ALL-UNNAMED");
@@ -121,6 +127,7 @@ public class DefaultLauncher extends Launcher {
         StringBuilder cacioClasspath = new StringBuilder();
         cacioClasspath.append("-Xbootclasspath/").append(isJava8 ? "p" : "a");
         File cacioDir = new File(isJava8 ? H2CO3LauncherTools.CACIOCAVALLO_8_DIR : isJava11 ? H2CO3LauncherTools.CACIOCAVALLO_11_DIR : H2CO3LauncherTools.CACIOCAVALLO_17_DIR);
+        // Java 17+ uses the caciocavallo17 directory (cacio-agent.jar + 1.19.x jars).
         if (cacioDir.exists() && cacioDir.isDirectory()) {
             for (File file : Objects.requireNonNull(cacioDir.listFiles())) {
                 if (file.getName().endsWith(".jar")) {
@@ -221,21 +228,30 @@ public class DefaultLauncher extends Launcher {
         res.addDefault("-Dos.name=", "Linux");
         res.addDefault("-Dos.version=Android-", Build.VERSION.RELEASE);
         res.addDefault("-Dorg.lwjgl.opengl.libname=", "${gl_lib_name}");
-        res.addDefault("-Dorg.lwjgl.freetype.libname=", context.getApplicationInfo().nativeLibraryDir + "/libfreetype.so");
-        res.addDefault("-Dfml.earlyprogresswindow=", "false");
-        if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-            res.addDefault("-Dwindow.width=", options.getWidth() + "");
-            res.addDefault("-Dwindow.height=", options.getHeight() + "");
+        if (GameRepository.requiresLwjgl341(version)) {
+            String compatNatives = H2CO3LauncherTools.LWJGL_DIR + "-h2co3/3.4.1/natives/"
+                    + Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture());
+            res.addDefault("-Dorg.lwjgl.librarypath=", compatNatives);
+            res.addDefault("-Dorg.lwjgl.freetype.libname=", compatNatives + "/libfreetype.so");
+            res.addDefault("-Dorg.lwjgl.spvc.libname=", "spirv-cross-c-shared");
+            res.addDefault("-Dorg.lwjgl.system.allocator=", "system");
+            res.addDefault("-Dorg.lwjgl.openal.libname=", context.getApplicationInfo().nativeLibraryDir + "/libopenal.so");
         } else {
-            res.addDefault("-Dglfwstub.windowWidth=", options.getWidth() + "");
-            res.addDefault("-Dglfwstub.windowHeight=", options.getHeight() + "");
+            res.addDefault("-Dorg.lwjgl.freetype.libname=", context.getApplicationInfo().nativeLibraryDir + "/libfreetype.so");
         }
+        res.addDefault("-Dfml.earlyprogresswindow=", "false");
+        res.addDefault("-Dwindow.width=", options.getWidth() + "");
+        res.addDefault("-Dwindow.height=", options.getHeight() + "");
+        res.addDefault("-Dglfwstub.windowWidth=", options.getWidth() + "");
+        res.addDefault("-Dglfwstub.windowHeight=", options.getHeight() + "");
         res.addDefault("-Dglfwstub.initEgl=", "false");
         res.addDefault("-Dloader.disable_forked_guis=", "true");
         res.addDefault("-Duser.home=", options.getGameDir().getAbsolutePath());
         res.addDefault("-Duser.language=", System.getProperty("user.language"));
         res.addDefault("-Duser.timezone=", TimeZone.getDefault().getID());
         res.addDefault("-Dorg.lwjgl.vulkan.libname=", "libvulkan.so");
+        res.addDefault("-Doshi.os.unix.whocommand=", "false");
+        res.addDefault("-Doshi.os.linux.procfs.logwarning=", "false");
         res.addDefault("-Dsodium.checks.issue2561=", "false");
         res.addDefault("-Djdk.lang.Process.launchMechanism=", "FORK");
         res.addDefault("-Dcpu.name=", H2CO3Launcher.getSocName());
@@ -443,6 +459,21 @@ public class DefaultLauncher extends Launcher {
         );
     }
 
+    private static List<String> maskSensitiveArgs(List<String> args) {
+        List<String> masked = new ArrayList<>(args.size());
+        boolean hideNext = false;
+        for (String arg : args) {
+            if (hideNext) {
+                masked.add("***");
+                hideNext = false;
+            } else {
+                masked.add(arg);
+                hideNext = "--accessToken".equals(arg);
+            }
+        }
+        return masked;
+    }
+
     @Override
     public H2CO3LauncherBridge launch() throws IOException, InterruptedException {
         final CommandBuilder command = generateCommandLine();
@@ -450,7 +481,7 @@ public class DefaultLauncher extends Launcher {
         List<String> rawCommandLine = command.asList();
 
         if (rawCommandLine.stream().anyMatch(StringUtils::isBlank)) {
-            throw new IllegalStateException("Illegal command line " + rawCommandLine);
+            throw new IllegalStateException("Illegal command line " + maskSensitiveArgs(rawCommandLine));
         }
 
         if (isUsingLog4j()) {
@@ -471,7 +502,8 @@ public class DefaultLauncher extends Launcher {
                 finalArgs
         );
         config.setUseVKDriverSystem(options.isVKDriverSystem());
-        config.setPojavBigCore(options.isPojavBigCore());
+        config.setBigCore(options.isBigCore());
+        config.setCompatLwjgl(GameRepository.requiresLwjgl341(version));
         config.setInstalledModLoaders(new H2CO3LauncherConfig.InstalledModLoaders(
                 analyzer.has(LibraryAnalyzer.LibraryType.FORGE),
                 analyzer.has(LibraryAnalyzer.LibraryType.NEO_FORGE),
@@ -484,6 +516,7 @@ public class DefaultLauncher extends Launcher {
     }
 
     public void setJnaVersion(String jnaVersion) {
-        this.jnaVersion = jnaVersion;
+        // Mojang ships artifacts such as 5.19.1-mojang, while the Android natives are stored under the base version.
+        this.jnaVersion = jnaVersion == null ? null : jnaVersion.replaceFirst("-mojang$", "");
     }
 }

@@ -43,7 +43,7 @@
     <string name="settings_h2co3Launcher_renderer_vgpu">VGPU (OpenGL 2.1+, только 1.17-)</string>
     <string name="settings_h2co3Launcher_renderer_freedreno">Freedreno (OpenGL 4.6, только для GPU a616-a660)</string>
     <string name="settings_h2co3Launcher_driver">Vulkan драйвер</string>
-    <string name="settings_h2co3Launcher_pojav_bigcore">Принудительно использовать мощные ядра для рендеринга (Ядро Pojav)</string>
+    <string name="settings_h2co3Launcher_bigcore">Принудительно использовать мощные ядра для рендеринга</string>
     <string name="settings_advanced_dont_check_game_completeness">Не проверять целостность игры</string>
     <string name="settings_advanced_dont_check_jvm_validity">Не проверять совместимость с JVM</string>
     <string name="settings_advanced_minecraft_arguments_prompt">По умолчанию</string>

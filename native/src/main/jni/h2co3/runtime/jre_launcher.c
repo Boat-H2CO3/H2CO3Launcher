@@ -39,7 +39,7 @@
 // Uncomment to try redirect signal handling to JVM
 // #define TRY_SIG2JVM
 
-// PojavLancher: fixme: are these wrong?
+// TODO: verify these definitions.
 #define FULL_VERSION "1.8.0-internal"
 #define DOT_VERSION "1.8"
 
@@ -114,7 +114,7 @@ static void abort_waiter_setup() {
         if (sigaction(tracked_signals[i], &sigactions[i], NULL) != 0) {
             // Not returning here because we may have set some handlers successfully.
             // Some handling is better than no handling.
-            printf("Failed to set signal hander for signal %i: %s", i, strerror(errno));
+            printf("Failed to set signal handler for signal %d: %s\n", (int) tracked_signals[i], strerror(errno));
         }
     }
 }
@@ -188,14 +188,19 @@ char **convert_to_char_array(JNIEnv *env, jobjectArray jstringArray) {
 }
 
 
-void free_char_array(JNIEnv *env, jobjectArray jstringArray, const char **charArray) {
+void free_char_array(JNIEnv *env, jobjectArray jstringArray, char **charArray) {
+    if (charArray == NULL) return;
     int num_rows = (*env)->GetArrayLength(env, jstringArray);
     jstring row;
 
     for (int i = 0; i < num_rows; i++) {
         row = (jstring) (*env)->GetObjectArrayElement(env, jstringArray, i);
-        (*env)->ReleaseStringUTFChars(env, row, charArray[i]);
+        if (row != NULL) {
+            (*env)->ReleaseStringUTFChars(env, row, charArray[i]);
+            (*env)->DeleteLocalRef(env, row);
+        }
     }
+    free(charArray);
 }
 
 /*

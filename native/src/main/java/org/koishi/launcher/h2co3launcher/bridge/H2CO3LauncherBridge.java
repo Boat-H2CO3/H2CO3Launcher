@@ -1,8 +1,16 @@
 package org.koishi.launcher.h2co3launcher.bridge;
 
+import java.io.File;
+import java.io.Serializable;
+
+import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes;
+import org.koishi.launcher.h2co3launcher.keycodes.LwjglGlfwKeycode;
+import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
+import org.lwjgl.glfw.CallbackBridge;
+
 import android.app.Activity;
-import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -13,21 +21,12 @@ import android.net.Uri;
 import android.os.Handler;
 import android.util.Log;
 import android.view.Surface;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.FileProvider;
 
-import org.koishi.launcher.h2co3core.launch.BackendState;
-import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes;
-import org.koishi.launcher.h2co3launcher.keycodes.LwjglGlfwKeycode;
-import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
-import org.lwjgl.glfw.CallbackBridge;
-
-import java.io.File;
-import java.io.Serializable;
-
 public class H2CO3LauncherBridge implements Serializable {
+    private static final long serialVersionUID = 2138932999L;
 
     public static final int DEFAULT_WIDTH = 1280;
     public static final int DEFAULT_HEIGHT = 720;
@@ -71,12 +70,28 @@ public class H2CO3LauncherBridge implements Serializable {
 
     public static final int CloseRequest = 0;
 
-    public static boolean BACKEND_IS_H2CO3 = false;
+    /**
+     * Compatibility engine selection for games that declare LWJGL 3.4.x (newer Minecraft).
+     * They use the LWJGL 3.4.1 shim on top of the legacy EGL bridge, while everything else
+     * runs on the standard LWJGL 3.3.3 + libglfw stack. Both live in the single H2CO3 backend.
+     */
+    private static boolean compatLwjgl = false;
+
+    /** Must be called on a thread with a Looper (UI thread) so libh2co3 and CallbackBridge initialize there. */
+    public static void initBackend() {
+    }
+
+    public static void setCompatLwjgl(boolean compat) {
+        compatLwjgl = compat;
+    }
+
+    public static boolean isCompatLwjgl() {
+        return compatLwjgl;
+    }
 
     static {
         System.loadLibrary("h2co3");
-        System.loadLibrary("pojavexec_awt");
-        BackendState.setProvider(() -> BACKEND_IS_H2CO3);
+        System.loadLibrary("h2co3exec_awt");
     }
 
     private H2CO3LauncherBridgeCallback callback;
@@ -87,7 +102,7 @@ public class H2CO3LauncherBridge implements Serializable {
     private String renderer;
     private String java;
     private Surface surface;
-    private boolean surfaceDestroyed;
+    private volatile boolean surfaceDestroyed;
     private Handler handler;
     private Thread thread;
     private SurfaceTexture surfaceTexture;
@@ -152,23 +167,24 @@ public class H2CO3LauncherBridge implements Serializable {
         ClipboardManager clipboard = (ClipboardManager) H2CO3LauncherTools.CONTEXT.getSystemService(Context.CLIPBOARD_SERVICE);
         ((Activity) context).runOnUiThread(() -> {
             ClipData clipData = null;
-            switch (mimeType) {
-                case "text/plain":
-                    clipData = ClipData.newPlainText("AWT Paste", data);
-                    break;
-                case "text/html":
-                    clipData = ClipData.newHtmlText("AWT Paste", data, data);
+            if (mimeType != null) {
+                switch (mimeType) {
+                    case "text/plain":
+                        clipData = ClipData.newPlainText("AWT Paste", data);
+                        break;
+                    case "text/html":
+                        clipData = ClipData.newHtmlText("AWT Paste", data, data);
+                        break;
+                    default:
+                        break;
+                }
             }
             if (clipData != null) clipboard.setPrimaryClip(clipData);
         });
     }
 
     public static int getFps() {
-        if (BACKEND_IS_H2CO3) {
-            return nativeGetFps();
-        } else {
-            return CallbackBridge.getFps();
-        }
+        return CallbackBridge.getFps();
     }
 
     public native int[] renderAWTScreenFrame();
@@ -237,9 +253,7 @@ public class H2CO3LauncherBridge implements Serializable {
             handleWindow();
         }
         receiveLog("invoke setEventPipe" + "\n");
-        if (BACKEND_IS_H2CO3) {
-            setEventPipe();
-        }
+        setEventPipe();
 
         // start
         if (thread != null) {
@@ -248,14 +262,14 @@ public class H2CO3LauncherBridge implements Serializable {
     }
 
     public void pushEventMouseButton(int button, boolean press) {
-        if (BACKEND_IS_H2CO3) {
-            if (button == Button2) {
-                button = Button3;
-            } else if (button == Button3) {
-                button = Button2;
-            }
-            pushEvent(System.nanoTime(), press ? ButtonPress : ButtonRelease, button + 1, 0);
-        } else {
+        int resolvedButton = button;
+        if (resolvedButton == Button2) {
+            resolvedButton = Button3;
+        } else if (resolvedButton == Button3) {
+            resolvedButton = Button2;
+        }
+        pushEvent(System.nanoTime(), press ? ButtonPress : ButtonRelease, resolvedButton + 1, 0);
+        if (compatLwjgl) {
             switch (button) {
                 case Button4:
                     if (press) {
@@ -274,41 +288,36 @@ public class H2CO3LauncherBridge implements Serializable {
     }
 
     public void pushEventPointer(int x, int y) {
-        if (BACKEND_IS_H2CO3) {
-            pushEvent(System.nanoTime(), MotionNotify, x, y);
-        } else {
+        pushEvent(System.nanoTime(), MotionNotify, x, y);
+        if (compatLwjgl) {
             CallbackBridge.sendCursorPos(x, y);
         }
     }
 
     public void pushEventPointer(float x, float y) {
-        if (BACKEND_IS_H2CO3) {
-            pushEventPointer((int) x, (int) y);
-        } else {
+        pushEvent(System.nanoTime(), MotionNotify, (int) x, (int) y);
+        if (compatLwjgl) {
             CallbackBridge.sendCursorPos(x, y);
         }
     }
 
     public void pushEventKey(int keyCode, int keyChar, boolean press) {
-        if (BACKEND_IS_H2CO3) {
-            pushEvent(System.nanoTime(), press ? KeyPress : KeyRelease, keyCode, keyChar);
-        } else {
+        pushEvent(System.nanoTime(), press ? KeyPress : KeyRelease, keyCode, keyChar);
+        if (compatLwjgl) {
             CallbackBridge.sendKeycode(keyCode, (char) keyChar, 0, CallbackBridge.getCurrentMods(), press);
         }
     }
 
     public void pushEventChar(char keyChar) {
-        if (BACKEND_IS_H2CO3) {
-            pushEvent(System.nanoTime(), KeyChar, H2CO3LauncherKeycodes.KEY_RESERVED, keyChar);
-        } else {
+        pushEvent(System.nanoTime(), KeyChar, H2CO3LauncherKeycodes.KEY_RESERVED, keyChar);
+        if (compatLwjgl) {
             CallbackBridge.sendChar(keyChar, 0);
         }
     }
 
     public void pushEventWindow(int width, int height) {
-        if (BACKEND_IS_H2CO3) {
-            pushEvent(System.nanoTime(), ConfigureNotify, width, height);
-        } else {
+        pushEvent(System.nanoTime(), ConfigureNotify, width, height);
+        if (compatLwjgl) {
             CallbackBridge.sendUpdateWindowSize(width, height);
         }
     }
@@ -339,11 +348,16 @@ public class H2CO3LauncherBridge implements Serializable {
 
     public String getPrimaryClipString() {
         ClipboardManager clipboard = (ClipboardManager) H2CO3LauncherTools.CONTEXT.getSystemService(Context.CLIPBOARD_SERVICE);
-        if (!clipboard.hasPrimaryClip()) {
+        if (clipboard == null || !clipboard.hasPrimaryClip()) {
             return null;
         }
-        ClipData.Item item = clipboard.getPrimaryClip().getItemAt(0);
-        return item.getText().toString();
+        ClipData clip = clipboard.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) {
+            return null;
+        }
+        ClipData.Item item = clip.getItemAt(0);
+        CharSequence text = item != null ? item.getText() : null;
+        return text != null ? text.toString() : null;
     }
 
     public void setPrimaryClipString(String string) {
@@ -419,11 +433,9 @@ public class H2CO3LauncherBridge implements Serializable {
     private void handleWindow() {
         if (gameDir != null) {
             receiveLog("invoke setH2CO3LauncherNativeWindow" + "\n");
-            if (BACKEND_IS_H2CO3) {
-                setH2CO3LauncherNativeWindow(surface);
-            } else {
-                CallbackBridge.setupBridgeWindow(surface);
-            }
+            setH2CO3LauncherNativeWindow(surface);
+            // Legacy EGL bridge (LWJGL 3.4.1 compatibility engine) reads the surface from h2co3_environ.
+            CallbackBridge.setupBridgeWindow(surface);
         } else {
             receiveLog("start Android AWT Renderer thread" + "\n");
             Thread canvasThread = new Thread(() -> {
@@ -432,22 +444,32 @@ public class H2CO3LauncherBridge implements Serializable {
                 Paint paint = new Paint();
                 try {
                     while (!surfaceDestroyed && surface.isValid()) {
-                        canvas = surface.lockCanvas(null);
-                        canvas.drawRGB(0, 0, 0);
-                        int[] rgbArray = renderAWTScreenFrame();
-                        if (rgbArray != null) {
-                            canvas.save();
-                            rgbArrayBitmap.setPixels(rgbArray, 0, DEFAULT_WIDTH, 0, 0, DEFAULT_WIDTH, DEFAULT_HEIGHT);
-                            canvas.drawBitmap(rgbArrayBitmap, 0, 0, paint);
-                            canvas.restore();
+                        canvas = null;
+                        try {
+                            canvas = surface.lockCanvas(null);
+                            if (canvas == null) {
+                                continue;
+                            }
+                            canvas.drawRGB(0, 0, 0);
+                            int[] rgbArray = renderAWTScreenFrame();
+                            if (rgbArray != null) {
+                                canvas.save();
+                                rgbArrayBitmap.setPixels(rgbArray, 0, DEFAULT_WIDTH, 0, 0, DEFAULT_WIDTH, DEFAULT_HEIGHT);
+                                canvas.drawBitmap(rgbArrayBitmap, 0, 0, paint);
+                                canvas.restore();
+                            }
+                        } finally {
+                            if (canvas != null) {
+                                surface.unlockCanvasAndPost(canvas);
+                            }
                         }
-                        surface.unlockCanvasAndPost(canvas);
                     }
                 } catch (Throwable throwable) {
                     handler.post(() -> receiveLog(throwable + "\n"));
+                } finally {
+                    rgbArrayBitmap.recycle();
+                    surface.release();
                 }
-                rgbArrayBitmap.recycle();
-                surface.release();
             }, "AndroidAWTRenderer");
             canvasThread.start();
         }

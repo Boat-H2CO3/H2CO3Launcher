@@ -58,9 +58,6 @@ enum class RuntimeItem(@StringRes val titleRes: Int) {
                 "/assets/runtime/jna"
             )
             LWJGL -> RuntimeUtils.isLatest(
-                H2CO3LauncherTools.LWJGL_DIR,
-                "/assets/runtime/lwjgl"
-            ) && RuntimeUtils.isLatest(
                 H2CO3LauncherTools.LWJGL_DIR + "-h2co3",
                 "/assets/runtime/lwjgl-h2co3"
             )
@@ -113,18 +110,11 @@ enum class RuntimeItem(@StringRes val titleRes: Int) {
                 H2CO3LauncherTools.JNA_PATH,
                 "runtime/jna"
             )
-            LWJGL -> {
-                RuntimeUtils.install(
-                    context,
-                    H2CO3LauncherTools.LWJGL_DIR,
-                    "runtime/lwjgl"
-                )
-                RuntimeUtils.install(
-                    context,
-                    H2CO3LauncherTools.LWJGL_DIR + "-h2co3",
-                    "runtime/lwjgl-h2co3"
-                )
-            }
+            LWJGL -> RuntimeUtils.install(
+                context,
+                H2CO3LauncherTools.LWJGL_DIR + "-h2co3",
+                "runtime/lwjgl-h2co3"
+            )
             JAVA_8 -> RuntimeUtils.installJava(
                 context,
                 H2CO3LauncherTools.JAVA_8_PATH,

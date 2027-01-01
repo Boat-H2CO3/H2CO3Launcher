@@ -17,17 +17,27 @@
  */
 package org.koishi.launcher.h2co3.game;
 
-import static org.koishi.launcher.h2co3.util.AndroidUtils.getLocalizedText;
-import static org.koishi.launcher.h2co3.util.AndroidUtils.hasStringId;
-import static org.koishi.launcher.h2co3core.util.Logging.LOG;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.InputStream;
+import java.io.IOException;
+import java.net.SocketTimeoutException;
+import java.net.URL;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.Objects;
+import java.util.Optional;
 
-import android.content.Context;
-import android.content.Intent;
-import android.os.Bundle;
-
-import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.activity.JVMActivity;
 import org.koishi.launcher.h2co3.control.MenuType;
+import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.Profiles;
 import org.koishi.launcher.h2co3.setting.VersionSetting;
@@ -36,16 +46,16 @@ import org.koishi.launcher.h2co3.ui.account.SkipLoginDialog;
 import org.koishi.launcher.h2co3.ui.account.TipReLoginDialog;
 import org.koishi.launcher.h2co3.util.TaskCancellationAction;
 import org.koishi.launcher.h2co3core.auth.Account;
-import org.koishi.launcher.h2co3core.auth.AuthInfo;
 import org.koishi.launcher.h2co3core.auth.AuthenticationException;
+import org.koishi.launcher.h2co3core.auth.AuthInfo;
+import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorDownloadException;
 import org.koishi.launcher.h2co3core.auth.CharacterDeletedException;
 import org.koishi.launcher.h2co3core.auth.CredentialExpiredException;
-import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorDownloadException;
 import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
-import org.koishi.launcher.h2co3core.download.MaintainTask;
 import org.koishi.launcher.h2co3core.download.game.GameAssetIndexDownloadTask;
 import org.koishi.launcher.h2co3core.download.game.GameVerificationFixTask;
 import org.koishi.launcher.h2co3core.download.game.LibraryDownloadException;
+import org.koishi.launcher.h2co3core.download.MaintainTask;
 import org.koishi.launcher.h2co3core.game.JavaVersion;
 import org.koishi.launcher.h2co3core.game.LaunchOptions;
 import org.koishi.launcher.h2co3core.game.Version;
@@ -58,34 +68,26 @@ import org.koishi.launcher.h2co3core.task.Schedulers;
 import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.task.TaskExecutor;
 import org.koishi.launcher.h2co3core.task.TaskListener;
+import org.koishi.launcher.h2co3core.util.io.ResponseCodeException;
+import org.koishi.launcher.h2co3core.util.java.JavaManager;
 import org.koishi.launcher.h2co3core.util.Lang;
 import org.koishi.launcher.h2co3core.util.LibFilter;
 import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.StringUtils;
-import org.koishi.launcher.h2co3core.util.io.ResponseCodeException;
-import org.koishi.launcher.h2co3core.util.java.JavaManager;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.lwjgl.glfw.CallbackBridge;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.SocketTimeoutException;
-import java.net.URL;
-import java.nio.file.AccessDeniedException;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.logging.Level;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import androidx.annotation.NonNull;
+
+import static org.koishi.launcher.h2co3.util.AndroidUtils.getLocalizedText;
+import static org.koishi.launcher.h2co3.util.AndroidUtils.hasStringId;
+import static org.koishi.launcher.h2co3core.util.Logging.LOG;
 
 public final class LauncherHelper {
 
@@ -171,6 +173,7 @@ public final class LauncherHelper {
     }
 
     public void launch() {
+        H2CO3LauncherBridge.initBackend();
         LOG.info("Launching game version: " + selectedVersion);
 
         launchingStepsPane.createDialog();

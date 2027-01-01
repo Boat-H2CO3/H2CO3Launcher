@@ -42,6 +42,9 @@
 // This means that you are forced to have this function/variable for ABI compatibility
 #define ABI_COMPAT __attribute__((unused))
 
+// Provided by sdl_hook.c once an SDL window has been created.
+extern struct SDL_Window *sdlHookGetPrimaryWindow(void);
+
 EGLConfig config;
 struct PotatoBridge potatoBridge;
 
@@ -55,10 +58,10 @@ void *loadTurnipVulkan();
 
 static int fps = 0;
 
-EXTERNAL_API void pojavTerminate() {
+EXTERNAL_API void h2co3Terminate() {
     printf("EGLBridge: Terminating\n");
 
-    switch (pojav_environ->config_renderer) {
+    switch (h2co3_environ->config_renderer) {
         case RENDERER_GL4ES: {
             eglMakeCurrent_p(potatoBridge.eglDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE,
                              EGL_NO_CONTEXT);
@@ -84,20 +87,23 @@ EXTERNAL_API void pojavTerminate() {
 JNIEXPORT void JNICALL
 Java_org_lwjgl_glfw_CallbackBridge_setupBridgeWindow(JNIEnv *env, ABI_COMPAT jclass clazz,
                                                      jobject surface) {
-    pojav_environ->pojavWindow = ANativeWindow_fromSurface(env, surface);
+    h2co3_environ->h2co3Window = ANativeWindow_fromSurface(env, surface);
     if (br_setup_window != NULL) br_setup_window();
 }
 
 
-JNIEXPORT void JNICALL
-Java_net_kdt_pojavlaunch_utils_JREUtils_releaseBridgeWindow(ABI_COMPAT JNIEnv *env,
-                                                            ABI_COMPAT jclass clazz) {
-    ANativeWindow_release(pojav_environ->pojavWindow);
+EXTERNAL_API void h2co3ReleaseBridgeWindow(ABI_COMPAT JNIEnv *env, ABI_COMPAT jclass clazz) {
+    (void) env;
+    (void) clazz;
+    ANativeWindow_release(h2co3_environ->h2co3Window);
 }
 
-EXTERNAL_API void *pojavGetCurrentContext() {
-    if (pojav_environ->config_renderer == RENDERER_VIRGL) {
+EXTERNAL_API void *h2co3GetCurrentContext() {
+    if (h2co3_environ->config_renderer == RENDERER_VIRGL) {
         return virglGetCurrentContext();
+    }
+    if (br_get_current == NULL) {
+        return NULL;
     }
     return br_get_current();
 }
@@ -127,36 +133,36 @@ void load_vulkan() {
     printVulkanInfo(vulkan_ptr);
 }
 
-int pojavInitOpenGL() {
+int h2co3InitOpenGL() {
     // Only affects GL4ES as of now
     const char *forceVsync = getenv("FORCE_VSYNC");
     if (!strcmp(forceVsync, "true"))
-        pojav_environ->force_vsync = true;
+        h2co3_environ->force_vsync = true;
 
     // NOTE: Override for now.
     const char *renderer = getenv("POJAV_RENDERER");
     if (!strncmp("opengles", renderer, 8)) {
-        pojav_environ->config_renderer = RENDERER_GL4ES;
+        h2co3_environ->config_renderer = RENDERER_GL4ES;
         set_gl_bridge_tbl();
     } else if (!strcmp(renderer, "gallium_virgl")) {
-        pojav_environ->config_renderer = RENDERER_VIRGL;
+        h2co3_environ->config_renderer = RENDERER_VIRGL;
         setenv("GALLIUM_DRIVER", "virpipe", 1);
         loadSymbolsVirGL();
         virglInit();
         return 0;
     } else if (!strcmp(renderer, "vulkan_zink")) {
-        pojav_environ->config_renderer = RENDERER_VK_ZINK;
+        h2co3_environ->config_renderer = RENDERER_VK_ZINK;
         load_vulkan();
         setenv("GALLIUM_DRIVER", "zink", 1);
         set_osm_bridge_tbl();
     } else if (!strcmp(renderer, "gallium_freedreno")) {
-        pojav_environ->config_renderer = RENDERER_VK_ZINK;
+        h2co3_environ->config_renderer = RENDERER_VK_ZINK;
         load_vulkan();
         setenv("GALLIUM_DRIVER", "freedreno", 1);
         setenv("MESA_LOADER_DRIVER_OVERRIDE", "kgsl", 1);
         set_osm_bridge_tbl();
     } else if (!strcmp(renderer, "custom_gallium")) {
-        pojav_environ->config_renderer = RENDERER_VK_ZINK;
+        h2co3_environ->config_renderer = RENDERER_VK_ZINK;
         load_vulkan();
         set_osm_bridge_tbl();
     }
@@ -165,28 +171,28 @@ int pojavInitOpenGL() {
         return 0;
     }
 
-    EXTERNAL_API int pojavInit() {
-        ANativeWindow_acquire(pojav_environ->pojavWindow);
-        pojav_environ->savedWidth = ANativeWindow_getWidth(pojav_environ->pojavWindow);
-        pojav_environ->savedHeight = ANativeWindow_getHeight(pojav_environ->pojavWindow);
-        ANativeWindow_setBuffersGeometry(pojav_environ->pojavWindow, pojav_environ->savedWidth,
-                                         pojav_environ->savedHeight,
+    EXTERNAL_API int h2co3Init() {
+        ANativeWindow_acquire(h2co3_environ->h2co3Window);
+        h2co3_environ->savedWidth = ANativeWindow_getWidth(h2co3_environ->h2co3Window);
+        h2co3_environ->savedHeight = ANativeWindow_getHeight(h2co3_environ->h2co3Window);
+        ANativeWindow_setBuffersGeometry(h2co3_environ->h2co3Window, h2co3_environ->savedWidth,
+                                         h2co3_environ->savedHeight,
                                          AHARDWAREBUFFER_FORMAT_R8G8B8X8_UNORM);
-        pojavInitOpenGL();
+        h2co3InitOpenGL();
         return 1;
     }
 
-    EXTERNAL_API void pojavSetWindowHint(int hint, int value) {
+    EXTERNAL_API void h2co3SetWindowHint(int hint, int value) {
         if (hint != GLFW_CLIENT_API) return;
         switch (value) {
             case GLFW_NO_API:
-                pojav_environ->config_renderer = RENDERER_VULKAN;
+                h2co3_environ->config_renderer = RENDERER_VULKAN;
                 /* Nothing to do: initialization is handled in Java-side */
-                // pojavInitVulkan();
+                // h2co3InitVulkan();
                 break;
             case GLFW_OPENGL_API:
-                /* Nothing to do: initialization is called in pojavCreateContext */
-                // pojavInitOpenGL();
+                /* Nothing to do: initialization is called in h2co3CreateContext */
+                // h2co3InitOpenGL();
                 break;
             default:
                 printf("GLFW: Unimplemented API 0x%x\n", value);
@@ -194,29 +200,40 @@ int pojavInitOpenGL() {
         }
     }
 
-    EXTERNAL_API void pojavSwapBuffers() {
+    EXTERNAL_API void h2co3SwapBuffers() {
         if (fps >= INT_MAX - 1) fps = 0;
         fps++;
-        if (pojav_environ->config_renderer == RENDERER_VIRGL)
+        if (h2co3_environ->config_renderer == RENDERER_VIRGL) {
             virglSwapBuffers();
-        else br_swap_buffers();
+        } else if ((h2co3_environ->config_renderer == RENDERER_VK_ZINK
+                    || h2co3_environ->config_renderer == RENDERER_GL4ES)
+                   && br_swap_buffers != NULL) {
+            br_swap_buffers();
+        }
     }
 
 
-    EXTERNAL_API void pojavMakeCurrent(void *window) {
+    EXTERNAL_API void h2co3MakeCurrent(void *window) {
+        // SDL owns the context while its primary window is active.
+        if (sdlHookGetPrimaryWindow() != NULL) return;
         if (getenv("POJAV_BIG_CORE_AFFINITY") != NULL) bigcore_set_affinity();
-        if (pojav_environ->config_renderer == RENDERER_VIRGL)
+        if (h2co3_environ->config_renderer == RENDERER_VIRGL) {
             virglMakeCurrent(window);
-        else br_make_current((basic_render_window_t *) window);
+        } else if ((h2co3_environ->config_renderer == RENDERER_VK_ZINK
+                    || h2co3_environ->config_renderer == RENDERER_GL4ES)
+                   && br_make_current != NULL) {
+            br_make_current((basic_render_window_t *) window);
+        }
     }
 
-    EXTERNAL_API void *pojavCreateContext(void *contextSrc) {
-        if (pojav_environ->config_renderer == RENDERER_VULKAN)
-            return (void *) pojav_environ->pojavWindow;
+    EXTERNAL_API void *h2co3CreateContext(void *contextSrc) {
+        if (h2co3_environ->config_renderer == RENDERER_VULKAN)
+            return (void *) h2co3_environ->h2co3Window;
 
-        if (pojav_environ->config_renderer == RENDERER_VIRGL)
+        if (h2co3_environ->config_renderer == RENDERER_VIRGL)
             return virglCreateContext(contextSrc);
 
+        if (br_init_context == NULL) return NULL;
         return br_init_context((basic_render_window_t *) contextSrc);
     }
 
@@ -233,17 +250,21 @@ int pojavInitOpenGL() {
         return (jlong) maybe_load_vulkan();
     }
 
-    EXTERNAL_API void pojavSwapInterval(int interval) {
-        if (pojav_environ->config_renderer == RENDERER_VIRGL)
+    EXTERNAL_API void h2co3SwapInterval(int interval) {
+        if (h2co3_environ->config_renderer == RENDERER_VIRGL) {
             virglSwapInterval(interval);
-        else br_swap_interval(interval);
+        } else if ((h2co3_environ->config_renderer == RENDERER_VK_ZINK
+                    || h2co3_environ->config_renderer == RENDERER_GL4ES)
+                   && br_swap_interval != NULL) {
+            br_swap_interval(interval);
+        }
     }
 
-    EXTERNAL_API void pojavSetInjectorCallback(H2CO3LauncherInjectorfun callback) {
+    EXTERNAL_API void h2co3SetInjectorCallback(H2CO3LauncherInjectorfun callback) {
         h2co3LauncherSetInjectorCallback(callback);
     }
 
-    EXTERNAL_API void pojavSetHitResultType(int type) {
+    EXTERNAL_API void h2co3SetHitResultType(int type) {
         h2co3LauncherSetHitResultType(type);
     }
 
@@ -252,4 +273,9 @@ int pojavInitOpenGL() {
         int f = fps;
         fps = 0;
         return f;
+    }
+
+    EXTERNAL_API void calculateFPS(void) {
+        if (fps >= INT_MAX - 1) fps = 0;
+        fps++;
     }

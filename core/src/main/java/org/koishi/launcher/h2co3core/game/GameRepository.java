@@ -17,10 +17,7 @@
  */
 package org.koishi.launcher.h2co3core.game;
 
-import org.koishi.launcher.h2co3core.launch.BackendState;
-import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.LauncherPaths;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -28,6 +25,8 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
+
+import org.koishi.launcher.h2co3core.task.Task;
 
 /**
  * Supports operations on versioning.
@@ -235,15 +234,30 @@ public interface GameRepository extends VersionProvider {
      */
     Path getLoggingObject(String version, String assetId, LoggingInfo loggingInfo);
 
+    static boolean requiresLwjgl341(Version version) {
+        for (Library library : version.getLibraries()) {
+            if ("org.lwjgl".equals(library.getGroupId()) && "lwjgl".equals(library.getArtifactId())
+                    && library.getVersion() != null && library.getVersion().startsWith("3.4")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     default Set<String> getClasspath(Version version) {
         Set<String> classpath = new LinkedHashSet<>();
-        if (BackendState.isH2CO3Backend()) {
-            classpath.add(LauncherPaths.LWJGL_DIR + "-h2co3/lwjgl.jar");
-        } else {
-            classpath.add(LauncherPaths.LWJGL_DIR + "/lwjgl.jar");
+        // Single H2CO3 runtime: standard LWJGL 3.3.3 (real GLFW) by default,
+        // LWJGL 3.4.1 compatibility engine for games that declare LWJGL 3.4.x.
+        String lwjgl = LauncherPaths.LWJGL_DIR + "-h2co3/lwjgl.jar";
+        if (requiresLwjgl341(version)) {
+            File compat = new File(LauncherPaths.LWJGL_DIR + "-h2co3/3.4.1/lwjgl.jar");
+            if (compat.isFile()) {
+                lwjgl = compat.getAbsolutePath();
+            }
         }
+        classpath.add(lwjgl);
         for (Library library : version.getLibraries())
-            if (library.appliesToCurrentEnvironment() && !library.isNative()) {
+            if (!"org.lwjgl".equals(library.getGroupId()) && library.appliesToCurrentEnvironment() && !library.isNative()) {
                 File f = getLibraryFile(version, library);
                 if (f.exists() && f.isFile())
                     classpath.add(f.getAbsolutePath());

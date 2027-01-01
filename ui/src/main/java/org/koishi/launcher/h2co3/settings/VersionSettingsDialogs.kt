@@ -200,7 +200,9 @@ internal fun RendererPickerDialog(
         H2CO3LauncherConfig.Renderer.RENDERER_FREEDRENO to
             stringResource(R.string.settings_h2co3Launcher_renderer_freedreno),
         H2CO3LauncherConfig.Renderer.RENDERER_GL4ESPLUS to
-            stringResource(R.string.settings_h2co3Launcher_renderer_gl4esp)
+            stringResource(R.string.settings_h2co3Launcher_renderer_gl4esp),
+        H2CO3LauncherConfig.Renderer.RENDERER_MOBILEGLUES to
+            stringResource(R.string.settings_h2co3Launcher_renderer_mobileglues)
     )
     val plugins = RendererPlugin.rendererList
     AlertDialog(

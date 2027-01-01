@@ -44,7 +44,7 @@
     <string name="settings_h2co3Launcher_renderer_vgpu" >VGPU (OpenGL 2.1+, 仅支持 1.17-)</string>
     <string name="settings_h2co3Launcher_renderer_freedreno">Freedreno (OpenGL 4.6, 仅支持GPU a616-a660)</string>
     <string name="settings_h2co3Launcher_driver">Vulkan驱动</string>
-    <string name="settings_h2co3Launcher_pojav_bigcore">强制渲染器在大核上运行(Pojav后端)</string>
+    <string name="settings_h2co3Launcher_bigcore">强制渲染器在大核上运行</string>
     <string name="settings_advanced_dont_check_game_completeness">不检查游戏完整性</string>
     <string name="settings_advanced_dont_check_jvm_validity">不检查 JVM 兼容性</string>
     <string name="settings_advanced_minecraft_arguments_prompt">默认</string>

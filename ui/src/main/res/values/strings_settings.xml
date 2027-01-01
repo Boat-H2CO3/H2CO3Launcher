@@ -52,8 +52,9 @@
     <string name="settings_h2co3Launcher_renderer_zink" translatable="false">Vulkan Zink (OpenGL 4.6)</string>
     <string name="settings_h2co3Launcher_renderer_freedreno" >Freedreno (OpenGL 4.6, only support GPU a616-a660)</string>
     <string name="settings_h2co3Launcher_renderer_gl4esp" translatable="false">GL4ES+ (unstable)(OpenGL 2.1)</string>
+    <string name="settings_h2co3Launcher_renderer_mobileglues" translatable="false">MobileGlues (OpenGL 3.3+)</string>
     <string name="settings_h2co3Launcher_driver">Vulkan Driver</string>
-    <string name="settings_h2co3Launcher_pojav_bigcore">Force the renderer to run on the big core(Pojav backend)</string>
+    <string name="settings_h2co3Launcher_bigcore">Force the renderer to run on the big core</string>
     <string name="settings_advanced_dont_check_game_completeness">Do not check game integrity</string>
     <string name="settings_advanced_dont_check_jvm_validity">Do not check JVM compatibility</string>
     <string name="settings_advanced_minecraft_arguments_prompt">Default</string>

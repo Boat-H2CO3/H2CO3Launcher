@@ -24,7 +24,7 @@ void* (*OSMesaGetProcAddress_p)(const char* funcName);
 
 bool dlsym_OSMesa() {
     void *dl_handle = NULL;
-    if (pojav_environ->config_renderer == RENDERER_VIRGL) {
+    if (h2co3_environ->config_renderer == RENDERER_VIRGL) {
         dl_handle = dlopen("libOSMesa_81.so", RTLD_LOCAL | RTLD_LAZY);
     } else {
         char *lib_name = getenv("LIB_MESA_NAME");

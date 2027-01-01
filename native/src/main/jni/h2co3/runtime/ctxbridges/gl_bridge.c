@@ -80,17 +80,19 @@ gl_render_window_t* gl_init_context(gl_render_window_t *share) {
 
     {
         EGLBoolean bindResult;
-        if (strncmp(getenv("POJAV_RENDERER"), "opengles3_desktopgl", 19) == 0) {
+        const char *renderer = getenv("POJAV_RENDERER");
+        if (renderer != NULL && strncmp(renderer, "opengles3_desktopgl", 19) == 0) {
             printf("EGLBridge: Binding to desktop OpenGL\n");
             bindResult = eglBindAPI_p(EGL_OPENGL_API);
         } else {
             printf("EGLBridge: Binding to OpenGL ES\n");
             bindResult = eglBindAPI_p(EGL_OPENGL_ES_API);
         }
-        if (!bindResult) printf("EGLBridge: bind failed: %p\n", eglGetError_p());
+        if (!bindResult) printf("EGLBridge: bind failed: 0x%x\n", (unsigned int) eglGetError_p());
     }
 
-    int libgl_es = strtol(getenv("LIBGL_ES"), NULL, 0);
+    const char *libgl_es_env = getenv("LIBGL_ES");
+    int libgl_es = libgl_es_env != NULL ? (int) strtol(libgl_es_env, NULL, 0) : 2;
     if(libgl_es < 0 || libgl_es > INT16_MAX) libgl_es = 2;
     const EGLint egl_context_attributes[] = { EGL_CONTEXT_CLIENT_VERSION, libgl_es, EGL_NONE };
     bundle->context = eglCreateContext_p(g_EglDisplay, bundle->config, share == NULL ? EGL_NO_CONTEXT : share->context, egl_context_attributes);
@@ -133,10 +135,10 @@ void gl_make_current(gl_render_window_t* bundle) {
         return;
     }
     bool hasSetMainWindow = false;
-    if(pojav_environ->mainWindowBundle == NULL) {
-        pojav_environ->mainWindowBundle = (basic_render_window_t*)bundle;
-        __android_log_print(ANDROID_LOG_INFO, g_LogTag, "Main window bundle is now %p", pojav_environ->mainWindowBundle);
-        pojav_environ->mainWindowBundle->newNativeSurface = pojav_environ->pojavWindow;
+    if(h2co3_environ->mainWindowBundle == NULL) {
+        h2co3_environ->mainWindowBundle = (basic_render_window_t*)bundle;
+        __android_log_print(ANDROID_LOG_INFO, g_LogTag, "Main window bundle is now %p", h2co3_environ->mainWindowBundle);
+        h2co3_environ->mainWindowBundle->newNativeSurface = h2co3_environ->h2co3Window;
         hasSetMainWindow = true;
     }
     __android_log_print(ANDROID_LOG_INFO, g_LogTag, "Making current, surface=%p, nativeSurface=%p, newNativeSurface=%p", bundle->surface, bundle->nativeSurface, bundle->newNativeSurface);
@@ -147,9 +149,9 @@ void gl_make_current(gl_render_window_t* bundle) {
         currentBundle = bundle;
     }else {
         if(hasSetMainWindow) {
-            pojav_environ->mainWindowBundle->newNativeSurface = NULL;
-            gl_swap_surface((gl_render_window_t*)pojav_environ->mainWindowBundle);
-            pojav_environ->mainWindowBundle = NULL;
+            h2co3_environ->mainWindowBundle->newNativeSurface = NULL;
+            gl_swap_surface((gl_render_window_t*)h2co3_environ->mainWindowBundle);
+            h2co3_environ->mainWindowBundle = NULL;
         }
         __android_log_print(ANDROID_LOG_ERROR, g_LogTag, "eglMakeCurrent returned with error: %04x", eglGetError_p());
     }
@@ -175,15 +177,15 @@ void gl_swap_buffers() {
 }
 
 void gl_setup_window() {
-    if(pojav_environ->mainWindowBundle != NULL) {
+    if(h2co3_environ->mainWindowBundle != NULL) {
         __android_log_print(ANDROID_LOG_INFO, g_LogTag, "Main window bundle is not NULL, changing state");
-        pojav_environ->mainWindowBundle->state = STATE_RENDERER_NEW_WINDOW;
-        pojav_environ->mainWindowBundle->newNativeSurface = pojav_environ->pojavWindow;
+        h2co3_environ->mainWindowBundle->state = STATE_RENDERER_NEW_WINDOW;
+        h2co3_environ->mainWindowBundle->newNativeSurface = h2co3_environ->h2co3Window;
     }
 }
 
 void gl_swap_interval(int swapInterval) {
-    if(pojav_environ->force_vsync) swapInterval = 1;
+    if(h2co3_environ->force_vsync) swapInterval = 1;
 
     eglSwapInterval_p(g_EglDisplay, swapInterval);
 }

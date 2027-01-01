@@ -1,20 +1,24 @@
 package org.lwjgl.glfw;
 
-import android.content.ClipData;
-import android.content.ClipDescription;
-import android.content.ClipboardManager;
-import android.content.Context;
-import android.view.Choreographer;
+import java.nio.charset.StandardCharsets;
+import java.util.function.Consumer;
 
-import androidx.annotation.Nullable;
-
+import org.koishi.launcher.h2co3.sdl.SdlBridge;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
+import org.koishi.launcher.h2co3launcher.keycodes.EfficientAndroidLWJGLKeycode;
 import org.koishi.launcher.h2co3launcher.keycodes.LwjglGlfwKeycode;
 import org.koishi.launcher.h2co3launcher.keycodes.LwjglKeycodeMap;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
+import org.libsdl.app.SDLActivity;
 
-import java.util.function.Consumer;
-
+import android.content.ClipboardManager;
+import android.content.ClipData;
+import android.content.ClipDescription;
+import android.content.Context;
+import android.view.Choreographer;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import androidx.annotation.Nullable;
 import dalvik.annotation.optimization.CriticalNative;
 
 public class CallbackBridge {
@@ -27,9 +31,55 @@ public class CallbackBridge {
     public static final int CLIPBOARD_PASTE = 2001;
     public static final int CLIPBOARD_OPEN = 2002;
 
+    public static final int NOTIF_TYPE_SDL = 0;
+    public static final int ACTION_INIT_LAUNCHER_INTEGRATION = 0;
+    public static final int ACTION_SEND_TEXTBOX_RECT = 1;
+
+    @SuppressWarnings("unused")
+    public static boolean notifyLauncher(int type, int... action) {
+        if (action == null || action.length == 0) {
+            return false;
+        }
+        if (type == NOTIF_TYPE_SDL && action[0] == ACTION_INIT_LAUNCHER_INTEGRATION) {
+            return SdlBridge.onSdlInit();
+        }
+        return false;
+    }
+
+    public static void clearSdlBridgeState() {
+        sMouseButtonState = 0;
+        deltaX = 0f;
+        deltaY = 0f;
+    }
+
+    /** Called from native sdl_hook when the game starts SDL text input. */
+    public static void startSdlIme() {
+        SDLActivity.startSdlImeFromGame();
+    }
+
+    /** Called from native sdl_hook when the game stops SDL text input. */
+    public static void stopSdlIme() {
+        SDLActivity.stopSdlImeFromGame();
+    }
+
+    public static void injectSdlText(String text) {
+        if (text != null && !text.isEmpty()) {
+            nativeInjectSdlText(text.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    public static native void nativeInjectSdlText(byte[] utf8);
+
     public static volatile int windowWidth, windowHeight;
     public static volatile int physicalWidth, physicalHeight;
-    public static float mouseX, mouseY;
+    public static float mouseX, mouseY, deltaX, deltaY;
+    private static int sMouseButtonState = 0;
+    private static final int[] SDL_MOUSE_BUTTONS = {
+            MotionEvent.BUTTON_PRIMARY, MotionEvent.BUTTON_SECONDARY, MotionEvent.BUTTON_TERTIARY,
+            MotionEvent.BUTTON_BACK, MotionEvent.BUTTON_FORWARD
+    };
+    private static final android.view.KeyCharacterMap sKeyCharacterMap =
+            android.view.KeyCharacterMap.load(android.view.KeyCharacterMap.VIRTUAL_KEYBOARD);
     public volatile static boolean holdingAlt, holdingCapslock, holdingCtrl,
             holdingNumlock, holdingShift;
 
@@ -43,11 +93,40 @@ public class CallbackBridge {
         sendMouseKeycode(button, CallbackBridge.getCurrentMods(), isDown);
     }
 
-
     public static void sendCursorPos(float x, float y) {
+        float dx = x - mouseX;
+        float dy = y - mouseY;
         mouseX = x;
         mouseY = y;
+        deltaX = dx;
+        deltaY = dy;
         nativeSendCursorPos(mouseX, mouseY);
+        if (!SdlBridge.getSdlEnabled()) return;
+        if (isGrabbing()) {
+            SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, dx, dy, true);
+        } else {
+            SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, sdlCursorX(), sdlCursorY(), false);
+        }
+    }
+
+    private static float sdlCursorX() {
+        int width = windowWidth;
+        return width > 0 ? Math.max(0f, Math.min(width - 1f, mouseX)) : mouseX;
+    }
+
+    private static float sdlCursorY() {
+        int height = windowHeight;
+        return height > 0 ? Math.max(0f, Math.min(height - 1f, mouseY)) : mouseY;
+    }
+
+    public static void sendCursorDelta(float x, float y) {
+        deltaX = x;
+        deltaY = y;
+        mouseX += x;
+        mouseY += y;
+        nativeSendCursorPos(mouseX, mouseY);
+        if (!SdlBridge.getSdlEnabled()) return;
+        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_MOVE, x, y, true);
     }
 
     public static void sendKeycode(int keycode, char keychar, int scancode, int modifiers, boolean isDown) {
@@ -58,6 +137,19 @@ public class CallbackBridge {
                 return;
             }
             nativeSendKey(code, scancode, isDown ? 1 : 0, modifiers);
+            if (SdlBridge.getSdlEnabled()) {
+                int androidKeycode = EfficientAndroidLWJGLKeycode.getSdlAndroidKeycode(code);
+                if (androidKeycode != KeyEvent.KEYCODE_UNKNOWN) {
+                    try {
+                        if (isDown) {
+                            SDLActivity.onNativeKeyDown(androidKeycode);
+                        } else {
+                            SDLActivity.onNativeKeyUp(androidKeycode);
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
         }
         if (isDown && keychar != '\u0000') {
             nativeSendCharMods(keychar, modifiers);
@@ -68,6 +160,13 @@ public class CallbackBridge {
     public static void sendChar(char keychar, int modifiers) {
         nativeSendCharMods(keychar, modifiers);
         nativeSendChar(keychar);
+        if (!SdlBridge.getSdlEnabled()) return;
+        try {
+            int androidKeycode = EfficientAndroidLWJGLKeycode.getAndroidKeycode(keychar);
+            SDLActivity.onNativeKeyDown(androidKeycode);
+            SDLActivity.onNativeKeyUp(androidKeycode);
+        } catch (Throwable ignored) {
+        }
     }
 
     public static void sendKeyPress(int keyCode, int modifiers, boolean status) {
@@ -94,6 +193,33 @@ public class CallbackBridge {
     public static void sendMouseKeycode(int button, int modifiers, boolean isDown) {
         // if (isGrabbing()) DEBUG_STRING.append("MouseGrabStrace: " + android.util.Log.getStackTraceString(new Throwable()) + "\n");
         nativeSendMouseButton(button, isDown ? 1 : 0, modifiers);
+        if (!SdlBridge.getSdlEnabled()) return;
+        int aKey = -1;
+        switch (button) {
+            case LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT:
+                aKey = MotionEvent.BUTTON_PRIMARY;
+                break;
+            case LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT:
+                aKey = MotionEvent.BUTTON_SECONDARY;
+                break;
+            case LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_MIDDLE:
+                aKey = MotionEvent.BUTTON_TERTIARY;
+                break;
+            case LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_5:
+                aKey = MotionEvent.BUTTON_BACK;
+                break;
+            case LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_4:
+                aKey = MotionEvent.BUTTON_FORWARD;
+                break;
+        }
+        if (aKey != -1) {
+            if (isDown) {
+                sMouseButtonState |= aKey;
+            } else {
+                sMouseButtonState &= ~aKey;
+            }
+            SDLActivity.onNativeMouse(sMouseButtonState, isDown ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP, sdlCursorX(), sdlCursorY(), false);
+        }
     }
 
     public static void sendMouseKeycode(int keycode) {
@@ -103,10 +229,25 @@ public class CallbackBridge {
 
     public static void sendScroll(double xoffset, double yoffset) {
         nativeSendScroll(xoffset, yoffset);
+        if (!SdlBridge.getSdlEnabled()) return;
+        SDLActivity.onNativeMouse(0, MotionEvent.ACTION_SCROLL, (float) xoffset, (float) yoffset, false);
     }
 
     public static void sendUpdateWindowSize(int w, int h) {
+        windowWidth = w;
+        windowHeight = h;
         nativeSendScreenSize(w, h);
+    }
+
+    private static void releaseSdlMouseButtons() {
+        if (!SdlBridge.getSdlEnabled()) return;
+        int state = sMouseButtonState;
+        for (int button : SDL_MOUSE_BUTTONS) {
+            if ((state & button) == 0) continue;
+            state &= ~button;
+            SDLActivity.onNativeMouse(state, MotionEvent.ACTION_UP, sdlCursorX(), sdlCursorY(), false);
+        }
+        sMouseButtonState = 0;
     }
 
     public static boolean isGrabbing() {
@@ -138,7 +279,6 @@ public class CallbackBridge {
                 return null;
         }
     }
-
 
     public static int getCurrentMods() {
         int currMods = 0;
@@ -239,4 +379,3 @@ public class CallbackBridge {
         System.loadLibrary("h2co3");
     }
 }
-

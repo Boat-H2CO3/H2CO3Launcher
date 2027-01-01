@@ -13,6 +13,7 @@
 #include <h2co3_launcher_internal.h>
 #include <sys/mman.h>
 #include <pthread.h>
+#include <native_hooks.h>
 
 typedef void (*android_update_LD_LIBRARY_PATH_t)(const char*);
 static volatile jobject exitTrap_bridge;
@@ -166,13 +167,16 @@ JNIEXPORT jlong JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3Launc
     dlerror();
     handle = dlopen(lib_name, RTLD_GLOBAL | RTLD_LAZY);
 
-    char * error = dlerror();
-    H2CO3LAUNCHER_LOG("DLOPEN: loading %s (error = %s)", lib_name, error);
-
-    return (jlong) handle;
+    if (handle == NULL) {
+        char *error = dlerror();
+        H2CO3LAUNCHER_LOG("DLOPEN: failed to load %s (error = %s)", lib_name, error ? error : "unknown");
+    } else {
+        H2CO3LAUNCHER_LOG("DLOPEN: loaded %s", lib_name);
+    }
 
     (*env)->ReleaseStringUTFChars(env, str, lib_name);
-    return ret;
+    (void) ret;
+    return (jlong) handle;
 }
 
 JNIEXPORT void JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3LauncherBridge_setLdLibraryPath(JNIEnv *env, jobject jobject, jstring ldLibraryPath) {
@@ -263,6 +267,8 @@ JNIEXPORT void JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3Launch
                           &custom_exit,
                           NULL,
                           NULL);
+        create_sdl_hooks(bytehook_hook_all);
+        create_sdl_dlopen_hooks(bytehook_hook_all);
     }else {
         atexit(custom_atexit);
     }
