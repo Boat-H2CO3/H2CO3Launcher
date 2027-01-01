@@ -1,112 +1,25 @@
-<?xml version="1.0" encoding="utf-8"?><!--
+<?xml version="1.0" encoding="utf-8"?>
+<!--
   ~ //
   ~ // Created by cainiaohh on 2024-04-04.
   ~ //
   -->
-
 <!--
   ~ //
   ~ // Created by cainiaohh on 2024-04-03.
   ~ //
   -->
-
 <resources>
-    <!---CardView-->
-
-
-    <style name="Theme.H2CO3.CardViewElevated" parent="@style/Widget.Material3.CardView.Elevated">
-        <item name="android:checkable">true</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:clipChildren">false</item>
-        <item name="android:clipToPadding">false</item>
-        <item name="android:layout_marginVertical">@dimen/app_5dp</item>
-        <item name="android:layout_marginHorizontal">@dimen/app_10dp</item>
-        <item name="cardCornerRadius">@dimen/card_radius</item>
-        <item name="contentPadding">@dimen/app_16dp</item>
-        <item name="cardElevation">@dimen/elevation_2</item>
-    </style>
-
-
-    <style name="Theme.H2CO3.CardViewFilled" parent="@style/Widget.Material3.CardView.Filled">
-        <item name="android:checkable">true</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:clipChildren">false</item>
-        <item name="android:clipToPadding">false</item>
-        <item name="android:layout_marginVertical">@dimen/app_5dp</item>
-        <item name="android:layout_marginHorizontal">@dimen/app_10dp</item>
-        <item name="cardCornerRadius">@dimen/card_radius</item>
-        <item name="contentPadding">@dimen/app_16dp</item>
-        <item name="cardElevation">@dimen/elevation_0</item>
-    </style>
-
-    <style name="Theme.H2CO3.CardViewNormal" parent="@style/Widget.Material3.CardView.Filled">
-        <item name="android:checkable">true</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-        <item name="android:clipChildren">false</item>
-        <item name="android:clipToPadding">false</item>
-        <item name="android:layout_marginVertical">@dimen/app_5dp</item>
-        <item name="android:layout_marginHorizontal">@dimen/app_10dp</item>
-        <item name="cardCornerRadius">@dimen/card_radius</item>
-        <item name="contentPadding">@dimen/app_16dp</item>
-    </style>
-
-    <style name="Theme.H2CO3.IconMaterial">
-        <item name="android:layout_marginRight">@dimen/app_15dp</item>
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@drawable/shape_circle_icon_background</item>
-        <item name="android:tint">?colorOnPrimaryContainer</item>
-        <item name="android:tintMode">src_in</item>
-        <item name="android:backgroundTint">?colorPrimaryContainer</item>
-        <item name="android:backgroundTintMode">src_in</item>
-    </style>
-
-
-
-
-
-    <style name="Theme.H2CO3.CardTitle">
-        <item name="android:textAppearance">?textAppearanceBodyLarge</item>
-        <item name="android:textColor">?android:textColorPrimary</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:lineSpacingExtra">1sp</item>
-    </style>
-
-
-
-
-    <style name="TextAppearance.H2CO3.BodySmall" parent="TextAppearance.Material3.BodySmall">
-        <item name="android:textColor">@color/material_on_background_disabled</item>
-    </style>
-
-
-
-    <style name="AppTheme.ShapeOverlay.Large" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopRight">16dp</item>
-        <item name="cornerSizeTopLeft">16dp</item>
-        <item name="cornerSizeBottomRight">0dp</item>
-        <item name="cornerSizeBottomLeft">0dp</item>
-    </style>
-
-
-
-    <!-- Alert Dialog -->
-
-
-    <style name="MaterialDialog.ShapeAppearance" parent="">
-        <item name="cornerSize">@dimen/card_radius</item>
-    </style>
-
-
-
-
-
-    <style name="MaterialShape">
-        <item name="cornerSize">@dimen/card_radius</item>
-    </style>
-
+  <!---CardView-->
+  <style name="TextAppearance.H2CO3.BodySmall" parent="TextAppearance.Material3.BodySmall">
+    <item name="android:textColor">@color/material_on_background_disabled</item>
+  </style>
+  <style name="AppTheme.ShapeOverlay.Large" parent="">
+    <item name="cornerFamily">rounded</item>
+    <item name="cornerSizeTopRight">16dp</item>
+    <item name="cornerSizeTopLeft">16dp</item>
+    <item name="cornerSizeBottomRight">0dp</item>
+    <item name="cornerSizeBottomLeft">0dp</item>
+  </style>
+  <!-- Alert Dialog -->
 </resources>

@@ -1,6 +1,6 @@
 <resources>
 
-    <style name="Theme.H2CO3.Material" parent="Theme.Material3.Light.Rikka">
+    <style name="Theme.H2CO3.Material" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>
@@ -32,6 +32,7 @@
     <style name="Theme.H2CO3.Base" parent="Theme.H2CO3.Material">
         <item name="android:textCursorDrawable">@drawable/textfield_cursor</item>
         <item name="fontFamily">@font/josefin_sans</item>
+        <item name="android:fontFamily">@font/josefin_sans</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:windowNoTitle">true</item>
@@ -44,23 +45,23 @@
     </style>
 
     <style name="Theme.H2CO3.Styled" parent="Theme.H2CO3.Base">
-        <item name="switchPreferenceCompatStyle">@style/PreferenceThemeOverlay.Rikka.Material3</item>
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Rikka.Material3</item>
         <item name="shapeAppearanceLargeComponent">@style/AppTheme.ShapeOverlay.Large</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.H2CO3.BodySmall</item>
     </style>
 
     <style name="Theme.H2CO3" parent="Theme.H2CO3.Styled" />
 
-    <style name="Theme.H2CO3.Material.DynamicColors" parent="Theme.Material3.DynamicColors.Light.Rikka">
+    <style name="Theme.H2CO3.Material.DynamicColors" parent="Theme.Material3.DynamicColors.Light.NoActionBar">
         <item name="android:textCursorDrawable">@drawable/textfield_cursor</item>
         <item name="fontFamily">@font/josefin_sans</item>
+        <item name="android:fontFamily">@font/josefin_sans</item>
         <item name="android:statusBarColor">?android:colorBackground</item>
     </style>
 
     <style name="Theme.H2CO3.Base.DynamicColors" parent="Theme.H2CO3.Material.DynamicColors">
         <item name="android:textCursorDrawable">@drawable/textfield_cursor</item>
         <item name="fontFamily">@font/josefin_sans</item>
+        <item name="android:fontFamily">@font/josefin_sans</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:windowNoTitle">true</item>
@@ -71,8 +72,6 @@
     </style>
 
     <style name="Theme.H2CO3.Styled.DynamicColors" parent="Theme.H2CO3.Base.DynamicColors">
-        <item name="switchPreferenceCompatStyle">@style/PreferenceThemeOverlay.Rikka.Material3</item>
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay.Rikka.Material3</item>
         <item name="shapeAppearanceLargeComponent">@style/AppTheme.ShapeOverlay.Large</item>
         <item name="textAppearanceBodySmall">@style/TextAppearance.H2CO3.BodySmall</item>
     </style>

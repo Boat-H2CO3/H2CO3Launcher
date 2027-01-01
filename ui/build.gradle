@@ -36,12 +36,6 @@ android {
     }
 }
 
-configurations.configureEach {
-    // dev.rikka.rikkax.material:material pulls in dev.rikka.rikkax.appcompat:appcompat (a fork
-    // that provides androidx.appcompat classes). Exclude official appcompat to prevent duplicate classes.
-    exclude group: 'androidx.appcompat', module: 'appcompat'
-}
-
 dependencies {
     api project(path: ':core')
     api project(path: ':app-core')
@@ -67,8 +61,7 @@ dependencies {
 
     implementation 'androidx.core:core-ktx:1.13.1'
     implementation 'com.google.android.material:material:1.12.0'
-    implementation 'dev.rikka.rikkax.material:material:2.7.0'
-    implementation 'dev.rikka.rikkax.material:material-preference:2.0.0'
+    api 'androidx.appcompat:appcompat:1.7.0'
 
     implementation 'commons-io:commons-io:2.16.1'
     implementation 'com.github.getActivity:XXPermissions:21.2'

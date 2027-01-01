@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Environment;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -21,9 +22,8 @@ import org.koishi.launcher.h2co3core.util.LocaleUtils;
 import org.koishi.launcher.h2co3library.R;
 import org.koishi.launcher.h2co3library.util.ThemeUtils;
 
-import rikka.material.app.MaterialActivity;
 
-public class BaseActivity extends MaterialActivity {
+public class BaseActivity extends AppCompatActivity {
     public H2CO3MessageManager h2co3MessageManager;
 
     @Override

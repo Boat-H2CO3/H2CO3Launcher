@@ -1,6 +1,6 @@
 <resources>
 
-    <style name="Theme.H2CO3.Material" parent="Theme.Material3.Dark.Rikka">
+    <style name="Theme.H2CO3.Material" parent="Theme.Material3.Dark.NoActionBar">
         <!-- Colors -->
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
@@ -48,9 +48,10 @@
         <item name="android:windowTranslucentNavigation">true</item>
     </style>
 
-    <style name="Theme.H2CO3.Material.DynamicColors" parent="Theme.Material3.DynamicColors.Dark.Rikka">
+    <style name="Theme.H2CO3.Material.DynamicColors" parent="Theme.Material3.DynamicColors.Dark.NoActionBar">
         <item name="android:textCursorDrawable">@drawable/textfield_cursor</item>
         <item name="fontFamily">@font/josefin_sans</item>
+        <item name="android:fontFamily">@font/josefin_sans</item>
         <item name="android:fontFamily">@font/josefin_sans</item>
     </style>
 
