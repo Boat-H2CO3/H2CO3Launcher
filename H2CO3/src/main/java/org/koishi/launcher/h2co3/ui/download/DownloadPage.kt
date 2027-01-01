@@ -131,7 +131,7 @@ object DownloadPage {
                                 title = context.getString(R.string.install_failed_downloading),
                                 message = DownloadProviders.localizeErrorMessage(context, exception),
                                 positiveText = context.getString(
-                                    org.koishi.launcher.h2co3.ui.R.string.dialog_positive
+                                    org.koishi.launcher.h2co3.R.string.dialog_positive
                                 ),
                                 cancelable = false
                             )

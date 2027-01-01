@@ -29,24 +29,24 @@ public class LogWindow extends ScrollView {
 
     public LogWindow(Context context, AttributeSet attrs) {
         super(context, attrs);
-        TypedArray typedArray = context.obtainStyledAttributes(attrs, org.koishi.launcher.h2co3.ui.R.styleable.LogWindow);
-        autoTint = typedArray.getBoolean(org.koishi.launcher.h2co3.ui.R.styleable.LogWindow_auto_log_tint, false);
+        TypedArray typedArray = context.obtainStyledAttributes(attrs, org.koishi.launcher.h2co3.R.styleable.LogWindow);
+        autoTint = typedArray.getBoolean(org.koishi.launcher.h2co3.R.styleable.LogWindow_auto_log_tint, false);
         typedArray.recycle();
         init(context);
     }
 
     public LogWindow(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        TypedArray typedArray = context.obtainStyledAttributes(attrs, org.koishi.launcher.h2co3.ui.R.styleable.LogWindow);
-        autoTint = typedArray.getBoolean(org.koishi.launcher.h2co3.ui.R.styleable.LogWindow_auto_log_tint, false);
+        TypedArray typedArray = context.obtainStyledAttributes(attrs, org.koishi.launcher.h2co3.R.styleable.LogWindow);
+        autoTint = typedArray.getBoolean(org.koishi.launcher.h2co3.R.styleable.LogWindow_auto_log_tint, false);
         typedArray.recycle();
         init(context);
     }
 
     public LogWindow(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
-        TypedArray typedArray = context.obtainStyledAttributes(attrs, org.koishi.launcher.h2co3.ui.R.styleable.LogWindow);
-        autoTint = typedArray.getBoolean(org.koishi.launcher.h2co3.ui.R.styleable.LogWindow_auto_log_tint, false);
+        TypedArray typedArray = context.obtainStyledAttributes(attrs, org.koishi.launcher.h2co3.R.styleable.LogWindow);
+        autoTint = typedArray.getBoolean(org.koishi.launcher.h2co3.R.styleable.LogWindow_auto_log_tint, false);
         typedArray.recycle();
         init(context);
     }

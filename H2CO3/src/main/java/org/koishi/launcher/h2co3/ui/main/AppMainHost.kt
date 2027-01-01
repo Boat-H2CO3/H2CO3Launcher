@@ -49,7 +49,6 @@ class AppMainHost(private val activity: BaseActivity) : MainHost {
                 DriverPlugin.selected = driver
             }
         }
-        H2CO3LauncherBridge.BACKEND_IS_H2CO3 = true
         Versions.launch(activity, profile)
     }
 

@@ -133,6 +133,21 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths"/>
         </provider>
+        <provider
+            android:name="org.koishi.launcher.h2co3library.crash.CrashReporterInitProvider"
+            android:authorities="${applicationId}.crashreporterinitprovider"
+            android:exported="false"
+            android:initOrder="101" />
+        <provider
+            android:name="org.koishi.launcher.h2co3.scoped.FolderProvider"
+            android:authorities="@string/file_browser_document_provider"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
     </application>
     <queries>
         <package android:name="net.kdt.pojavlaunch.ffmpeg"/>

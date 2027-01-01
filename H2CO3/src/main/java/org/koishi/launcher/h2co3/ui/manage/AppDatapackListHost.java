@@ -50,7 +50,7 @@ public class AppDatapackListHost implements DatapackListHost {
                 H2DialogHandle installDialog = ComposeAlertDialog.showRunnable(
                         activity,
                         activity.getString(R.string.datapack_add),
-                        activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_info),
+                        activity.getString(org.koishi.launcher.h2co3.R.string.dialog_info),
                         null,
                         null,
                         false,
@@ -81,9 +81,9 @@ public class AppDatapackListHost implements DatapackListHost {
         ComposeAlertDialog.showRunnable(
                 activity,
                 activity.getString(R.string.button_remove_confirm),
-                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_alert),
+                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_alert),
                 activity.getString(R.string.button_remove),
-                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
+                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_negative),
                 false,
                 onConfirm,
                 null

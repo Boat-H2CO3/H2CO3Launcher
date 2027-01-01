@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-
-    <string name="dialog_alert">Alert</string>
-    <string name="dialog_info">Info</string>
-    <string name="dialog_positive">OK</string>
-    <string name="dialog_negative">Cancel</string>
-    <string name="ui_state_empty">Nothing here yet</string>
-</resources>

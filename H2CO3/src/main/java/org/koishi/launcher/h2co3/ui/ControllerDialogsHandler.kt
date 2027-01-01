@@ -8,7 +8,7 @@ import org.koishi.launcher.h2co3.controller.ControllerNoticeDialogScreen
 import org.koishi.launcher.h2co3.setting.ControllerDialogs
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3core.task.Schedulers
-import org.koishi.launcher.h2co3.ui.R as UiKitR
+import org.koishi.launcher.h2co3.R as UiKitR
 
 /**
  * Compose implementation of [ControllerDialogs.Handler], preserving the

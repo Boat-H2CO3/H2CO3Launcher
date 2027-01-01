@@ -52,8 +52,8 @@ public class AppInstallerListHost implements org.koishi.launcher.h2co3.manage.In
                         activity,
                         AndroidUtils.getLocalizedText(activity, "install_change_version_confirm", AndroidUtils.getLocalizedText(activity, "install_installer_" + libraryId), currentVersion, remoteVersion.getSelfVersion()),
                         activity.getString(R.string.install_change_version),
-                        activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
-                        activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
+                        activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
+                        activity.getString(org.koishi.launcher.h2co3.R.string.dialog_negative),
                         false,
                         () -> finish(profile, version, versionId, remoteVersion, onRefresh),
                         null
@@ -110,8 +110,8 @@ public class AppInstallerListHost implements org.koishi.launcher.h2co3.manage.In
                         ComposeAlertDialog.showRunnable(
                                 activity,
                                 activity.getString(R.string.install_success),
-                                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_info),
-                                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
+                                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_info),
+                                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
                                 null,
                                 false,
                                 () -> profile.getRepository().onVersionIconChanged.fireEvent(new Event(this)),
@@ -155,8 +155,8 @@ public class AppInstallerListHost implements org.koishi.launcher.h2co3.manage.In
                             ComposeAlertDialog.showRunnable(
                                     activity,
                                     activity.getString(R.string.install_success),
-                                    activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_info),
-                                    activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
+                                    activity.getString(org.koishi.launcher.h2co3.R.string.dialog_info),
+                                    activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
                                     null,
                                     false,
                                     () -> {

@@ -54,9 +54,9 @@ public class AppModListHost implements ModListHost {
         ComposeAlertDialog.showRunnable(
                 activity,
                 activity.getString(R.string.button_remove_confirm),
-                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_alert),
+                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_alert),
                 activity.getString(R.string.button_remove),
-                activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
+                activity.getString(org.koishi.launcher.h2co3.R.string.dialog_negative),
                 false,
                 onConfirm,
                 null
@@ -126,7 +126,7 @@ public class AppModListHost implements ModListHost {
                             activity,
                             String.join("\n", prompt),
                             activity.getString(R.string.mods_add),
-                            activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
+                            activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
                             null,
                             false,
                             null,
@@ -180,7 +180,7 @@ public class AppModListHost implements ModListHost {
                                     activity,
                                     "Failed to check updates",
                                     activity.getString(R.string.message_failed),
-                                    activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
+                                    activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
                                     null,
                                     false,
                                     null,
@@ -190,8 +190,8 @@ public class AppModListHost implements ModListHost {
                             ComposeAlertDialog.showRunnable(
                                     activity,
                                     activity.getString(R.string.mods_check_updates_empty),
-                                    activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_info),
-                                    activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
+                                    activity.getString(org.koishi.launcher.h2co3.R.string.dialog_info),
+                                    activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
                                     null,
                                     false,
                                     null,
@@ -212,9 +212,9 @@ public class AppModListHost implements ModListHost {
             ComposeAlertDialog.showRunnable(
                     activity,
                     activity.getString(R.string.mods_update_modpack_mod_warning),
-                    activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_alert),
-                    activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
-                    activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
+                    activity.getString(org.koishi.launcher.h2co3.R.string.dialog_alert),
+                    activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
+                    activity.getString(org.koishi.launcher.h2co3.R.string.dialog_negative),
                     false,
                     action,
                     null

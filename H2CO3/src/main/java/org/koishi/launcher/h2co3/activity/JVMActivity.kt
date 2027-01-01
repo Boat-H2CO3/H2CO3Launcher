@@ -2,6 +2,7 @@ package org.koishi.launcher.h2co3.activity
 
 import android.content.res.Configuration
 import android.graphics.Rect
+import android.content.pm.ActivityInfo
 import android.graphics.SurfaceTexture
 import android.os.Bundle
 import android.view.KeyEvent
@@ -10,6 +11,7 @@ import android.view.Surface
 import android.view.TextureView
 import android.view.ViewGroup
 import androidx.activity.compose.setContent
+import androidx.annotation.Keep
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,12 +24,14 @@ import org.koishi.launcher.h2co3.control.GameMenu
 import org.koishi.launcher.h2co3.control.JarExecutorMenu
 import org.koishi.launcher.h2co3.control.MenuCallback
 import org.koishi.launcher.h2co3.control.MenuType
+import org.koishi.launcher.h2co3.sdl.SdlBridge
 import org.koishi.launcher.h2co3.setting.GameOption
 import org.koishi.launcher.h2co3core.util.Logging
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge
 import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes
 import org.koishi.launcher.h2co3launcher.keycodes.LwjglGlfwKeycode
 import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.libsdl.app.SDLActivity
 import org.lwjgl.glfw.CallbackBridge
 import java.util.logging.Level
 
@@ -50,6 +54,7 @@ class JVMActivity : BaseActivity(), TextureView.SurfaceTextureListener {
     private var menu: MenuCallback? = null
     private var isTranslated = false
     private var output = 0
+    private var sdlWindowFocused = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,19 +106,6 @@ class JVMActivity : BaseActivity(), TextureView.SurfaceTextureListener {
     override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture, width: Int, height: Int) {
         val bridge = h2co3LauncherBridge ?: return
         val currentMenu = menu ?: return
-        if (isRunning) {
-            bridge.surfaceTexture = surfaceTexture
-            if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
-                bridge.setH2CO3LauncherNativeWindow(Surface(surfaceTexture))
-            } else {
-                CallbackBridge.setupBridgeWindow(Surface(surfaceTexture))
-            }
-            currentMenu.onGraphicOutput()
-            return
-        }
-        isRunning = true
-        Logging.LOG.log(Level.INFO, "surface ready, start jvm now!")
-        bridge.isSurfaceDestroyed = false
         val scaledWidth = if (menuType == MenuType.GAME) {
             ((width + (currentMenu as GameMenu).menuSetting.cursorOffset) * bridge.scaleFactor).toInt()
         } else {
@@ -124,6 +116,21 @@ class JVMActivity : BaseActivity(), TextureView.SurfaceTextureListener {
         } else {
             H2CO3LauncherBridge.DEFAULT_HEIGHT
         }
+        CallbackBridge.windowWidth = scaledWidth
+        CallbackBridge.windowHeight = scaledHeight
+        val surface = Surface(surfaceTexture)
+        val layout = textureView?.parent as? ViewGroup
+        if (isRunning) {
+            bridge.surfaceTexture = surfaceTexture
+            bridge.setH2CO3LauncherNativeWindow(surface)
+            SdlBridge.prepareSurface(this, surface, layout)
+            SdlBridge.syncResolution(scaledWidth, scaledHeight)
+            currentMenu.onGraphicOutput()
+            return
+        }
+        isRunning = true
+        Logging.LOG.log(Level.INFO, "surface ready, start jvm now!")
+        bridge.isSurfaceDestroyed = false
         if (menuType == MenuType.GAME) {
             textureView?.let { currentMenu.input.initExternalController(it) }
             val gameOption = GameOption(bridge.gameDir)
@@ -133,7 +140,8 @@ class JVMActivity : BaseActivity(), TextureView.SurfaceTextureListener {
             gameOption.save()
         }
         surfaceTexture.setDefaultBufferSize(scaledWidth, scaledHeight)
-        bridge.execute(Surface(surfaceTexture), currentMenu.callbackBridge)
+        SdlBridge.prepareSurface(this, surface, layout)
+        bridge.execute(surface, currentMenu.callbackBridge)
         bridge.surfaceTexture = surfaceTexture
         bridge.pushEventWindow(scaledWidth, scaledHeight)
     }
@@ -151,11 +159,15 @@ class JVMActivity : BaseActivity(), TextureView.SurfaceTextureListener {
         } else {
             H2CO3LauncherBridge.DEFAULT_HEIGHT
         }
+        CallbackBridge.windowWidth = scaledWidth
+        CallbackBridge.windowHeight = scaledHeight
         surfaceTexture.setDefaultBufferSize(scaledWidth, scaledHeight)
         bridge.pushEventWindow(scaledWidth, scaledHeight)
+        SdlBridge.syncResolution(scaledWidth, scaledHeight)
     }
 
     override fun onSurfaceTextureDestroyed(surfaceTexture: SurfaceTexture): Boolean {
+        SdlBridge.notifySurfaceDestroyed()
         h2co3LauncherBridge?.isSurfaceDestroyed = true
         return true
     }
@@ -173,12 +185,14 @@ class JVMActivity : BaseActivity(), TextureView.SurfaceTextureListener {
 
     override fun onPause() {
         menu?.onPause()
+        setSdlWindowFocus(false)
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 0)
         super.onPause()
     }
 
     override fun onResume() {
         menu?.onResume()
+        setSdlWindowFocus(true)
         CallbackBridge.nativeSetWindowAttrib(LwjglGlfwKeycode.GLFW_HOVERED, 1)
         super.onResume()
     }
@@ -237,6 +251,46 @@ class JVMActivity : BaseActivity(), TextureView.SurfaceTextureListener {
                 tv.post { onSurfaceTextureSizeChanged(st, tv.width, tv.height) }
             }
         }
+    }
+
+    private fun setSdlWindowFocus(focused: Boolean) {
+        if (sdlWindowFocused == focused) {
+            return
+        }
+        sdlWindowFocused = focused
+        if (!SdlBridge.getSdlEnabled()) {
+            return
+        }
+        try {
+            SDLActivity.nativeFocusChanged(focused)
+        } catch (throwable: Throwable) {
+            Logging.LOG.log(Level.WARNING, "Failed to forward window focus to SDL", throwable)
+        }
+    }
+
+    override fun setRequestedOrientation(requestedOrientation: Int) {
+        super.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE)
+    }
+
+    @Keep
+    fun messageboxShowMessageBox(
+        flags: Int,
+        title: String?,
+        message: String?,
+        buttonFlags: IntArray?,
+        buttonIds: IntArray?,
+        buttonTexts: Array<String>?,
+        colors: IntArray?
+    ): Int {
+        return SDLActivity.messageboxShowMessageBox(
+            this, flags, title, message,
+            buttonFlags, buttonIds, buttonTexts, colors
+        )
+    }
+
+    override fun onDestroy() {
+        SdlBridge.reset()
+        super.onDestroy()
     }
 }
 

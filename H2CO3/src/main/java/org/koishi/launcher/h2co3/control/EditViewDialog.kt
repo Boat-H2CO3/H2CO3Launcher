@@ -191,7 +191,7 @@ class EditViewDialog(
                 ,
     modifier = Modifier.heightIn(min = 48.dp)
 ) {
-                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_negative), fontSize = 12.sp, textAlign = TextAlign.Center)
+                    Text(stringResource(org.koishi.launcher.h2co3.R.string.dialog_negative), fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
                 Button(
                     onClick = {
@@ -202,7 +202,7 @@ class EditViewDialog(
                 ,
     modifier = Modifier.heightIn(min = 48.dp)
 ) {
-                    Text(stringResource(org.koishi.launcher.h2co3.ui.R.string.dialog_positive), fontSize = 12.sp, textAlign = TextAlign.Center)
+                    Text(stringResource(org.koishi.launcher.h2co3.R.string.dialog_positive), fontSize = 12.sp, textAlign = TextAlign.Center)
                 }
             }
         }

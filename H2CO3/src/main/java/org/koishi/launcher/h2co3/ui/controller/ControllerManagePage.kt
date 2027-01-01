@@ -91,7 +91,7 @@ private class ControllerManagePageHost(
         val intent = Intent(Intent.ACTION_SEND)
         val uri = FileProvider.getUriForFile(
             activity,
-            activity.getString(org.koishi.launcher.h2co3.ui.R.string.file_browser_provider),
+            activity.getString(org.koishi.launcher.h2co3.R.string.file_browser_provider),
             File(H2CO3LauncherTools.CONTROLLER_DIR, controller.getFileName())
         )
         intent.setType(AndroidUtils.getMimeType(H2CO3LauncherTools.CONTROLLER_DIR + "/" + controller.getFileName()))
@@ -124,9 +124,9 @@ private class ControllerManagePageHost(
         ComposeAlertDialog.show(
             context = activity,
             message = activity.getString(R.string.control_delete),
-            title = activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_info),
-            positiveText = activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
-            negativeText = activity.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
+            title = activity.getString(org.koishi.launcher.h2co3.R.string.dialog_info),
+            positiveText = activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
+            negativeText = activity.getString(org.koishi.launcher.h2co3.R.string.dialog_negative),
             cancelable = false,
             onPositive = onConfirm
         )

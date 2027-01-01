@@ -24,7 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import org.koishi.launcher.h2co3.compose.dialog.H2DialogHandle
-import org.koishi.launcher.h2co3.ui.R as UiKitR
+import org.koishi.launcher.h2co3.R as UiKitR
 
 /**
  * Lightweight Compose alert dialog used by legacy host bridges that still need

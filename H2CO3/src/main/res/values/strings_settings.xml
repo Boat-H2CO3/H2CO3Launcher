@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="feature_settings_language">Language</string>
+    <string name="settings_launcher_language_system">Use System Language</string>
+    <string name="feature_settings_language_english" translatable="false">English</string>
+    <string name="feature_settings_language_simplified_chinese" translatable="false">简体中文</string>
+    <string name="feature_settings_language_russian" translatable="false">Русский язык</string>
+    <string name="feature_settings_language_brazilian_portuguese" translatable="false">Português brasileiro</string>
+    <string name="feature_settings_language_persian" translatable="false">فارسی</string>
+    <string name="settings_launcher_upgrade">Update Launcher</string>
+    <string name="settings_launcher_upgrade_check">Check</string>
+    <string name="settings_launcher_cache">Cache Directory</string>
+    <string name="settings_launcher_clear_cache">Clear cache</string>
+    <string name="settings_launcher_debug">Debug</string>
+    <string name="settings_launcher_launcher_log_export">Export launcher logs</string>
+    <string name="settings_launcher_launcher_log_export_success">Logs have been exported to %s</string>
+    <string name="settings_launcher_launcher_log_export_failed">Unable to export logs</string>
+    <string name="feature_settings_download_source">Download Source</string>
+    <string name="settings_launcher_download_source_auto">Auto Choose Download Mirror</string>
+    <string name="download_provider_official">From Official Sources</string>
+    <string name="download_provider_balanced">From Fastest Available</string>
+    <string name="download_provider_mirror">From Mirror</string>
+    <string name="download_provider_mojang">Mojang (OptiFine is provided by OF-302)</string>
+    <string name="download_provider_bmclapi">BMCLAPI (bangbang93, https://bmclapi2.bangbang93.com/)</string>
+    <string name="settings_launcher_download">Download</string>
+    <string name="settings_launcher_download_threads_auto">Automatically Determine</string>
+    <string name="settings_launcher_download_threads">Threads</string>
+    <string name="settings_launcher_cursor">Cursor Picture</string>
+    <string name="settings_launcher_menu_icon">Menu View Icon</string>
+    <string name="button_reset">Reset</string>
+    <string name="button_set">Set</string>
+    <string name="feature_settings_update_check_failed">Failed to check update</string>
+    <string name="settings_icon">Icon</string>
+    <string name="settings_type_special_enable">Enable per-instance settings</string>
+    <string name="settings_game_java_version">Java Version</string>
+    <string name="settings_game_working_directory">Isolate Working Directory</string>
+    <string name="settings_memory_auto_allocate">Automatically allocate</string>
+    <string name="settings_memory_allocate_auto">%1$.1f GB Minimum / %2$.1f GB Allocated</string>
+    <string name="settings_memory_allocate_auto_exceeded">%1$.1f GB Minimum / %2$.1f GB Allocated (%3$.1f GB Available)</string>
+    <string name="settings_memory_allocate_manual">%1$.1f GB Allocated</string>
+    <string name="settings_memory_allocate_manual_exceeded">%1$.1f GB Allocated (%3$.1f GB Available)</string>
+    <string name="settings_memory_used_per_total">%1$.1f GB Used / %2$.1f GB Total</string>
+    <string name="settings_advanced_server_ip">Server Address</string>
+    <string name="settings_advanced_server_ip_prompt">Join automatically after launching the game.</string>
+    <string name="settings_h2co3Launcher_controller">Controller</string>
+    <string name="settings_h2co3Launcher_controller_injector">BE Gesture</string>
+    <string name="settings_h2co3Launcher_vulkan_driver_system">Allow zink to use System Vulkan driver</string>
+    <string name="settings_h2co3Launcher_renderer">Renderer</string>
+    <string name="settings_h2co3Launcher_renderer_gl4es" translatable="false">Holy GL4ES (OpenGL 2.1)</string>
+    <string name="settings_h2co3Launcher_renderer_virgl" translatable="false">VirGLRenderer (OpenGL 4.3)</string>
+    <string name="settings_h2co3Launcher_renderer_vgpu" >VGPU (OpenGL 2.1+, only support 1.17-)</string>
+    <string name="settings_h2co3Launcher_renderer_zink" translatable="false">Vulkan Zink (OpenGL 4.6)</string>
+    <string name="settings_h2co3Launcher_renderer_freedreno" >Freedreno (OpenGL 4.6, only support GPU a616-a660)</string>
+    <string name="settings_h2co3Launcher_renderer_gl4esp" translatable="false">GL4ES+ (unstable)(OpenGL 2.1)</string>
+    <string name="settings_h2co3Launcher_renderer_mobileglues" translatable="false">MobileGlues (OpenGL 3.3+)</string>
+    <string name="settings_h2co3Launcher_driver">Vulkan Driver</string>
+    <string name="settings_h2co3Launcher_bigcore">Force the renderer to run on the big core</string>
+    <string name="settings_advanced_dont_check_game_completeness">Do not check game integrity</string>
+    <string name="settings_advanced_dont_check_jvm_validity">Do not check JVM compatibility</string>
+    <string name="settings_advanced_minecraft_arguments_prompt">Default</string>
+    <string name="settings_advanced_java_permanent_generation_space">PermGen Space</string>
+    <string name="settings_advanced_java_permanent_generation_space_prompt">in MB</string>
+    <string name="message_vulkan_driver_system">The current GPU is Adreno, it is not recommended to enable this option.</string>
+    <string name="message_install_java">You can get Java through the following ways.</string>
+    <string name="message_install_plugin">You can get plugins through the following ways.</string>
+    <string name="feature_settings_java_auto">Auto</string>
+    <string name="feature_settings_java_args">Java VM arguments</string>
+    <string name="feature_settings_minecraft_args">Launch Arguments</string>
+    <string name="feature_settings_dimension">Resolution</string>
+    <string name="feature_settings_memory">Memory</string>
+    <string name="feature_settings_memory_lower_bound">Minimum Memory</string>
+    <string name="feature_settings_update_netdisk">Netdisk</string>
+    <string name="feature_settings_button_cancel">Cancel</string>
+    <string name="feature_settings_edit">Edit</string>
+</resources>

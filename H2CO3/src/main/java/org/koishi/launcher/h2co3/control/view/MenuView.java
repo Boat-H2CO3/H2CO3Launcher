@@ -139,7 +139,7 @@ public class MenuView extends View {
             return;
         }
         if (pressed) {
-            areaPaint.setColor(H2CO3LauncherApplication.getCurrentActivity().getColor(org.koishi.launcher.h2co3.ui.R.color.ui_bg_color));
+            areaPaint.setColor(H2CO3LauncherApplication.getCurrentActivity().getColor(org.koishi.launcher.h2co3.R.color.ui_bg_color));
         } else {
             areaPaint.setColor(Color.TRANSPARENT);
         }

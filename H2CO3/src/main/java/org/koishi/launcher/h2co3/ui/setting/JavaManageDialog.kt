@@ -84,7 +84,7 @@ class JavaManageDialog(
                         title = null,
                         message = context.getString(R.string.import_java_wrong_file),
                         negativeText = context.getString(
-                            org.koishi.launcher.h2co3.ui.R.string.dialog_negative
+                            org.koishi.launcher.h2co3.R.string.dialog_negative
                         )
                     )
                     return@browse

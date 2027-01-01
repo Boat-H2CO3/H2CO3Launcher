@@ -1,0 +1,67 @@
+plugins {
+    id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'org.koishi.launcher.h2co3launcher'
+    compileSdk 35
+
+    defaultConfig {
+        minSdk 26
+        targetSdk 35
+
+        def targetArch = System.getProperty("arch", "all")
+        def abiList
+        switch (targetArch) {
+            case 'arm64': abiList = ['arm64-v8a']; break
+            case 'arm': abiList = ['armeabi-v7a']; break
+            case 'x86': abiList = ['x86']; break
+            case 'x86_64': abiList = ['x86_64']; break
+            default: abiList = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
+        }
+        ndk {
+            abiFilters.clear()
+            abiList.each { abiFilters.add(it) }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+        }
+    }
+    externalNativeBuild {
+        ndkBuild {
+            path file('src/main/jni/Android.mk')
+        }
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    ndkVersion '27.0.12077973'
+    buildFeatures {
+        prefab true
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    api project(path: ':H2CO3Core')
+
+    implementation 'com.google.code.gson:gson:2.11.0'
+    //noinspection Aligned16KB
+    implementation 'com.bytedance:bytehook:1.0.10'
+    implementation 'com.jaredrummler:android-device-names:2.1.1'
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+
+    testImplementation 'junit:junit:4.13.2'
+}

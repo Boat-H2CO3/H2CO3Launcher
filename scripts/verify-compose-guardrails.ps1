@@ -26,7 +26,7 @@ function Add-Fail([string]$name, [string]$detail) {
 }
 
 function Get-CodeFiles {
-    $roots = @('H2CO3\src', 'ui\src', 'app-core\src') | ForEach-Object { Join-Path $RepoRoot $_ } | Where-Object { Test-Path $_ }
+    $roots = @('H2CO3\src') | ForEach-Object { Join-Path $RepoRoot $_ } | Where-Object { Test-Path $_ }
     return Get-ChildItem $roots -Recurse -Include *.java, *.kt -File
 }
 
@@ -49,23 +49,24 @@ function Find-NonCommentMatches([object[]]$files, [string]$pattern, [switch]$Cas
     return $hits
 }
 
-# 1. Single :ui Gradle module (no feature-* modules)
+# 1. Expected Gradle modules only (H2CO3, H2CO3Backend, H2CO3Core, LWJGL); Compose UI lives in the app module
 $settingsFile = Join-Path $RepoRoot 'settings.gradle'
 $settingsText = [IO.File]::ReadAllText($settingsFile)
-if ($settingsText -match "include\s+['\x22]:feature-") {
-    Add-Fail 'single-ui-module' 'settings.gradle contains feature-* modules'
-} elseif ($settingsText -notmatch "include\s+['\x22]:ui['\x22]") {
-    Add-Fail 'single-ui-module' 'settings.gradle does not include :ui'
+$included = @([regex]::Matches($settingsText, "include\s+['\x22](:[^'\x22]+)['\x22]") | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+$expected = @(':H2CO3', ':H2CO3Backend', ':H2CO3Core', ':LWJGL') | Sort-Object
+if (($included -join ',') -ne ($expected -join ',')) {
+    Add-Fail 'single-app-module' ("settings.gradle includes: " + ($included -join ', '))
 } else {
-    Add-Pass 'single-ui-module' ':ui present, no feature-* modules'
+    Add-Pass 'single-app-module' 'Only H2CO3, H2CO3Backend, H2CO3Core and LWJGL are included'
 }
 
-# 2. :ui namespace and non-transitive R consistency
-$uiGradle = [IO.File]::ReadAllText((Join-Path $RepoRoot 'ui\build.gradle'))
-if ($uiGradle -match "namespace\s+['\x22]org\.koishi\.launcher\.h2co3\.ui['\x22]") {
-    Add-Pass 'ui-namespace' 'org.koishi.launcher.h2co3.ui'
+# 2. App namespace and Compose UI location
+$appGradle = [IO.File]::ReadAllText((Join-Path $RepoRoot 'H2CO3\build.gradle'))
+$composeUiDir = Join-Path $RepoRoot 'H2CO3\src\main\java\org\koishi\launcher\h2co3\compose'
+if (($appGradle -match "namespace\s+['\x22]org\.koishi\.launcher\.h2co3['\x22]") -and (Test-Path $composeUiDir)) {
+    Add-Pass 'app-namespace' 'H2CO3 app namespace org.koishi.launcher.h2co3, Compose UI under H2CO3/src'
 } else {
-    Add-Fail 'ui-namespace' 'ui/build.gradle namespace is not org.koishi.launcher.h2co3.ui'
+    Add-Fail 'app-namespace' 'H2CO3 namespace or Compose UI directory missing'
 }
 
 $codeFiles = @(Get-CodeFiles)
@@ -100,7 +101,7 @@ if ($createViewHits.Count -eq 0 -and $bareObserveHits.Count -eq 0) {
     Add-Fail 'lifecycle-aware-compose-bridges' (($createViewHits + $bareObserveHits) -join "`n")
 }
 
-$fakeFxComposeFiles = Get-ChildItem (Join-Path $RepoRoot 'ui\src') -Recurse -Filter 'FakeFxCompose.kt' -File -ErrorAction SilentlyContinue
+$fakeFxComposeFiles = Get-ChildItem (Join-Path $RepoRoot 'H2CO3\src') -Recurse -Filter 'FakeFxCompose.kt' -File -ErrorAction SilentlyContinue
 if (@($fakeFxComposeFiles).Count -eq 0) { Add-Pass 'no-fakefx-compose-legacy' 'FakeFxCompose.kt removed' } else { Add-Fail 'no-fakefx-compose-legacy' 'FakeFxCompose.kt still exists' }
 
 # 5. Legacy Host naming
@@ -109,7 +110,7 @@ if ($legacyHostHits.Count -eq 0) { Add-Pass 'no-legacy-host-naming' 'App*Host na
 
 # 6. UI XML layout whitelist (only native KeycodeView input matrix retained)
 $allowedLayouts = @('dialog_select_keycode.xml', 'view_keyboard.xml')
-$layoutDirs = @('H2CO3\src\main\res', 'ui\src\main\res') | ForEach-Object { Join-Path $RepoRoot $_ } | Where-Object { Test-Path $_ } | Get-ChildItem -Directory -Filter 'layout*'
+$layoutDirs = @('H2CO3\src\main\res') | ForEach-Object { Join-Path $RepoRoot $_ } | Where-Object { Test-Path $_ } | Get-ChildItem -Directory -Filter 'layout*'
 $badLayouts = New-Object System.Collections.Generic.List[string]
 foreach ($ld in $layoutDirs) {
     foreach ($xml in (Get-ChildItem $ld.FullName -Filter '*.xml' -File)) {
@@ -120,7 +121,7 @@ if ($badLayouts.Count -eq 0) { Add-Pass 'layout-xml-whitelist' 'Only KeycodeView
 
 # 7. Dynamic img_* drawable protection contract
 $drawableNames = @{}
-$drawDirs = @('H2CO3\src\main\res', 'ui\src\main\res') | ForEach-Object { Join-Path $RepoRoot $_ } | Where-Object { Test-Path $_ } | Get-ChildItem -Directory -Filter 'drawable*'
+$drawDirs = @('H2CO3\src\main\res') | ForEach-Object { Join-Path $RepoRoot $_ } | Where-Object { Test-Path $_ } | Get-ChildItem -Directory -Filter 'drawable*'
 foreach ($dd in $drawDirs) {
     foreach ($f in (Get-ChildItem $dd.FullName -File)) {
         $drawableNames[[IO.Path]::GetFileNameWithoutExtension($f.Name)] = $true
@@ -139,7 +140,7 @@ if ($missingImgs.Count -eq 0 -and $referencedImgs.Count -gt 0) {
 }
 
 # 8. strings_<feature>.xml naming, duplicate keys and orphan translation keys
-$resRoot = Join-Path $RepoRoot 'ui\src\main\res'
+$resRoot = Join-Path $RepoRoot 'H2CO3\src\main\res'
 $allValuesDirs = Get-ChildItem $resRoot -Directory | Where-Object { $_.Name -eq 'values' -or $_.Name -match '^values-[a-zA-Z]' }
 $defKeys = @{}
 $badStrings = New-Object System.Collections.Generic.List[string]

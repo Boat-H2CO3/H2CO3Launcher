@@ -174,7 +174,7 @@ object GameMenuRootFactory {
 
         val logWindow = LogWindow(context)
         logWindow.id = R.id.log_window
-        logWindow.setBackgroundColor(context.getColor(org.koishi.launcher.h2co3.ui.R.color.ui_bg_color))
+        logWindow.setBackgroundColor(context.getColor(org.koishi.launcher.h2co3.R.color.ui_bg_color))
         logWindow.isClickable = false
         logWindow.isFocusable = false
         logWindow.visibility = View.GONE
@@ -278,7 +278,7 @@ object JarExecutorLayoutFactory {
 
         val logWindow = LogWindow(activity)
         logWindow.id = R.id.log_window
-        logWindow.setBackgroundColor(activity.getColor(org.koishi.launcher.h2co3.ui.R.color.ui_bg_color))
+        logWindow.setBackgroundColor(activity.getColor(org.koishi.launcher.h2co3.R.color.ui_bg_color))
         logWindow.isClickable = false
         logWindow.isFocusable = false
         root.addView(logWindow, FrameLayout.LayoutParams(

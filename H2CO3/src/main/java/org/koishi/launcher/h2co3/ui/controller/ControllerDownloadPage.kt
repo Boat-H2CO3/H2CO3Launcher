@@ -109,9 +109,9 @@ private class AppControllerDownloadHost(
             ComposeAlertDialog.show(
                 context = context,
                 message = context.getString(R.string.control_download_exist),
-                title = context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_alert),
-                positiveText = context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
-                negativeText = context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_negative),
+                title = context.getString(org.koishi.launcher.h2co3.R.string.dialog_alert),
+                positiveText = context.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
+                negativeText = context.getString(org.koishi.launcher.h2co3.R.string.dialog_negative),
                 cancelable = false,
                 onPositive = { downloadFile(versionCode) }
             )
@@ -164,7 +164,7 @@ private class AppControllerDownloadHost(
                                 context = context,
                                 message = DownloadProviders.localizeErrorMessage(context, exception),
                                 title = context.getString(R.string.install_failed_downloading),
-                                positiveText = context.getString(org.koishi.launcher.h2co3.ui.R.string.dialog_positive),
+                                positiveText = context.getString(org.koishi.launcher.h2co3.R.string.dialog_positive),
                                 cancelable = false
                             )
                         }

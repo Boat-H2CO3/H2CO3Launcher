@@ -33,11 +33,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "H2CO3Launcher"
 include ':H2CO3'
-include ':fakefx'
-include ':core'
-include ':native'
-include ':app-core'
-include ':ui'
-include ':ZipFileSystem'
-include ':LWJGL-H2CO3'
-include ':LWJGL-POJAV' 
+include ':H2CO3Backend'
+include ':H2CO3Core'
+include ':LWJGL'
