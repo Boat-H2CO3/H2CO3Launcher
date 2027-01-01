@@ -189,7 +189,6 @@ class H2CO3MainActivity : BaseActivity() {
         val handled = when (currentMainTab()) {
             MainShellTab.MANAGE -> manageTabHost.onBackPressed()
             MainShellTab.DOWNLOAD -> downloadTabHost.onBackPressed()
-            MainShellTab.CONTROLLER -> controllerTabHost.onBackPressed()
             else -> false
         }
         if (handled) return
@@ -226,6 +225,9 @@ class H2CO3MainActivity : BaseActivity() {
         }
         if (downloadTabDelegate.isInitialized()) {
             downloadTabHost.onDestroy()
+        }
+        if (controllerTabDelegate.isInitialized()) {
+            controllerTabHost.onDestroy()
         }
         if (settingTabDelegate.isInitialized()) {
             settingTabHost.onDestroy()

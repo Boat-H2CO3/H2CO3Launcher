@@ -3,36 +3,53 @@ package org.koishi.launcher.h2co3.ui.controller
 import android.app.Activity
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import kotlinx.serialization.Serializable
 import org.koishi.launcher.h2co3.controller.ControllerDownloadController
 import org.koishi.launcher.h2co3.controller.ControllerDownloadScreen
-import org.koishi.launcher.h2co3.controller.ControllerManageController
 import org.koishi.launcher.h2co3.controller.ControllerManageScreen
 import org.koishi.launcher.h2co3.controller.ControllerRepoController
 import org.koishi.launcher.h2co3.controller.ControllerRepoScreen
 import org.koishi.launcher.h2co3.controller.ControllerShellScreen
 import org.koishi.launcher.h2co3.controller.ControllerUploadController
 import org.koishi.launcher.h2co3.controller.ControllerUploadScreen
+import org.koishi.launcher.h2co3.navigation.RoutePayloadRegistry
+import org.koishi.launcher.h2co3.navigation.rememberRoutePayload
 import org.koishi.launcher.h2co3.setting.Controller
 
-private sealed interface ControllerRoute {
-    data object Manage : ControllerRoute
-    data class Repo(val controller: ControllerRepoController) : ControllerRoute
-    data class Download(val controller: ControllerDownloadController) : ControllerRoute
-    data class Upload(val controller: ControllerUploadController) : ControllerRoute
+@Serializable
+sealed interface ControllerTabRoute {
+    @Serializable
+    data object Manage : ControllerTabRoute
+
+    @Serializable
+    data object Repo : ControllerTabRoute
+
+    @Serializable
+    data class Download(val payloadKey: String) : ControllerTabRoute
+
+    @Serializable
+    data class Upload(val payloadKey: String) : ControllerTabRoute
 }
 
 /**
- * Compose controller tab: the manage root page and repo/detail/upload routes
- * are rendered directly by Compose.
+ * Compose controller tab backed by a nested Navigation Compose NavHost:
+ * manage root plus repository, download and upload destinations.
  */
 class ControllerTabHost(
     private val context: Context
 ) {
-    private val routes = mutableStateListOf<ControllerRoute>()
+    private val payloadRegistry = RoutePayloadRegistry()
+    private var navController: NavHostController? = null
     private var repoController: ControllerRepoController? = null
 
-    private val manageController: ControllerManageController by lazy {
+    private val manageController by lazy {
         createControllerManageController(
             context = context as Activity,
             openRepository = { openRepository() },
@@ -40,39 +57,92 @@ class ControllerTabHost(
         ).also { it.loadIfNeeded() }
     }
 
-    private fun openRepository() {
-        if (routes.lastOrNull() is ControllerRoute.Repo) return
-        val controller = repoController ?: createControllerRepoController(
+    private fun ensureRepoController(): ControllerRepoController {
+        return repoController ?: createControllerRepoController(
             context = context,
             manageController = { manageController },
-            openDetail = { routes.add(ControllerRoute.Download(it)) }
+            openDetail = { detailController -> openDownload(detailController) }
         ).also {
             it.search()
             it.observeControllers()
-        }.also { repoController = it }
-        routes.add(ControllerRoute.Repo(controller))
+            repoController = it
+        }
+    }
+
+    private fun openRepository() {
+        val nav = navController ?: return
+        val currentRoute = nav.currentBackStackEntry?.destination?.route
+        if (currentRoute == ControllerTabRoute.Repo::class.qualifiedName) return
+        ensureRepoController()
+        nav.navigate(ControllerTabRoute.Repo)
+    }
+
+    private fun openDownload(detailController: ControllerDownloadController) {
+        val key = payloadRegistry.put(detailController)
+        navController?.navigate(ControllerTabRoute.Download(key))
     }
 
     private fun openUpload(controller: Controller) {
-        routes.add(
-            ControllerRoute.Upload(createControllerUploadController(context, controller))
-        )
+        val upload = createControllerUploadController(context, controller)
+        val key = payloadRegistry.put(upload)
+        navController?.navigate(ControllerTabRoute.Upload(key))
     }
 
-    fun onBackPressed(): Boolean {
-        if (routes.isEmpty()) return false
-        routes.removeAt(routes.lastIndex)
-        return true
+    fun onBackPressed(): Boolean = navController?.popBackStack() ?: false
+
+    fun onDestroy() {
+        payloadRegistry.clear()
+        navController = null
     }
 
     @Composable
     fun Content() {
+        val nav = rememberNavController()
+        DisposableEffect(nav) {
+            navController = nav
+            onDispose {
+                if (navController === nav) {
+                    navController = null
+                }
+            }
+        }
         ControllerShellScreen {
-            when (val route = routes.lastOrNull() ?: ControllerRoute.Manage) {
-                ControllerRoute.Manage -> ControllerManageScreen(controller = manageController)
-                is ControllerRoute.Repo -> ControllerRepoScreen(controller = route.controller)
-                is ControllerRoute.Download -> ControllerDownloadScreen(controller = route.controller)
-                is ControllerRoute.Upload -> ControllerUploadScreen(controller = route.controller)
+            NavHost(
+                navController = nav,
+                startDestination = ControllerTabRoute.Manage
+            ) {
+                composable<ControllerTabRoute.Manage> {
+                    ControllerManageScreen(controller = manageController)
+                }
+                composable<ControllerTabRoute.Repo> {
+                    ControllerRepoScreen(controller = ensureRepoController())
+                }
+                composable<ControllerTabRoute.Download> { entry ->
+                    val route = entry.toRoute<ControllerTabRoute.Download>()
+                    val controller = rememberRoutePayload(
+                        payloadRegistry,
+                        route.payloadKey,
+                        ControllerDownloadController::class.java
+                    )
+                    if (controller != null) {
+                        ControllerDownloadScreen(controller = controller)
+                    } else {
+                        LaunchedEffect(route.payloadKey) { nav.popBackStack() }
+                    }
+                }
+                composable<ControllerTabRoute.Upload> { entry ->
+                    val route = entry.toRoute<ControllerTabRoute.Upload>()
+                    val controller = rememberRoutePayload(
+                        payloadRegistry,
+                        route.payloadKey,
+                        ControllerUploadController::class.java
+                    )
+                    if (controller != null) {
+                        ControllerUploadScreen(controller = controller)
+                    } else {
+                        LaunchedEffect(route.payloadKey) { nav.popBackStack() }
+                    }
+                }
             }
         }
     }

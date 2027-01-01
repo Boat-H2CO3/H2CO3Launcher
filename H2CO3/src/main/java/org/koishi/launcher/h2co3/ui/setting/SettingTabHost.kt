@@ -5,6 +5,16 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.navigation.NavHostController
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import kotlinx.serialization.Serializable
 import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.settings.AboutController
 import org.koishi.launcher.h2co3.settings.AboutHost
@@ -23,13 +33,33 @@ import org.koishi.launcher.h2co3.ui.manage.createVersionSettingsController
 
 private const val PAGE_ID_SETTING_GAME = 15030
 
+@Serializable
+sealed interface SettingTabRoute {
+    @Serializable
+    data object Game : SettingTabRoute
+
+    @Serializable
+    data object Launcher : SettingTabRoute
+
+    @Serializable
+    data object Help : SettingTabRoute
+
+    @Serializable
+    data object Community : SettingTabRoute
+
+    @Serializable
+    data object About : SettingTabRoute
+}
+
 /**
- * Compose settings tab: the five top tabs and their pages are rendered
- * directly by Compose.
+ * Compose settings tab backed by a nested Navigation Compose NavHost for its
+ * five top-level tabs.
  */
 class SettingTabHost(
     private val context: Context
 ) {
+    private var navController: NavHostController? = null
+
     val shellController = SettingShellController { index -> onTabSelected(index) }
     val versionSettingsController =
         createVersionSettingsController(context, PAGE_ID_SETTING_GAME, true)
@@ -78,6 +108,20 @@ class SettingTabHost(
     }
 
     fun onTabSelected(index: Int) {
+        val route: SettingTabRoute = when (index) {
+            1 -> SettingTabRoute.Launcher
+            2 -> SettingTabRoute.Help
+            3 -> SettingTabRoute.Community
+            4 -> SettingTabRoute.About
+            else -> SettingTabRoute.Game
+        }
+        navController?.let { nav ->
+            nav.navigate(route) {
+                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
         if (index == 0) {
             loadSelectedVersion()
         }
@@ -93,23 +137,60 @@ class SettingTabHost(
 
     fun onDestroy() {
         versionSettingsController.dispose()
+        navController = null
     }
 
     @Composable
     fun Content() {
+        val nav = rememberNavController()
+        DisposableEffect(nav) {
+            navController = nav
+            onDispose {
+                if (navController === nav) {
+                    navController = null
+                }
+            }
+        }
+        val backStackEntry by nav.currentBackStackEntryAsState()
+        val currentIndex = SettingTabHost.settingTabIndexForRoute(backStackEntry?.destination?.route)
+        LaunchedEffect(currentIndex) {
+            shellController.syncSelection(currentIndex)
+        }
         SettingShellScreen(controller = shellController) {
-            when (shellController.selectedIndex) {
-                1 -> LauncherSettingsScreen(activity = context as Activity)
-                2 -> HelpScreen(controller = helpController)
-                3 -> CommunityScreen(controller = communityController)
-                4 -> AboutScreen(controller = aboutController)
-                else -> VersionSettingsScreen(controller = versionSettingsController)
+            NavHost(
+                navController = nav,
+                startDestination = SettingTabRoute.Game
+            ) {
+                composable<SettingTabRoute.Game> {
+                    VersionSettingsScreen(controller = versionSettingsController)
+                }
+                composable<SettingTabRoute.Launcher> {
+                    LauncherSettingsScreen(activity = context as Activity)
+                }
+                composable<SettingTabRoute.Help> {
+                    HelpScreen(controller = helpController)
+                }
+                composable<SettingTabRoute.Community> {
+                    CommunityScreen(controller = communityController)
+                }
+                composable<SettingTabRoute.About> {
+                    AboutScreen(controller = aboutController)
+                }
             }
         }
     }
 
-    private companion object {
+    companion object {
         const val DISCORD_URL = "https://discord.gg/ffhvuXTwyV"
         const val QQ_GROUP_KEY = "9_Mnxe5x1l6L7giLuRYQyBh0iWBgCUbw"
+
+        @JvmStatic
+        fun settingTabIndexForRoute(routeName: String?): Int = when (routeName) {
+            SettingTabRoute.Launcher::class.qualifiedName -> 1
+            SettingTabRoute.Help::class.qualifiedName -> 2
+            SettingTabRoute.Community::class.qualifiedName -> 3
+            SettingTabRoute.About::class.qualifiedName -> 4
+            else -> 0
+        }
     }
 }

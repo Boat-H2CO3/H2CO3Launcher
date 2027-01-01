@@ -114,4 +114,18 @@ class ShellControllersTest {
         assertEquals(0, controller.selectedIndex)
         assertEquals(listOf(1, 0), events)
     }
+
+    @Test
+    fun settingSyncSelectionUpdatesSelectionWithoutCallback() {
+        val events = mutableListOf<Int>()
+        val controller = SettingShellController { events.add(it) }
+        controller.selectTab(2)
+        controller.syncSelection(0)
+        assertEquals(0, controller.selectedIndex)
+        assertEquals(listOf(2), events)
+
+        controller.syncSelection(-1)
+        controller.syncSelection(99)
+        assertEquals(0, controller.selectedIndex)
+    }
 }

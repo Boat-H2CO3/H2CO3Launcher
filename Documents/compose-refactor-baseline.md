@@ -60,6 +60,7 @@ $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
 - [ ] Phase 2：统一 Navigation Compose 导航与 `LauncherNavigator`（分批推进中）
   - [x] P2A：顶层 `LauncherNavigator` 门面 + 类型安全 `LauncherRoute` + 主壳顶层 `NavHost`（5 主 Tab `saveState`/`restoreState`/`launchSingleTop`）；MANAGE 无选中版本自动落 DOWNLOAD 合同保留；主壳标题改为随当前路由和 `stringResource` 即时计算；`MainTabHost` 改为 `HomeActions` 桥接并删除 `getInstance()` 静态单例（账户弹窗改走 `LauncherNavigator.Default.homeActions`）；`ManageTabHost` 回 HOME 改走 `LauncherNavigator`；删除 `H2CO3MainActivity.onKeyDown(KEYCODE_BACK)` 拦截与 `System.exit(0)`，统一由 `OnBackPressedCallback` 处理（返回优先级：当前子 Host 临时栈 → 顶层回 HOME → 回桌面 `moveTaskToBack(true)` 不强杀进程）。验证：32 个 JVM 单测全过（XML 核对），Debug 全 ABI 构建通过。真机未测。
   - 真机手测：5 Tab 切换保留各自页面栈；二级页面连续进入后逐级返回；跨 Tab 跳转（如无版本时点 MANAGE 跳 DOWNLOAD）；手势返回与返回键均优先关弹窗、再退子页、再回 HOME。
+  - [x] P2B：`RoutePayloadRegistry` + `RoutePayloadHolderViewModel`（非序列化运行时参数/Controller 通过 UUID token 放入类型安全 Route，绑定 `NavBackStackEntry` 的 `ViewModelStore` 自动释放，`getAs` 用 `clazz.isInstance` 防泛型擦除）；`SettingTabHost`（5 子 Tab）与 `ControllerTabHost`（Manage/Repo/Download/Upload 子栈）迁入域内嵌套 `NavHost`；`SettingShellController` 增加 `syncSelection` 在返回弹栈时同步 TabRow 高亮；`ControllerTabHost` 补齐 `onDestroy` 清理。验证：36 个 JVM 单测全过（XML 核对），Debug 全 ABI 构建通过。真机未测。
 - [ ] Phase 3：业务弹窗去窗口化（26 个窗口 Dialog + ComposeAlertDialog）
   - 真机手测：全部账户登录/创建/角色弹窗、Mod/世界/整合包/版本对话框、任务进度弹窗打开与关闭正常；后台下载中进度弹窗不卡死；切换语言/屏幕方向相关配置后无 `ViewTreeLifecycleOwner` 崩溃。
 - [ ] Phase 4：文件浏览器、皮肤编辑、颜色选择、崩溃页与消息浮层 Compose 化
