@@ -9,6 +9,7 @@ import org.koishi.launcher.h2co3.download.DownloadSearchHost
 import org.koishi.launcher.h2co3.download.DownloadSearchScreen
 import org.koishi.launcher.h2co3.setting.DownloadProviders
 import org.koishi.launcher.h2co3.setting.Profile
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.ui.TaskDialog
@@ -23,7 +24,6 @@ import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3core.util.LocaleUtils
 import org.koishi.launcher.h2co3core.util.io.NetworkUtils
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3MaterialDialog
 import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherCommonPage
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.nio.file.Path
@@ -199,17 +199,15 @@ class DownloadPage private constructor(
                                     Toast.LENGTH_SHORT
                                 ).show()
                             } else {
-                                val builder = H2CO3MaterialDialog(context)
-                                builder.setCancelable(false)
-                                builder.setTitle(context.getString(R.string.install_failed_downloading))
-                                builder.setMessage(
-                                    DownloadProviders.localizeErrorMessage(context, exception)
+                                ComposeAlertDialog.show(
+                                    context = context,
+                                    title = context.getString(R.string.install_failed_downloading),
+                                    message = DownloadProviders.localizeErrorMessage(context, exception),
+                                    positiveText = context.getString(
+                                        org.koishi.launcher.h2co3library.R.string.dialog_positive
+                                    ),
+                                    cancelable = false
                                 )
-                                builder.setNegativeButton(
-                                    context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
-                                    null
-                                )
-                                builder.create().show()
                             }
                         } else {
                             Toast.makeText(

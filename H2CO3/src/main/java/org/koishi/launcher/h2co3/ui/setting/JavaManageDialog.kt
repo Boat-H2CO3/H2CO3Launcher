@@ -9,6 +9,7 @@ import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.settings.JavaManageController
 import org.koishi.launcher.h2co3.settings.JavaManageDialogScreen
 import org.koishi.launcher.h2co3.settings.JavaManageHost
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.RequestCodes
@@ -20,9 +21,7 @@ import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3MaterialDialog
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -91,12 +90,14 @@ class JavaManageDialog(
                     File(path).name
                 }
                 if (!fileName.endsWith(".tar.xz")) {
-                    H2CO3LauncherAlertDialog.Builder(context)
-                        .setMessage(context.getString(R.string.import_java_wrong_file))
-                        .setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT)
-                        .setNegativeButton(null)
-                        .create()
-                        .show()
+                    ComposeAlertDialog.show(
+                        context = context,
+                        title = null,
+                        message = context.getString(R.string.import_java_wrong_file),
+                        negativeText = context.getString(
+                            org.koishi.launcher.h2co3library.R.string.dialog_negative
+                        )
+                    )
                     return@browse
                 }
                 try {
@@ -138,19 +139,19 @@ class JavaManageDialog(
                                     )
                                     onJavaListChanged()
                                 } else {
-                                    H2CO3MaterialDialog(context)
-                                        .setMessage(context.getString(R.string.import_java_error))
-                                        .setPositiveButton(
-                                            context.getString(R.string.mod_check_continue)
-                                        ) { _, _ ->
+                                    ComposeAlertDialog.show(
+                                        context = context,
+                                        title = null,
+                                        message = context.getString(R.string.import_java_error),
+                                        positiveText = context.getString(R.string.mod_check_continue),
+                                        negativeText = context.getString(R.string.button_cancel),
+                                        onPositive = {
                                             JavaManager.addToJavaVersion(
                                                 File(H2CO3LauncherTools.JAVA_PATH, fileName)
                                             )
                                             onJavaListChanged()
-                                        }
-                                        .setNegativeButton(
-                                            context.getString(R.string.button_cancel)
-                                        ) { _, _ ->
+                                        },
+                                        onNegative = {
                                             try {
                                                 FileUtils.deleteDirectory(
                                                     File(H2CO3LauncherTools.JAVA_PATH, fileName)
@@ -159,8 +160,7 @@ class JavaManageDialog(
                                                 throw RuntimeException(e)
                                             }
                                         }
-                                        .create()
-                                        .show()
+                                    )
                                 }
                             }
                         }

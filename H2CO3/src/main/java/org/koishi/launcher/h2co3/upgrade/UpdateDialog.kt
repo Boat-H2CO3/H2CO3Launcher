@@ -9,6 +9,7 @@ import org.koishi.launcher.h2co3.settings.UpdateDialogContent
 import org.koishi.launcher.h2co3.settings.UpdateDialogController
 import org.koishi.launcher.h2co3.settings.UpdateDialogHost
 import org.koishi.launcher.h2co3.settings.UpdateDialogScreen
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
@@ -18,7 +19,6 @@ import org.koishi.launcher.h2co3core.task.FileDownloadTask
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3core.util.io.NetworkUtils
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 import java.io.File
 import java.util.concurrent.CancellationException
@@ -92,20 +92,15 @@ class UpdateDialog(
                             intent.setDataAndType(apkUri, "application/vnd.android.package-archive")
                             context.startActivity(intent)
                         } else if (exception !is CancellationException) {
-                            H2CO3LauncherAlertDialog.Builder(context)
-                                .setCancelable(false)
-                                .setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT)
-                                .setMessage(
-                                    context.getString(R.string.update_failed) + "\n" + exception.message
-                                )
-                                .setNegativeButton(
-                                    context.getString(
-                                        org.koishi.launcher.h2co3library.R.string.dialog_positive
-                                    ),
-                                    null
-                                )
-                                .create()
-                                .show()
+                            ComposeAlertDialog.show(
+                                context = context,
+                                message = context.getString(R.string.update_failed) +
+                                    "\n" + exception.message,
+                                positiveText = context.getString(
+                                    org.koishi.launcher.h2co3library.R.string.dialog_positive
+                                ),
+                                cancelable = false
+                            )
                         }
                     }
                 )

@@ -28,7 +28,7 @@ object ComposeAlertDialog {
     fun show(
         context: Context,
         message: String,
-        title: String = context.getString(UiKitR.string.dialog_alert),
+        title: String? = context.getString(UiKitR.string.dialog_alert),
         positiveText: String? = null,
         negativeText: String? = null,
         cancelable: Boolean = true,
@@ -61,7 +61,7 @@ object ComposeAlertDialog {
 
 @Composable
 private fun ComposeAlertContent(
-    title: String,
+    title: String?,
     message: String,
     positiveText: String?,
     negativeText: String?,
@@ -74,13 +74,15 @@ private fun ComposeAlertContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (title != null) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,

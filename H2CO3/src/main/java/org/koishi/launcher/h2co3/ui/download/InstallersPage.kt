@@ -1,16 +1,15 @@
 package org.koishi.launcher.h2co3.ui.download
 
 import android.content.Context
-import android.content.DialogInterface
 import android.view.ViewGroup
 import android.widget.Toast
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.download.GameInstallerController
 import org.koishi.launcher.h2co3.download.GameInstallerHost
 import org.koishi.launcher.h2co3.download.GameInstallerScreen
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
 import org.koishi.launcher.h2co3.setting.Profiles
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.ui.TaskDialog
@@ -36,7 +35,6 @@ import org.koishi.launcher.h2co3core.util.StringUtils
 import org.koishi.launcher.h2co3core.util.function.ExceptionalRunnable
 import org.koishi.launcher.h2co3core.util.io.ResponseCodeException
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3MaterialDialog
 import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherTempPage
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
@@ -54,14 +52,15 @@ private class InstallersPageHost(
 
     override fun chooseVersion(libraryId: String, onSelected: (RemoteVersion) -> Unit) {
         if (LibraryType.FABRIC_API.patchId == libraryId) {
-            MaterialAlertDialogBuilder(context)
-                .setCancelable(false)
-                .setMessage(context.getString(R.string.install_installer_fabric_api_warning))
-                .setNegativeButton(
-                    context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
-                    DialogInterface.OnClickListener { _, _ -> }
-                )
-                .show()
+            ComposeAlertDialog.show(
+                context = context,
+                title = null,
+                message = context.getString(R.string.install_installer_fabric_api_warning),
+                positiveText = context.getString(
+                    org.koishi.launcher.h2co3library.R.string.dialog_positive
+                ),
+                cancelable = false
+            )
         }
         val page = InstallerVersionPage(
             context,
@@ -196,12 +195,6 @@ class InstallersPage private constructor(
     companion object {
         @JvmStatic
         fun alertFailureMessage(context: Context, exception: Exception, next: Runnable) {
-            val builder = H2CO3MaterialDialog(context)
-            builder.setCancelable(false)
-            builder.setNegativeButton(
-                context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
-                DialogInterface.OnClickListener { _, _ -> next.run() }
-            )
             var title = ""
             var msg = ""
             val cause = exception.cause
@@ -307,10 +300,17 @@ class InstallersPage private constructor(
                     msg = StringUtils.getStackTrace(exception)
                 }
             }
-            builder.setTitle(title)
-            builder.setMessage(msg)
             if (exception !is CancellationException) {
-                builder.create().show()
+                ComposeAlertDialog.show(
+                    context = context,
+                    title = title,
+                    message = msg,
+                    positiveText = context.getString(
+                        org.koishi.launcher.h2co3library.R.string.dialog_positive
+                    ),
+                    cancelable = false,
+                    onPositive = { next.run() }
+                )
             }
         }
     }
