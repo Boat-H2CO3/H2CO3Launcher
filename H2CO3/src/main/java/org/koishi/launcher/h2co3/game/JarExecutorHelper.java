@@ -98,6 +98,8 @@ public class JarExecutorHelper {
     }
 
     private static int getNearestJavaVersion(int majorVersion) {
+        if (majorVersion > JavaVersion.JAVA_VERSION_21)
+            return JavaVersion.JAVA_VERSION_25;
         if (majorVersion > JavaVersion.JAVA_VERSION_17)
             return JavaVersion.JAVA_VERSION_21;
         if (majorVersion > JavaVersion.JAVA_VERSION_11)

@@ -118,7 +118,7 @@ public class JarExecutorLauncher extends Launcher {
         H2CO3LauncherConfig config = new H2CO3LauncherConfig(
                 context,
                 H2CO3LauncherTools.LOG_DIR,
-                javaVersion == 8 ? H2CO3LauncherTools.JAVA_8_PATH : javaVersion == 11 ? H2CO3LauncherTools.JAVA_11_PATH : javaVersion == 17 ? H2CO3LauncherTools.JAVA_17_PATH : H2CO3LauncherTools.JAVA_21_PATH,
+                javaVersion == 25 ? H2CO3LauncherTools.JAVA_25_PATH : javaVersion == 8 ? H2CO3LauncherTools.JAVA_8_PATH : javaVersion == 11 ? H2CO3LauncherTools.JAVA_11_PATH : javaVersion == 17 ? H2CO3LauncherTools.JAVA_17_PATH : H2CO3LauncherTools.JAVA_21_PATH,
                 Profiles.getSelectedProfile().getGameDir().getAbsolutePath(),
                 H2CO3LauncherConfig.Renderer.RENDERER_GL4ES,
                 finalArgs

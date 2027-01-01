@@ -64,6 +64,7 @@ data class TaskStageItem(
 }
 
 data class ActiveTaskItem(
+    val id: Long,
     val task: Task<*>,
     val name: String?
 )
@@ -85,6 +86,7 @@ class TaskMonitorController(
         private set
 
     private var disposed = false
+    private var nextActiveTaskId = 0L
 
     private val speedEventHandler = Consumer<FetchTask.SpeedEvent> { speedEvent ->
         var speed = speedEvent.speed.toDouble()
@@ -237,7 +239,7 @@ class TaskMonitorController(
 
     private fun addTask(task: Task<*>) {
         if (activeTasks.any { it.task === task }) return
-        activeTasks = activeTasks + ActiveTaskItem(task = task, name = task.name)
+        activeTasks = activeTasks + ActiveTaskItem(id = nextActiveTaskId++, task = task, name = task.name)
     }
 
     private fun removeTask(task: Task<*>) {

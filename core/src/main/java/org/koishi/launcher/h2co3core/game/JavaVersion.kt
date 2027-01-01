@@ -24,6 +24,7 @@ class JavaVersion(val isAuto: Boolean, val versionName: String, val name: String
         const val JAVA_VERSION_11: Int = 11
         const val JAVA_VERSION_17: Int = 17
         const val JAVA_VERSION_21: Int = 21
+        const val JAVA_VERSION_25: Int = 25
 
         @JvmField
         val JAVA_AUTO: JavaVersion = JavaVersion(true, "1.8", "Auto")

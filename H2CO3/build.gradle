@@ -95,10 +95,10 @@ android {
             def fastDebugBuild = project.hasProperty("fastDebug")
             variant.mergeAssetsProvider.get().doLast { mergeTask ->
                 def assetsDir = mergeTask.outputDir.get().asFile
-                def java = ['jre8', 'jre11', 'jre17', 'jre21']
+                def java = ['jre8', 'jre11', 'jre17', 'jre21', 'jre25']
                 System.out.println(targetArch)
                 java.forEach { String str ->
-                    def runtimeDir = new File(assetsDir, "app_runtime/java/" + str)
+                    def runtimeDir = new File(assetsDir, "runtime/java/" + str)
                     System.out.println(runtimeDir)
                     if (targetArch != 'all' && runtimeDir.isDirectory()) {
                         runtimeDir.listFiles()?.each { File file ->

@@ -23,6 +23,7 @@ public class LauncherPaths {
     public static String JAVA_11_PATH;
     public static String JAVA_17_PATH;
     public static String JAVA_21_PATH;
+    public static String JAVA_25_PATH;
     public static String JAVA_PATH;
     public static String JNA_PATH;
     public static String LWJGL_DIR;
@@ -57,6 +58,7 @@ public class LauncherPaths {
         JAVA_11_PATH = RUNTIME_DIR + "/java/jre11";
         JAVA_17_PATH = RUNTIME_DIR + "/java/jre17";
         JAVA_21_PATH = RUNTIME_DIR + "/java/jre21";
+        JAVA_25_PATH = RUNTIME_DIR + "/java/jre25";
         JAVA_PATH = RUNTIME_DIR + "/java";
         JNA_PATH = RUNTIME_DIR + "/jna";
         LWJGL_DIR = RUNTIME_DIR + "/lwjgl";
@@ -84,6 +86,7 @@ public class LauncherPaths {
         init(JAVA_11_PATH);
         init(JAVA_17_PATH);
         init(JAVA_21_PATH);
+        init(JAVA_25_PATH);
         init(LWJGL_DIR);
         init(CACIOCAVALLO_8_DIR);
         init(CACIOCAVALLO_11_DIR);

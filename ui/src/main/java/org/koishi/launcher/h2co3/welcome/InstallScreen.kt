@@ -53,7 +53,7 @@ fun InstallScreen(onEnterMain: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var states by remember {
-        mutableStateOf(RuntimeItem.entries.map { RuntimeItemUiState(item = it) })
+        mutableStateOf(RuntimeItem.entries.filter { it.isSupported() }.map { RuntimeItemUiState(item = it) })
     }
     var ready by remember { mutableStateOf(false) }
     var installingAll by remember { mutableStateOf(false) }
@@ -75,7 +75,7 @@ fun InstallScreen(onEnterMain: () -> Unit) {
             WelcomeRuntime.ensureResolvConf()
             checked
         }
-        states = RuntimeItem.entries.map { item ->
+        states = RuntimeItem.entries.filter { it.isSupported() }.map { item ->
             RuntimeItemUiState(
                 item = item,
                 latest = latestMap[item] == true,

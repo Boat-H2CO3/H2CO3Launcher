@@ -88,7 +88,7 @@ fun TaskDialogScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(controller.activeTasks, key = { it.task }) { task ->
+                    items(controller.activeTasks, key = { it.id }) { task ->
                         TaskProgressRow(task)
                     }
                 }

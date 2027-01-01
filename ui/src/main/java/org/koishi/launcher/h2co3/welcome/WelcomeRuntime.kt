@@ -6,6 +6,7 @@ import org.koishi.launcher.h2co3.ui.R
 import org.koishi.launcher.h2co3.util.RuntimeUtils
 import org.koishi.launcher.h2co3core.message.H2CO3MessageManager
 import org.koishi.launcher.h2co3core.task.Schedulers
+import org.koishi.launcher.h2co3core.util.platform.Architecture
 import org.koishi.launcher.h2co3core.util.LocaleUtils
 import org.koishi.launcher.h2co3core.util.io.FileUtils
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
@@ -37,7 +38,12 @@ enum class RuntimeItem(@StringRes val titleRes: Int) {
     JAVA_8(R.string.splash_runtime_java8),
     JAVA_11(R.string.splash_runtime_java11),
     JAVA_17(R.string.splash_runtime_java17),
-    JAVA_21(R.string.splash_runtime_java21);
+    JAVA_21(R.string.splash_runtime_java21),
+    JAVA_25(R.string.splash_runtime_java25);
+
+    /** FCL does not publish a 32-bit x86 build of the Java 25 runtime. */
+    fun isSupported(): Boolean =
+        this != JAVA_25 || Architecture.getDeviceArchitecture() != Architecture.ARCH_X86
 
     fun isLatest(): Boolean = try {
         when (this) {
@@ -76,6 +82,10 @@ enum class RuntimeItem(@StringRes val titleRes: Int) {
             JAVA_21 -> RuntimeUtils.isLatest(
                 H2CO3LauncherTools.JAVA_21_PATH,
                 "/assets/runtime/java/jre21"
+            )
+            JAVA_25 -> RuntimeUtils.isLatest(
+                H2CO3LauncherTools.JAVA_25_PATH,
+                "/assets/runtime/java/jre25"
             )
         }
     } catch (e: IOException) {
@@ -135,6 +145,11 @@ enum class RuntimeItem(@StringRes val titleRes: Int) {
                 H2CO3LauncherTools.JAVA_21_PATH,
                 "runtime/java/jre21"
             )
+            JAVA_25 -> RuntimeUtils.installJava(
+                context,
+                H2CO3LauncherTools.JAVA_25_PATH,
+                "runtime/java/jre25"
+            )
         }
         true
     } catch (e: IOException) {
@@ -161,7 +176,7 @@ object WelcomeRuntime {
      * because it reads version files/resources.
      */
     fun checkAll(): Map<RuntimeItem, Boolean> =
-        RuntimeItem.entries.associateWith { it.isLatest() }
+        RuntimeItem.entries.filter { it.isSupported() }.associateWith { it.isLatest() }
 
     /**
      * Writes the default JVM resolv.conf when missing, preserving the legacy
