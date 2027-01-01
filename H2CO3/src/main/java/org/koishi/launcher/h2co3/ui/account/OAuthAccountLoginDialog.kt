@@ -1,17 +1,16 @@
 package org.koishi.launcher.h2co3.ui.account
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.account.OAuthLoginController
 import org.koishi.launcher.h2co3.account.OAuthLoginDialogScreen
 import org.koishi.launcher.h2co3.account.OAuthLoginHost
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3core.auth.AuthInfo
 import org.koishi.launcher.h2co3core.auth.OAuthAccount
 import org.koishi.launcher.h2co3library.R as UiKitR
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 import java.util.function.Consumer
 
 /**
@@ -22,7 +21,7 @@ class OAuthAccountLoginDialog(
     account: OAuthAccount,
     private val success: Consumer<AuthInfo>,
     private val failed: Runnable
-) : H2CO3LauncherDialog(context), OAuthLoginHost {
+) : H2ComposeDialog(context), OAuthLoginHost {
 
     private lateinit var controller: OAuthLoginController
 
@@ -37,14 +36,12 @@ class OAuthAccountLoginDialog(
             },
             onFailed = { failed.run() }
         )
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 OAuthLoginDialogScreen(
                     controller = controller,
                     onCancel = { dismiss() }
                 )
-            }
-        )
+        }
     }
 
     override fun dismiss() {

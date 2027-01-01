@@ -9,6 +9,7 @@ import android.os.StrictMode;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import org.koishi.launcher.h2co3.compose.dialog.H2DialogCenter;
 import org.koishi.launcher.h2co3.setting.ControllerDialogs;
 import org.koishi.launcher.h2co3.ui.ControllerDialogsHandler;
 import org.koishi.launcher.h2co3.util.AndroidAppEnv;
@@ -37,6 +38,7 @@ public class H2CO3LauncherApplication extends Application implements Application
         super.onCreate();
         ProcessService.registerStarter();
         this.registerActivityLifecycleCallbacks(this);
+        H2DialogCenter.INSTANCE.registerActivityLifecycleTracking(this);
         enableStrictMode();
     }
 

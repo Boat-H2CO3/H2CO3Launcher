@@ -1,25 +1,24 @@
 package org.koishi.launcher.h2co3.ui.version
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.app.Activity
 import android.content.Context
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.activity.H2CO3MainActivity
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.setting.Profiles
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.util.RequestCodes
 import org.koishi.launcher.h2co3.version.AddProfileController
 import org.koishi.launcher.h2co3.version.AddProfileHost
 import org.koishi.launcher.h2co3.version.AddProfileScreen
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 import java.io.File
 
 /**
  * Compose replacement for the legacy new-profile dialog.
  */
-class AddProfileDialog(context: Context) : H2CO3LauncherDialog(context) {
+class AddProfileDialog(context: Context) : H2ComposeDialog(context) {
 
     init {
         setCancelable(false)
@@ -51,10 +50,8 @@ class AddProfileDialog(context: Context) : H2CO3LauncherDialog(context) {
             }
         }
         val controller = AddProfileController(host, onCreated = { dismiss() })
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 AddProfileScreen(controller = controller, onCancel = { dismiss() })
-            }
-        )
+        }
     }
 }

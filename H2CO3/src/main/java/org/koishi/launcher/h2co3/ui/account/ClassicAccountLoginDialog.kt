@@ -1,16 +1,15 @@
 package org.koishi.launcher.h2co3.ui.account
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.account.ClassicLoginController
 import org.koishi.launcher.h2co3.account.ClassicLoginDialogScreen
 import org.koishi.launcher.h2co3.account.ClassicLoginHost
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3core.auth.AuthInfo
 import org.koishi.launcher.h2co3core.auth.ClassicAccount
 import org.koishi.launcher.h2co3library.R as UiKitR
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 import java.util.function.Consumer
 
 /**
@@ -23,7 +22,7 @@ class ClassicAccountLoginDialog(
     account: ClassicAccount,
     private val success: Consumer<AuthInfo>,
     private val failed: Runnable
-) : H2CO3LauncherDialog(context), ClassicLoginHost {
+) : H2ComposeDialog(context), ClassicLoginHost {
 
     private lateinit var controller: ClassicLoginController
 
@@ -38,14 +37,12 @@ class ClassicAccountLoginDialog(
             },
             onFailed = { failed.run() }
         )
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 ClassicLoginDialogScreen(
                     controller = controller,
                     onCancel = { dismiss() }
                 )
-            }
-        )
+        }
     }
 
     override fun dismiss() {

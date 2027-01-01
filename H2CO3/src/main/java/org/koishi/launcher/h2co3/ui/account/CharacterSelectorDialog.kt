@@ -1,16 +1,15 @@
 package org.koishi.launcher.h2co3.ui.account
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import org.koishi.launcher.h2co3.account.CharacterSelectorController
 import org.koishi.launcher.h2co3.account.CharacterSelectorScreen
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3core.auth.CharacterSelector
 import org.koishi.launcher.h2co3core.auth.NoSelectedCharacterException
 import org.koishi.launcher.h2co3core.auth.yggdrasil.GameProfile
 import org.koishi.launcher.h2co3core.auth.yggdrasil.YggdrasilService
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 import java.util.concurrent.CountDownLatch
 
 /**
@@ -20,7 +19,7 @@ import java.util.concurrent.CountDownLatch
  */
 class CharacterSelectorDialog(
     context: Context
-) : H2CO3LauncherDialog(context), CharacterSelector {
+) : H2ComposeDialog(context), CharacterSelector {
 
     private val handler = Handler(Looper.getMainLooper())
     private val latch = CountDownLatch(1)
@@ -53,11 +52,9 @@ class CharacterSelectorDialog(
                 }
             )
             setCancelable(false)
-            setContentView(
-                ComposePage.createDialogView(this) {
+            setDialogContent {
                     CharacterSelectorScreen(controller = controller)
-                }
-            )
+            }
             setOnDismissListener { latch.countDown() }
             show()
         }

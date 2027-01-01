@@ -1,5 +1,6 @@
 package org.koishi.launcher.h2co3.ui.account
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.view.WindowManager
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.account.AccountDialogController
@@ -8,7 +9,6 @@ import org.koishi.launcher.h2co3.account.AccountDialogScreen
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.setting.ConfigHolder.config
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.navigation.LauncherNavigator
 import org.koishi.launcher.h2co3core.auth.Account
 import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorServer
@@ -18,7 +18,6 @@ import org.koishi.launcher.h2co3core.auth.yggdrasil.YggdrasilAccount
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3library.component.BaseActivity
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
  * Compose replacement for the legacy main account dialog.
@@ -29,18 +28,16 @@ import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
  */
 class AccountDialog(
     private val activity: BaseActivity
-) : H2CO3LauncherDialog(activity), AccountDialogHost {
+) : H2ComposeDialog(activity), AccountDialogHost {
 
     private lateinit var controller: AccountDialogController
 
     init {
         setCancelable(true)
         controller = AccountDialogController(this)
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 AccountDialogScreen(controller = controller)
-            }
-        )
+        }
         window?.setLayout(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.MATCH_PARENT

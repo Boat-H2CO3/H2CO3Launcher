@@ -1,17 +1,16 @@
 package org.koishi.launcher.h2co3.ui.version
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.setting.Profile
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.version.VersionSelectionController
 import org.koishi.launcher.h2co3.version.VersionSelectionHost
 import org.koishi.launcher.h2co3.version.VersionSelectionScreen
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
  * Compose replacement for the legacy version selection dialog.
  */
-class VersionSelectionDialog(context: Context) : H2CO3LauncherDialog(context) {
+class VersionSelectionDialog(context: Context) : H2ComposeDialog(context) {
 
     private val controller: VersionSelectionController
 
@@ -29,10 +28,8 @@ class VersionSelectionDialog(context: Context) : H2CO3LauncherDialog(context) {
         }
         controller = VersionSelectionController(host)
         setOnDismissListener { controller.dispose() }
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 VersionSelectionScreen(controller = controller)
-            }
-        )
+        }
     }
 }

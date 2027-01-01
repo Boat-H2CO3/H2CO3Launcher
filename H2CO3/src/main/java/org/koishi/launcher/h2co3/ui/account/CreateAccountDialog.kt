@@ -1,12 +1,12 @@
 package org.koishi.launcher.h2co3.ui.account
 
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.account.CreateAccountController
 import org.koishi.launcher.h2co3.account.CreateAccountDialogScreen
 import org.koishi.launcher.h2co3.account.CreateAccountHost
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.navigation.LauncherNavigator
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.AppEnv
@@ -15,7 +15,6 @@ import org.koishi.launcher.h2co3core.auth.AccountFactory
 import org.koishi.launcher.h2co3core.auth.CharacterSelector
 import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorServer
 import org.koishi.launcher.h2co3library.R as UiKitR
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
  * Compose replacement for the legacy account creation dialog.
@@ -26,7 +25,7 @@ import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 class CreateAccountDialog(
     context: Context,
     factory: AccountFactory<*>?
-) : H2CO3LauncherDialog(context), CreateAccountHost {
+) : H2ComposeDialog(context), CreateAccountHost {
 
     constructor(context: Context, server: AuthlibInjectorServer) : this(
         context,
@@ -42,11 +41,9 @@ class CreateAccountDialog(
             host = this,
             onDismiss = { dismiss() }
         )
-        setContentView(
-            ComposePage.createDialogView(this) {
+        setDialogContent {
                 CreateAccountDialogScreen(controller = controller)
-            }
-        )
+        }
     }
 
     fun createDialog() {
