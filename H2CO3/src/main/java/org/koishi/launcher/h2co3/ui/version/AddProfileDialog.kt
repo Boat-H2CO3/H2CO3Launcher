@@ -1,0 +1,49 @@
+package org.koishi.launcher.h2co3.ui.version
+
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import android.app.Activity
+import android.content.Context
+import org.koishi.launcher.h2co3.R
+import org.koishi.launcher.h2co3.activity.H2CO3MainActivity
+import org.koishi.launcher.h2co3.setting.Profile
+import org.koishi.launcher.h2co3.setting.Profiles
+import org.koishi.launcher.h2co3.version.AddProfileController
+import org.koishi.launcher.h2co3.version.AddProfileHost
+import org.koishi.launcher.h2co3.version.AddProfileScreen
+import org.koishi.launcher.h2co3library.browser.FileBrowser
+import org.koishi.launcher.h2co3library.browser.options.LibMode
+import java.io.File
+
+/**
+ * Compose replacement for the legacy new-profile dialog.
+ */
+class AddProfileDialog(context: Context) : H2ComposeDialog(context) {
+
+    init {
+        setCancelable(false)
+        val host = object : AddProfileHost {
+            override fun profileExists(name: String): Boolean =
+                Profiles.getProfiles().any { it.name == name }
+
+            override fun addProfile(name: String, path: String) {
+                Profiles.getProfiles().add(Profile(name, File(path)))
+                org.koishi.launcher.h2co3.navigation.LauncherNavigator.Default.homeActions?.refreshProfile()
+            }
+
+            override fun pickFolder(onPicked: (String) -> Unit) {
+                val builder = FileBrowser.Builder(context)
+                builder.setLibMode(LibMode.FOLDER_CHOOSER)
+                builder.setTitle(context.getString(R.string.profile_select))
+                builder.create().browse(H2CO3MainActivity.getInstance()) { paths ->
+                        val strings = paths
+                        if (strings.isNotEmpty()) onPicked(strings[0])
+
+                }
+            }
+        }
+        val controller = AddProfileController(host, onCreated = { dismiss() })
+        setDialogContent {
+                AddProfileScreen(controller = controller, onCancel = { dismiss() })
+        }
+    }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ //
+  ~ // Created by cainiaohh on 2024-04-04.
+  ~ //
+  -->
+<!--
+  ~ //
+  ~ // Created by cainiaohh on 2024-04-03.
+  ~ //
+  -->
+<resources>
+  <!---CardView-->
+  <style name="TextAppearance.H2CO3.BodySmall" parent="TextAppearance.Material3.BodySmall">
+    <item name="android:textColor">@color/material_on_background_disabled</item>
+  </style>
+  <style name="AppTheme.ShapeOverlay.Large" parent="">
+    <item name="cornerFamily">rounded</item>
+    <item name="cornerSizeTopRight">16dp</item>
+    <item name="cornerSizeTopLeft">16dp</item>
+    <item name="cornerSizeBottomRight">0dp</item>
+    <item name="cornerSizeBottomLeft">0dp</item>
+  </style>
+  <!-- Alert Dialog -->
+</resources>

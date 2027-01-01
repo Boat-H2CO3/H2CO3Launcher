@@ -2,7 +2,7 @@ package org.koishi.launcher.h2co3.upgrade;
 
 import android.content.Context;
 
-import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3core.util.LocaleUtils;
 
 import java.util.ArrayList;
@@ -60,7 +60,7 @@ public class RemoteVersion {
     }
 
     public String getDisplayType(Context context) {
-        return type.equals("beta") ? context.getString(R.string.update_version_beta) : context.getString(R.string.update_version_release);
+        return type.equals("beta") ? AppEnv.getString("update_version_beta") : AppEnv.getString("update_version_release");
     }
 
     public String getDisplayDescription(Context context) {

@@ -103,10 +103,6 @@
             android:process=":crash"
             android:screenOrientation="sensorLandscape"/>
         <activity
-            android:name="org.koishi.launcher.h2co3library.browser.FileBrowserActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
-            android:screenOrientation="sensorLandscape"/>
-        <activity
             android:name="org.koishi.launcher.h2co3library.crash.CrashReportActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
             android:screenOrientation="sensorLandscape"/>
@@ -125,9 +121,23 @@
             </intent-filter>
         </activity>
         <service
-            android:name="org.koishi.launcher.h2co3core.download.ProcessService"
+            android:name="org.koishi.launcher.h2co3launcher.ProcessService"
             android:process=":processService"
             android:enabled="true"/>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="@string/file_browser_provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths"/>
+        </provider>
+        <provider
+            android:name="org.koishi.launcher.h2co3library.crash.CrashReporterInitProvider"
+            android:authorities="${applicationId}.crashreporterinitprovider"
+            android:exported="false"
+            android:initOrder="101" />
         <provider
             android:name="org.koishi.launcher.h2co3.scoped.FolderProvider"
             android:authorities="@string/file_browser_document_provider"
@@ -137,15 +147,6 @@
             <intent-filter>
                 <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
             </intent-filter>
-        </provider>
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="@string/file_browser_provider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/provider_paths"/>
         </provider>
     </application>
     <queries>

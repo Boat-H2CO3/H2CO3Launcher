@@ -16,7 +16,7 @@ import org.koishi.launcher.h2co3core.util.io.Unzipper;
 import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.Pack200Utils;
 import org.koishi.launcher.h2co3launcher.H2CO3Launcher;
-import org.koishi.launcher.h2co3launcher.utils.Architecture;
+import org.koishi.launcher.h2co3core.util.platform.Architecture;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
 import android.content.Context;

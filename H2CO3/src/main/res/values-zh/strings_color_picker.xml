@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="color_picker_title">选择颜色</string>
+<string name="color_picker_toast">未知颜色！</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement">Объявление: %s</string>
+    <string name="button_hide">Скрыть</string>
+    <string name="jar_execute">Выбрать Jar</string>
+    <string name="version_no_version">Нет версий</string>
+    <string name="account_state_no_account">Нет аккаунта</string>
+    <string name="account_state_add">Нажмите, чтобы добавить</string>
+    <string name="announcement_significant">Это объявление является важным. Пожалуйста, подтвердите, что вы прочитали это объявление, прежде чем скрывать его.</string>
+    <string name="mods_broken_dependency_title">Ошибка зависимости</string>
+    <string name="mods_broken_dependency_desc">Эта зависимость существовала ранее, но теперь отсутствует. Попробуйте использовать другой источник загрузки.</string>
+    <string name="jar_execute_custom_args">Выполнить с пользовательскими аргументами</string>
+    <string name="feature_main_update_date">Дата: %s</string>
+    <string name="feature_main_version_manage">Нажмите, чтобы управлять</string>
+    <string name="feature_main_message_unknown">Неизвестный</string>
+    <string name="feature_main_dialog_positive">ОК</string>
+    <string name="feature_main_dialog_negative">Отменить</string>
+</resources>

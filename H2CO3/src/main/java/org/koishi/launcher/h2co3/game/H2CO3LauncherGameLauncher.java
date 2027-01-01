@@ -19,7 +19,7 @@ package org.koishi.launcher.h2co3.game;
 
 import android.content.Context;
 
-import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3.util.RuntimeUtils;
 import org.koishi.launcher.h2co3launcher.H2CO3LauncherConfig;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
@@ -28,7 +28,7 @@ import org.koishi.launcher.h2co3core.auth.AuthInfo;
 import org.koishi.launcher.h2co3core.game.GameRepository;
 import org.koishi.launcher.h2co3core.game.LaunchOptions;
 import org.koishi.launcher.h2co3core.game.Version;
-import org.koishi.launcher.h2co3core.launch.DefaultLauncher;
+import org.koishi.launcher.h2co3launcher.launch.DefaultLauncher;
 import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
@@ -51,8 +51,8 @@ public final class H2CO3LauncherGameLauncher extends DefaultLauncher {
     @Override
     protected Map<String, String> getConfigurations() {
         Map<String, String> res = super.getConfigurations();
-        res.put("${launcher_name}", H2CO3LauncherTools.CONTEXT.getString(R.string.app_name));
-        res.put("${launcher_version}", H2CO3LauncherTools.CONTEXT.getString(R.string.app_version));
+        res.put("${launcher_name}", AppEnv.getString("app_name"));
+        res.put("${launcher_version}", AppEnv.getString("app_version"));
         return res;
     }
 

@@ -5,11 +5,10 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.widget.Toast;
 
 import com.google.gson.reflect.TypeToken;
 
-import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3core.task.Schedulers;
 import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.LocaleUtils;
@@ -77,7 +76,7 @@ public class UpdateChecker {
         return Task.runAsync(() -> {
             isChecking = true;
             if (showAlert) {
-                Schedulers.androidUIThread().execute(() -> Toast.makeText(context, context.getString(R.string.update_checking), Toast.LENGTH_SHORT).show());
+                Schedulers.androidUIThread().execute(() -> AppEnv.showToast(AppEnv.getString("update_checking")));
             }
             String res = NetworkUtils.doGet(NetworkUtils.toURL(LocaleUtils.isChinese(context) ? UPDATE_CHECK_URL_CN : UPDATE_CHECK_URL));
             ArrayList<RemoteVersion> versions = JsonUtils.GSON.fromJson(res, new TypeToken<ArrayList<RemoteVersion>>(){}.getType());
@@ -93,17 +92,15 @@ public class UpdateChecker {
                 }
             }
             if (showAlert) {
-                Schedulers.androidUIThread().execute(() -> Toast.makeText(context, context.getString(R.string.update_not_exist), Toast.LENGTH_SHORT).show());
+                Schedulers.androidUIThread().execute(() -> AppEnv.showToast(AppEnv.getString("update_not_exist")));
             }
             isChecking = false;
         });
     }
 
     private void showUpdateDialog(Context context, RemoteVersion version) {
-        Schedulers.androidUIThread().execute(() -> {
-            UpdateDialog dialog = new UpdateDialog(context, version);
-            dialog.show();
-        });
+        Schedulers.androidUIThread().execute(() -> AppEnv.showUpdateDialog(context, version));
+
     }
 
 }

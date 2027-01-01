@@ -1,7 +1,8 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
-    id 'kotlin-kapt'
+    id 'org.jetbrains.kotlin.plugin.compose'
+    id 'org.jetbrains.kotlin.plugin.serialization'
     id "org.hidetake.ssh" version "2.11.2"
 }
 
@@ -94,10 +95,10 @@ android {
             def fastDebugBuild = project.hasProperty("fastDebug")
             variant.mergeAssetsProvider.get().doLast { mergeTask ->
                 def assetsDir = mergeTask.outputDir.get().asFile
-                def java = ['jre8', 'jre11', 'jre17', 'jre21']
+                def java = ['jre8', 'jre11', 'jre17', 'jre21', 'jre25']
                 System.out.println(targetArch)
                 java.forEach { String str ->
-                    def runtimeDir = new File(assetsDir, "app_runtime/java/" + str)
+                    def runtimeDir = new File(assetsDir, "runtime/java/" + str)
                     System.out.println(runtimeDir)
                     if (targetArch != 'all' && runtimeDir.isDirectory()) {
                         runtimeDir.listFiles()?.each { File file ->
@@ -130,12 +131,9 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
-    dataBinding {
-        enabled true
-    }
     buildFeatures {
         buildConfig true
-        viewBinding true
+        compose true
     }
     if (project.hasProperty("fastDebug")) {
         // Device already holds extracted app_runtime from a full install; skip re-zipping 200MB+ of assets per dev build.
@@ -196,49 +194,45 @@ tasks.register('updateMap') {
     }
 }
 
-configurations.configureEach {
-    exclude group: 'androidx.appcompat', module: 'appcompat'
-}
-
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation fileTree(dir: 'libs', include: ['*.aar'])
-    implementation project(path: ':H2CO3Library')
+    implementation project(path: ':H2CO3Backend')
+    implementation project(path: ':H2CO3Core')
 
-    implementation 'dev.rikka.rikkax.appcompat:appcompat:1.6.1'
-    implementation 'dev.rikka.rikkax.compatibility:compatibility:2.0.0'
-    implementation 'dev.rikka.rikkax.material:material:2.7.0'
-    implementation 'dev.rikka.rikkax.material:material-preference:2.0.0'
-    implementation 'dev.rikka.rikkax.html:html-ktx:1.1.2'
-    implementation 'dev.rikka.rikkax.recyclerview:recyclerview-adapter:1.3.0'
-    implementation 'dev.rikka.rikkax.recyclerview:recyclerview-ktx:1.3.2'
-    implementation 'dev.rikka.rikkax.insets:insets:1.3.0'
-    implementation 'dev.rikka.rikkax.layoutinflater:layoutinflater:1.3.0'
-    implementation 'dev.rikka.rikkax.widget:borderview:1.1.0'
-    implementation 'dev.rikka.rikkax.preference:simplemenu-preference:1.0.3'
-    implementation 'dev.rikka.rikkax.lifecycle:lifecycle-resource-livedata:1.0.1'
-    implementation 'dev.rikka.rikkax.lifecycle:lifecycle-shared-viewmodel:1.0.1'
-    implementation 'dev.rikka.rikkax.lifecycle:lifecycle-viewmodel-lazy:2.0.0'
+    implementation platform('androidx.compose:compose-bom:2024.10.01')
+    implementation 'androidx.navigation:navigation-compose:2.8.5'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.compose.material:material-icons-core'
+    implementation 'androidx.compose.ui:ui-tooling-preview'
+    implementation 'androidx.activity:activity-compose'
+    debugImplementation 'androidx.compose.ui:ui-tooling'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+    implementation 'io.coil-kt:coil-compose:2.7.0'
 
-    implementation 'com.getkeepsafe.taptargetview:taptargetview:1.14.0'
-    implementation 'org.nanohttpd:nanohttpd:2.3.1'
-    implementation 'org.apache.commons:commons-compress:1.27.1'
-    implementation 'org.tukaani:xz:1.9'
-    implementation 'com.github.steveice10:opennbt:1.5'
     implementation 'com.google.code.gson:gson:2.11.0'
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'com.google.android.material:material:1.12.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.2.0'
+    implementation 'androidx.core:core-ktx:1.13.1'
     implementation 'com.github.Mathias-Boulay:android_gamepad_remapper:2.0.3'
     implementation 'com.github.bumptech.glide:glide:4.16.0'
     implementation 'top.fifthlight.touchcontroller:proxy-client-android:0.0.2'
+    implementation 'net.fornwall:jelf:0.9.0'
+    implementation 'org.apache.commons:commons-compress:1.27.1'
+    implementation 'commons-io:commons-io:2.16.1'
     implementation 'com.github.getActivity:XXPermissions:21.2'
-    implementation 'androidx.navigation:navigation-fragment:2.8.0'
-    implementation 'androidx.navigation:navigation-ui:2.8.0'
-    implementation("net.fornwall:jelf:0.9.0")
+    implementation 'com.github.steveice10:opennbt:1.5'
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+    implementation 'androidx.annotation:annotation:1.6.0'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3'
 }
-
 tasks.configureEach { task ->
     if (task.name.startsWith('merge') && task.name.endsWith('Assets')) {
         task.dependsOn ':LWJGL:compat341Jar', ':LWJGL:h2co3Jar'

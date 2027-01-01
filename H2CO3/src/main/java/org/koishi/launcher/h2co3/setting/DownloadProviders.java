@@ -24,9 +24,8 @@ import static org.koishi.launcher.h2co3core.util.Pair.pair;
 
 import android.content.Context;
 
-import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.util.AndroidUtils;
-import org.koishi.launcher.h2co3.util.FXUtils;
+import org.koishi.launcher.h2co3.util.AppEnv;
+import org.koishi.launcher.h2co3.util.InvalidationUtils;
 import org.koishi.launcher.h2co3core.download.AdaptedDownloadProvider;
 import org.koishi.launcher.h2co3core.download.ArtifactMalformedException;
 import org.koishi.launcher.h2co3core.download.AutoDownloadProvider;
@@ -84,7 +83,7 @@ public final class DownloadProviders {
                 pair("balanced", new AutoDownloadProvider(balanced, fileProvider)),
                 pair("mirror", new AutoDownloadProvider(BMCLAPI, fileProvider)));
 
-        observer = FXUtils.observeWeak(() -> {
+        observer = InvalidationUtils.observeWeak(() -> {
             FetchTask.setDownloadExecutorConcurrency(
                     config().getAutoDownloadThreads() ? DEFAULT_CONCURRENCY : config().getDownloadThreads());
         }, config().autoDownloadThreadsProperty(), config().downloadThreadsProperty());
@@ -93,7 +92,7 @@ public final class DownloadProviders {
     private DownloadProviders() {}
 
     static void init() {
-        FXUtils.onChangeAndOperate(config().versionListSourceProperty(), versionListSource -> {
+        InvalidationUtils.onChangeAndOperate(config().versionListSourceProperty(), versionListSource -> {
             if (!providersById.containsKey(versionListSource)) {
                 config().setVersionListSource(DEFAULT_PROVIDER_ID);
                 return;
@@ -107,7 +106,7 @@ public final class DownloadProviders {
             config().setDownloadType(DEFAULT_RAW_PROVIDER_ID);
         }
 
-        FXUtils.onChangeAndOperate(config().downloadTypeProperty(), downloadType -> {
+        InvalidationUtils.onChangeAndOperate(config().downloadTypeProperty(), downloadType -> {
             if (!rawProviders.containsKey(downloadType)) {
                 config().setDownloadType(DEFAULT_RAW_PROVIDER_ID);
                 return;
@@ -148,29 +147,29 @@ public final class DownloadProviders {
         if (exception instanceof DownloadException) {
             URL url = ((DownloadException) exception).getUrl();
             if (exception.getCause() instanceof SocketTimeoutException) {
-                return AndroidUtils.getLocalizedText(context, "install_failed_downloading_timeout", url);
+                return AppEnv.getString("install_failed_downloading_timeout", url);
             } else if (exception.getCause() instanceof ResponseCodeException) {
                 ResponseCodeException responseCodeException = (ResponseCodeException) exception.getCause();
-                if (AndroidUtils.hasStringId(context, "download_code_" + responseCodeException.getResponseCode())) {
-                    return AndroidUtils.getLocalizedText(context, "download_code_" + responseCodeException.getResponseCode(), url);
+                if (AppEnv.hasString("download_code_" + responseCodeException.getResponseCode())) {
+                    return AppEnv.getString("download_code_" + responseCodeException.getResponseCode(), url);
                 } else {
-                    return AndroidUtils.getLocalizedText(context, "install_failed_downloading_detail", url) + "\n" + StringUtils.getStackTrace(exception.getCause());
+                    return AppEnv.getString("install_failed_downloading_detail", url) + "\n" + StringUtils.getStackTrace(exception.getCause());
                 }
             } else if (exception.getCause() instanceof FileNotFoundException) {
-                return AndroidUtils.getLocalizedText(context, "download_code_404", url);
+                return AppEnv.getString("download_code_404", url);
             } else if (exception.getCause() instanceof AccessDeniedException) {
-                return AndroidUtils.getLocalizedText(context, "install_failed_downloading_detail", url) + "\n" + AndroidUtils.getLocalizedText(context, "exception_access_denied", ((AccessDeniedException) exception.getCause()).getFile());
+                return AppEnv.getString("install_failed_downloading_detail", url) + "\n" + AppEnv.getString("exception_access_denied", ((AccessDeniedException) exception.getCause()).getFile());
             } else if (exception.getCause() instanceof ArtifactMalformedException) {
-                return AndroidUtils.getLocalizedText(context, "install_failed_downloading_detail", url) + "\n" + context.getString(R.string.exception_artifact_malformed);
+                return AppEnv.getString("install_failed_downloading_detail", url) + "\n" + AppEnv.getString("exception_artifact_malformed");
             } else if (exception.getCause() instanceof SSLHandshakeException) {
-                return AndroidUtils.getLocalizedText(context, "install_failed_downloading_detail", url) + "\n" + context.getString(R.string.exception_ssl_handshake);
+                return AppEnv.getString("install_failed_downloading_detail", url) + "\n" + AppEnv.getString("exception_ssl_handshake");
             } else {
-                return AndroidUtils.getLocalizedText(context, "install_failed_downloading_detail", url) + "\n" + StringUtils.getStackTrace(exception.getCause());
+                return AppEnv.getString("install_failed_downloading_detail", url) + "\n" + StringUtils.getStackTrace(exception.getCause());
             }
         } else if (exception instanceof ArtifactMalformedException) {
-            return context.getString(R.string.exception_artifact_malformed);
+            return AppEnv.getString("exception_artifact_malformed");
         } else if (exception instanceof CancellationException) {
-            return context.getString(R.string.message_cancelled);
+            return AppEnv.getString("message_cancelled");
         }
         return StringUtils.getStackTrace(exception);
     }

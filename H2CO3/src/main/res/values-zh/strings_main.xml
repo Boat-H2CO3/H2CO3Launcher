@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement">公告：%s</string>
+    <string name="button_hide">不再显示</string>
+    <string name="launch_h2co3">H2CO3</string>
+    <string name="jar_execute">执行 Jar 文件</string>
+    <string name="version_no_version">没有版本</string>
+    <string name="account_state_no_account">没有账户</string>
+    <string name="account_state_add">点击添加账户</string>
+    <string name="announcement_significant">此公告为重要公告，隐藏前请确认你已阅读此公告，是否继续隐藏？</string>
+    <string name="mods_broken_dependency_title">损坏前置模组</string>
+    <string name="mods_broken_dependency_desc">该前置模组曾经在该模组仓库上存在过，但现在被删除了。换个下载源试试吧。</string>
+    <string name="jar_execute_custom_args">使用自定义参数执行</string>
+    <string name="feature_main_update_date">日期：%s</string>
+    <string name="feature_main_version_manage">点击管理</string>
+    <string name="feature_main_message_unknown">未知</string>
+    <string name="feature_main_dialog_positive">确认</string>
+    <string name="feature_main_dialog_negative">取消</string>
+</resources>

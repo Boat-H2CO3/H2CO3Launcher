@@ -1,0 +1,63 @@
+package org.koishi.launcher.h2co3.ui.account
+
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import android.content.Context
+import org.koishi.launcher.h2co3.account.ClassicLoginController
+import org.koishi.launcher.h2co3.account.ClassicLoginDialogScreen
+import org.koishi.launcher.h2co3.account.ClassicLoginHost
+import org.koishi.launcher.h2co3.setting.Accounts
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
+import org.koishi.launcher.h2co3core.auth.AuthInfo
+import org.koishi.launcher.h2co3core.auth.ClassicAccount
+import org.koishi.launcher.h2co3.R as UiKitR
+import java.util.function.Consumer
+
+/**
+ * Compose replacement for the legacy classic-account re-login dialog. The
+ * legacy dialog shell had no content; this implementation asks for the
+ * account password and completes the login on a background task.
+ */
+class ClassicAccountLoginDialog(
+    context: Context,
+    account: ClassicAccount,
+    private val success: Consumer<AuthInfo>,
+    private val failed: Runnable
+) : H2ComposeDialog(context), ClassicLoginHost {
+
+    private lateinit var controller: ClassicLoginController
+
+    init {
+        setCancelable(false)
+        controller = ClassicLoginController(
+            account = account,
+            host = this,
+            onSuccess = {
+                success.accept(it)
+                dismiss()
+            },
+            onFailed = { failed.run() }
+        )
+        setDialogContent {
+                ClassicLoginDialogScreen(
+                    controller = controller,
+                    onCancel = { dismiss() }
+                )
+        }
+    }
+
+    override fun dismiss() {
+        if (::controller.isInitialized) {
+            controller.dispose()
+        }
+        super.dismiss()
+    }
+
+    override fun showError(exception: Exception) {
+        ComposeAlertDialog.show(
+            context = context,
+            message = Accounts.localizeErrorMessage(context, exception),
+            positiveText = context.getString(UiKitR.string.dialog_positive),
+            cancelable = false
+        )
+    }
+}

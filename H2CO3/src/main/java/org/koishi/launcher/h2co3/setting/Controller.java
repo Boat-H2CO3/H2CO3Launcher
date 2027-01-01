@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.setting;
 
-import static org.koishi.launcher.h2co3.util.FXUtils.onInvalidating;
+import static org.koishi.launcher.h2co3.util.InvalidationUtils.onInvalidating;
 
 import android.content.Context;
 
@@ -19,7 +19,6 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.annotations.JsonAdapter;
 import com.google.gson.reflect.TypeToken;
-import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.control.data.ButtonStyles;
 import org.koishi.launcher.h2co3.control.data.ControlButtonStyle;
 import org.koishi.launcher.h2co3.control.data.ControlDirectionStyle;
@@ -42,7 +41,6 @@ import org.koishi.launcher.h2co3core.util.ToStringBuilder;
 import org.koishi.launcher.h2co3core.util.fakefx.ObservableHelper;
 import org.koishi.launcher.h2co3core.util.gson.fakefx.factories.JavaFxPropertyTypeAdapterFactory;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
 
 import java.io.File;
 import java.io.IOException;
@@ -112,29 +110,6 @@ public class Controller implements Cloneable, Observable {
 
     public static String generateRandomId() {
         return UUID.randomUUID().toString().substring(0, 8);
-    }
-
-    public static void showUpgradeDialog(Context context, String name, String id) {
-        Schedulers.androidUIThread().execute(() -> {
-            H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(context);
-            builder.setCancelable(false);
-            builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO);
-            builder.setMessage(String.format(context.getString(R.string.control_upgrade), name));
-            builder.setPositiveButton(() -> Controllers.findControllerById(id).upgrade());
-            builder.setNegativeButton(null);
-            builder.create().show();
-        });
-    }
-
-    public static void showIncompatibleDialog(Context context, String name) {
-        Schedulers.androidUIThread().execute(() -> {
-            H2CO3LauncherAlertDialog.Builder builder = new H2CO3LauncherAlertDialog.Builder(context);
-            builder.setCancelable(false);
-            builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT);
-            builder.setMessage(String.format(context.getString(R.string.control_incompatible), name));
-            builder.setNegativeButton(null);
-            builder.create().show();
-        });
     }
 
     public StringProperty idProperty() {
@@ -384,7 +359,7 @@ public class Controller implements Cloneable, Observable {
 
                 int controllerVersion = Optional.ofNullable(obj.get("controllerVersion")).map(JsonElement::getAsInt).orElse(Constants.CONTROLLER_VERSION);
                 if (controllerVersion < Constants.MIN_CONTROLLER_VERSION || controllerVersion > Constants.CONTROLLER_VERSION) {
-                    showIncompatibleDialog(H2CO3LauncherTools.CONTEXT, name);
+                    ControllerDialogs.showIncompatibleDialog(name);
                     return new Controller("Incompatible Controller - " + name);
                 }
 
@@ -397,7 +372,7 @@ public class Controller implements Cloneable, Observable {
                 ObservableList<ControlViewGroup> viewGroups = FXCollections.observableList(gson.fromJson(Optional.ofNullable(obj.get("viewGroups")).map(JsonElement::getAsJsonArray).orElse(new JsonArray()), new TypeToken<ArrayList<ControlViewGroup>>(){}.getType()));
 
                 if (controllerVersion < Constants.CONTROLLER_VERSION) {
-                    showUpgradeDialog(H2CO3LauncherTools.CONTEXT, name, id);
+                    ControllerDialogs.showUpgradeDialog(name, id);
                 }
                 return new Controller(id, name, version, versionCode, author, description, controllerVersion, viewGroups);
             } catch (Exception e) {

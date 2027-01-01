@@ -28,11 +28,9 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 
 import org.jetbrains.annotations.Nullable;
-import org.koishi.launcher.h2co3.H2CO3LauncherApplication;
-import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.VersionSetting;
-import org.koishi.launcher.h2co3.util.AndroidUtils;
 import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
 import org.koishi.launcher.h2co3core.event.Event;
 import org.koishi.launcher.h2co3core.event.EventManager;
@@ -303,26 +301,26 @@ public class H2CO3LauncherGameRepository extends DefaultGameRepository {
     @SuppressLint("UseCompatLoadingForDrawables")
     public Drawable getVersionIconImage(String id) {
         if (id == null || !isLoaded())
-            return H2CO3LauncherTools.CONTEXT.getDrawable(R.drawable.img_grass);
+            return AppEnv.getDrawable("img_grass");
 
         Version version = getVersion(id).resolve(this);
         File iconFile = getVersionIconFile(id);
         if (iconFile.exists())
             return BitmapDrawable.createFromPath(iconFile.getAbsolutePath());
         else if (LibraryAnalyzer.analyze(version, null).has(LibraryAnalyzer.LibraryType.FORGE))
-            return H2CO3LauncherTools.CONTEXT.getDrawable(R.drawable.img_forge);
+            return AppEnv.getDrawable("img_forge");
         else if (LibraryAnalyzer.analyze(version, null).has(LibraryAnalyzer.LibraryType.NEO_FORGE))
-            return H2CO3LauncherTools.CONTEXT.getDrawable(R.drawable.img_neoforge);
+            return AppEnv.getDrawable("img_neoforge");
         else if (LibraryAnalyzer.analyze(version, null).has(LibraryAnalyzer.LibraryType.LITELOADER))
-            return H2CO3LauncherTools.CONTEXT.getDrawable(R.drawable.img_chicken);
+            return AppEnv.getDrawable("img_chicken");
         else if (LibraryAnalyzer.analyze(version, null).has(LibraryAnalyzer.LibraryType.OPTIFINE))
-            return H2CO3LauncherTools.CONTEXT.getDrawable(R.drawable.img_optifine);
+            return AppEnv.getDrawable("img_optifine");
         else if (LibraryAnalyzer.analyze(version, null).has(LibraryAnalyzer.LibraryType.FABRIC))
-            return H2CO3LauncherTools.CONTEXT.getDrawable(R.drawable.img_fabric);
+            return AppEnv.getDrawable("img_fabric");
         else if (LibraryAnalyzer.analyze(version, null).has(LibraryAnalyzer.LibraryType.QUILT))
-            return H2CO3LauncherTools.CONTEXT.getDrawable(R.drawable.img_quilt);
+            return AppEnv.getDrawable("img_quilt");
         else
-            return H2CO3LauncherTools.CONTEXT.getDrawable(R.drawable.img_grass);
+            return AppEnv.getDrawable("img_grass");
     }
 
     public boolean saveVersionSetting(String id) {
@@ -368,9 +366,9 @@ public class H2CO3LauncherGameRepository extends DefaultGameRepository {
         LaunchOptions.Builder builder = new LaunchOptions.Builder()
                 .setGameDir(gameDir)
                 .setJava(javaVersion)
-                .setVersionType(H2CO3LauncherTools.CONTEXT.getString(R.string.app_name))
+                .setVersionType(AppEnv.getString("app_name"))
                 .setVersionName(version)
-                .setProfileName(H2CO3LauncherTools.CONTEXT.getString(R.string.app_name))
+                .setProfileName(AppEnv.getString("app_name"))
                 .setGameArguments(StringUtils.tokenize(vs.getMinecraftArgs()))
                 .setOverrideJavaArguments(StringUtils.tokenize(vs.getJavaArgs()))
                 .setMaxMemory((int) (getAllocatedMemory(
@@ -380,8 +378,8 @@ public class H2CO3LauncherGameRepository extends DefaultGameRepository {
                 ) / 1024 / 1024))
                 .setMinMemory(vs.getMinMemory())
                 .setMetaspace(Lang.toIntOrNull(vs.getPermSize()))
-                .setWidth((int) (AndroidUtils.getScreenWidth(H2CO3LauncherApplication.getCurrentActivity()) * vs.getScaleFactor()))
-                .setHeight((int) (AndroidUtils.getScreenHeight(H2CO3LauncherApplication.getCurrentActivity()) * vs.getScaleFactor()))
+                .setWidth((int) (AppEnv.getScreenWidth() * vs.getScaleFactor()))
+                .setHeight((int) (AppEnv.getScreenHeight() * vs.getScaleFactor()))
                 .setServerIp(vs.getServerIp())
                 .setJavaAgents(javaAgents)
                 .setBEGesture(vs.isBeGesture())

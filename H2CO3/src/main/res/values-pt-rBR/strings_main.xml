@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement">Anúncio: %s</string>
+    <string name="button_hide">Esconder</string>
+    <string name="jar_execute">Executar .jar</string>
+    <string name="version_no_version">Nenhuma versão</string>
+    <string name="account_state_no_account">Sem conta</string>
+    <string name="account_state_add">Clique para adicionar</string>
+    <string name="announcement_significant">Este anúncio é importante. Por favor certifique que você leu o anúncio antes de desativar. Você deseja desativar-lo?</string>
+    <string name="mods_broken_dependency_title">Dependência com falha</string>
+    <string name="mods_broken_dependency_desc">Esta dependência já existiu. Porém, não existe agora, Tente usar outra fonte de download.</string>
+    <string name="jar_execute_custom_args">Executar com JVM arguments</string>
+    <string name="feature_main_update_date">Data: %s</string>
+    <string name="feature_main_version_manage">Clique para gerenciar</string>
+    <string name="feature_main_message_unknown">Desconhecido</string>
+    <string name="feature_main_dialog_positive">OK</string>
+    <string name="feature_main_dialog_negative">Cancelar</string>
+</resources>

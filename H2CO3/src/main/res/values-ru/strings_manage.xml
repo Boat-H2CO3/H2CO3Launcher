@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="world_show_all">Показать все</string>
+    <string name="world_add">Добавить мир (.zip)</string>
+    <string name="feature_manage_action_refresh">Обновить</string>
+    <string name="feature_manage_mods_check_updates_update">Обновить список</string>
+    <string name="feature_manage_button_cancel">Отменить</string>
+    <string name="feature_manage_button_export">Экспорт</string>
+    <string name="feature_manage_mods_disable">Отключить</string>
+    <string name="feature_manage_datapack_add">Установить датапак</string>
+    <string name="feature_manage_mods_enable">Включить</string>
+    <string name="feature_manage_button_remove">Удалить</string>
+    <string name="feature_manage_button_select_all">Выбрать всё</string>
+    <string name="feature_manage_mods_add">Добавить моды</string>
+    <string name="feature_manage_mods_not_modded">Вы должны сначала установить загрузчик модов (Fabric, Forge или LiteLoader), чтобы управлять своими модами!</string>
+    <string name="feature_manage_mods_check_updates">Проверить обновления</string>
+    <string name="feature_manage_search">Поиск</string>
+    <string name="feature_manage_installer_install_offline">Выбрать файл</string>
+</resources>

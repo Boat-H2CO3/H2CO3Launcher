@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="world_show_all">Show All</string>
+    <string name="world_add">Add a World (.zip)</string>
+    <string name="feature_manage_action_refresh">Refresh</string>
+    <string name="feature_manage_mods_check_updates_update">Update</string>
+    <string name="feature_manage_button_cancel">Cancel</string>
+    <string name="feature_manage_button_export">Export</string>
+    <string name="feature_manage_mods_disable">Disable</string>
+    <string name="feature_manage_datapack_add">Install datapack</string>
+    <string name="feature_manage_mods_enable">Enable</string>
+    <string name="feature_manage_button_remove">Remove</string>
+    <string name="feature_manage_button_select_all">Select All</string>
+    <string name="feature_manage_mods_add">Add Mods</string>
+    <string name="feature_manage_mods_not_modded">You must install a mod loader (Fabric, Forge or LiteLoader) first to manage your mods!</string>
+    <string name="feature_manage_mods_check_updates">Check for Updates</string>
+    <string name="feature_manage_search">Search</string>
+    <string name="feature_manage_installer_install_offline">Install/Update from Local File</string>
+</resources>

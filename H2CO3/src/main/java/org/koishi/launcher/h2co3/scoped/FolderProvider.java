@@ -16,7 +16,6 @@ import android.webkit.MimeTypeMap;
 
 import androidx.annotation.Nullable;
 
-import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
 
 import java.io.File;
@@ -100,10 +99,15 @@ public class FolderProvider extends DocumentsProvider {
         }
     }
 
+    private int getAppIconResId() {
+        int icon = getContext().getApplicationInfo().icon;
+        return icon != 0 ? icon : android.R.drawable.ic_menu_manage;
+    }
+
     @Override
     public Cursor queryRoots(String[] projection) {
         final MatrixCursor result = new MatrixCursor(projection != null ? projection : DEFAULT_ROOT_PROJECTION);
-        final String applicationName = getContext().getString(R.string.app_name);
+        final String applicationName = getContext().getApplicationInfo().loadLabel(getContext().getPackageManager()).toString();
         final File BASE_DIR = getContext().getFilesDir().getParentFile();
 
         final MatrixCursor.RowBuilder row = result.newRow();
@@ -114,7 +118,7 @@ public class FolderProvider extends DocumentsProvider {
         row.add(Root.COLUMN_TITLE, applicationName);
         row.add(Root.COLUMN_MIME_TYPES, ALL_MIME_TYPES);
         row.add(Root.COLUMN_AVAILABLE_BYTES, BASE_DIR.getFreeSpace());
-        row.add(Root.COLUMN_ICON, R.drawable.ic_launcher);
+        row.add(Root.COLUMN_ICON, getAppIconResId());
         return result;
     }
 
@@ -310,7 +314,7 @@ public class FolderProvider extends DocumentsProvider {
         row.add(Document.COLUMN_MIME_TYPE, mimeType);
         row.add(Document.COLUMN_LAST_MODIFIED, file.lastModified());
         row.add(Document.COLUMN_FLAGS, flags);
-        row.add(Document.COLUMN_ICON, R.drawable.ic_launcher);
+        row.add(Document.COLUMN_ICON, getAppIconResId());
     }
 
     @Override

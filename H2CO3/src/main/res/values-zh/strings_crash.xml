@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="crash_reporter_title">崩溃报告</string>
+<string name="crash_reporter_hint">H2CO3Launcher 遇到了无法解决的错误，请向开发者或他人求助。</string>
+<string name="crash_reporter_restart">重启软件</string>
+<string name="crash_reporter_close">退出软件</string>
+<string name="crash_reporter_copy">复制日志</string>
+<string name="crash_reporter_share">分享日志</string>
+<string name="crash_reporter_toast">复制成功！</string>
+</resources>
