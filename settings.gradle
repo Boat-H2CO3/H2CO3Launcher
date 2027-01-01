@@ -35,5 +35,4 @@ rootProject.name = "H2CO3Launcher"
 include ':H2CO3'
 include ':H2CO3Library'
 include ':ZipFileSystem'
-include ':LWJGL-H2CO3'
-include ':LWJGL-POJAV' 
+include ':LWJGL'

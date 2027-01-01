@@ -17,10 +17,6 @@
  */
 package org.koishi.launcher.h2co3core.game;
 
-import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
-import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
-import org.koishi.launcher.h2co3core.task.Task;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -28,6 +24,10 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Optional;
 import java.util.Set;
+
+import org.koishi.launcher.h2co3core.task.Task;
+import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
+import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
 /**
  * Supports operations on versioning.
@@ -235,12 +235,29 @@ public interface GameRepository extends VersionProvider {
      */
     Path getLoggingObject(String version, String assetId, LoggingInfo loggingInfo);
 
+    static boolean requiresLwjgl341(Version version) {
+        for (Library library : version.getLibraries()) {
+            if ("org.lwjgl".equals(library.getGroupId()) && "lwjgl".equals(library.getArtifactId())
+                    && library.getVersion() != null && library.getVersion().startsWith("3.4")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     default Set<String> getClasspath(Version version) {
         Set<String> classpath = new LinkedHashSet<>();
         if (H2CO3LauncherBridge.BACKEND_IS_H2CO3) {
             classpath.add(H2CO3LauncherTools.LWJGL_DIR + "-h2co3/lwjgl.jar");
         } else {
-            classpath.add(H2CO3LauncherTools.LWJGL_DIR + "/lwjgl.jar");
+            String lwjgl = H2CO3LauncherTools.LWJGL_DIR + "/lwjgl.jar";
+            if (requiresLwjgl341(version)) {
+                File lwjgl341 = new File(H2CO3LauncherTools.LWJGL_DIR + "/3.4.1/lwjgl.jar");
+                if (lwjgl341.isFile()) {
+                    lwjgl = lwjgl341.getAbsolutePath();
+                }
+            }
+            classpath.add(lwjgl);
         }
         for (Library library : version.getLibraries())
             if (library.appliesToCurrentEnvironment() && !library.isNative()) {
