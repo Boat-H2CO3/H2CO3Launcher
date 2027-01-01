@@ -23,11 +23,11 @@ import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3core.util.Logging.LOG
 import org.koishi.launcher.h2co3core.util.skin.InvalidSkinException
 import org.koishi.launcher.h2co3core.util.skin.NormalizedSkin
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3library.R as UiKitR
 import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 import java.io.File
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
@@ -159,11 +159,11 @@ object AccountActions {
                                 Schedulers.androidUIThread(),
                                 Task.FinalizedCallback { e ->
                                     if (e != null) {
-                                        val builder1 = H2CO3LauncherAlertDialog.Builder(context)
-                                        builder1.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT)
-                                        builder1.setMessage(Accounts.localizeErrorMessage(context, e))
-                                        builder1.setNegativeButton(context.getString(UiKitR.string.dialog_positive), null)
-                                        builder1.create().show()
+                                        ComposeAlertDialog.show(
+                                            context = context,
+                                            message = Accounts.localizeErrorMessage(context, e),
+                                            positiveText = context.getString(UiKitR.string.dialog_positive)
+                                        )
                                     }
                                 }
                             )

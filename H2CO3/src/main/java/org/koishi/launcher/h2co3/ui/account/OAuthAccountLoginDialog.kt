@@ -5,12 +5,12 @@ import org.koishi.launcher.h2co3.account.OAuthLoginController
 import org.koishi.launcher.h2co3.account.OAuthLoginDialogScreen
 import org.koishi.launcher.h2co3.account.OAuthLoginHost
 import org.koishi.launcher.h2co3.setting.Accounts
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3core.auth.AuthInfo
 import org.koishi.launcher.h2co3core.auth.OAuthAccount
 import org.koishi.launcher.h2co3library.R as UiKitR
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 import java.util.function.Consumer
 
@@ -59,11 +59,11 @@ class OAuthAccountLoginDialog(
     }
 
     override fun showError(exception: Exception) {
-        val builder = H2CO3LauncherAlertDialog.Builder(context)
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT)
-        builder.setMessage(Accounts.localizeErrorMessage(context, exception))
-        builder.setCancelable(false)
-        builder.setNegativeButton(context.getString(UiKitR.string.dialog_positive), null)
-        builder.create().show()
+        ComposeAlertDialog.show(
+            context = context,
+            message = Accounts.localizeErrorMessage(context, exception),
+            positiveText = context.getString(UiKitR.string.dialog_positive),
+            cancelable = false
+        )
     }
 }

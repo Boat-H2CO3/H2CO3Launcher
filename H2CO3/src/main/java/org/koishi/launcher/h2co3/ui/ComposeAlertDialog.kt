@@ -1,0 +1,103 @@
+package org.koishi.launcher.h2co3.ui
+
+import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import org.koishi.launcher.h2co3library.R as UiKitR
+import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
+
+/**
+ * Lightweight Compose alert dialog used by legacy host bridges that still need
+ * a message + action buttons dialog outside an existing Compose screen.
+ */
+object ComposeAlertDialog {
+
+    fun show(
+        context: Context,
+        message: String,
+        title: String = context.getString(UiKitR.string.dialog_alert),
+        positiveText: String? = null,
+        negativeText: String? = null,
+        cancelable: Boolean = true,
+        onPositive: (() -> Unit)? = null,
+        onNegative: (() -> Unit)? = null
+    ) {
+        val dialog = H2CO3LauncherDialog(context)
+        dialog.setCancelable(cancelable)
+        dialog.setContentView(
+            ComposePage.createDialogView(dialog) {
+                ComposeAlertContent(
+                    title = title,
+                    message = message,
+                    positiveText = positiveText,
+                    negativeText = negativeText,
+                    onPositive = {
+                        dialog.dismiss()
+                        onPositive?.invoke()
+                    },
+                    onNegative = {
+                        dialog.dismiss()
+                        onNegative?.invoke()
+                    }
+                )
+            }
+        )
+        dialog.show()
+    }
+}
+
+@Composable
+private fun ComposeAlertContent(
+    title: String,
+    message: String,
+    positiveText: String?,
+    negativeText: String?,
+    onPositive: () -> Unit,
+    onNegative: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .width(340.dp)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            if (negativeText != null) {
+                OutlinedButton(onClick = onNegative) {
+                    Text(negativeText)
+                }
+                Spacer(Modifier.width(8.dp))
+            }
+            if (positiveText != null) {
+                Button(onClick = onPositive) {
+                    Text(positiveText)
+                }
+            }
+        }
+    }
+}

@@ -1,11 +1,11 @@
 package org.koishi.launcher.h2co3.ui.account
 
 import android.content.Context
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.koishi.launcher.h2co3.account.CreateAccountController
 import org.koishi.launcher.h2co3.account.CreateAccountDialogScreen
 import org.koishi.launcher.h2co3.account.CreateAccountHost
 import org.koishi.launcher.h2co3.setting.Accounts
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.main.MainUI
 import org.koishi.launcher.h2co3.util.AndroidUtils
@@ -78,22 +78,26 @@ class CreateAccountDialog(
         onConfirm: () -> Unit,
         onCancel: () -> Unit
     ) {
-        MaterialAlertDialogBuilder(context)
-            .setTitle(title)
-            .setMessage(message)
-            .setCancelable(false)
-            .setPositiveButton(UiKitR.string.dialog_positive) { _, _ -> onConfirm() }
-            .setNegativeButton(UiKitR.string.dialog_negative) { _, _ -> onCancel() }
-            .show()
+        ComposeAlertDialog.show(
+            context = context,
+            title = title,
+            message = message,
+            positiveText = context.getString(UiKitR.string.dialog_positive),
+            negativeText = context.getString(UiKitR.string.dialog_negative),
+            cancelable = false,
+            onPositive = onConfirm,
+            onNegative = onCancel
+        )
     }
 
     override fun showError(exception: Exception) {
-        MaterialAlertDialogBuilder(context)
-            .setTitle(AppEnv.getString("message_error"))
-            .setMessage(Accounts.localizeErrorMessage(context, exception))
-            .setCancelable(false)
-            .setNegativeButton(UiKitR.string.dialog_positive, null)
-            .show()
+        ComposeAlertDialog.show(
+            context = context,
+            title = AppEnv.getString("message_error"),
+            message = Accounts.localizeErrorMessage(context, exception),
+            positiveText = context.getString(UiKitR.string.dialog_positive),
+            cancelable = false
+        )
     }
 
     override fun onAccountCreated(account: Account) {

@@ -7,6 +7,7 @@ import org.koishi.launcher.h2co3.account.AccountDialogHost
 import org.koishi.launcher.h2co3.account.AccountDialogScreen
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.setting.ConfigHolder.config
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.ui.main.MainUI
 import org.koishi.launcher.h2co3core.auth.Account
@@ -17,7 +18,6 @@ import org.koishi.launcher.h2co3core.auth.yggdrasil.YggdrasilAccount
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3library.component.BaseActivity
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherDialog
 
 /**
@@ -79,14 +79,11 @@ class AccountDialog(
             Schedulers.androidUIThread(),
             Task.FinalizedCallback { exception ->
                 if (exception != null) {
-                    val builder = H2CO3LauncherAlertDialog.Builder(activity)
-                    builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT)
-                    builder.setMessage(Accounts.localizeErrorMessage(activity, exception))
-                    builder.setNegativeButton(
-                        activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
-                        null
+                    ComposeAlertDialog.show(
+                        context = activity,
+                        message = Accounts.localizeErrorMessage(activity, exception),
+                        positiveText = activity.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive)
                     )
-                    builder.create().show()
                 }
                 AccountActions.refreshAvatar(account)
                 onDone()
