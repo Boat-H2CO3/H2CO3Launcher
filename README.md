@@ -40,6 +40,18 @@
 | `ZipFileSystem` | ZIP filesystem helper |
 | `Documents` | Additional documentation (Chinese README and blacklists) |
 
+## Compose UI principles
+
+All launcher UI is Jetpack Compose (Material3) hosted in the unified `:ui` module (with `:H2CO3` app-shell bridges). The UI is designed for landscape phones, tablets, foldables, split-screen and freeform windows rather than narrow portrait phones:
+
+- **Responsive re-flow over fixed portrait dimensions**: dual-pane screens and dialogs use `BoxWithConstraints` with `H2ResponsivePolicy` thresholds (typically `600.dp` side-by-side, `520.dp` for detail panes) and stack vertically in narrow windows. Content columns are capped with `widthIn(max = 960/1100/1200.dp)` so lines do not over-stretch on tablets.
+- **Bounded dialogs with fixed actions**: dialogs set `DialogProperties(usePlatformDefaultWidth = false)`, constrain width/height via `widthIn` / `heightIn` (`H2ResponsivePolicy` / `wrapContentHeight`), keep the primary action bar outside a `Modifier.weight(1f, fill = false)` scrolling body, and preserve intentional `dismissOnBackPress` / `dismissOnClickOutside` semantics.
+- **Text integrity**: account names, versions, paths, mod/world/datapack names and button labels avoid `maxLines = 1` + `TextOverflow.Ellipsis`; key labels wrap within bounded heights (`maxLines = 2`–`4`) and button labels stay centered. `FlowRow` reflows button groups and tags instead of clipping them.
+- **Touch targets and single interaction sources**: buttons are at least `48.dp` high, list rows `56.dp` minimum, icon actions and tree expanders have `>= 48.dp` touch areas. Rows use `clickable` before `padding` (with `clip` for ripple bounds) and nested `Checkbox` / `RadioButton` / `Switch` set `onCheckedChange = null` when the row handles the click, avoiding dual interaction sources.
+- **Bounded scrolling and state feedback**: lazy lists live inside `weight(1f)` / bounded containers with stable `key`s; same-direction nested scrollables are avoided. Screens provide explicit loading, empty (`ui_state_empty`) and error/retry states.
+- **Material3 tokens and spacing scale**: surfaces, content, outlines and disabled states use `MaterialTheme.colorScheme` tokens (hard-coded grays removed); destructive/remove actions use `colorScheme.error` (`H2OutlinedDangerButton` or `error` text/icon tint) and keep their original confirmation callbacks. Spacing follows the `4 / 8 / 12 / 16 / 24.dp` scale (`H2Spacing`).
+- **Insets and lifecycle safety**: shell and dialogs respect window safe-area insets; standalone `ComposeView` hosts (`ComposePage`, `createCrashComposeView`) bind `ViewTreeLifecycleOwner` / `SavedStateRegistryOwner` / `ViewModelStoreOwner`, and fakefx properties are observed via `observeAsStateWithLifecycle` / `DisposableEffect`.
+- **Native rendering & touch boundaries stay native**: game `TextureView`, `TouchPad` / `ControlButton` / `ViewManager`, `GameMenu` `DrawerLayout` skeleton (`baseLayout`, `logWindow`, `fps`, `cursor`, `gameItemBar`), 3D `SkinCanvas`/`SkinRenderer` and `KeycodeView` remain native; Compose only overlays the surrounding menus/panels without adding full-screen click interceptors over touch/mouse simulation layers.
 ## Requirements
 
 - **Android 8.0 (API 26) or newer**

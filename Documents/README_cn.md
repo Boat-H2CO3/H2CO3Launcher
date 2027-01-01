@@ -40,6 +40,18 @@
 | `ZipFileSystem` | ZIP 文件系统辅助模块 |
 | `Documents` | 附加文档（中文 README、黑名单等） |
 
+## Compose UI 设计规范
+
+启动器界面已全部采用 Jetpack Compose（Material3），集中在统一 `:ui` 模块（应用主壳桥接在 `:H2CO3`）。界面面向横屏手机、平板、折叠屏、分屏与自由窗口设计，而非按手机竖屏写死尺寸：
+
+- **响应式重排优先于竖屏固定尺寸**：双栏页面与弹窗使用 `BoxWithConstraints` 配合 `H2ResponsivePolicy` 阈值（主分栏通常 `600.dp`，详情分栏 `520.dp`）在宽窗口左右分栏、窄窗口上下重排；主内容用 `widthIn(max = 960/1100/1200.dp)` 限制最大行宽，避免平板超宽拉伸。
+- **弹窗尺寸有界、底栏固定**：弹窗统一设置 `DialogProperties(usePlatformDefaultWidth = false)`，用 `widthIn` / `heightIn` 约束最大宽高（`H2ResponsivePolicy` / `wrapContentHeight`），主按钮栏放在 `Modifier.weight(1f, fill = false)` 可滚动内容区之外，不被挤出屏幕；保留原有的 `dismissOnBackPress` / `dismissOnClickOutside` 业务语义。
+- **关键文本完整显示**：账户名、版本号、路径、模组/世界/数据包名称与按钮文字避免 `maxLines = 1` + `TextOverflow.Ellipsis`，关键文本允许在有界行数内换行（`maxLines = 2`–`4`），按钮文字保持居中；按钮组与标签用 `FlowRow` 自适应换行。
+- **触控热区与单一交互源**：按钮高度 ≥ `48.dp`、列表项最小高度 ≥ `56.dp`，图标按钮与目录展开箭头热区 ≥ `48.dp`；整行点击遵循 `clickable` 在 `padding` 之前（配 `clip` 约束波纹范围），行内嵌套 `Checkbox` / `RadioButton` / `Switch` 在整行处理点击时设 `onCheckedChange = null`，消除双重触发。
+- **滚动有界与状态完备**：`LazyColumn` 等惰性列表放在 `weight(1f)` 或有界高度容器内并设置稳定 `key`，避免同方向滚动嵌套；页面具备加载中、空状态（`ui_state_empty`）与失败重试展示。
+- **Material3 Token 与间距体系**：背景、文字、边框与禁用态统一使用 `MaterialTheme.colorScheme`（已清理硬编码灰色文字）；删除/移除等危险操作使用 `colorScheme.error`（`H2OutlinedDangerButton` 或 `error` 文字/图标色），并保留原有确认回调逻辑。间距遵循 `4 / 8 / 12 / 16 / 24.dp` 体系（`H2Spacing`）。
+- **安全区与生命周期安全**：主壳与弹窗适配窗口安全区 insets；独立 `ComposeView` 宿主（`ComposePage`、`createCrashComposeView`）均绑定 `ViewTreeLifecycleOwner` / `SavedStateRegistryOwner` / `ViewModelStoreOwner`；fakefx 属性通过 `observeAsStateWithLifecycle` / `DisposableEffect` 订阅。
+- **原生渲染与触控边界保持原生**：游戏 `TextureView`、`TouchPad` / `ControlButton` / `ViewManager`、`GameMenu` 原生 `DrawerLayout` 骨架（`baseLayout`、`logWindow`、`fps`、`cursor`、`gameItemBar`）、3D `SkinCanvas`/`SkinRenderer` 与 `KeycodeView` 保持原生实现；Compose 仅承载其周边菜单与面板，不新增覆盖触控/鼠标模拟层的全屏点击拦截容器。
 ## 环境要求
 
 - **Android 8.0（API 26）及以上**

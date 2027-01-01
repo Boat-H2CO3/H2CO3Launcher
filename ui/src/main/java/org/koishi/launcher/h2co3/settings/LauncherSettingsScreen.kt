@@ -325,8 +325,9 @@ private fun SettingsGroupHeader(text: String) {
 private fun SettingsActionButton(text: String, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
+        modifier = Modifier.heightIn(min = 48.dp),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
     ) {
-        Text(text = text)
+        Text(text = text, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
     }
 }

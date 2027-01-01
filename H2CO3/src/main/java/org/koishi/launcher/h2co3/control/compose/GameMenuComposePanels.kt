@@ -5,21 +5,23 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.text.InputType
 import android.view.Gravity
+import android.view.inputmethod.EditorInfo
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.RelativeLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -32,32 +34,33 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
-import org.koishi.launcher.h2co3.R
+import kotlin.math.roundToInt
 import org.koishi.launcher.h2co3.compose.H2ComposeTheme
+import org.koishi.launcher.h2co3.control.data.ControlViewGroup
 import org.koishi.launcher.h2co3.control.GameMenu
 import org.koishi.launcher.h2co3.control.GestureMode
 import org.koishi.launcher.h2co3.control.JarExecutorMenu
-import org.koishi.launcher.h2co3.control.MouseMoveMode
-import org.koishi.launcher.h2co3.control.data.ControlViewGroup
 import org.koishi.launcher.h2co3.control.keyboard.TouchCharInput
+import org.koishi.launcher.h2co3.control.MouseMoveMode
 import org.koishi.launcher.h2co3.control.view.GameItemBar
 import org.koishi.launcher.h2co3.control.view.LogWindow
 import org.koishi.launcher.h2co3.control.view.TouchPad
+import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener
@@ -69,9 +72,15 @@ import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherImageView
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherProgressBar
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherTextView
 import org.koishi.launcher.h2co3library.util.ConvertUtils
-import kotlin.math.roundToInt
 
 private fun dp(context: Context, value: Int): Int = ConvertUtils.dip2px(context, value.toFloat())
+
+private fun drawerWidthPx(context: Context): Int {
+    val screenPx = context.resources.displayMetrics.widthPixels
+    val preferred = dp(context, 270)
+    val maxAllowed = screenPx - dp(context, 56)
+    return preferred.coerceAtMost(maxAllowed.coerceAtLeast(dp(context, 200)))
+}
 
 @Composable
 private fun observeBoolProperty(prop: BooleanProperty): State<Boolean> {
@@ -230,7 +239,7 @@ object GameMenuRootFactory {
         }
         drawer.addView(
             leftDrawer,
-            DrawerLayout.LayoutParams(dp(context, 270), ViewGroup.LayoutParams.MATCH_PARENT, GravityCompat.START)
+            DrawerLayout.LayoutParams(drawerWidthPx(context), ViewGroup.LayoutParams.MATCH_PARENT, GravityCompat.START)
         )
 
         val rightDrawer = ComposeView(context).apply {
@@ -245,7 +254,7 @@ object GameMenuRootFactory {
         }
         drawer.addView(
             rightDrawer,
-            DrawerLayout.LayoutParams(dp(context, 270), ViewGroup.LayoutParams.MATCH_PARENT, GravityCompat.END)
+            DrawerLayout.LayoutParams(drawerWidthPx(context), ViewGroup.LayoutParams.MATCH_PARENT, GravityCompat.END)
         )
 
         return drawer
@@ -306,27 +315,27 @@ object JarExecutorLayoutFactory {
         }
 
         addCornerOverlay(Gravity.TOP or Gravity.START) {
-            Column(modifier = Modifier.width(120.dp)) {
+            Column(modifier = Modifier.widthIn(min = 104.dp, max = 144.dp)) {
                 JarOverlayButton(stringResource(R.string.edit_button_event_input)) { menu.onMenuAction("input") }
                 JarOverlayButton(stringResource(R.string.button_copy)) { menu.onMenuAction("copy") }
                 JarOverlayButton(stringResource(R.string.button_paste)) { menu.onMenuAction("paste") }
             }
         }
         addCornerOverlay(Gravity.TOP or Gravity.END) {
-            Column(modifier = Modifier.width(120.dp)) {
+            Column(modifier = Modifier.widthIn(min = 104.dp, max = 144.dp)) {
                 JarOverlayButton(stringResource(R.string.menu_settings_force_exit)) { menu.onMenuAction("force_exit") }
                 JarOverlayButton(stringResource(R.string.menu_settings_show_log)) { menu.onMenuAction("show_log") }
                 JarOverlayButton(stringResource(R.string.menu_settings_mouse_mode)) { menu.onMenuAction("mouse_mode") }
             }
         }
         addCornerOverlay(Gravity.BOTTOM or Gravity.START) {
-            Column(modifier = Modifier.width(120.dp)) {
+            Column(modifier = Modifier.widthIn(min = 104.dp, max = 144.dp)) {
                 JarOverlayButton(stringResource(R.string.button_mouse_left)) { menu.onMenuAction("mouse_left") }
                 JarOverlayButton(stringResource(R.string.button_mouse_right)) { menu.onMenuAction("mouse_right") }
             }
         }
         addCornerOverlay(Gravity.BOTTOM or Gravity.END) {
-            Column(modifier = Modifier.width(110.dp)) {
+            Column(modifier = Modifier.widthIn(min = 120.dp, max = 156.dp)) {
                 Row(modifier = Modifier.fillMaxWidth()) {
                     Box(modifier = Modifier.weight(1f)) {
                         JarOverlayButton(stringResource(R.string.button_up)) { menu.onMenuAction("move_up") }
@@ -354,12 +363,13 @@ object JarExecutorLayoutFactory {
 private fun JarOverlayButton(text: String, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp),
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .padding(horizontal = 2.dp, vertical = 1.dp)
     ) {
-        Text(text = text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text = text, fontSize = 11.sp, maxLines = 2, textAlign = TextAlign.Center)
     }
 }
 
@@ -381,6 +391,7 @@ private fun SwitchRow(label: String, prop: BooleanProperty) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .padding(horizontal = 5.dp, vertical = 2.dp)
     ) {
         Text(
@@ -399,6 +410,7 @@ private fun CustomSwitchRow(label: String, value: Boolean, onChanged: (Boolean) 
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .padding(horizontal = 5.dp, vertical = 2.dp)
     ) {
         Text(
@@ -477,6 +489,7 @@ private fun ActionRow(label: String, buttonText: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .padding(horizontal = 5.dp, vertical = 2.dp)
     ) {
         Text(
@@ -488,9 +501,12 @@ private fun ActionRow(label: String, buttonText: String, onClick: () -> Unit) {
         Spacer(modifier = Modifier.width(8.dp))
         Button(
             onClick = onClick,
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier
+                .widthIn(max = 124.dp)
+                .heightIn(min = 48.dp)
         ) {
-            Text(text = buttonText, fontSize = 12.sp, maxLines = 1)
+            Text(text = buttonText, fontSize = 12.sp, maxLines = 2, textAlign = TextAlign.Center)
         }
     }
 }
@@ -506,6 +522,7 @@ private fun DropdownRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .padding(horizontal = 5.dp, vertical = 4.dp)
     ) {
         Text(
@@ -517,9 +534,10 @@ private fun DropdownRow(
         Box {
             OutlinedButton(
                 onClick = { expanded = true },
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(text = selectedLabel + " ▾", fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(text = selectedLabel + " ▾", fontSize = 12.sp, maxLines = 2)
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 options.forEach { (text, onSelect) ->
@@ -576,7 +594,7 @@ fun GameLeftMenuPanel(menu: GameMenu) {
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
             item {
                 SectionHeader(stringResource(R.string.menu_controls_current))
                 DropdownRow(
@@ -676,7 +694,7 @@ fun GameRightMenuPanel(menu: GameMenu) {
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(modifier = Modifier.fillMaxWidth().weight(1f)) {
             item {
                 SectionHeader(stringResource(R.string.menu_settings_function))
                 SwitchRow(stringResource(R.string.menu_settings_lock_view), ms.lockMenuViewProperty)
