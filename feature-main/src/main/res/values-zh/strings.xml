@@ -14,4 +14,6 @@
     <string name="feature_main_update_date">日期：%s</string>
     <string name="feature_main_version_manage">点击管理</string>
     <string name="feature_main_message_unknown">未知</string>
+    <string name="feature_main_dialog_positive">确认</string>
+    <string name="feature_main_dialog_negative">取消</string>
 </resources>

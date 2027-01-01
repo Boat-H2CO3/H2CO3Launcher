@@ -13,4 +13,6 @@
     <string name="feature_main_update_date">تاریخ</string>
     <string name="feature_main_version_manage">برای مدیریت کلیک کنید</string>
     <string name="feature_main_message_unknown">ناشناخته</string>
+    <string name="feature_main_dialog_positive">تأیید</string>
+    <string name="feature_main_dialog_negative">لغو</string>
 </resources>

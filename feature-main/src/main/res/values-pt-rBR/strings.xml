@@ -13,4 +13,6 @@
     <string name="feature_main_update_date">Data: %s</string>
     <string name="feature_main_version_manage">Clique para gerenciar</string>
     <string name="feature_main_message_unknown">Desconhecido</string>
+    <string name="feature_main_dialog_positive">OK</string>
+    <string name="feature_main_dialog_negative">Cancelar</string>
 </resources>

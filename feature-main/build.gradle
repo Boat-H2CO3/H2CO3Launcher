@@ -38,7 +38,6 @@ dependencies {
     implementation project(path: ':app-core')
     implementation project(path: ':core')
     implementation project(path: ':fakefx')
-    implementation project(path: ':ui-kit')
     implementation 'androidx.core:core-ktx:1.13.1'
 
     testImplementation 'junit:junit:4.13.2'

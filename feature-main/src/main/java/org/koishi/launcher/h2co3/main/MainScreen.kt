@@ -63,7 +63,6 @@ import org.koishi.launcher.h2co3core.auth.Account
 import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorAccount
 import org.koishi.launcher.h2co3core.auth.yggdrasil.TextureModel
 import org.koishi.launcher.h2co3core.util.fakefx.BindingMapping
-import org.koishi.launcher.h2co3library.R as UiKitR
 
 @Composable
 fun MainScreen(controller: MainController) {
@@ -199,12 +198,12 @@ private fun AnnouncementCard(controller: MainController) {
                         controller.hideAnnouncement()
                     }
                 ) {
-                    Text(text = stringResource(UiKitR.string.dialog_positive))
+                    Text(text = stringResource(R.string.feature_main_dialog_positive))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmHide = false }) {
-                    Text(text = stringResource(UiKitR.string.dialog_negative))
+                    Text(text = stringResource(R.string.feature_main_dialog_negative))
                 }
             },
             text = {

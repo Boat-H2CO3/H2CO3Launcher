@@ -13,4 +13,6 @@
     <string name="feature_main_update_date">Дата: %s</string>
     <string name="feature_main_version_manage">Нажмите, чтобы управлять</string>
     <string name="feature_main_message_unknown">Неизвестный</string>
+    <string name="feature_main_dialog_positive">ОК</string>
+    <string name="feature_main_dialog_negative">Отменить</string>
 </resources>
