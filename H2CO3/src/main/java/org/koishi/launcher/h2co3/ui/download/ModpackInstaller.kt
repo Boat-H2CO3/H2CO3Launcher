@@ -5,6 +5,7 @@ import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.game.ManuallyCreatedModpackException
 import org.koishi.launcher.h2co3.game.ModpackHelper
 import org.koishi.launcher.h2co3.setting.Profile
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.ui.manage.ManagePageManager
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
@@ -258,19 +259,23 @@ object ModpackInstaller {
         onPositive: (() -> Unit)? = null
     ) {
         if (context == null) return
-        val builder = H2CO3LauncherAlertDialog.Builder(context)
-        builder.setAlertLevel(level)
-        builder.setCancelable(false)
-        if (title != null) {
-            builder.setTitle(title)
-        }
-        builder.setMessage(message)
-        builder.setNegativeButton(
-            context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive)
-        ) {
-            onPositive?.invoke()
-        }
-        builder.create().show()
+        val titleText = title ?: context.getString(
+            if (level == H2CO3LauncherAlertDialog.AlertLevel.INFO) {
+                org.koishi.launcher.h2co3library.R.string.dialog_info
+            } else {
+                org.koishi.launcher.h2co3library.R.string.dialog_alert
+            }
+        )
+        ComposeAlertDialog.show(
+            context = context,
+            title = titleText,
+            message = message,
+            positiveText = context.getString(
+                org.koishi.launcher.h2co3library.R.string.dialog_positive
+            ),
+            cancelable = false,
+            onPositive = onPositive
+        )
     }
 
     private fun dismissHost(update: Boolean) {

@@ -8,10 +8,10 @@ import org.koishi.launcher.h2co3.download.ModpackInstallController
 import org.koishi.launcher.h2co3.download.ModpackInstallHost
 import org.koishi.launcher.h2co3.download.ModpackInstallSource
 import org.koishi.launcher.h2co3.setting.Profile
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.manage.ManagePageManager
 import org.koishi.launcher.h2co3core.mod.Modpack
 import org.koishi.launcher.h2co3core.mod.server.ServerModpackManifest
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.nio.charset.Charset
@@ -30,43 +30,35 @@ private class ModpackInstallPageHost(
     }
 
     override fun showAlert(title: String, message: String, onDismiss: (() -> Unit)?) {
-        val builder = H2CO3LauncherAlertDialog.Builder(context)
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT)
-        builder.setCancelable(false)
-        builder.setTitle(title)
-        builder.setMessage(message)
-        builder.setNegativeButton(context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive)) {
-            onDismiss?.invoke()
-        }
-        builder.create().show()
+        ComposeAlertDialog.show(
+            context = context,
+            title = title,
+            message = message,
+            positiveText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+            cancelable = false,
+            onPositive = onDismiss
+        )
     }
 
     override fun confirmInstall(title: String, message: String, onConfirm: () -> Unit) {
-        val dialog = H2CO3LauncherAlertDialog(context)
-        dialog.setTitle(title)
-        dialog.setMessage(message)
-        dialog.setCanceledOnTouchOutside(false)
-        dialog.setPositiveButton(
-            context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive)
-        ) {
-            onConfirm()
-        }
-        dialog.setNegativeButton(
-            context.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative)
-        ) {
-        }
-        dialog.show()
+        ComposeAlertDialog.show(
+            context = context,
+            title = title,
+            message = message,
+            positiveText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+            negativeText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_negative),
+            onPositive = onConfirm
+        )
     }
 
     override fun showDescription(title: String, descriptionHtml: String) {
-        val builder = H2CO3LauncherAlertDialog.Builder(context)
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT)
-        builder.setCancelable(false)
-        builder.setTitle(title)
-        builder.setMessage(Html.fromHtml(descriptionHtml, 0))
-        builder.setNegativeButton(context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive)) {
-        }
-        builder.create().show()
+        ComposeAlertDialog.show(
+            context = context,
+            title = title,
+            message = Html.fromHtml(descriptionHtml, 0).toString(),
+            positiveText = context.getString(org.koishi.launcher.h2co3library.R.string.dialog_positive),
+            cancelable = false
+        )
     }
 
     override fun installManuallyCreated(
