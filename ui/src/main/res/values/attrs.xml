@@ -48,13 +48,6 @@
         <attr name="text_with_theme_color" format="boolean"/>
     </declare-styleable>
 
-    <declare-styleable name="ColorPickerView" parent="ColorPanelView">
-        <attr name="cpv_alphaChannelVisible" format="boolean|reference"/>
-        <attr name="cpv_alphaChannelText" format="string|reference"/>
-        <attr name="cpv_sliderColor" format="color|reference"/>
-        <attr name="cpv_borderColor" format="color|reference"/>
-    </declare-styleable>
-
     <declare-styleable name="HorizontalListView">
         <attr name="dividerWidth" format="dimension" />
         <attr name="android:divider" />
@@ -67,16 +60,5 @@
     </declare-styleable>
     <declare-styleable name="LogWindow">
         <attr name="auto_log_tint" format="boolean"/>
-    </declare-styleable>
-
-
-
-
-
-    <declare-styleable name="H2CO3MessageItemView">
-        <attr name="h2co3_color_message_warning" format="color"/>
-        <attr name="h2co3_color_message_debug" format="color"/>
-        <attr name="h2co3_color_message_error" format="color"/>
-        <attr name="h2co3_color_message_info" format="color"/>
     </declare-styleable>
 </resources>

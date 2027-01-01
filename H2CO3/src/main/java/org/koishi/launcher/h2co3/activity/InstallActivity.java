@@ -13,7 +13,7 @@ public class InstallActivity extends BaseActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        showMessageListView();
+        // UI-free forwarding shell: directly forward APK VIEW intents to the system installer.
         Uri uri = getIntent().getData();
         String path = uri != null ? uri.getEncodedPath() : null;
         if (path != null) {
