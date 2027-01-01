@@ -22,14 +22,15 @@ class RoutePayloadRegistry {
 
     private class Holder(
         val value: Any?,
-        val onDispose: (() -> Unit)?
+        val onDispose: (() -> Unit)?,
+        val group: String?
     )
 
     private val entries = ConcurrentHashMap<String, Holder>()
 
-    fun put(value: Any?, onDispose: (() -> Unit)? = null): String {
+    fun put(value: Any?, onDispose: (() -> Unit)? = null, group: String? = null): String {
         val key = UUID.randomUUID().toString()
-        entries[key] = Holder(value, onDispose)
+        entries[key] = Holder(value, onDispose, group)
         return key
     }
 
@@ -50,6 +51,21 @@ class RoutePayloadRegistry {
         val removed = entries.remove(key) ?: return false
         removed.onDispose?.invoke()
         return true
+    }
+
+    /**
+     * Releases all entries belonging to [group] (atomically via conditional remove).
+     * Returns the number of entries actually released by this call.
+     */
+    fun releaseGroup(group: String): Int {
+        var released = 0
+        for ((key, holder) in entries.entries) {
+            if (holder.group == group && entries.remove(key, holder)) {
+                holder.onDispose?.invoke()
+                released++
+            }
+        }
+        return released
     }
 
     fun clear() {
@@ -92,5 +108,8 @@ fun <T> rememberRoutePayload(
         key = "route_payload_$key",
         factory = RoutePayloadHolderViewModel.Factory(registry, key)
     )
-    return remember(key) { registry.getAs(key, clazz) }
+    // Always read live from the registry: if a group/dismissAll release removed
+    // the payload while saved or on screen, recomposition must observe null so
+    // the caller can pop the stale destination instead of reusing a disposed one.
+    return registry.getAs(key, clazz)
 }

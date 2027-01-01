@@ -65,6 +65,16 @@ class LauncherNavigator {
         }
     }
 
+    /**
+     * Pops the top-level back stack back to HOME (without touching sub-tab
+     * stacks if HOME is not on top). Used by domain roots when back navigation
+     * must exit the current top-level tab.
+     */
+    fun popToHome(): Boolean {
+        val nav = controller ?: return false
+        return nav.popBackStack(LauncherRoute.Home, inclusive = false)
+    }
+
     fun popBackStack(): Boolean = controller?.popBackStack() ?: false
 
     companion object {

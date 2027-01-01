@@ -20,6 +20,15 @@ class ManageShellController(
         onTabSelected(index)
     }
 
+    /**
+     * Updates the highlighted sub-tab without re-triggering navigation (used
+     * when Navigation back stack pop returns to a root sub-tab).
+     */
+    fun syncSelection(index: Int) {
+        if (index !in 0 until TAB_COUNT) return
+        selectedIndex = index
+    }
+
     companion object {
         const val TAB_COUNT = 5
     }

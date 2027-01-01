@@ -51,4 +51,23 @@ class RoutePayloadRegistryTest {
         registry.clear()
         assertEquals(5, disposeCount)
     }
+
+    @Test
+    fun releaseGroupReleasesOnlyMatchingGroupOnce() {
+        val registry = RoutePayloadRegistry()
+        var tab0Disposed = 0
+        var tab1Disposed = 0
+        val k1 = registry.put("a", onDispose = { tab0Disposed++ }, group = "tab0")
+        registry.put("b", onDispose = { tab0Disposed++ }, group = "tab0")
+        registry.put("c", onDispose = { tab1Disposed++ }, group = "tab1")
+        registry.put("ungrouped", onDispose = { tab1Disposed++ })
+
+        assertEquals(2, registry.releaseGroup("tab0"))
+        assertEquals(2, tab0Disposed)
+        assertEquals(0, tab1Disposed)
+        assertEquals(0, registry.releaseGroup("tab0"))
+        assertEquals(2, tab0Disposed)
+        assertEquals(null, registry.get(k1))
+        assertEquals(2, registry.size())
+    }
 }
