@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_reporter_title">Crash Report</string>
+    <string name="crash_reporter_hint">H2CO3Launcher has encountered an unresolvable error, please seek help from the developer or others.</string>
+    <string name="crash_reporter_restart">Restart</string>
+    <string name="crash_reporter_close">Exit</string>
+    <string name="crash_reporter_copy">Copy</string>
+    <string name="crash_reporter_share">Share</string>
+    <string name="crash_reporter_toast">Copy successfully!</string>
+</resources>

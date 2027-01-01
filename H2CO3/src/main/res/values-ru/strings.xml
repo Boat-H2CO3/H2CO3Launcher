@@ -1,20 +1,8 @@
 <resources>
-    <string name="splash_permission_msg">Нет доступа к хранилищу, предоствьте разрешение H2CO3Launcher в настройках.</string>
-    <string name="splash_permission_grant">Разрешить</string>
-    <string name="splash_permission_title">Необходимо разрешение на доступ к хранилищу</string>
-    <string name="splash_permission_close">Закрыть лаунчер</string>
-    <string name="splash_permission_settings">Настройки</string>
-    <string name="splash_permission_settings_msg">Вы выбрали "Запретить". Разрешите доступ к хранилищу в настройках вручную.</string>
 
-    <string name="splash_title">Добро пожаловать в H2CO3Launcher.</string>
-    <string name="splash_eula_error">Не удалось подтвердить наличие лицензии, из за проблем с соединением.</string>
-    <string name="splash_eula_next">Принять и продолжить</string>
-    <string name="splash_runtime_title">Установить среду выполнения лаунчера</string>
-    <string name="splash_runtime_install">Установить</string>
 
     <string name="account">Аккаунт</string>
     <string name="version">Версия</string>
-    <string name="launch_mode">Запустить</string>
     <string name="manage">Управление</string>
     <string name="download">Загрузки</string>
     <string name="controller">Контроллеры</string>
@@ -51,7 +39,6 @@
     <string name="account_methods_offline_name_invalid">"Имя пользователя (до 16 символов) должно состоять из латинских букв, цифр и знаков подчёркивания. 
     Некоторые допустимые имена: Llerey, Tungsten, Tungsten123; 
     Некоторые недопустимые имена: Exam ple, Exam-a%%%, Tungsten_hello_world_hello_world. Если на сервере есть мод, снимающий эти ограничения, вы можете игнорировать это предупреждение."</string>
-    <string name="account_methods_yggdrasil">Аккаунт Mojang</string>
     <string name="account_methods_authlib_injector">Внешний аккаунт</string>
     <string name="account_methods_microsoft">Microsoft аккаунт</string>
     <string name="account_failed">Не удалось обновить учетную запись</string>
@@ -90,19 +77,14 @@
     <string name="account_skin_type_csl_api_hint">"Имя персонажа на сайте должно совпадать с именем аккаунта. Скин загрузится автоматически."</string>
     <string name="account_skin_type_local_file">Локальный скин</string>
     <string name="account_skin_upload">Выбрать скин на устройстве</string>
-    <string name="account_state_no_account">Нет аккаунта</string>
-    <string name="account_state_add">Нажмите, чтобы добавить</string>
 
     <string name="action_refresh">Обновить</string>
     <string name="action_retry">Повторить попытку</string>
     <string name="action_share">Поделиться</string>
     <string name="action_skip">Пропустить</string>
 
-    <string name="announcement">Объявление: %s</string>
-    <string name="announcement_significant">Это объявление является важным. Пожалуйста, подтвердите, что вы прочитали это объявление, прежде чем скрывать его.</string>
 
     <string name="archive_author">Авторы</string>
-    <string name="archive_date">Дата публикации</string>
     <string name="archive_game_version">Версия игры</string>
     <string name="archive_name">Название файла</string>
     <string name="archive_version">Версия</string>
@@ -111,12 +93,10 @@
     <string name="assets_download_all">Проверка целостности</string>
     <string name="assets_index_malformed">Загруженные файлы ресурсов были повреждены из за ошибки сети!</string>
 
-    <string name="button_back">Назад</string>
     <string name="button_cancel">Отменить</string>
     <string name="button_copy">Копировать</string>
     <string name="button_download">Загрузить</string>
     <string name="button_export">Экспорт</string>
-    <string name="button_hide">Скрыть</string>
     <string name="button_install">Установить</string>
     <string name="button_mouse_left">ЛКМ</string>
     <string name="button_mouse_right">ПКМ</string>
@@ -126,9 +106,6 @@
     <string name="button_remove">Удалить</string>
     <string name="button_remove_confirm">Вы уверены, что хотите удалить его навсегда? Это действие не может быть отменено!</string>
     <string name="button_save_as">Загрузить в</string>
-    <string name="button_select_all">Выбрать всё</string>
-    <string name="button_set">Выбрать</string>
-    <string name="button_reset">Сбросить</string>
 
     <string name="community">Сообщество</string>
     <string name="community_hint">Присоединяйтесь к нашему сообществу, чтобы получать последние версии, сообщать об ошибках и т. д. Если вы присоединитесь, пожалуйста, следуйте правилам сообщества.</string>
@@ -163,7 +140,6 @@
     <string name="control_info_edit">Редактировать информацию о контроллере</string>
     <string name="control_info_more">Подробнее</string>
     <string name="control_info_name">Название:</string>
-    <string name="control_info_name_exist">Контроллер уже существует, измените название!</string>
     <string name="control_info_name_invalid">Неверное название</string>
     <string name="control_info_version">Версия:</string>
     <string name="control_info_version_code">Версия:</string>
@@ -280,17 +256,12 @@
     <string name="curse_sort_total_downloads">Загрузки</string>
 
     <string name="datapack_add">Установить датапак</string>
-    <string name="datapack_choose_datapack">Выберите датапак для импорта</string>
 
     <string name="download_code_404">Файл не найден на сервере: %s</string>
     <string name="download_failed">Ошибка загрузки %1$s, код: %2$d</string>
     <string name="download_failed_empty">Нет доступных версий</string>
     <string name="download_failed_refresh">Не удалось получить список версий. Пожалуйста, повторите попытку.</string>
 
-    <string name="download_provider_mojang">Mojang (OptiFine предоставляется BMCLAPI)</string>
-    <string name="download_provider_official">Из официальных источников</string>
-    <string name="download_provider_balanced">Из самых быстрых доступных</string>
-    <string name="download_provider_mirror">Зеркало</string>
 
     <string name="edit_view_clone">Копировать</string>
     <string name="edit_view_delete">Удалить</string>
@@ -300,7 +271,6 @@
     <string name="edit_view_style">Стиль</string>
 
     <string name="edit_button_title">Редактирование</string>
-    <string name="edit_button_delete">Удалить кнопку?</string>
     <string name="edit_button_text">Текст на кнопке</string>
     <string name="edit_button_event_follow">Пропускать касание</string>
     <string name="edit_button_event_movable">Перемещаемая кнопка</string>
@@ -322,7 +292,6 @@
     <string name="edit_button_event_bind_group">Переключить видимость группы</string>
 
     <string name="edit_direction_title">Редактировать стик</string>
-    <string name="edit_direction_delete">Вы уверены что хотите удалить этот контроллер?</string>
     <string name="edit_direction_event_up">Имитация верхней кнопки</string>
     <string name="edit_direction_event_down">Имитация нижней кнопки</string>
     <string name="edit_direction_event_left">Имитация левой кнопки</string>
@@ -348,8 +317,6 @@
     <string name="folder_screenshots">Скриншоты</string>
     <string name="folder_shaderpacks">Шейдеры</string>
 
-    <string name="game_crash_info">Информация о сбое</string>
-    <string name="game_crash_reason">Причина сбоя</string>
     <string name="game_crash_reason_multiple">"Обнаружено несколько причин:
     
     "</string>
@@ -538,13 +505,10 @@
     <string name="install_installer_install_offline_extension">Установщик Forge/OptiFine</string>
     <string name="install_installer_not_installed">Не выбран</string>
     <string name="install_modpack">Установить модпак</string>
-    <string name="install_new_game">Добавление нового профиля</string>
     <string name="install_new_game_already_exists">Этот профиль уже существует. Пожалуйста, используйте другое название.</string>
     <string name="install_new_game_malformed">Некорректное название</string>
     <string name="install_success">Установка завершена!</string>
 
-    <string name="jar_execute">Выбрать Jar</string>
-    <string name="jar_execute_custom_args">Выполнить с пользовательскими аргументами</string>
     <string name="jar_executor_crash_title">Ошибка выполнения JAR-файла</string>
     <string name="jar_executor_crash_reason">Анализ причин сбоя исполнителя Jar в настоящее время не поддерживается.</string>
 
@@ -554,12 +518,6 @@
     <string name="launch_failed">Ошибка запуска</string>
     <string name="launch_failed_download_library">Невозможно загрузить библиотеку %s.</string>
 
-    <string name="launch_state_dependencies">Зависимости</string>
-    <string name="launch_state_modpack">Загрузка зависимостей</string>
-    <string name="launch_state_java">Проверка Java</string>
-    <string name="launch_state_logging_in">Авторизация</string>
-    <string name="launch_state_waiting_launching">Запуск</string>
-    <string name="launch_state_done">Завершение запуска</string>
 
     <string name="menu_controls">Управление</string>
     <string name="menu_controls_current">Текущее управление</string>
@@ -578,14 +536,7 @@
     <string name="menu_controls_button_style">Стиль кнопок</string>
     <string name="menu_controls_direction_style">Стиль стика</string>
 
-    <string name="menu_control_base">Базовая настройка</string>
-    <string name="menu_control_button">Кнопка</string>
-    <string name="menu_control_button_text">Текст</string>
-    <string name="menu_control_direction">Стик</string>
-    <string name="menu_control_event">Настройка события</string>
-    <string name="menu_control_select">Выбрать</string>
     <string name="menu_control_set">Выбрать</string>
-    <string name="menu_control_style">Настройка стиля</string>
     <string name="menu_control_style_add">Добавить стиль</string>
     <string name="menu_control_style_edit">Редактировать стиль</string>
     <string name="menu_control_view_group_add">Добавить группу просмотра</string>
@@ -628,8 +579,6 @@
     <string name="menu_settings_gamepad_reset">Сбросить</string>
     <string name="menu_settings_gamepad_deadzone">Мертвая зона</string>
     <string name="menu_settings_gamepad_aimzone">Зона прицеливания аима</string>
-    <string name="menu_settings_multiplayer">Многопользовательское меню</string>
-    <string name="menu_settings_multiplayer_button">Открыть</string>
     <string name="menu_settings_quick_input">Быстрый ввод</string>
     <string name="menu_settings_quick_input_button">Управлять</string>
     <string name="menu_settings_send_key">Нажатие клавиши</string>
@@ -650,15 +599,12 @@
     <string name="message_warning">Предупреждение</string>
 
     <string name="modpack">Модпаки</string>
-    <string name="modpack_choose">Выберите модпак</string>
     <string name="modpack_choose_local">Установить из файла</string>
     <string name="modpack_choose_remote">Загрузить из интернета</string>
     <string name="modpack_choose_remote_tooltip">Пожалуйста, введите URL вашего модпака</string>
     <string name="modpack_completion">Загрузка зависимостей</string>
     <string name="modpack_desc">Опишите ваш модпак, включая введение и, возможно, список изменений. В настоящее время поддерживаются Markdown и изображения из URL.</string>
     <string name="modpack_description">Описание</string>
-    <string name="modpack_download">Загрузить модпак</string>
-    <string name="modpack_enter_name">Введите название для этого модпака.</string>
     <string name="modpack_export">Экспортировать модпак</string>
     <string name="modpack_export_as">Экспортировать модпак как…</string>
     <string name="modpack_file_api">Префикс URL модпака</string>
@@ -677,20 +623,13 @@
     <string name="modpack_files_servers_dat">Файл списка серверов</string>
     <string name="modpack_install">Установить модпак %s</string>
     <string name="modpack_installing">Установка модпака</string>
-    <string name="modpack_introduction">В настоящее время поддерживаются пакеты модов CurseForge, Modrinth, MultiMC и MCBBS.</string>
     <string name="modpack_invalid">Неверный модпак, можете попробовать его перекачать.</string>
     <string name="modpack_mismatched_type">Несоответствие типа модпака. Текущий профиль имеет тип %s, а предоставленный — %s.</string>
     <string name="modpack_name">Название модпака</string>
-    <string name="modpack_not_a_valid_name">Недопустимое название модпака</string>
-    <string name="modpack_origin">Источник</string>
     <string name="modpack_origin_url">Официальный веб-сайт</string>
-    <string name="modpack_origin_mcbbs_prompt">Идентификатор сообщения</string>
     <string name="modpack_scan">Разбор индекса модпака</string>
-    <string name="modpack_task_install">Установка модпака</string>
     <string name="modpack_task_install_error">Не удалось идентифицировать этот модпак. В настоящее время мы поддерживаем только пакеты модов Curse, Modrinth, MultiMC и MCBBS.</string>
-    <string name="modpack_task_install_will">Вы собираетесь установить модпак:</string>
     <string name="modpack_type_curse">Проклинать</string>
-    <string name="modpack_type_curse_tolerable_error">Не удалось загрузить зависимости, вы можете попытаться продолжить загрузку, запустив этот профиль игры.</string>
     <string name="modpack_type_curse_error">Не удалось загрузить зависимости с CurseForge. Повторите попытку или используйте прокси-соединение.</string>
     <string name="modpack_type_curse_not_found">Некоторые зависимости больше не доступны, попробуйте установить более новую версию модпака.</string>
     <string name="modpack_type_manual_warning">Этот модпак собран вручную автором и может содержать собственный лаунчер. Рекомендуется распаковать архив и попробовать запустить игру с помощью него. H2CO3Launcher может импортировать этот модпак, но корректная работа не гарантируется. Продолжить?</string>
@@ -702,16 +641,8 @@
     <string name="modpack_type_server_malformed">Неверный манифест модпака. Обратитесь к производителю модпак сервера, чтобы исправить эту проблему.</string>
     <string name="modpack_unsupported">Неподдерживаемый формат модпака</string>
     <string name="modpack_update">Обновление модпак</string>
-    <string name="modpack_wizard">Мастер экспорта модпака</string>
-    <string name="modpack_wizard_step_1">Базовые настройки</string>
-    <string name="modpack_wizard_step_1_title">Некоторые основные настройки модпака.</string>
-    <string name="modpack_wizard_step_2">Выбрать файлы</string>
-    <string name="modpack_wizard_step_2_title">Выберите файлы, которые вы хотите добавить в модпак.</string>
-    <string name="modpack_wizard_step_3">Тип модпака</string>
-    <string name="modpack_wizard_step_3_title">Выберите тип модпака, который вы хотите экспортировать.</string>
     <string name="modpack_wizard_step_initialization_exported_version">Версия игры для экспорта</string>
     <string name="modpack_wizard_step_initialization_force_update">Принудительно обновите модпак до последней версии (вам понадобится файлообменник)</string>
-    <string name="modpack_wizard_step_initialization_include_launcher">Включить лаунчер</string>
     <string name="modpack_wizard_step_initialization_save">Экспортировать в</string>
     <string name="modpack_wizard_step_initialization_warning">"Перед созданием модпака, убедитесь, что игра запускается, и это релизная версия, а не снапшот.
     Имейте в виду, что вам не разрешено добавлять моды и ресурсные пакеты, которые явно указаны как недоступные для распространения или включения в модпак."</string>
@@ -748,16 +679,10 @@
     <string name="mods_add">Добавить моды</string>
     <string name="mods_add_failed">Не удалось установить мод %s.</string>
     <string name="mods_add_success">%s успешно установлено.</string>
-    <string name="mods_broken_dependency_title">Ошибка зависимости</string>
-    <string name="mods_broken_dependency_desc">Эта зависимость существовала ранее, но теперь отсутствует. Попробуйте использовать другой источник загрузки.</string>
     <string name="mods_category">Категории</string>
     <string name="mods_check_updates">Проверить обновления</string>
-    <string name="mods_check_updates_current_version">Текущая версия</string>
     <string name="mods_check_updates_empty">Моды не нужно обновлять</string>
     <string name="mods_check_updates_failed">Не удалось загрузить некоторые файлы.</string>
-    <string name="mods_check_updates_file">Файл</string>
-    <string name="mods_check_updates_source">Источник</string>
-    <string name="mods_check_updates_target_version">Целевая версия</string>
     <string name="mods_check_updates_update">Обновить список</string>
     <string name="mods_choose_mod">Выберите мод</string>
     <string name="mods_dependency">Зависимость</string>
@@ -768,17 +693,8 @@
     <string name="mods_dependency_include">Встроен в мод (не требует загрузки)</string>
     <string name="mods_dependency_incompatible">Несовместимый мод (может привести к сбоям)</string>
     <string name="mods_dependency_broken">Зависимость недоступна (удалена из репозитория). Попробуйте другой источник.</string>
-    <string name="mods_disable">Отключить</string>
-    <string name="mods_download">Загрузить мод</string>
-    <string name="mods_download_title">Загрузить мод - %1s</string>
-    <string name="mods_download_recommend">Рекомендуемая версия мода - Minecraft %1s</string>
-    <string name="mods_enable">Включить</string>
     <string name="mods_manage">Моды</string>
-    <string name="mods_mcmod_page">MCMOD страница</string>
-    <string name="mods_mcmod_search">Найти в MCMOD</string>
     <string name="mods_name">Название</string>
-    <string name="mods_not_modded">Вы должны сначала установить загрузчик модов (Fabric, Forge или LiteLoader), чтобы управлять своими модами!</string>
-    <string name="mods_restore">Восстановить</string>
     <string name="mods_url">Официальная страница</string>
     <string name="mods_update_modpack_mod_warning">Обновление модов в модпаке может привести к непоправимым результатам, возможно, к повреждению модпака, из-за которого он не сможет запуститься. Вы уверены, что хотите обновить?</string>
     <string name="mods_screenshot_no_result">Нет доступных скриншотов</string>
@@ -808,74 +724,24 @@
     <string name="search_first_page">Начало</string>
     <string name="search_last_page">Конец</string>
 
-    <string name="settings_advanced_dont_check_game_completeness">Не проверять целостность игры</string>
-    <string name="settings_advanced_dont_check_jvm_validity">Не проверять совместимость с JVM</string>
-    <string name="settings_advanced_game_dir_default">По умолчанию (.minecraft/)</string>
-    <string name="settings_advanced_game_dir_independent">Изолированно в (.minecraft/versions/&lt;instance name&gt;/, кроме ресурсов и библиотек)</string>
-    <string name="settings_advanced_java_permanent_generation_space">Объем постоянной памяти</string>
-    <string name="settings_advanced_java_permanent_generation_space_prompt">рекомендуется от 256 до 512 МБ (можно не указывать)</string>
     <string name="settings_advanced_jvm_args">JVM аргументы</string>
     <string name="settings_advanced_minecraft_arguments">Аргументы лаунчера</string>
-    <string name="settings_advanced_minecraft_arguments_prompt">По умолчанию</string>
-    <string name="settings_advanced_server_ip">Адрес сервера</string>
-    <string name="settings_advanced_server_ip_prompt">Автоприсоединение после запуска</string>
 
-    <string name="settings_h2co3Launcher_controller">Контроллер</string>
-    <string name="settings_h2co3Launcher_controller_injector">Жесты на стороне сервера</string>
-    <string name="settings_h2co3Launcher_vulkan_driver_system">Разрешить Zink использовать системные драйвера Vulkan</string>
-    <string name="settings_h2co3Launcher_renderer">Рендер</string>
-    <string name="settings_h2co3Launcher_pojav_bigcore">Принудительно использовать мощные ядра для рендеринга (Ядро Pojav)</string>
-    <string name="settings_h2co3Launcher_renderer_vgpu">VGPU (OpenGL 2.1+, только 1.17-)</string>
-    <string name="settings_h2co3Launcher_renderer_freedreno">Freedreno (OpenGL 4.6, только для GPU a616-a660)</string>
-    <string name="settings_h2co3Launcher_driver">Vulkan драйвер</string>
 
     <string name="settings_game">Настройки игры</string>
     <string name="settings_game_dimension">Разрешение</string>
     <string name="settings_game_cursor_offset">Смещение курсора</string>
-    <string name="settings_game_java_version">Версия Java</string>
     <string name="settings_game_java_version_auto">Авто</string>
-    <string name="settings_game_working_directory">Отдельное расположение файлов игры</string>
 
-    <string name="settings_icon">Иконка</string>
 
     <string name="settings_launcher">Настройки лаунчера</string>
-    <string name="settings_launcher_debug">Лог лаунчера</string>
-    <string name="settings_launcher_upgrade">Обновление лаунчера</string>
-    <string name="settings_launcher_upgrade_check">Проверить</string>
-    <string name="settings_launcher_cache">Кэш лаунчера</string>
-    <string name="settings_launcher_clear_cache">Очистить кэш</string>
-    <string name="settings_launcher_download">Загрузка</string>
-    <string name="settings_launcher_download_threads">Потоки</string>
-    <string name="settings_launcher_download_threads_auto">Автоматически определять</string>
     <string name="settings_launcher_download_source">Источник</string>
-    <string name="settings_launcher_download_source_auto">Автоматический выбор зеркала загрузки</string>
     <string name="settings_launcher_language">Язык</string>
-    <string name="settings_launcher_language_system">Системный</string>
-    <string name="settings_launcher_launcher_log_export">Экспортировать</string>
-    <string name="settings_launcher_launcher_log_export_failed">Невозможно экспортировать журналы</string>
-    <string name="settings_launcher_launcher_log_export_success">Журналы экспортированы в %s</string>
-    <string name="settings_launcher_theme">Тема</string>
-    <string name="settings_launcher_theme2">Тема 2</string>
-    <string name="settings_launcher_background_lt">Фон в светлой теме (макс. 5120x5120)</string>
-    <string name="settings_launcher_background_dk">Фон в темной теме (макс. 5120x5120)</string>
-    <string name="settings_launcher_cursor">Курсор</string>
-    <string name="settings_launcher_menu_icon">Иконка меню</string>
-    <string name="settings_launcher_ignore_notch">Игнорировать вырез фронтальной камеры</string>
-    <string name="settings_launcher_close_skin_view">Скрыть модель скина</string>
-    <string name="settings_launcher_animation_speed">Скорость анимации переходов</string>
 
     <string name="settings_memory">Память</string>
-    <string name="settings_memory_allocate_auto">%1$.1f ГБ минимум / %2$.1f ГБ выделенно</string>
-    <string name="settings_memory_allocate_auto_exceeded">%1$.1f ГБ минимум / %2$.1f ГБ выделенно (%3$.1f ГБ свободно)</string>
-    <string name="settings_memory_allocate_manual">%1$.1f ГБ используется</string>
-    <string name="settings_memory_allocate_manual_exceeded">%1$.1f ГБ используется (%3$.1f ГБ свободно)</string>
-    <string name="settings_memory_auto_allocate">Автовыделение ОЗУ</string>
     <string name="settings_memory_lower_bound">Минимум ОЗУ</string>
-    <string name="settings_memory_used_per_total">%1$.1f ГБ использованно / %2$.1f ГБ всего</string>
-    <string name="settings_physical_memory">Размер физической памяти</string>
     <string name="settings_tabs_installers">Загрузчики модов</string>
     <string name="settings_type_global_manage">Настройки</string>
-    <string name="settings_type_special_enable">Отдельные настройки</string>
 
     <string name="style_name">Название</string>
     <string name="style_warning_delete">Вы уверены, что хотите удалить этот стиль?</string>
@@ -894,7 +760,6 @@
     <string name="style_direction">Стиль стика</string>
     <string name="style_direction_button">Кнопки</string>
     <string name="style_direction_rocker">Стик</string>
-    <string name="style_rocker">Стиль стика</string>
     <string name="style_rocker_size">Размер стика</string>
     <string name="style_rocker_bg_stroke_width">Ширина обводки фона</string>
     <string name="style_rocker_bg_stroke_color">Цвет обводки фона</string>
@@ -925,13 +790,9 @@
     <string name="version_game">Версии</string>
     <string name="version_game_old">Страрые бета/альфа</string>
     <string name="version_game_release">Релиз</string>
-    <string name="version_game_releases">Релизы</string>
     <string name="version_game_snapshot">Снапшот</string>
-    <string name="version_game_snapshots">Снапшоты</string>
     <string name="version_empty_launch">Нет установленных версий игры, пожалуйста, установите для запуска.</string>
     <string name="version_launch">Запуск игры</string>
-    <string name="version_no_version">Нет версий</string>
-    <string name="version_manage">Нажмите, чтобы управлять</string>
     <string name="version_manage_clean">Удалить логи</string>
     <string name="version_manage_duplicate">Скопировать профиль</string>
     <string name="version_manage_duplicate_duplicate_save">Скопировать сохранение</string>
@@ -967,41 +828,23 @@
     <string name="view_info_reference_height">Высоте экрана</string>
 
     <string name="world">Миры</string>
-    <string name="world_add">Добавить мир (.zip)</string>
-    <string name="world_datapack">Управление дата-паками</string>
     <string name="world_datapack_1_13">Только Minecraft 1.13 или новее поддерживает дата-паки.</string>
     <string name="world_description">%s. Последнее воспроизведение: %s. Версия игры: %s.</string>
-    <string name="world_download">Загрузить мир</string>
     <string name="world_export">Экспорт мира</string>
-    <string name="world_export_title">Выберите каталог для этого экспортированного мира</string>
-    <string name="world_export_location">Экспортировать</string>
     <string name="world_export_wizard">Экспорт мира %s</string>
-    <string name="world_extension">Архив мира</string>
     <string name="world_game_version">Версия игры</string>
     <string name="world_import_already_exists">Этот мир уже существует.</string>
-    <string name="world_import_choose">Выберите архив сохранения, который вы хотите импортировать</string>
     <string name="world_import_failed">Невозможно загрузить этот мир: %s</string>
     <string name="world_import_invalid">Не удалось загрузить сохранение.</string>
-    <string name="world_info_title">Мир %s — Информация</string>
-    <string name="world_info_basic">Основная информация</string>
     <string name="world_info_allow_cheats">Читы</string>
     <string name="world_info_dimension_the_nether">Нижний мир</string>
     <string name="world_info_dimension_the_end">Хардкор</string>
     <string name="world_info_difficulty">Сложность</string>
-    <string name="world_info_difficulty_peaceful">Мирный</string>
-    <string name="world_info_difficulty_easy">Легкий</string>
-    <string name="world_info_difficulty_normal">Нормальный</string>
-    <string name="world_info_difficulty_hard">Сложный</string>
     <string name="world_info_game_version">Версия игры</string>
     <string name="world_info_last_played">Последняя игра</string>
     <string name="world_info_generate_features">Создание структур</string>
-    <string name="world_info_player">Информация об игроке</string>
     <string name="world_info_player_food_level">Уровень голода</string>
     <string name="world_info_player_game_type">Игровой режим</string>
-    <string name="world_info_player_game_type_adventure">Приключение</string>
-    <string name="world_info_player_game_type_creative">Творческий</string>
-    <string name="world_info_player_game_type_spectator">Зритель</string>
-    <string name="world_info_player_game_type_survival">Выживание</string>
     <string name="world_info_player_health">Здоровье</string>
     <string name="world_info_player_last_death_location">Место последней смерти</string>
     <string name="world_info_player_location">Местоположение</string>
@@ -1013,21 +856,19 @@
     <string name="world_manage">Миры / Датапаки</string>
     <string name="world_name">Название мира</string>
     <string name="world_name_enter">Введите название мира</string>
-    <string name="world_reveal">Показать в проводнике</string>
-    <string name="world_show_all">Показать все</string>
 
     <string name="install_apk">Установить лаунчер</string>
     <string name="edit">Изменить</string>
     <string name="modpack_download_warn_title">Предупреждение</string>
     <string name="modpack_download_warn_msg">Большинство модпаков разработаны для ПК, поэтому возможны сбои. Разработчик лаунчера не несет ответственности за совместимость модпаков.</string>
-    <string name="guide_theme2">Если текст справа отображается нечетко, нажмите сюда, затем «Настройки лаунчера» и выберите «Тема 2»</string>
     <string name="joystick_l">Левый стик</string>
     <string name="gamepad_dpad">Крестовина</string>
     <string name="gamepad_button_binding">Привязка кнопок геймпада</string>
     <string name="joystick_r">Правый стик</string>
-    <string name="message_vulkan_driver_system">Текущий GPU Adreno, не рекомендуется включать эту опцию.</string>
-    <string name="message_loading_controllers">Идет загрузка контроллеров...</string>
     <string name="installed">Установлено</string>
-    <string name="splash_storage_permission">Storage permission</string>
-    <string name="storage_permission_description">Allows software to read and write to internal storage.</string>
+    <string name="dialog_alert">Предупреждение</string>
+    <string name="dialog_info">Информация</string>
+    <string name="dialog_positive">ОК</string>
+    <string name="dialog_negative">Отменить</string>
+    <string name="ui_state_empty">袟写械褋褜 锌芯泻邪 薪懈褔械谐芯 薪械褌</string>
 </resources>

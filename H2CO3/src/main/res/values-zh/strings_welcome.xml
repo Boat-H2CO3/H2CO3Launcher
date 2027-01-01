@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="splash_permission_msg">没有存储权限，请授予 H2CO3Launcher 权限。</string>
+    <string name="splash_permission_title">需要存储权限</string>
+    <string name="splash_title">欢迎使用 H2CO3Launcher</string>
+    <string name="splash_eula_error">无法获取用户协议，请检查网络。</string>
+    <string name="splash_eula_next">同意并继续</string>
+    <string name="splash_runtime_title">安装或更新运行环境</string>
+    <string name="splash_storage_permission">Storage permission</string>
+    <string name="storage_permission_description">Allows software to read and write to internal storage.</string>
+</resources>

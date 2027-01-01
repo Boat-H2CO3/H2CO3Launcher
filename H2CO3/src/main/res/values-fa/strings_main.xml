@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement">اطلاعیه ها</string>
+    <string name="button_hide">پنهانسازی</string>
+    <string name="jar_execute">Jar را اجرا کنید</string>
+    <string name="version_no_version">بدون نسخه</string>
+    <string name="account_state_no_account">بدون حساب</string>
+    <string name="account_state_add">برای افزودن کلیک کنید</string>
+    <string name="announcement_significant">این اطلاعیه یک اطلاعیه مهم است. لطفاً قبل از پنهان کردن این اعلامیه، تأیید کنید که آن را خوانده اید. آیا می خواهید به پنهان کردن آن ادامه دهید؟</string>
+    <string name="mods_broken_dependency_title">وابستگی شکسته</string>
+    <string name="mods_broken_dependency_desc">این وابستگی قبلا وجود داشت. با این حال، اکنون وجود ندارد. سعی کنید از منبع دانلود دیگری استفاده کنید.</string>
+    <string name="jar_execute_custom_args">با args سفارشی اجرا کنید</string>
+    <string name="feature_main_update_date">تاریخ</string>
+    <string name="feature_main_version_manage">برای مدیریت کلیک کنید</string>
+    <string name="feature_main_message_unknown">ناشناخته</string>
+    <string name="feature_main_dialog_positive">تأیید</string>
+    <string name="feature_main_dialog_negative">لغو</string>
+</resources>

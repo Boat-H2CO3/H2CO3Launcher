@@ -1,0 +1,130 @@
+package org.koishi.launcher.h2co3.ui.account
+
+import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import android.view.WindowManager
+import org.koishi.launcher.h2co3.R
+import org.koishi.launcher.h2co3.account.AccountDialogController
+import org.koishi.launcher.h2co3.account.AccountDialogHost
+import org.koishi.launcher.h2co3.account.AccountDialogScreen
+import org.koishi.launcher.h2co3.setting.Accounts
+import org.koishi.launcher.h2co3.setting.ConfigHolder.config
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
+import org.koishi.launcher.h2co3.navigation.LauncherNavigator
+import org.koishi.launcher.h2co3core.auth.Account
+import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorServer
+import org.koishi.launcher.h2co3core.auth.microsoft.MicrosoftAccount
+import org.koishi.launcher.h2co3core.auth.offline.OfflineAccount
+import org.koishi.launcher.h2co3core.auth.yggdrasil.YggdrasilAccount
+import org.koishi.launcher.h2co3core.task.Schedulers
+import org.koishi.launcher.h2co3core.task.Task
+import org.koishi.launcher.h2co3library.component.BaseActivity
+
+/**
+ * Compose replacement for the legacy main account dialog.
+ *
+ * Account list rows, authlib-injector server rows and the add-account actions
+ * live in :ui; legacy create/login/skin dialogs and task handling
+ * stay behind [AccountDialogHost].
+ */
+class AccountDialog(
+    private val activity: BaseActivity
+) : H2ComposeDialog(activity), AccountDialogHost {
+
+    private lateinit var controller: AccountDialogController
+
+    init {
+        setCancelable(true)
+        setPreferredMaxWidth(680f)
+        setPreferredMaxHeight(680f)
+        controller = AccountDialogController(this)
+        setDialogContent {
+                AccountDialogScreen(controller = controller)
+        }
+        window?.setLayout(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.MATCH_PARENT
+        )
+    }
+
+    override fun dismiss() {
+        if (::controller.isInitialized) {
+            controller.dispose()
+        }
+        super.dismiss()
+    }
+
+    override fun addOfflineAccount() {
+        CreateAccountDialog(activity, Accounts.FACTORY_OFFLINE).createDialog()
+    }
+
+    override fun addMicrosoftAccount() {
+        CreateAccountDialog(activity, Accounts.FACTORY_MICROSOFT).createDialog()
+    }
+
+    override fun addAuthServer() {
+        AddAuthlibInjectorServerDialog(activity).show()
+    }
+
+    override fun addServerAccount(server: AuthlibInjectorServer) {
+        CreateAccountDialog(activity, server).createDialog()
+    }
+
+    override fun removeServer(server: AuthlibInjectorServer) {
+        config().getAuthlibInjectorServers().remove(server)
+    }
+
+    override fun refreshAccount(account: Account, onDone: () -> Unit) {
+        AccountActions.refreshAsync(activity, account).whenComplete(
+            Schedulers.androidUIThread(),
+            Task.FinalizedCallback { exception ->
+                if (exception != null) {
+                    ComposeAlertDialog.show(
+                        context = activity,
+                        message = Accounts.localizeErrorMessage(activity, exception),
+                        positiveText = activity.getString(org.koishi.launcher.h2co3.R.string.dialog_positive)
+                    )
+                }
+                AccountActions.refreshAvatar(account)
+                onDone()
+                onAccountsChanged()
+            }
+        ).start()
+    }
+
+    override fun uploadSkin(account: Account, onDone: () -> Unit) {
+        if (account is OfflineAccount || account is MicrosoftAccount || account !is YggdrasilAccount) {
+            try {
+                AccountActions.uploadSkin(activity, account)
+            } catch (e: Exception) {
+                // No upload task was created.
+            }
+            onDone()
+            return
+        }
+        Thread {
+            try {
+                val uploadTask = AccountActions.uploadSkin(activity, account)?.get()
+                Schedulers.androidUIThread().execute {
+                    if (uploadTask == null) {
+                        onDone()
+                    } else {
+                        val task = uploadTask
+                        task.whenComplete(
+                            Schedulers.androidUIThread(),
+                            Task.FinalizedCallback {
+                                AccountActions.refreshAvatar(account)
+                                onDone()
+                            }
+                        ).start()
+                    }
+                }
+            } catch (e: Exception) {
+                Schedulers.androidUIThread().execute { onDone() }
+            }
+        }.start()
+    }
+
+    override fun onAccountsChanged() {
+        LauncherNavigator.Default.homeActions?.refreshHome()
+    }
+}

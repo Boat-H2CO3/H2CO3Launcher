@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Native touch/HUD ids preserved after replacing menu XML with Compose panels -->
+    <item name="base_layout" type="id" />
+    <item name="touch_pad" type="id" />
+    <item name="log_window" type="id" />
+    <item name="fps" type="id" />
+    <item name="cursor" type="id" />
+    <item name="launch_progress" type="id" />
+    <item name="input_scanner" type="id" />
+    <item name="game_item_bar" type="id" />
+</resources>

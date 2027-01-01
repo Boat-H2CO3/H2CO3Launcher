@@ -1,31 +1,10 @@
 <resources>
     <string name="app_name" translatable="false">H2CO3Launcher</string>
 
-    <string name="splash_permission_msg">No storage permission, please grant H2CO3Launcher the permission.</string>
-    <string name="splash_permission_grant">Grant</string>
-    <string name="splash_permission_title">Permission to store needed</string>
-    <string name="splash_permission_close">Close the app</string>
-    <string name="splash_permission_settings">Settings</string>
-    <string name="splash_permission_settings_msg">You have chosen "Never Allow" Please manually grant storage permissions in settings.</string>
 
-    <string name="splash_title">Welcome to H2CO3Launcher</string>
-    <string name="splash_eula_error">Cannot get EULA, please check the network.</string>
-    <string name="splash_eula_next">Agree and Continue</string>
-    <string name="splash_runtime_title">Install or update app runtime</string>
-    <string name="splash_runtime_lwjgl" translatable="false">LWJGL</string>
-    <string name="splash_runtime_cacio" translatable="false">Caciocavallo</string>
-    <string name="splash_runtime_cacio11" translatable="false">Caciocavallo 11</string>
-    <string name="splash_runtime_cacio17" translatable="false">Caciocavallo 17</string>
-    <string name="splash_runtime_java8" translatable="false">JRE 8</string>
-    <string name="splash_runtime_java11" translatable="false">JRE 11</string>
-    <string name="splash_runtime_java17" translatable="false">JRE 17</string>
-    <string name="splash_runtime_java21" translatable="false">JRE 21</string>
-    <string name="splash_runtime_jna" translatable="false">JNA</string>
-    <string name="splash_runtime_install">Install / Update</string>
 
     <string name="account">Account</string>
     <string name="version">Version</string>
-    <string name="launch_mode">Launch mode</string>
     <string name="manage">Manage</string>
     <string name="download">Download</string>
     <string name="controller">Controller</string>
@@ -58,7 +37,6 @@
     <string name="account_login">Login</string>
     <string name="account_methods_offline">Offline Account</string>
     <string name="account_methods_offline_name_invalid">Under normal circumstances, the game username can only contain English characters, numbers and underscores, and the length cannot exceed 16 characters.\nSome legitimate usernames: Tungsten, Tungsten_123;\nSome illegal usernames: Exam ple, Exam-a_%%%, Tungsten_hello_world_hello_world.\nIf you believe that there is a corresponding mod or plugin on the server side to remove this restriction, you can ignore this warning.</string>
-    <string name="account_methods_yggdrasil">Mojang Account</string>
     <string name="account_methods_authlib_injector">External Account</string>
     <string name="account_methods_microsoft">Microsoft Account</string>
     <string name="account_failed">Account refresh failed</string>
@@ -98,19 +76,14 @@
     <string name="account_skin_type_csl_api_hint">You need to create a character with the same name as your offline account on your skin provider website. Your skin will then be your uploaded skin to that site.</string>
     <string name="account_skin_type_local_file">Local Skin File</string>
     <string name="account_skin_upload">Select skin file</string>
-    <string name="account_state_no_account">No account</string>
-    <string name="account_state_add">Click to add</string>
 
     <string name="action_refresh">Refresh</string>
     <string name="action_retry">Retry</string>
     <string name="action_share">Share</string>
     <string name="action_skip">Skip</string>
 
-    <string name="announcement">Announcement: %s</string>
-    <string name="announcement_significant">This announcement is an important announcement. Please confirm that you have read this announcement before hiding it. Do you want to continue hiding it?</string>
 
     <string name="archive_author">Author(s)</string>
-    <string name="archive_date">Publish Date</string>
     <string name="archive_game_version">Game Version</string>
     <string name="archive_name">Filename</string>
     <string name="archive_version">Version</string>
@@ -119,12 +92,10 @@
     <string name="assets_download_all">Validating assets integrity</string>
     <string name="assets_index_malformed">Index files of downloaded assets were corrupted.</string>
 
-    <string name="button_back">Back</string>
     <string name="button_cancel">Cancel</string>
     <string name="button_copy">Copy</string>
     <string name="button_download">Download</string>
     <string name="button_export">Export</string>
-    <string name="button_hide">Hide</string>
     <string name="button_install">Install</string>
     <string name="button_mouse_left">Mouse Left</string>
     <string name="button_mouse_right">Mouse Right</string>
@@ -134,9 +105,6 @@
     <string name="button_remove">Remove</string>
     <string name="button_remove_confirm">Are you sure you want to permanently remove it? This action cannot be undone!</string>
     <string name="button_save_as">Save As</string>
-    <string name="button_select_all">Select All</string>
-    <string name="button_set">Set</string>
-    <string name="button_reset">Reset</string>
     <string name="button_up" translatable="false">▲</string>
     <string name="button_down" translatable="false">▼</string>
     <string name="button_left" translatable="false">◀</string>
@@ -177,7 +145,6 @@
     <string name="control_info_edit">Edit Controller Information</string>
     <string name="control_info_more">More Info</string>
     <string name="control_info_name">Name: </string>
-    <string name="control_info_name_exist">The controller already exist, please change the name!</string>
     <string name="control_info_name_invalid">Invalid Name</string>
     <string name="control_info_version">Version: </string>
     <string name="control_info_version_code">Version Code: </string>
@@ -304,19 +271,12 @@
     <string name="curse_sort_total_downloads">Total Downloads</string>
 
     <string name="datapack_add">Install datapack</string>
-    <string name="datapack_choose_datapack">Select a datapack to import</string>
 
     <string name="download_code_404">File not found on the remote server: %s</string>
     <string name="download_failed">Failed to download %1$s, response code: %2$d</string>
     <string name="download_failed_empty">No versions are available</string>
     <string name="download_failed_refresh">Unable to fetch version list. Please retry.</string>
 
-    <string name="download_provider_mcbbs">MCBBS (https://www.mcbbs.net/)</string>
-    <string name="download_provider_bmclapi">BMCLAPI (bangbang93, https://bmclapi2.bangbang93.com/)</string>
-    <string name="download_provider_mojang">Mojang (OptiFine is provided by OF-302)</string>
-    <string name="download_provider_official">From Official Sources</string>
-    <string name="download_provider_balanced">From Fastest Available</string>
-    <string name="download_provider_mirror">From Mirror</string>
 
     <string name="edit_view_clone">Clone View</string>
     <string name="edit_view_delete">Delete View</string>
@@ -326,7 +286,6 @@
     <string name="edit_view_style">View Style</string>
 
     <string name="edit_button_title">Edit Button</string>
-    <string name="edit_button_delete">Are you sure to delete this button?</string>
     <string name="edit_button_text">Displayed Text</string>
     <string name="edit_button_event_follow">Pointer Follows Finger</string>
     <string name="edit_button_event_movable">Movable</string>
@@ -348,7 +307,6 @@
     <string name="edit_button_event_bind_group">Switch View Group Visibility</string>
 
     <string name="edit_direction_title">Edit Direction Controller</string>
-    <string name="edit_direction_delete">Are you sure to delete this direction controller?</string>
     <string name="edit_direction_event_up">Front Keycode</string>
     <string name="edit_direction_event_down">Back Keycode</string>
     <string name="edit_direction_event_left">Left Keycode</string>
@@ -374,8 +332,6 @@
     <string name="folder_screenshots">Browse screenshots</string>
     <string name="folder_shaderpacks">Browse shader packs</string>
 
-    <string name="game_crash_info">Crash Info</string>
-    <string name="game_crash_reason">Crash Cause</string>
     <string name="game_crash_reason_multiple">Multiple reasons detected:\n\n</string>
     <string name="game_crash_reason_block">The game crashed due to a block.\n\nYou can try removing this block using MCEdit or delete that mod that added it.\n\nBlock Type: %1$s\nLocation: %2$s</string>
     <string name="game_crash_reason_bootstrap_failed">The game crashed due to mod %1$s.\n\nYou can try deleting or updating it.</string>
@@ -473,30 +429,20 @@
     <string name="install_installer_quilt" translatable="false">Quilt</string>
     <string name="install_installer_quilt_api" translatable="false">QSL/QFAPI</string>
     <string name="install_modpack">Install a Modpack</string>
-    <string name="install_new_game">Add a New Instance</string>
     <string name="install_new_game_already_exists">This instance already exists. Please use another name.</string>
     <string name="install_new_game_malformed">Invalid Name</string>
     <string name="install_success">Installed successfully.</string>
 
-    <string name="jar_execute">Execute Jar</string>
-    <string name="jar_execute_custom_args">Execute with custom args</string>
     <string name="jar_executor_crash_title">Jar Executor Crashed</string>
     <string name="jar_executor_crash_reason">Jar Executor crash reason analyse is not supported now.</string>
 
-    <string name="launch">Pojav</string>
-    <string name="launch_h2co3">H2CO3</string>
+    <string name="launch">Launch</string>
     <string name="launch_error_java">You are using a deprecated Java version, are you sure you want to continue?</string>
     <string name="launch_error_java_auto">Auto select</string>
     <string name="launch_error_java_continue">Continue</string>
     <string name="launch_failed">Unable to launch</string>
     <string name="launch_failed_download_library">Unable to download library %s.</string>
 
-    <string name="launch_state_dependencies">Resolving dependencies</string>
-    <string name="launch_state_modpack">Downloading dependencies</string>
-    <string name="launch_state_java">Checking Java version</string>
-    <string name="launch_state_logging_in">Logging in</string>
-    <string name="launch_state_waiting_launching">Waiting for the game to launch</string>
-    <string name="launch_state_done">Completing launch</string>
 
     <string name="menu_controls">Controller</string>
     <string name="menu_controls_current">Current Controller</string>
@@ -515,14 +461,7 @@
     <string name="menu_controls_button_style">Button Styles</string>
     <string name="menu_controls_direction_style">Direction Controller Styles</string>
 
-    <string name="menu_control_base">Basic Setting</string>
-    <string name="menu_control_button">Button</string>
-    <string name="menu_control_button_text">Text</string>
-    <string name="menu_control_direction">Direction Controller</string>
-    <string name="menu_control_event">Event Setting</string>
-    <string name="menu_control_select">Select</string>
     <string name="menu_control_set">Set</string>
-    <string name="menu_control_style">Style Setting</string>
     <string name="menu_control_style_add">Add Style</string>
     <string name="menu_control_style_edit">Edit Style</string>
     <string name="menu_control_view_group_add">Add View Group</string>
@@ -565,8 +504,6 @@
     <string name="menu_settings_gamepad_reset">Reset</string>
     <string name="menu_settings_gamepad_deadzone">DeadZone</string>
     <string name="menu_settings_gamepad_aimzone">AimAssistZone</string>
-    <string name="menu_settings_multiplayer">Multiplayer Menu</string>
-    <string name="menu_settings_multiplayer_button">Open</string>
     <string name="menu_settings_quick_input">Quick Input</string>
     <string name="menu_settings_quick_input_button">Manage</string>
     <string name="menu_settings_send_key">Send Key</string>
@@ -588,15 +525,12 @@
     <string name="message_warning">Warning</string>
 
     <string name="modpack">Modpack</string>
-    <string name="modpack_choose">Select a modpack</string>
     <string name="modpack_choose_local">Import from local file</string>
     <string name="modpack_choose_remote">Download from the Internet</string>
     <string name="modpack_choose_remote_tooltip">Please enter your modpack URL</string>
     <string name="modpack_completion">Downloading dependencies</string>
     <string name="modpack_desc">Describe your modpack, including an introduction and probably some changelog. Markdown and images from URL are currently supported.</string>
     <string name="modpack_description">Description</string>
-    <string name="modpack_download">Download Modpack</string>
-    <string name="modpack_enter_name">Enter a name for this modpack.</string>
     <string name="modpack_export">Export Modpack</string>
     <string name="modpack_export_as">Export Modpack As…</string>
     <string name="modpack_file_api">Modpack URL Prefix</string>
@@ -615,21 +549,14 @@
     <string name="modpack_files_servers_dat">Server List File</string>
     <string name="modpack_install">Install Modpack %s</string>
     <string name="modpack_installing">Installing Modpack</string>
-    <string name="modpack_introduction">CurseForge, Modrinth, MultiMC, and MCBBS modpacks are currently supported.</string>
     <string name="modpack_invalid">Invalid modpack, you can try to redownload it.</string>
     <string name="modpack_mismatched_type">Modpack type mismatched, the current instance is a %s type, but the provided one is %s type.</string>
     <string name="modpack_name">Modpack Name</string>
-    <string name="modpack_not_a_valid_name">Invalid Modpack Name</string>
-    <string name="modpack_origin">Source</string>
     <string name="modpack_origin_url">Official Website</string>
     <string name="modpack_origin_mcbbs">MCBBS</string>
-    <string name="modpack_origin_mcbbs_prompt">Post ID</string>
     <string name="modpack_scan">Parsing Modpack Index</string>
-    <string name="modpack_task_install">Install Modpack</string>
     <string name="modpack_task_install_error">Unable to identify this modpack. We currently only support Curse, Modrinth, MultiMC, and MCBBS modpacks.</string>
-    <string name="modpack_task_install_will">You are going to install modpack:</string>
     <string name="modpack_type_curse">Curse</string>
-    <string name="modpack_type_curse_tolerable_error">Unable to download dependencies, you can try to continue downloading by launching this game instance.</string>
     <string name="modpack_type_curse_error">Unable to download dependencies from CurseForge, please try again or use a proxy connection.</string>
     <string name="modpack_type_curse_not_found">Some dependencies are no longer available, please try to install a newer version of the modpack.</string>
     <string name="modpack_type_manual_warning">The modpack is manually packaged by the publisher, which may already contain a launcher. It is recommended to try to decompress and run the game with its own launcher. H2CO3Launcher can still import it, with no guarantee of its usability, still continue?</string>
@@ -643,16 +570,8 @@
     <string name="modpack_type_server_malformed">Invalid modpack manifest, please refer to the server modpack maker to fix this issue.</string>
     <string name="modpack_unsupported">Unsupported modpack format</string>
     <string name="modpack_update">Updating modpack</string>
-    <string name="modpack_wizard">Modpack Export Wizard</string>
-    <string name="modpack_wizard_step_1">Basic Settings</string>
-    <string name="modpack_wizard_step_1_title">Some basic settings for the modpack.</string>
-    <string name="modpack_wizard_step_2">Select Files</string>
-    <string name="modpack_wizard_step_2_title">Select files you wanted to add to the modpack.</string>
-    <string name="modpack_wizard_step_3">Modpack Type</string>
-    <string name="modpack_wizard_step_3_title">Choose the modpack type you wanted to export as.</string>
     <string name="modpack_wizard_step_initialization_exported_version">Game version to export</string>
     <string name="modpack_wizard_step_initialization_force_update">Force updating the modpack to the latest version (you\'ll need a file-hosting service)</string>
-    <string name="modpack_wizard_step_initialization_include_launcher">Include the launcher</string>
     <string name="modpack_wizard_step_initialization_save">Export to…</string>
     <string name="modpack_wizard_step_initialization_warning">Before creating a modpack, please make sure the game launches, and it is a release version instead of a snapshot version.\n\nKeep in mind that you are not allowed to add mods and resource packs that are explicitly said not to be distributed or put in a modpack.</string>
 
@@ -703,16 +622,10 @@
     <string name="mods_add">Add Mods</string>
     <string name="mods_add_failed">Failed to install mod %s.</string>
     <string name="mods_add_success">%s was installed successfully.</string>
-    <string name="mods_broken_dependency_title">Broken dependency</string>
-    <string name="mods_broken_dependency_desc">This dependency existed before. However, it doesn\'t exist now. Try using another download source.</string>
     <string name="mods_category">Category</string>
     <string name="mods_check_updates">Check for Updates</string>
-    <string name="mods_check_updates_current_version">Current Version</string>
     <string name="mods_check_updates_empty">No mods need to be updated</string>
     <string name="mods_check_updates_failed">Unable to download some of the files.</string>
-    <string name="mods_check_updates_file">File</string>
-    <string name="mods_check_updates_source">Source</string>
-    <string name="mods_check_updates_target_version">Target Version</string>
     <string name="mods_check_updates_update">Update</string>
     <string name="mods_choose_mod">Choose a mod</string>
     <string name="mods_curseforge">CurseForge</string>
@@ -724,20 +637,9 @@
     <string name="mods_dependency_include">built-in pre-mod (already packaged in the mod file by the author, no need to download separately)</string>
     <string name="mods_dependency_incompatible">incompatible mod (installing both the mod and the mod being downloaded will cause the game to fail to launch)</string>
     <string name="mods_dependency_broken">Broken pre-mod (This premod used to exist on the mod repository, but is now deleted.) Try a different download source.</string>
-    <string name="mods_disable">Disable</string>
-    <string name="mods_download">Mod Download</string>
-    <string name="mods_download_title">Mod Download - %1s</string>
-    <string name="mods_download_recommend">Recommended Mod Version - Minecraft %1s</string>
-    <string name="mods_enable">Enable</string>
     <string name="mods_manage">Manage Mods</string>
-    <string name="mods_mcbbs">MCBBS</string>
-    <string name="mods_mcmod">MCMOD</string>
-    <string name="mods_mcmod_page">MCMOD Page</string>
-    <string name="mods_mcmod_search">Search in MCMOD</string>
     <string name="mods_modrinth">Modrinth</string>
     <string name="mods_name">Name</string>
-    <string name="mods_not_modded">You must install a mod loader (Fabric, Forge or LiteLoader) first to manage your mods!</string>
-    <string name="mods_restore">Rollback</string>
     <string name="mods_url">Official Page</string>
     <string name="mods_update_modpack_mod_warning">Updating mods in a modpack can lead to irreparable results, possibly corrupting the modpack so that it cannot start. Are you sure you want to update?</string>
     <string name="mods_screenshot_no_result">No screenshots available to display</string>
@@ -768,86 +670,30 @@
     <string name="search_last_page">Last</string>
     <string name="search_page_n" translatable="false">%d / %s</string>
 
-    <string name="settings_advanced_dont_check_game_completeness">Do not check game integrity</string>
-    <string name="settings_advanced_dont_check_jvm_validity">Do not check JVM compatibility</string>
-    <string name="settings_advanced_game_dir_default">Default (.minecraft/)</string>
-    <string name="settings_advanced_game_dir_independent">Isolated (.minecraft/versions/&#60;instance name>/, except for assets and libraries)</string>
-    <string name="settings_advanced_java_permanent_generation_space">PermGen Space</string>
-    <string name="settings_advanced_java_permanent_generation_space_prompt">in MB</string>
     <string name="settings_advanced_jvm_args">Java VM arguments</string>
     <string name="settings_advanced_minecraft_arguments">Launch Arguments</string>
-    <string name="settings_advanced_minecraft_arguments_prompt">Default</string>
-    <string name="settings_advanced_server_ip">Server Address</string>
-    <string name="settings_advanced_server_ip_prompt">Join automatically after launching the game.</string>
 
-    <string name="settings_h2co3Launcher_controller">Controller</string>
-    <string name="settings_h2co3Launcher_controller_injector">BE Gesture</string>
-    <string name="settings_h2co3Launcher_vulkan_driver_system">Allow zink to use System Vulkan driver</string>
-    <string name="settings_h2co3Launcher_renderer">Renderer</string>
-    <string name="settings_h2co3Launcher_pojav_bigcore">Force the renderer to run on the big core(Pojav backend)</string>
-    <string name="settings_h2co3Launcher_renderer_gl4es" translatable="false">Holy GL4ES (OpenGL 2.1)</string>
-    <string name="settings_h2co3Launcher_renderer_virgl" translatable="false">VirGLRenderer (OpenGL 4.3)</string>
-    <string name="settings_h2co3Launcher_renderer_vgpu" >VGPU (OpenGL 2.1+, only support 1.17-)</string>
-    <string name="settings_h2co3Launcher_renderer_zink" translatable="false">Vulkan Zink (OpenGL 4.6)</string>
-    <string name="settings_h2co3Launcher_renderer_freedreno" >Freedreno (OpenGL 4.6, only support GPU a616-a660)</string>
-    <string name="settings_h2co3Launcher_renderer_gl4esp" translatable="false">GL4ES+ (unstable)(OpenGL 2.1)</string>
 
-    <string name="settings_h2co3Launcher_driver">Vulkan Driver</string>
 
     <string name="settings_game">Game Settings</string>
     <string name="settings_game_dimension">Resolution</string>
     <string name="settings_game_cursor_offset">Cursor Offset</string>
-    <string name="settings_game_java_version">Java Version</string>
     <string name="settings_game_java_version_auto">Auto</string>
-    <string name="settings_game_java_version_8" translatable="false">JRE 8</string>
-    <string name="settings_game_java_version_17" translatable="false">JRE 17</string>
-    <string name="settings_game_working_directory">Isolate Working Directory</string>
 
-    <string name="settings_icon">Icon</string>
 
     <string name="settings_launcher">Launcher Settings</string>
-    <string name="settings_launcher_debug">Debug</string>
-    <string name="settings_launcher_upgrade">Update Launcher</string>
-    <string name="settings_launcher_upgrade_check">Check</string>
-    <string name="settings_launcher_cache">Cache Directory</string>
-    <string name="settings_launcher_clear_cache">Clear cache</string>
-    <string name="settings_launcher_download">Download</string>
-    <string name="settings_launcher_download_threads">Threads</string>
-    <string name="settings_launcher_download_threads_auto">Automatically Determine</string>
     <string name="settings_launcher_download_source">Download Source</string>
-    <string name="settings_launcher_download_source_auto">Auto Choose Download Mirror</string>
     <string name="settings_launcher_language">Language</string>
-    <string name="settings_launcher_language_system">Use System Language</string>
     <string name="settings_launcher_language_english" translatable="false">English</string>
     <string name="settings_launcher_language_simplified_chinese" translatable="false">简体中文</string>
     <string name="settings_launcher_language_russian" translatable="false">Русский язык</string>
     <string name="settings_launcher_language_brazilian_portuguese" translatable="false">Português brasileiro</string>
     <string name="settings_launcher_language_persian" translatable="false">فارسی</string>
-    <string name="settings_launcher_launcher_log_export">Export launcher logs</string>
-    <string name="settings_launcher_launcher_log_export_failed">Unable to export logs</string>
-    <string name="settings_launcher_launcher_log_export_success">Logs have been exported to %s</string>
-    <string name="settings_launcher_theme">Theme</string>
-    <string name="settings_launcher_theme2">Theme2</string>
-    <string name="settings_launcher_background_lt">Light Mode Launcher Background (Max 5120x5120)</string>
-    <string name="settings_launcher_background_dk">Dark Mode Launcher Background (Max 5120x5120)</string>
-    <string name="settings_launcher_cursor">Cursor Picture</string>
-    <string name="settings_launcher_menu_icon">Menu View Icon</string>
-    <string name="settings_launcher_ignore_notch">Ignore Notch</string>
-    <string name="settings_launcher_close_skin_view">Close Skin Model Viewing</string>
-    <string name="settings_launcher_animation_speed">Animation Speed</string>
 
     <string name="settings_memory">Memory</string>
-    <string name="settings_memory_allocate_auto">%1$.1f GB Minimum / %2$.1f GB Allocated</string>
-    <string name="settings_memory_allocate_auto_exceeded">%1$.1f GB Minimum / %2$.1f GB Allocated (%3$.1f GB Available)</string>
-    <string name="settings_memory_allocate_manual">%1$.1f GB Allocated</string>
-    <string name="settings_memory_allocate_manual_exceeded">%1$.1f GB Allocated (%3$.1f GB Available)</string>
-    <string name="settings_memory_auto_allocate">Automatically allocate</string>
     <string name="settings_memory_lower_bound">Minimum Memory</string>
-    <string name="settings_memory_used_per_total">%1$.1f GB Used / %2$.1f GB Total</string>
-    <string name="settings_physical_memory">Physical Memory Size</string>
     <string name="settings_tabs_installers">Modloaders</string>
     <string name="settings_type_global_manage">Global Game Settings</string>
-    <string name="settings_type_special_enable">Enable per-instance settings</string>
 
     <string name="style_name">Name</string>
     <string name="style_warning_delete">Are you sure to delete this style?</string>
@@ -866,7 +712,6 @@
     <string name="style_direction">Direction Controller Style</string>
     <string name="style_direction_button">Button</string>
     <string name="style_direction_rocker">Rocker</string>
-    <string name="style_rocker">Rocker Style</string>
     <string name="style_rocker_size">Rocker Size</string>
     <string name="style_rocker_bg_stroke_width">Background Stroke Width</string>
     <string name="style_rocker_bg_stroke_color">Background Stroke Color</string>
@@ -897,13 +742,9 @@
     <string name="version_game">Games</string>
     <string name="version_game_old">Historical</string>
     <string name="version_game_release">Release</string>
-    <string name="version_game_releases">Releases</string>
     <string name="version_game_snapshot">Snapshot</string>
-    <string name="version_game_snapshots">Snapshots</string>
     <string name="version_empty_launch">No instances, please install one before launch.</string>
     <string name="version_launch">Launch Game</string>
-    <string name="version_no_version">No version</string>
-    <string name="version_manage">Click to manage</string>
     <string name="version_manage_clean">Delete Log Files</string>
     <string name="version_manage_duplicate">Duplicate Instance</string>
     <string name="version_manage_duplicate_duplicate_save">Duplicate Save</string>
@@ -939,41 +780,23 @@
     <string name="view_info_reference_height">Screen Height</string>
 
     <string name="world">Worlds</string>
-    <string name="world_add">Add a World (.zip)</string>
-    <string name="world_datapack">Manage Datapacks</string>
     <string name="world_datapack_1_13">Only Minecraft 1.13 or newer supports datapacks.</string>
     <string name="world_description">%s. Last played on %s. Game Version: %s.</string>
-    <string name="world_download">Download a World</string>
     <string name="world_export">Export World</string>
-    <string name="world_export_title">Select a directory for this exported world</string>
-    <string name="world_export_location">Export to</string>
     <string name="world_export_wizard">Export World %s</string>
-    <string name="world_extension">World Archive</string>
     <string name="world_game_version">Game Version</string>
     <string name="world_import_already_exists">This world already exists.</string>
-    <string name="world_import_choose">Select the save archive you want to import</string>
     <string name="world_import_failed">Unable to import this world: %s</string>
     <string name="world_import_invalid">Unable to parse the save.</string>
-    <string name="world_info_title">World %s - Information</string>
-    <string name="world_info_basic">Basic Information</string>
     <string name="world_info_allow_cheats">Allow Cheats</string>
     <string name="world_info_dimension_the_nether">The Nether</string>
     <string name="world_info_dimension_the_end">The End</string>
     <string name="world_info_difficulty">Difficulty</string>
-    <string name="world_info_difficulty_peaceful">Peaceful</string>
-    <string name="world_info_difficulty_easy">Easy</string>
-    <string name="world_info_difficulty_normal">Normal</string>
-    <string name="world_info_difficulty_hard">Hard</string>
     <string name="world_info_game_version">Game Version</string>
     <string name="world_info_last_played">Last Played</string>
     <string name="world_info_generate_features">Generate structures</string>
-    <string name="world_info_player">Player Information</string>
     <string name="world_info_player_food_level">Hunger Level</string>
     <string name="world_info_player_game_type">Game Mode</string>
-    <string name="world_info_player_game_type_adventure">Adventure</string>
-    <string name="world_info_player_game_type_creative">Creative</string>
-    <string name="world_info_player_game_type_spectator">Spectator</string>
-    <string name="world_info_player_game_type_survival">Survival</string>
     <string name="world_info_player_health">Health</string>
     <string name="world_info_player_last_death_location">Last Death Location</string>
     <string name="world_info_player_location">Location</string>
@@ -985,21 +808,16 @@
     <string name="world_manage">Worlds / Datapacks</string>
     <string name="world_name">World Name</string>
     <string name="world_name_enter">Enter the world name</string>
-    <string name="world_reveal">Reveal in Explorer</string>
-    <string name="world_show_all">Show All</string>
     <string name="world_time">EEE, MMM d, yyyy HH:mm:ss</string>
 
     <string name="install_apk">Install .apk</string>
     <string name="edit">Edit</string>
     <string name="modpack_download_warn_title">Notice</string>
     <string name="modpack_download_warn_msg">Before installation, you should understand that most modpacks are designed for PC, so there is a high probability that you will encounter crashes or other issues when trying to launch. This is often not a problem that can be solved at the launcher level. Therefore, you need to understand the relevant knowledge and try to solve the problem yourself or seek help from others (do not ask the launcher developer!).</string>
-    <string name="guide_theme2">If you find the color of the text on the right side is not clear, you can click here, then click \"Launcher Settings\", and select \"Theme 2\"</string>
     <string name="joystick_l">Left joystick</string>
     <string name="gamepad_dpad">DPAD</string>
     <string name="gamepad_button_binding">Gamepad button binding</string>
     <string name="joystick_r">Right joystick</string>
-    <string name="message_vulkan_driver_system">The current GPU is Adreno, it is not recommended to enable this option.</string>
-    <string name="message_loading_controllers">Loading controllers, please wait...</string>
 
     <string name="mcmod" translatable="false">
         <u>MC百科</u>
@@ -1007,11 +825,7 @@
     <string name="wiki_release">https://minecraft.wiki/w/Java_Edition_%s</string>
     <string name="wiki_snapshot">https://minecraft.wiki/w/Java_Edition_%s</string>
     <string name="installed">Installed</string>
-    <string name="message_install_plugin">You can get plugins through the following ways.</string>
     <string name="app_version">1.0</string>
-    <string name="splash_storage_permission">Storage permission</string>
-    <string name="storage_permission_description">Allows software to read and write to internal storage.</string>
-    <string name="message_install_java">You can get Java through the following ways.</string>
 
     <string name="shaderpack">ShaderPack</string>
     <string name="recommend_version">Recommend version</string>
@@ -1024,10 +838,14 @@
     <string name="mod_check_imblocker">IMBlocker (%s) is not for Android. It must make the game crash.</string>
     <string name="mod_check_replay">FFmpeg plugin is needed for Replay (%s). It seems that you haven\'t installed it yet. You can download from Google Play Store or here( %s or %s ) (Long press to copy).</string>
     <string name="mod_check_borderlesswindow">BorderlessWindow (%s) is not for Android. It must make the game crash.</string>
-    <string name="mod_check_axiom">Axiom (%s) currently in use has not been patched, it will cause crash.</string>
 
     <string name="internal">Internal</string>
     <string name="import_java">Import Java</string>
     <string name="import_java_wrong_file">Only supports importing the tar.xz file.</string>
     <string name="import_java_error">It has been detected that the Java you imported may not be intended for use on the current device. Launching with it may cause the program to crash. Do you wish to continue with the import?</string>
+    <string name="dialog_alert">Alert</string>
+    <string name="dialog_info">Info</string>
+    <string name="dialog_positive">OK</string>
+    <string name="dialog_negative">Cancel</string>
+    <string name="ui_state_empty">Nothing here yet</string>
 </resources>

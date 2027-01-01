@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.control.data;
 
-import static org.koishi.launcher.h2co3.util.FXUtils.onInvalidating;
+import static org.koishi.launcher.h2co3.util.InvalidationUtils.onInvalidating;
 
 import android.graphics.Color;
 

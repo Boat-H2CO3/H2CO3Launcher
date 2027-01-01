@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="splash_permission_msg">No storage permission, please grant H2CO3Launcher the permission.</string>
+    <string name="splash_permission_title">Permission to store needed</string>
+    <string name="splash_title">Welcome to H2CO3Launcher</string>
+    <string name="splash_eula_error">Cannot get EULA, please check the network.</string>
+    <string name="splash_eula_next">Agree and Continue</string>
+    <string name="splash_runtime_title">Install or update app runtime</string>
+    <string name="splash_runtime_lwjgl" translatable="false">LWJGL</string>
+    <string name="splash_runtime_cacio" translatable="false">Caciocavallo</string>
+    <string name="splash_runtime_cacio11" translatable="false">Caciocavallo 11</string>
+    <string name="splash_runtime_cacio17" translatable="false">Caciocavallo 17</string>
+    <string name="splash_runtime_java8" translatable="false">JRE 8</string>
+    <string name="splash_runtime_java11" translatable="false">JRE 11</string>
+    <string name="splash_runtime_java17" translatable="false">JRE 17</string>
+    <string name="splash_runtime_java21" translatable="false">JRE 21</string>
+    <string name="splash_runtime_java25" translatable="false">JRE 25</string>
+    <string name="splash_runtime_jna" translatable="false">JNA</string>
+    <string name="splash_storage_permission">Storage permission</string>
+    <string name="storage_permission_description">Allows software to read and write to internal storage.</string>
+</resources>

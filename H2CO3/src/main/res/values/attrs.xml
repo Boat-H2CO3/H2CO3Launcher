@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <attr name="use_theme_color" format="boolean" />
+  <declare-styleable name="H2CO3LauncherButton">
+    <attr name="ripple" format="boolean" />
+    <attr name="shape" format="integer" />
+    <attr name="auto_padding" format="boolean" />
+  </declare-styleable>
+  <declare-styleable name="H2CO3LauncherImageView">
+    <attr name="auto_src_tint" format="boolean" />
+    <attr name="use_theme_color" />
+  </declare-styleable>
+  <declare-styleable name="H2CO3LauncherTextView">
+    <attr name="auto_text_background_tint" format="boolean" />
+    <attr name="auto_text_tint" format="boolean" />
+    <attr name="use_theme_color" />
+  </declare-styleable>
+  <declare-styleable name="H2CO3LauncherLinearLayout">
+    <attr name="auto_linear_background_tint" format="boolean" />
+  </declare-styleable>
+  <declare-styleable name="KeycodeView">
+    <attr name="keycode" format="integer" />
+  </declare-styleable>
+  <declare-styleable name="LogWindow">
+    <attr name="auto_log_tint" format="boolean" />
+  </declare-styleable>
+</resources>

@@ -30,20 +30,34 @@
 
 | Module / directory | Description |
 |---|---|
-| `H2CO3` | Android application module: activities, UI pages, game controls, settings UI and app resources |
-| `H2CO3Library` | Launcher core library: game/download/auth/mod/pack logic, custom views, dialogs, file browser, crash reporter |
-| `H2CO3Library/src/main/jni` | Native C/C++ layer built with Android ndk-build: launcher JNI bridge, GLFW/LWJGL compatibility, driver/linker helpers, EGL/OSMesa/VirGL bridges |
+| `H2CO3` | Android application module: activities, app shell hosting, game controls and app resources |
+| `fakefx` | Pure Java observable/property library (former `h2co3core.fakefx`), no Android dependencies |
+| `core` | Launcher core logic: game/download/auth/mod/pack, no Android UI dependencies |
+| `native` | Native JNI/EGL bridge, plugins, keycodes and C/C++ layer under `native/src/main/jni` (built with Android ndk-build: launcher JNI bridge, GLFW/LWJGL compatibility, driver/linker helpers, EGL/OSMesa/VirGL bridges) |
+| `ui` | Unified UI module (former `ui-kit`, `ui-compose` and all `feature-*` modules; namespace `org.koishi.launcher.h2co3.ui`): Compose design system (`H2ComposeTheme`, Material3 shared components, Coil `H2AsyncImage`), lifecycle-aware fakefx bridge (`observeAsStateWithLifecycle`), windowless dialog base (`H2ComposeDialog` + `H2DialogCenter`), `Navigation Compose` + `LauncherNavigator`, all launcher Compose screens and business dialogs, plus retained platform boundaries (file browser bridge, crash reporter, 3D skin renderer, `BaseActivity` on `AppCompatActivity`) and shared resources |
 | `LWJGL-H2CO3` | LWJGL bindings for the H2CO3 backend |
 | `LWJGL-POJAV` | LWJGL bindings for the Pojav backend |
 | `ZipFileSystem` | ZIP filesystem helper |
 | `Documents` | Additional documentation (Chinese README and blacklists) |
 
+## Compose UI principles
+
+All launcher UI is Jetpack Compose (Material3) hosted in the unified `:ui` module (with `:H2CO3` app-shell bridges). The UI is designed for landscape phones, tablets, foldables, split-screen and freeform windows rather than narrow portrait phones:
+
+- **Responsive re-flow over fixed portrait dimensions**: dual-pane screens and dialogs use `BoxWithConstraints` with `H2ResponsivePolicy` thresholds (typically `600.dp` side-by-side, `520.dp` for detail panes) and stack vertically in narrow windows. Content columns are capped with `widthIn(max = 960/1100/1200.dp)` so lines do not over-stretch on tablets.
+- **Bounded dialogs with fixed actions**: dialogs set `DialogProperties(usePlatformDefaultWidth = false)`, constrain width/height via `widthIn` / `heightIn` (`H2ResponsivePolicy` / `wrapContentHeight`), keep the primary action bar outside a `Modifier.weight(1f, fill = false)` scrolling body, and preserve intentional `dismissOnBackPress` / `dismissOnClickOutside` semantics.
+- **Text integrity**: account names, versions, paths, mod/world/datapack names and button labels avoid `maxLines = 1` + `TextOverflow.Ellipsis`; key labels wrap within bounded heights (`maxLines = 2`–`4`) and button labels stay centered. `FlowRow` reflows button groups and tags instead of clipping them.
+- **Touch targets and single interaction sources**: buttons are at least `48.dp` high, list rows `56.dp` minimum, icon actions and tree expanders have `>= 48.dp` touch areas. Rows use `clickable` before `padding` (with `clip` for ripple bounds) and nested `Checkbox` / `RadioButton` / `Switch` set `onCheckedChange = null` when the row handles the click, avoiding dual interaction sources.
+- **Bounded scrolling and state feedback**: lazy lists live inside `weight(1f)` / bounded containers with stable `key`s; same-direction nested scrollables are avoided. Screens provide explicit loading, empty (`ui_state_empty`) and error/retry states.
+- **Material3 tokens and spacing scale**: surfaces, content, outlines and disabled states use `MaterialTheme.colorScheme` tokens (hard-coded grays removed); destructive/remove actions use `colorScheme.error` (`H2OutlinedDangerButton` or `error` text/icon tint) and keep their original confirmation callbacks. Spacing follows the `4 / 8 / 12 / 16 / 24.dp` scale (`H2Spacing`).
+- **Insets and lifecycle safety**: shell and dialogs respect window safe-area insets; standalone `ComposeView` hosts (`ComposePage`, `createCrashComposeView`) bind `ViewTreeLifecycleOwner` / `SavedStateRegistryOwner` / `ViewModelStoreOwner`, and fakefx properties are observed via `observeAsStateWithLifecycle` / `DisposableEffect`.
+- **Native rendering & touch boundaries stay native**: game `TextureView`, `TouchPad` / `ControlButton` / `ViewManager`, `GameMenu` `DrawerLayout` skeleton (`baseLayout`, `logWindow`, `fps`, `cursor`, `gameItemBar`), 3D `SkinCanvas`/`SkinRenderer` and `KeycodeView` remain native; Compose only overlays the surrounding menus/panels without adding full-screen click interceptors over touch/mouse simulation layers.
 ## Requirements
 
 - **Android 8.0 (API 26) or newer**
 - **JDK 17** (CI uses Temurin 17)
 - **Android SDK Platform 35**
-- **Android NDK 27.0.12077973** (pinned by `H2CO3Library/build.gradle`)
+- **Android NDK 27.0.12077973** (pinned by `native/build.gradle`)
 - Gradle 8.14.5 is provided through the Gradle wrapper
 
 ## Build from source
@@ -60,6 +74,19 @@ chmod +x gradlew
 No signing keystores or passwords are stored in this repository. Release signing reads `H2CO3_KEYSTORE_FILE` (path to a `.jks`/`.p12` keystore), `H2CO3_KEYSTORE_PASSWORD`, and optional `H2CO3_KEYSTORE_ALIAS` / `H2CO3_KEY_PASSWORD` from the environment (or `keystore.file`, `pwd`, `keystore.alias`, `key.password` in `local.properties`). Debug builds use the Android Gradle Plugin default debug keystore. In CI, set the `H2CO3_KEYSTORE_BASE64` secret to the base64-encoded release keystore and the `H2CO3_KEYSTORE_PASSWORD_V2` secret to the keystore password. `curse.api.key` and `oauth.api.key` may also be placed in `local.properties` for local builds.
 
 APK outputs are written to `H2CO3/build/outputs/apk/`.
+
+### Compose verification & architecture guardrails
+
+```powershell
+# JVM unit tests (pure logic, dialog queue, navigation, ColorHexCodec, control editors)
+.\gradlew.bat :ui:testDebugUnitTest --console=plain
+
+# Local static guardrails (single :ui module, no Rikka/MaterialDialog, H2ComposeDialog-only,
+# observeAsStateWithLifecycle-only, layout XML whitelist, img_* drawable contract, strings_* shards)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-compose-guardrails.ps1
+```
+
+UI is consolidated in the single `:ui` module. Native boundaries kept intentionally: game `TextureView` (`JVMActivity` / `ControllerActivity` Compose shells), multi-touch sampling kernel (`TouchPad` / `ControlButton` / `ControlDirection` / `ViewManager` / `GameMenu` drawer skeleton), `SkinCanvas` / `SkinRenderer` GL preview, and the `KeycodeView` input matrix (loaded via `AndroidView` from the only two remaining layout XMLs, `dialog_select_keycode.xml` and `view_keyboard.xml`). Business dialogs never open separate `MaterialDialog` windows; they render through `H2ComposeDialog` and Compose `Dialog` inside composition. All native-touch / on-device UI flows require real-device manual verification.
 
 ## CI and downloads
 

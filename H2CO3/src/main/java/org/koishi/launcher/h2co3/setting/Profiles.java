@@ -18,10 +18,10 @@
 package org.koishi.launcher.h2co3.setting;
 
 import static org.koishi.launcher.h2co3.setting.ConfigHolder.config;
-import static org.koishi.launcher.h2co3.util.FXUtils.onInvalidating;
+import static org.koishi.launcher.h2co3.util.InvalidationUtils.onInvalidating;
 import static org.koishi.launcher.h2co3core.fakefx.collections.FXCollections.observableArrayList;
 
-import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3.util.WeakListenerHolder;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 import org.koishi.launcher.h2co3core.event.EventBus;
@@ -114,8 +114,8 @@ public final class Profiles {
 
     private static void checkProfiles() {
         if (profiles.isEmpty()) {
-            Profile current = new Profile(H2CO3LauncherTools.CONTEXT.getString(R.string.profile_shared), new File(H2CO3LauncherTools.SHARED_COMMON_DIR), new VersionSetting(), null);
-            Profile home = new Profile(H2CO3LauncherTools.CONTEXT.getString(R.string.profile_private), new File(H2CO3LauncherTools.PRIVATE_COMMON_DIR));
+            Profile current = new Profile(AppEnv.getString("profile_shared"), new File(H2CO3LauncherTools.SHARED_COMMON_DIR), new VersionSetting(), null);
+            Profile home = new Profile(AppEnv.getString("profile_private"), new File(H2CO3LauncherTools.PRIVATE_COMMON_DIR));
             profiles.addAll(current, home);
         }
     }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="world_show_all">نمایش همه</string>
+    <string name="world_add">افزودن یک جهان (zip.)</string>
+    <string name="feature_manage_action_refresh">تازه کردن</string>
+    <string name="feature_manage_mods_check_updates_update">به روز رسانی</string>
+    <string name="feature_manage_button_cancel">لغو</string>
+    <string name="feature_manage_button_export">خارج کردن</string>
+    <string name="feature_manage_mods_disable">غیر فعال کردن</string>
+    <string name="feature_manage_datapack_add">نصب Datapack</string>
+    <string name="feature_manage_mods_enable">فعال کردن</string>
+    <string name="feature_manage_button_remove">حذف</string>
+    <string name="feature_manage_button_select_all">انتخاب همه</string>
+    <string name="feature_manage_mods_add">Mods را اضافه کنید</string>
+    <string name="feature_manage_mods_not_modded">برای مدیریت مودهای خود ابتدا باید یک مد لودر (Fabric، Forge یا LiteLoader) نصب کنید!</string>
+    <string name="feature_manage_mods_check_updates">به روز رسانی ها را بررسی کنید</string>
+    <string name="feature_manage_search">جستجو کردن</string>
+    <string name="feature_manage_installer_install_offline">نصب/به روز رسانی از فایل محلی</string>
+</resources>

@@ -1,0 +1,112 @@
+plugins {
+    id 'java'
+}
+
+group 'org.lwjgl'
+
+sourceSets {
+    h2co3 {
+        java.srcDirs = ['src/h2co3/java']
+    }
+    compat341 {
+        java.srcDirs = ['src/compat341/java']
+    }
+}
+
+dependencies {
+    // H2CO3 backend, standard engine: complete LWJGL 3.3.3 sources + real GLFW (libglfw.so).
+    h2co3CompileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    h2co3CompileOnly fileTree(dir: 'libs/h2co3', include: ['*.jar'])
+    h2co3RuntimeOnly fileTree(dir: 'libs/optional333', include: ['*.jar'])
+
+    // H2CO3 backend, compatibility engine: LWJGL 3.4.1 shim for games declaring LWJGL 3.4.x.
+    compat341Implementation fileTree(dir: 'libs/compat341', include: ['*.jar'], exclude: ['jspecify.jar'])
+    compat341CompileOnly fileTree(dir: 'libs/compat341', include: ['jspecify.jar'])
+}
+
+tasks.register('h2co3Jar', Jar) {
+    group = 'build'
+    description = 'Builds the LWJGL jar for the H2CO3 backend'
+    archiveFileName = 'lwjgl.jar'
+    destinationDirectory = file("${rootDir}/H2CO3/src/main/assets/runtime/lwjgl-h2co3")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    manifest {
+        attributes 'Manifest-Version': '3.3.3'
+    }
+    from sourceSets.h2co3.output
+    from {
+        fileTree(dir: 'libs/optional333', include: ['*.jar']).collect {
+            zipTree(it)
+        }
+    }
+
+    def versionFile = file("${rootDir}/H2CO3/src/main/assets/runtime/lwjgl-h2co3/version")
+    inputs.files(fileTree(dir: 'libs/h2co3', include: ['*.jar']))
+    inputs.files(fileTree(dir: 'libs/optional333', include: ['*.jar']))
+    outputs.file(versionFile)
+    doLast {
+        versionFile.write(String.valueOf(System.currentTimeMillis()))
+    }
+}
+
+tasks.register('compat341Jar', Jar) {
+    group = 'build'
+    description = 'Builds the LWJGL 3.4.1 compatibility runtime of the H2CO3 backend'
+    archiveFileName = 'lwjgl.jar'
+    destinationDirectory = file("${rootDir}/H2CO3/src/main/assets/runtime/lwjgl-h2co3/3.4.1")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    manifest {
+        attributes 'Manifest-Version': '3.4.1'
+    }
+    from sourceSets.compat341.output
+    from {
+        configurations.compat341RuntimeClasspath.collect {
+            it.isDirectory() ? it : zipTree(it)
+        }
+    }
+    exclude 'net/java/openjdk/cacio/ctc/**'
+
+    def versionFile = file("${rootDir}/H2CO3/src/main/assets/runtime/lwjgl-h2co3/3.4.1/version")
+    inputs.files(configurations.compat341RuntimeClasspath)
+    outputs.file(versionFile)
+    doLast {
+        versionFile.write(String.valueOf(System.currentTimeMillis()))
+    }
+}
+
+tasks.named('compileCompat341Java', JavaCompile) {
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
+    options.release = 17
+    javaCompiler = javaToolchains.compilerFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.register('buildLwjgl') {
+    group = 'build'
+    description = 'Builds the H2CO3 backend LWJGL runtimes (standard 3.3.3 and 3.4.1 compatibility)'
+    dependsOn 'h2co3Jar', 'compat341Jar'
+}
+
+tasks.register('buildLwjgl341') {
+    group = 'build'
+    description = 'Builds only the LWJGL 3.4.1 compatibility runtime'
+    dependsOn 'compat341Jar'
+}
+
+tasks.register('buildLwjglH2CO3') {
+    group = 'build'
+    description = 'Builds only the H2CO3 backend LWJGL runtime (legacy alias)'
+    dependsOn 'h2co3Jar'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="announcement">Announcement: %s</string>
+    <string name="button_hide">Hide</string>
+    <string name="launch_h2co3">H2CO3</string>
+    <string name="jar_execute">Execute Jar</string>
+    <string name="version_no_version">No version</string>
+    <string name="account_state_no_account">No account</string>
+    <string name="account_state_add">Click to add</string>
+    <string name="announcement_significant">This announcement is an important announcement. Please confirm that you have read this announcement before hiding it. Do you want to continue hiding it?</string>
+    <string name="mods_broken_dependency_title">Broken dependency</string>
+    <string name="mods_broken_dependency_desc">This dependency existed before. However, it doesn\'t exist now. Try using another download source.</string>
+    <string name="jar_execute_custom_args">Execute with custom args</string>
+    <string name="feature_main_app_name" translatable="false">H2CO3Launcher</string>
+    <string name="feature_main_update_date">Date: %s</string>
+    <string name="feature_main_version_manage">Click to manage</string>
+    <string name="feature_main_message_unknown">Unknown</string>
+    <string name="feature_main_test_warning">注意：您正在使用H2CO3Launcher的测试版本</string>
+    <string name="feature_main_dialog_positive">OK</string>
+    <string name="feature_main_dialog_negative">Cancel</string>
+</resources>

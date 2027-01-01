@@ -18,7 +18,7 @@
 package org.koishi.launcher.h2co3.setting;
 
 import static org.koishi.launcher.h2co3.setting.ConfigHolder.config;
-import static org.koishi.launcher.h2co3.util.FXUtils.onInvalidating;
+import static org.koishi.launcher.h2co3.util.InvalidationUtils.onInvalidating;
 import static org.koishi.launcher.h2co3core.fakefx.collections.FXCollections.observableArrayList;
 import static org.koishi.launcher.h2co3core.util.Lang.immutableListOf;
 import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
@@ -30,7 +30,7 @@ import android.content.Context;
 
 import com.google.gson.reflect.TypeToken;
 
-import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3.game.OAuthServer;
 import org.koishi.launcher.h2co3core.auth.Account;
 import org.koishi.launcher.h2co3core.auth.AccountFactory;
@@ -88,10 +88,10 @@ public final class Accounts {
     public static final AuthlibInjectorAccountFactory FACTORY_AUTHLIB_INJECTOR = new AuthlibInjectorAccountFactory(AUTHLIB_INJECTOR_DOWNLOADER, Accounts::getOrCreateAuthlibInjectorServer);
     public static final List<AccountFactory<?>> FACTORIES = immutableListOf(FACTORY_OFFLINE, FACTORY_MICROSOFT, FACTORY_AUTHLIB_INJECTOR);
     // ==== Login type name ===
-    private static final Map<AccountFactory<?>, Integer> unlocalizedLoginTypeNames = mapOf(
-            pair(Accounts.FACTORY_OFFLINE, R.string.account_methods_offline),
-            pair(Accounts.FACTORY_AUTHLIB_INJECTOR, R.string.account_methods_authlib_injector),
-            pair(Accounts.FACTORY_MICROSOFT, R.string.account_methods_microsoft));
+    private static final Map<AccountFactory<?>, String> unlocalizedLoginTypeNames = mapOf(
+            pair(Accounts.FACTORY_OFFLINE, "account_methods_offline"),
+            pair(Accounts.FACTORY_AUTHLIB_INJECTOR, "account_methods_authlib_injector"),
+            pair(Accounts.FACTORY_MICROSOFT, "account_methods_microsoft"));
     // ==== login type / account factory mapping ====
     private static final Map<String, AccountFactory<?>> type2factory = new HashMap<>();
     private static final Map<AccountFactory<?>, String> factory2type = new HashMap<>();
@@ -414,63 +414,63 @@ public final class Accounts {
     }
 
     public static String getLocalizedLoginTypeName(Context context, AccountFactory<?> factory) {
-        return context.getString(unlocalizedLoginTypeNames.get(factory));
+        return AppEnv.getString(unlocalizedLoginTypeNames.get(factory));
     }
     // ====
 
     public static String localizeErrorMessage(Context context, Exception exception) {
         if (exception instanceof NoCharacterException) {
-            return context.getString(R.string.account_failed_no_character);
+            return AppEnv.getString("account_failed_no_character");
         } else if (exception instanceof ServerDisconnectException) {
-            return context.getString(R.string.account_failed_connect_authentication_server);
+            return AppEnv.getString("account_failed_connect_authentication_server");
         } else if (exception instanceof ServerResponseMalformedException) {
-            return context.getString(R.string.account_failed_server_response_malformed);
+            return AppEnv.getString("account_failed_server_response_malformed");
         } else if (exception instanceof RemoteAuthenticationException) {
             RemoteAuthenticationException remoteException = (RemoteAuthenticationException) exception;
             String remoteMessage = remoteException.getRemoteMessage();
             if ("ForbiddenOperationException".equals(remoteException.getRemoteName()) && remoteMessage != null) {
                 if (remoteMessage.contains("Invalid credentials")) {
-                    return context.getString(R.string.account_failed_invalid_credentials);
+                    return AppEnv.getString("account_failed_invalid_credentials");
                 } else if (remoteMessage.contains("Invalid token")) {
-                    return context.getString(R.string.account_failed_invalid_token);
+                    return AppEnv.getString("account_failed_invalid_token");
                 } else if (remoteMessage.contains("Invalid username or password")) {
-                    return context.getString(R.string.account_failed_invalid_password);
+                    return AppEnv.getString("account_failed_invalid_password");
                 } else {
                     return remoteMessage;
                 }
             } else if ("ResourceException".equals(remoteException.getRemoteName()) && remoteMessage != null) {
                 if (remoteMessage.contains("The requested resource is no longer available")) {
-                    return context.getString(R.string.account_failed_migration);
+                    return AppEnv.getString("account_failed_migration");
                 } else {
                     return remoteMessage;
                 }
             }
             return exception.getMessage();
         } else if (exception instanceof AuthlibInjectorDownloadException) {
-            return context.getString(R.string.account_failed_injector_download_failure);
+            return AppEnv.getString("account_failed_injector_download_failure");
         } else if (exception instanceof CharacterDeletedException) {
-            return context.getString(R.string.account_failed_character_deleted);
+            return AppEnv.getString("account_failed_character_deleted");
         } else if (exception instanceof InvalidSkinException) {
-            return context.getString(R.string.account_skin_invalid_skin);
+            return AppEnv.getString("account_skin_invalid_skin");
         } else if (exception instanceof MicrosoftService.XboxAuthorizationException) {
             long errorCode = ((MicrosoftService.XboxAuthorizationException) exception).getErrorCode();
             if (errorCode == MicrosoftService.XboxAuthorizationException.ADD_FAMILY) {
-                return context.getString(R.string.account_methods_microsoft_error_add_family);
+                return AppEnv.getString("account_methods_microsoft_error_add_family");
             } else if (errorCode == MicrosoftService.XboxAuthorizationException.COUNTRY_UNAVAILABLE) {
-                return context.getString(R.string.account_methods_microsoft_error_country_unavailable);
+                return AppEnv.getString("account_methods_microsoft_error_country_unavailable");
             } else if (errorCode == MicrosoftService.XboxAuthorizationException.MISSING_XBOX_ACCOUNT) {
-                return context.getString(R.string.account_methods_microsoft_error_missing_xbox_account);
+                return AppEnv.getString("account_methods_microsoft_error_missing_xbox_account");
             } else {
-                return context.getString(R.string.account_methods_microsoft_error_unknown);
+                return AppEnv.getString("account_methods_microsoft_error_unknown");
             }
         } else if (exception instanceof MicrosoftService.XBox400Exception) {
-            return context.getString(R.string.account_methods_microsoft_error_wrong_verify_method);
+            return AppEnv.getString("account_methods_microsoft_error_wrong_verify_method");
         } else if (exception instanceof MicrosoftService.NoMinecraftJavaEditionProfileException) {
-            return context.getString(R.string.account_methods_microsoft_error_no_character);
+            return AppEnv.getString("account_methods_microsoft_error_no_character");
         } else if (exception instanceof MicrosoftService.NoXuiException) {
-            return context.getString(R.string.account_methods_microsoft_error_add_family_probably);
+            return AppEnv.getString("account_methods_microsoft_error_add_family_probably");
         } else if (exception instanceof OAuthAccount.WrongAccountException) {
-            return context.getString(R.string.account_failed_wrong_account);
+            return AppEnv.getString("account_failed_wrong_account");
         } else if (exception.getClass() == AuthenticationException.class) {
             return exception.getLocalizedMessage();
         } else {

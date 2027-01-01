@@ -20,8 +20,7 @@ package org.koishi.launcher.h2co3.game;
 import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
 import static org.koishi.launcher.h2co3core.util.Lang.thread;
 
-import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.util.AndroidUtils;
+import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3core.auth.AuthenticationException;
 import org.koishi.launcher.h2co3core.auth.OAuth;
 import org.koishi.launcher.h2co3core.event.Event;
@@ -30,7 +29,6 @@ import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.io.IOUtils;
 import org.koishi.launcher.h2co3core.util.io.NetworkUtils;
-import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -103,7 +101,7 @@ public final class OAuthServer extends NanoHTTPD implements OAuth.Session {
         String html;
         try {
             html = IOUtils.readFullyAsString(OAuthServer.class.getResourceAsStream("/assets/microsoft_auth.html"))
-                    .replace("%close-page%", H2CO3LauncherTools.CONTEXT.getString(R.string.account_methods_microsoft_close_page));
+                    .replace("%close-page%", AppEnv.getString("account_methods_microsoft_close_page"));
         } catch (IOException e) {
             Logging.LOG.log(Level.SEVERE, "Failed to load html");
             return newFixedLengthResponse(Response.Status.INTERNAL_ERROR, MIME_HTML, "");
@@ -150,14 +148,14 @@ public final class OAuthServer extends NanoHTTPD implements OAuth.Session {
         @Override
         public void openBrowser(String url) {
             lastlyOpenedURL = url;
-            AndroidUtils.openLinkWithBuiltinWebView(H2CO3LauncherTools.CONTEXT, url);
+            AppEnv.openLink(url);
 
             onOpenBrowser.fireEvent(new OpenBrowserEvent(this, url));
         }
 
         @Override
         public String getClientId() {
-            return H2CO3LauncherTools.CONTEXT.getString(R.string.oauth_api_key);
+            return AppEnv.getString("oauth_api_key");
         }
 
         @Override

@@ -239,12 +239,12 @@ class VersionSetting : Cloneable {
             driverProperty.set(driver)
         }
 
-    val pojavBigCoreProperty: BooleanProperty =
-        SimpleBooleanProperty(this, "pojavBigCore", false)
-    var isPojavBigCore: Boolean
-        get() = pojavBigCoreProperty.get()
-        set(pojavBigCore) {
-            pojavBigCoreProperty.set(pojavBigCore)
+    val bigCoreProperty: BooleanProperty =
+        SimpleBooleanProperty(this, "bigCore", false)
+    var isBigCore: Boolean
+        get() = bigCoreProperty.get()
+        set(bigCore) {
+            bigCoreProperty.set(bigCore)
         }
 
     fun checkController() {
@@ -278,7 +278,7 @@ class VersionSetting : Cloneable {
         rendererProperty.addListener(listener)
         customRendererProperty.addListener(listener)
         driverProperty.addListener(listener)
-        pojavBigCoreProperty.addListener(listener)
+        bigCoreProperty.addListener(listener)
     }
 
     public override fun clone(): VersionSetting {
@@ -302,7 +302,7 @@ class VersionSetting : Cloneable {
             it.renderer = renderer
             it.customRenderer = customRenderer
             it.driver = driver
-            it.isPojavBigCore = isPojavBigCore
+            it.isBigCore = isBigCore
         }
     }
 
@@ -336,7 +336,7 @@ class VersionSetting : Cloneable {
                 addProperty("driver", src.driver)
                 addProperty("isolateGameDir", src.isIsolateGameDir)
                 addProperty("customRenderer", src.customRenderer)
-                addProperty("pojavBigCore", src.isPojavBigCore)
+                addProperty("bigCore", src.isBigCore)
             }
         }
 
@@ -374,7 +374,7 @@ class VersionSetting : Cloneable {
                 vs.driver = json["driver"]?.asString ?: "Turnip"
                 vs.isIsolateGameDir = json["isolateGameDir"]?.asBoolean ?: false
                 vs.customRenderer = json["customRenderer"]?.asString ?: ""
-                vs.isPojavBigCore = json["pojavBigCore"]?.asBoolean ?: false
+                vs.isBigCore = json["bigCore"]?.asBoolean ?: false
                 if (!RendererPlugin.isAvailable() && vs.customRenderer != "") {
                     vs.renderer = H2CO3LauncherConfig.Renderer.entries.toTypedArray()[0]
                     vs.customRenderer = ""

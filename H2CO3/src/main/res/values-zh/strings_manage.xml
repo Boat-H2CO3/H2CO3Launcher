@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="world_show_all">显示全部</string>
+    <string name="world_add">添加世界</string>
+    <string name="feature_manage_action_refresh">刷新</string>
+    <string name="feature_manage_mods_check_updates_update">更新</string>
+    <string name="feature_manage_button_cancel">取消</string>
+    <string name="feature_manage_button_export">导出</string>
+    <string name="feature_manage_mods_disable">禁用</string>
+    <string name="feature_manage_datapack_add">添加数据包</string>
+    <string name="feature_manage_mods_enable">启用</string>
+    <string name="feature_manage_button_remove">删除</string>
+    <string name="feature_manage_button_select_all">全选</string>
+    <string name="feature_manage_mods_add">添加模组</string>
+    <string name="feature_manage_mods_not_modded">你必须先安装一个模组加载器（Fabric，Forge 或者 LiteLoader）以管理你的模组！</string>
+    <string name="feature_manage_mods_check_updates">检查更新</string>
+    <string name="feature_manage_search">搜索</string>
+    <string name="feature_manage_installer_install_offline">从本地文件安装/升级</string>
+</resources>
