@@ -34,7 +34,7 @@ object ComposeAlertDialog {
         cancelable: Boolean = true,
         onPositive: (() -> Unit)? = null,
         onNegative: (() -> Unit)? = null
-    ) {
+    ): H2CO3LauncherDialog {
         val dialog = H2CO3LauncherDialog(context)
         dialog.setCancelable(cancelable)
         dialog.setContentView(
@@ -56,6 +56,7 @@ object ComposeAlertDialog {
             }
         )
         dialog.show()
+        return dialog
     }
 }
 

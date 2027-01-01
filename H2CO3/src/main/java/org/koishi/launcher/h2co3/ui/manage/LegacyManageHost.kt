@@ -5,6 +5,7 @@ import android.net.Uri
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.feature.manage.R as FeatureManageR
 import org.koishi.launcher.h2co3.manage.ManageHost
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.RequestCodes
@@ -19,7 +20,6 @@ import org.koishi.launcher.h2co3library.browser.FileBrowser
 import org.koishi.launcher.h2co3library.browser.options.LibMode
 import org.koishi.launcher.h2co3library.browser.options.SelectionMode
 import org.koishi.launcher.h2co3library.component.BaseActivity
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.io.IOException
@@ -78,12 +78,13 @@ class LegacyManageHost(
                 && VersionNumber.asVersion(gameVersion)
                     .compareTo(VersionNumber.asVersion("1.13")) < 0)
         ) {
-            val builder = H2CO3LauncherAlertDialog.Builder(activity)
-            builder.setCancelable(false)
-            builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO)
-            builder.setMessage(activity.getString(R.string.world_datapack_1_13))
-            builder.setNegativeButton(activity.getString(UiKitR.string.dialog_positive), null)
-            builder.create().show()
+            ComposeAlertDialog.show(
+                context = activity,
+                title = activity.getString(UiKitR.string.dialog_info),
+                message = activity.getString(R.string.world_datapack_1_13),
+                positiveText = activity.getString(UiKitR.string.dialog_positive),
+                cancelable = false
+            )
             return
         }
         val page = DatapackListPage(activity, PageManager.PAGE_ID_TEMP, parent, world.file)
@@ -103,12 +104,12 @@ class LegacyManageHost(
     }
 
     private fun installWorld(zipFile: File, savesDir: Path, onInstalled: () -> Unit) {
-        val builder = H2CO3LauncherAlertDialog.Builder(activity)
-        builder.setCancelable(false)
-        builder.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.INFO)
-        builder.setMessage(activity.getString(FeatureManageR.string.world_add))
-        val installDialog = builder.create()
-        installDialog.show()
+        val installDialog = ComposeAlertDialog.show(
+            context = activity,
+            title = activity.getString(UiKitR.string.dialog_info),
+            message = activity.getString(FeatureManageR.string.world_add),
+            cancelable = false
+        )
 
         CompletableFuture.supplyAsync<World> {
             try {
@@ -121,12 +122,12 @@ class LegacyManageHost(
             if (error != null) {
                 val cause = (error as? CompletionException)?.cause ?: error
                 Logging.LOG.log(Level.WARNING, "Unable to parse world file $zipFile", cause)
-                val alert = H2CO3LauncherAlertDialog.Builder(activity)
-                alert.setCancelable(false)
-                alert.setAlertLevel(H2CO3LauncherAlertDialog.AlertLevel.ALERT)
-                alert.setMessage(activity.getString(R.string.world_import_invalid))
-                alert.setNegativeButton(activity.getString(UiKitR.string.dialog_positive), null)
-                alert.create().show()
+                ComposeAlertDialog.show(
+                    context = activity,
+                    message = activity.getString(R.string.world_import_invalid),
+                    positiveText = activity.getString(UiKitR.string.dialog_positive),
+                    cancelable = false
+                )
             } else if (world != null) {
                 WorldNameDialog(
                     activity,
