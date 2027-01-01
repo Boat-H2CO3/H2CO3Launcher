@@ -34,7 +34,7 @@
 | `fakefx` | 纯 Java 可观察属性库（原 `h2co3core.fakefx`），不依赖 Android |
 | `core` | 启动器核心逻辑：游戏/下载/认证/模组/整合包，不依赖 Android UI |
 | `native` | 原生 JNI/EGL 桥、plugins、keycodes 与 `native/src/main/jni` 原生 C/C++ 层（使用 Android ndk-build 构建：启动器 JNI 桥、GLFW/LWJGL 兼容层、驱动与 linker 辅助、EGL/OSMesa/VirGL 桥接） |
-| `ui` | 统一 UI 模块（合并原 `ui-kit`、`ui-compose` 与全部 `feature-*` 模块）：Compose 基础层（主题、通用组件、fakefx `observeAsState` 适配器）、全部非游戏内 Compose 页面（Welcome、设置、主壳、管理、版本、下载、手柄、账户）、旧 UI 控件库（自定义控件、旧对话框、文件浏览器、崩溃上报、3D 皮肤）及共享资源 |
+| `ui` | 统一 UI 模块（合并原 `ui-kit`、`ui-compose` 与全部 `feature-*` 模块；namespace `org.koishi.launcher.h2co3.ui`）：Compose 设计系统（`H2ComposeTheme`、Material3 通用组件、Coil `H2AsyncImage`）、生命周期安全 fakefx 桥（`observeAsStateWithLifecycle`）、去窗口化弹窗基座（`H2ComposeDialog` + `H2DialogCenter`）、`Navigation Compose` + `LauncherNavigator`、全部启动器 Compose 页面与业务弹窗，以及保留的平台边界（文件浏览器桥、崩溃上报、3D 皮肤渲染器、基于 `AppCompatActivity` 的 `BaseActivity`）与共享资源 |
 | `LWJGL-H2CO3` | H2CO3 后端使用的 LWJGL 绑定 |
 | `LWJGL-POJAV` | Pojav 后端使用的 LWJGL 绑定 |
 | `ZipFileSystem` | ZIP 文件系统辅助模块 |
@@ -62,6 +62,19 @@ chmod +x gradlew
 仓库中不再保存任何签名 keystore 或密码。Release 签名通过环境变量 `H2CO3_KEYSTORE_FILE`（`.jks`/`.p12` keystore 路径）、`H2CO3_KEYSTORE_PASSWORD` 以及可选的 `H2CO3_KEYSTORE_ALIAS` / `H2CO3_KEY_PASSWORD` 读取（也可写在 `local.properties` 的 `keystore.file`、`pwd`、`keystore.alias`、`key.password` 中）。Debug 构建使用 Android Gradle Plugin 默认 debug keystore。CI 中需配置 `H2CO3_KEYSTORE_BASE64` secret（release keystore 的 base64 内容）。本地构建还可在 `local.properties` 中配置 `curse.api.key` 和 `oauth.api.key`。
 
 APK 输出目录为 `H2CO3/build/outputs/apk/`。
+
+### Compose 验证与静态架构门禁
+
+```powershell
+# JVM 单元测试（纯逻辑、Dialog 队列、导航、ColorHexCodec、控制编辑器逻辑等）
+.\gradlew.bat :ui:testDebugUnitTest --console=plain
+
+# 本地静态门禁（单一 :ui 模块、禁 Rikka/MaterialDialog、统一 H2ComposeDialog、
+# 强制 observeAsStateWithLifecycle、layout XML 白名单、img_* 动态 drawable 合同、strings_* 分片规范）
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-compose-guardrails.ps1
+```
+
+UI 统一收拢在单一 `:ui` 模块。明确保留的原生边界：游戏渲染 `TextureView`（`JVMActivity` / `ControllerActivity` 为 Compose 壳 + `AndroidView`）、高频多点触控采样内核（`TouchPad` / `ControlButton` / `ControlDirection` / `ViewManager` / `GameMenu` 抽屉骨架）、`SkinCanvas` / `SkinRenderer` GL 皮肤预览，以及 `KeycodeView` 键位录入矩阵（通过 `AndroidView` 加载仅存的 2 个 layout XML：`dialog_select_keycode.xml` 与 `view_keyboard.xml`）。所有业务弹窗均通过 `H2ComposeDialog` 与组合树内 Compose `Dialog` 渲染，不再打开独立 `MaterialDialog` 窗口。涉及原生触控与真机交互的流程需用户在真机上自行验证。
 
 ## CI 与下载
 

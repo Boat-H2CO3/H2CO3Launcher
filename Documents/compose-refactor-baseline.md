@@ -45,6 +45,8 @@ $env:JAVA_HOME="C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
 $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
 .\gradlew.bat :ui:testDebugUnitTest --console=plain
 .\gradlew.bat :H2CO3:assembleDebug -Darch=all --console=plain
+# 静态架构门禁（无需设备，检查单一 :ui、禁 Rikka/MaterialDialog、H2ComposeDialog、layout 白名单、img_*、strings_*）：
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-compose-guardrails.ps1
 # 关键里程碑（P0 后可选、P3/P4/P6 必跑）：
 .\gradlew.bat :H2CO3:assembleRelease -Darch=arm64 --console=plain
 ```
@@ -79,7 +81,18 @@ $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
   - [x] P5C-2：`ButtonStyleDialog`、`DirectionStyleDialog`、`AddButtonStyleDialog`、`AddDirectionStyleDialog`、`GamepadButtonBindingDialog` 全部重写为 `H2ComposeDialog` + 纯 Compose 表单（新增共享 `StyleEditorComposeCommon.kt`：`rememberStyleTick`、样式预览、滑条与颜色行）；删除 `ButtonStyleAdapter`/`DirectionStyleAdapter` 及 10 个 XML。提交 `14df44c`，54 单测与 Debug 全 ABI 通过。真机未测。
   - [x] P5C-3：`SelectKeycodeDialog` 改继承 `H2ComposeDialog`（通过 `AndroidView` 承载原生 `KeycodeView` 键位矩阵 `dialog_select_keycode.xml`，作为原生键位录入内核保留项）；`EditViewDialog.java`（664 行 View/XML 混合）重写为 `EditViewDialog.kt` 纯 Compose 双页（Info/Event）编辑器（继承 `H2ComposeDialog`，`Button`/`Direction` 信息、样式、事件键码多选、绑定分组、跟随方式 1:1 保留）；移除 `EditDialog` 临时 `getEditText` 兼容桥；删除 `EditViewDialog.java` 与 6 个编辑 XML。提交 `9189a42`；Phase 5 收尾 Release arm64 构建通过（`H2CO3Launcher-release-1.2.1-arm64-v8a.apk (183.8 MB)`，`lintVitalRelease` 通过）。54 个 JVM 单测全过（failures=0, errors=0），Debug 全 ABI 与 Release arm64 构建通过。真机未测。
   - 真机手测：游戏正常进入并渲染；多点触控与摇杆跟手无回退；游戏菜单展开/收起、按键添加/编辑/样式/颜色/键码/手柄绑定全部保存生效；软键盘弹出时游戏画面偏移正常；返回键优先关菜单而非退出游戏。
-- [ ] Phase 6：遗留 View/XML/旧依赖清理、namespace/R 统一、Lint/静态门禁与文档
+- [x] Phase 6：遗留 View/XML/旧依赖清理、namespace/R 统一、Lint/静态门禁与文档
+  - [x] P6A-1（提交 `cc9cddc`）：删除 17 个零外部引用旧 Java 类（`H2CO3LauncherDialog`、`H2CO3LauncherAdapter`、`H2CO3RecycleAdapter`、`HorizontalListView`、12 个旧自定义控件与无用接口）及 `FXUtils.java`、4 个零引用 `item_spinner*.xml`；14 个 `Legacy*Host` 业务宿主重命名为 `App*Host`（11 文件 git mv + 3 内部类改名），全仓 `Legacy*Host` 清零；误筛出的在用 `CrashScreen.kt` 已保留。验证：Debug 全 ABI 构建通过，54 个 JVM 单测全过。真机未测。
+  - [x] P6A-2（提交 `94842e0`）：`attrs.xml` 精简至 6 个仍被原生保留 View 使用的 styleable，`styles.xml` 清理 7 个零引用样式；`BaseActivity` 从 Rikka `MaterialActivity` 改继承官方 `AppCompatActivity`；`themes.xml`（values 与 values-night）4 个主题父类改为官方 `Theme.Material3.*` / `Theme.Material3.DynamicColors.*` 并去 Rikka `preferenceTheme`/`switchPreferenceCompatStyle`，保留 Josefin Sans 字体；移除 `dev.rikka.rikkax.material:material`、`material-preference`、`constraintlayout` 直接依赖与全部 `appcompat` exclude 护栏，`ui` 显式声明 `appcompat:1.7.0`。`checkDebugDuplicateClasses` 通过。验证：Debug 全 ABI 构建通过，54 单测全过。真机未测。
+  - [x] P6B（提交 `fecaca5`）：`:ui` namespace 改为 `org.koishi.launcher.h2co3.ui`，全仓 110 个源文件中 `org.koishi.launcher.h2co3library.R` 统一迁移为 `org.koishi.launcher.h2co3.ui.R`（non-transitive R 一致），旧 R 包引用清零。验证：Debug 全 ABI 构建通过，54 单测全过。真机未测。
+  - [x] P6C-1（提交 `4bfd756`）：删除旧 `FakeFxCompose.kt`（旧 `observeAsState`），8 个 Screen 全部迁移到 `observeAsStateWithLifecycle`，主源码旧裸 `observeAsState(` 清零；`file_browser_*` / `crash_reporter_*` / `color_picker_*` 字符串按 `strings_<feature>.xml` 分片迁移至 `strings_browser.xml` / `strings_crash.xml` / `strings_color_picker.xml`（values、values-ru、values-zh），XDocument 校验 XML 节点与文本零变化。验证：Debug 全 ABI 构建通过，54 单测全过。真机未测。
+  - [x] P6C-2（提交 `e63bf9f`）：抽取纯 Kotlin 逻辑 `ControlEditorLogic.kt`（`StyleNumericInputParser` 数值输入正则/百分比截断缩放、`KeycodeSelectionLogic` 单多选高亮与增删、`ControlDimensionLogic` 尺寸上限与 dp/% 文案），由生产代码 `StyleEditorComposeCommon.kt`、`SelectKeycodeDialog.kt`、`EditViewDialog.kt` 直接调用；新增 `ControlEditorLogicTest.kt` 11 个真实 JVM 单测覆盖边界。验证：单测 XML 统计 `total=65, failures=0, errors=0`，Debug 全 ABI 构建通过。真机未测。
+  - [x] P6D（静态门禁脚本 + 文档同步 + Phase 6 收尾验证）：
+    - 新增 `scripts/verify-compose-guardrails.ps1`（兼容 Windows PowerShell 5.1 / pwsh 7，无需设备），11 项硬护栏全部通过（`11 passed, 0 failed`，退出码 0）：单一 `:ui` 无 `feature-*`、`:ui` namespace、无旧 `h2co3library.R`、无 rikkax 依赖与 appcompat exclude、无 Rikka/`MaterialDialog`/`MaterialActivity`/`H2CO3LauncherDialog` 代码符号、无 `createDialogView`/裸 `observeAsState`/`FakeFxCompose.kt`、无 `Legacy*Host` 命名、layout XML 白名单（仅 `dialog_select_keycode.xml` 与 `view_keyboard.xml` 原生 `KeycodeView` 矩阵保留）、7 个动态 `img_*` drawable 合同存在、`strings_*` 命名与无重复/孤儿 key。
+    - `README.md` 与 `Documents/README_cn.md` 已同步单一 `:ui` 模块职责、`H2ComposeDialog` 去窗口化弹窗、`Navigation Compose`/`LauncherNavigator`、`observeAsStateWithLifecycle`、保留原生边界与静态门禁命令。
+    - 明确保留的依赖与原生项说明：`com.google.android.material:material:1.12.0` 保留（官方 `Theme.Material3.*` XML 主题/`TextAppearance.Material3.BodySmall` 与保留的原生 `H2CO3LauncherButton extends MaterialButton` 仍需要）；`glide` 保留（运行期游戏菜单原生 `MenuView` 仍用 Glide 加载背景/GIF；Compose 页面已全部使用 Coil `H2AsyncImage`）。
+    - 最终验证：`scripts/verify-compose-guardrails.ps1` 11/11 通过；`:ui:testDebugUnitTest` 65 个 JVM 单测全过（failures=0, errors=0）；`:H2CO3:assembleDebug -Darch=all` 全 ABI 构建通过；`:H2CO3:assembleRelease -Darch=arm64` Release 构建通过（产出 `H2CO3Launcher-release-1.2.1-arm64-v8a.apk`，183.2 MB，`lintVitalRelease` 通过）。**全部真机项均未在真机验证（真机未测）**。
+  - 真机手测（需用户真机自测）：冷启动 → 引导/权限 → 主壳 5 Tab 切换（字体 Josefin Sans、动态取色、深色模式视觉正常）；各业务弹窗（账户登录/创建/角色、Mod/整合包/世界/版本、文件选择、颜色选择、任务进度、崩溃页）居中显示、圆角背景、内外点击与返回键关闭顺序正常、无 `ViewTreeLifecycleOwner` 崩溃；游戏进入与多点触控/摇杆/手柄跟手；游戏菜单抽屉展开与按键添加/编辑/样式/颜色/键码矩阵高亮单多选/尺寸输入与滑条保存全部生效；离线皮肤 3D 预览与保存正常；语言切换（中/英/俄/波斯/巴西葡语）文案即时刷新且无遗漏 key。
 
 ## 7. Git 提交纪律
 

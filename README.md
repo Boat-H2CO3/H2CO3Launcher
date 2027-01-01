@@ -34,7 +34,7 @@
 | `fakefx` | Pure Java observable/property library (former `h2co3core.fakefx`), no Android dependencies |
 | `core` | Launcher core logic: game/download/auth/mod/pack, no Android UI dependencies |
 | `native` | Native JNI/EGL bridge, plugins, keycodes and C/C++ layer under `native/src/main/jni` (built with Android ndk-build: launcher JNI bridge, GLFW/LWJGL compatibility, driver/linker helpers, EGL/OSMesa/VirGL bridges) |
-| `ui` | Unified UI module (former `ui-kit`, `ui-compose` and all `feature-*` modules): Compose foundation (theme, shared components, fakefx `observeAsState` adapter), all non-game Compose screens (welcome, settings, main shell, manage, version, download, controller, account), legacy UI kit (custom views, legacy dialogs, file browser, crash reporter, 3D skin) and shared resources |
+| `ui` | Unified UI module (former `ui-kit`, `ui-compose` and all `feature-*` modules; namespace `org.koishi.launcher.h2co3.ui`): Compose design system (`H2ComposeTheme`, Material3 shared components, Coil `H2AsyncImage`), lifecycle-aware fakefx bridge (`observeAsStateWithLifecycle`), windowless dialog base (`H2ComposeDialog` + `H2DialogCenter`), `Navigation Compose` + `LauncherNavigator`, all launcher Compose screens and business dialogs, plus retained platform boundaries (file browser bridge, crash reporter, 3D skin renderer, `BaseActivity` on `AppCompatActivity`) and shared resources |
 | `LWJGL-H2CO3` | LWJGL bindings for the H2CO3 backend |
 | `LWJGL-POJAV` | LWJGL bindings for the Pojav backend |
 | `ZipFileSystem` | ZIP filesystem helper |
@@ -62,6 +62,19 @@ chmod +x gradlew
 No signing keystores or passwords are stored in this repository. Release signing reads `H2CO3_KEYSTORE_FILE` (path to a `.jks`/`.p12` keystore), `H2CO3_KEYSTORE_PASSWORD`, and optional `H2CO3_KEYSTORE_ALIAS` / `H2CO3_KEY_PASSWORD` from the environment (or `keystore.file`, `pwd`, `keystore.alias`, `key.password` in `local.properties`). Debug builds use the Android Gradle Plugin default debug keystore. In CI, set the `H2CO3_KEYSTORE_BASE64` secret to the base64-encoded release keystore. `curse.api.key` and `oauth.api.key` may also be placed in `local.properties` for local builds.
 
 APK outputs are written to `H2CO3/build/outputs/apk/`.
+
+### Compose verification & architecture guardrails
+
+```powershell
+# JVM unit tests (pure logic, dialog queue, navigation, ColorHexCodec, control editors)
+.\gradlew.bat :ui:testDebugUnitTest --console=plain
+
+# Local static guardrails (single :ui module, no Rikka/MaterialDialog, H2ComposeDialog-only,
+# observeAsStateWithLifecycle-only, layout XML whitelist, img_* drawable contract, strings_* shards)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-compose-guardrails.ps1
+```
+
+UI is consolidated in the single `:ui` module. Native boundaries kept intentionally: game `TextureView` (`JVMActivity` / `ControllerActivity` Compose shells), multi-touch sampling kernel (`TouchPad` / `ControlButton` / `ControlDirection` / `ViewManager` / `GameMenu` drawer skeleton), `SkinCanvas` / `SkinRenderer` GL preview, and the `KeycodeView` input matrix (loaded via `AndroidView` from the only two remaining layout XMLs, `dialog_select_keycode.xml` and `view_keyboard.xml`). Business dialogs never open separate `MaterialDialog` windows; they render through `H2ComposeDialog` and Compose `Dialog` inside composition. All native-touch / on-device UI flows require real-device manual verification.
 
 ## CI and downloads
 
