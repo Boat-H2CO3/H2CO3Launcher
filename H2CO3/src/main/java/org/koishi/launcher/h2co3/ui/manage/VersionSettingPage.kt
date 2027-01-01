@@ -32,7 +32,7 @@ class VersionSettingPage private constructor(
         id: Int,
         parent: H2CO3LauncherUILayout,
         globalSetting: Boolean
-    ) : this(context, id, parent, createController(context, id, globalSetting))
+    ) : this(context, id, parent, createVersionSettingsController(context, id, globalSetting))
 
     override fun loadVersion(profile: Profile?, version: String?) {
         if (profile != null) {
@@ -51,55 +51,53 @@ class VersionSettingPage private constructor(
     }
 
     override fun refresh(vararg param: Any?): Task<*>? = null
+}
 
-    companion object {
-        private fun createController(
-            context: Context,
-            id: Int,
-            globalSetting: Boolean
-        ): VersionSettingsController {
-            val activity = context as Activity
-            val host = object : VersionSettingsHost {
-                override fun showJavaDialog(onSelected: (String) -> Unit) {
-                    val dialog = JavaManageDialog(
-                        activity,
-                        object : JavaManageDialog.OnSelectedListener {
-                            override fun invoke(name: String?) {
-                                if (name != null) {
-                                    onSelected(name)
-                                }
-                            }
+internal fun createVersionSettingsController(
+    context: Context,
+    id: Int,
+    globalSetting: Boolean
+): VersionSettingsController {
+    val activity = context as Activity
+    val host = object : VersionSettingsHost {
+        override fun showJavaDialog(onSelected: (String) -> Unit) {
+            val dialog = JavaManageDialog(
+                activity,
+                object : JavaManageDialog.OnSelectedListener {
+                    override fun invoke(name: String?) {
+                        if (name != null) {
+                            onSelected(name)
                         }
-                    )
-                    dialog.createDialog()
+                    }
                 }
-
-                override fun showControllerDialog(
-                    currentController: String,
-                    onSelected: (String) -> Unit
-                ) {
-                    SelectControllerDialog(
-                        activity,
-                        currentController,
-                        SelectControllerDialog.Callback { controller ->
-                            if (controller != null) {
-                                onSelected(controller.getId())
-                            }
-                        }
-                    ).show()
-                }
-
-                override fun onRunDirectoryChange(profile: Profile, versionId: String?) {
-                    ManagePageManager.instance?.onRunDirectoryChange(profile, versionId)
-                }
-            }
-            return VersionSettingsController(
-                activity = activity,
-                pageId = id,
-                globalSetting = globalSetting,
-                host = host,
-                trackRunDirectoryChange = id == ManagePageManager.PAGE_ID_MANAGE_SETTING
             )
+            dialog.createDialog()
+        }
+
+        override fun showControllerDialog(
+            currentController: String,
+            onSelected: (String) -> Unit
+        ) {
+            SelectControllerDialog(
+                activity,
+                currentController,
+                SelectControllerDialog.Callback { controller ->
+                    if (controller != null) {
+                        onSelected(controller.getId())
+                    }
+                }
+            ).show()
+        }
+
+        override fun onRunDirectoryChange(profile: Profile, versionId: String?) {
+            ManagePageManager.instance?.onRunDirectoryChange(profile, versionId)
         }
     }
+    return VersionSettingsController(
+        activity = activity,
+        pageId = id,
+        globalSetting = globalSetting,
+        host = host,
+        trackRunDirectoryChange = id == ManagePageManager.PAGE_ID_MANAGE_SETTING
+    )
 }
