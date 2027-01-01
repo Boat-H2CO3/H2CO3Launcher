@@ -73,7 +73,7 @@ public class H2CO3LauncherBridge implements Serializable {
     public static boolean BACKEND_IS_H2CO3 = false;
 
     static {
-        System.loadLibrary("h2co3_launcher");
+        System.loadLibrary("h2co3");
         System.loadLibrary("pojavexec_awt");
     }
 

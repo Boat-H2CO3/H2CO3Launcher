@@ -9,9 +9,7 @@
 #include <dlfcn.h>
 #include <string.h>
 #include <stdlib.h>
-#include "h2co3_launcher/include/h2co3_launcher_internal.h"
-
-extern void* maybe_load_vulkan();
+#include "h2co3_launcher_internal.h"
 
 /**
  * Basically a verbatim implementation of ndlopen(), found at
@@ -37,7 +35,7 @@ static jlong ndlopen_bugfix(__attribute__((unused)) JNIEnv *env,
     // It is not a problem as most of the libraries are in the launcher path, but when you try to run
     // VulkanMod which loads shaderc outside of the default jni libs directory through this method,
     // it can't load it because the path is not in the allowed paths for the anonymous namesapce.
-    // This method fixes the issue by being in libpojavexec, and thus being in the classloader namespace
+    // This method fixes the issue by being in libh2co3, and thus being in the classloader namespace
 
     int mode = (int)jmode;
     jlong handle = (jlong) dlopen(filename, mode);
@@ -47,7 +45,7 @@ static jlong ndlopen_bugfix(__attribute__((unused)) JNIEnv *env,
 /**
  * Install the LWJGL dlopen hook. This allows us to mitigate linker bugs and add custom library overrides.
  */
-void installLwjglDlopenHook(JavaVM* vm) {
+void glfw_installLwjglDlopenHook(JavaVM* vm) {
     H2CO3LAUNCHER_INTERNAL_LOG("LwjglLinkerHook:%s", "Installing LWJGL dlopen() hook");
     JNIEnv *env = NULL;
     (*vm)->GetEnv(vm, (void **) &env, JNI_VERSION_1_4);

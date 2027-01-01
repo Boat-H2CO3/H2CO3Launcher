@@ -11,7 +11,7 @@
 
 struct H2CO3LauncherInternal *h2co3Launcher;
 
-__attribute__((constructor)) void env_init() {
+__attribute__((constructor)) void h2co3_launcher_env_init() {
     char* strptr_env = getenv("H2CO3LAUNCH_ENVIRON");
     if (strptr_env == NULL) {
         __android_log_print(ANDROID_LOG_INFO, "Environ", "No H2CO3Launcher environ found, creating...");
@@ -64,7 +64,7 @@ JNIEXPORT void JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3Launch
     H2CO3LAUNCHER_INTERNAL_LOG("setH2CO3LauncherNativeWindow : %p, size : %dx%d", h2co3Launcher->window, ANativeWindow_getWidth(h2co3Launcher->window), ANativeWindow_getHeight(h2co3Launcher->window));
 }
 //==============only for h2co3=============
-JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
+jint h2co3_launcher_onload(JavaVM* vm) {
     if (h2co3Launcher->android_jvm == NULL) {
         h2co3Launcher->android_jvm = vm;
         JNIEnv* env = 0;

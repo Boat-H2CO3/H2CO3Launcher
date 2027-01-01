@@ -236,7 +236,7 @@ public class CallbackBridge {
     public static native int getFps();
 
     static {
-        System.loadLibrary("pojavexec");
+        System.loadLibrary("h2co3");
     }
 }
 

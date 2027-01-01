@@ -1,19 +1,38 @@
 LOCAL_PATH := $(call my-dir)
 
 include $(CLEAR_VARS)
-LOCAL_MODULE            := h2co3_launcher
-LOCAL_SHARED_LIBRARIES  := bytehook
-LOCAL_SRC_FILES         := h2co3_launcher/h2co3_launcher_bridge.c \
-                           h2co3_launcher/h2co3_launcher_event.c \
-                           h2co3_launcher/h2co3_launcher_loader.c \
-                           h2co3_launcher/utils.c
-LOCAL_C_INCLUDES        := $(LOCAL_PATH)/h2co3_launcher/include
-LOCAL_LDLIBS            := -llog -ldl -landroid
+LOCAL_MODULE            := h2co3
+LOCAL_SHARED_LIBRARIES  := bytehook driver_helper
+LOCAL_SRC_FILES         := h2co3/jni_entry.c \
+                           h2co3/core/h2co3_launcher_bridge.c \
+                           h2co3/core/h2co3_launcher_event.c \
+                           h2co3/core/h2co3_launcher_loader.c \
+                           h2co3/core/utils.c \
+                           h2co3/runtime/bigcoreaffinity.c \
+                           h2co3/runtime/egl_bridge.c \
+                           h2co3/runtime/ctxbridges/loader_dlopen.c \
+                           h2co3/runtime/ctxbridges/gl_bridge.c \
+                           h2co3/runtime/ctxbridges/osm_bridge.c \
+                           h2co3/runtime/ctxbridges/egl_loader.c \
+                           h2co3/runtime/ctxbridges/osmesa_loader.c \
+                           h2co3/runtime/ctxbridges/swap_interval_no_egl.c \
+                           h2co3/runtime/environ/environ.c \
+                           h2co3/runtime/input_bridge_v3.c \
+                           h2co3/runtime/virgl/virgl.c \
+                           h2co3/runtime/lwjgl_dlopen_hook.c \
+                           h2co3/runtime/jre_launcher.c
+LOCAL_C_INCLUDES        := $(LOCAL_PATH)/h2co3/include \
+                           $(LOCAL_PATH)/h2co3/runtime
+LOCAL_LDLIBS            := -ldl -llog -landroid
+ifeq ($(TARGET_ARCH_ABI), arm64-v8a)
+LOCAL_CFLAGS            += -DADRENO_POSSIBLE
+LOCAL_LDLIBS            += -lEGL -lGLESv2
+endif
 include $(BUILD_SHARED_LIBRARY)
 
 include $(CLEAR_VARS)
 LOCAL_MODULE            := glfw
-LOCAL_SHARED_LIBRARIES  := h2co3_launcher driver_helper
+LOCAL_SHARED_LIBRARIES  := h2co3 driver_helper
 LOCAL_SRC_FILES         := glfw/context.c \
                            glfw/init.c \
                            glfw/input.c \
@@ -29,7 +48,8 @@ LOCAL_SRC_FILES         := glfw/context.c \
                            glfw/posix_thread.c \
                            glfw/posix_time.c \
                            glfw/lwjgl_dlopen_hook.c
-LOCAL_C_INCLUDES        := $(LOCAL_PATH)/h2co3_launcher/include \
+LOCAL_C_INCLUDES        := $(LOCAL_PATH)/h2co3/include \
+                           $(LOCAL_PATH)/h2co3/include/GL \
                            $(LOCAL_PATH)/glfw/include
 LOCAL_CFLAGS            := -Wall
 LOCAL_LDLIBS            := -llog -ldl -landroid
@@ -45,6 +65,7 @@ LOCAL_MODULE := driver_helper
 LOCAL_SRC_FILES := \
     driver_helper/driver_helper.c \
     driver_helper/nsbypass.c
+LOCAL_C_INCLUDES := $(LOCAL_PATH)/h2co3/include
 LOCAL_CFLAGS += -rdynamic
 ifeq ($(TARGET_ARCH_ABI),arm64-v8a)
 LOCAL_CFLAGS += -DADRENO_POSSIBLE
@@ -73,37 +94,9 @@ include $(BUILD_SHARED_LIBRARY)
 
 include $(CLEAR_VARS)
 LOCAL_MODULE            := pojavexec_awt
-LOCAL_SHARED_LIBRARIES  := h2co3_launcher
+LOCAL_SHARED_LIBRARIES  := h2co3
 LOCAL_SRC_FILES         := awt/awt_bridge.c
-include $(BUILD_SHARED_LIBRARY)
-
-include $(CLEAR_VARS)
-# Link GLESv2 for test
-LOCAL_LDLIBS := -ldl -llog -landroid
-# -lGLESv2
-LOCAL_MODULE := pojavexec
-LOCAL_SHARED_LIBRARIES  := h2co3_launcher driver_helper
-# LOCAL_CFLAGS += -DDEBUG
-# -DGLES_TEST
-LOCAL_SRC_FILES := \
-    pojav/bigcoreaffinity.c \
-    pojav/egl_bridge.c \
-    pojav/ctxbridges/loader_dlopen.c \
-    pojav/ctxbridges/gl_bridge.c \
-    pojav/ctxbridges/osm_bridge.c \
-    pojav/ctxbridges/egl_loader.c \
-    pojav/ctxbridges/osmesa_loader.c \
-    pojav/ctxbridges/swap_interval_no_egl.c \
-    pojav/environ/environ.c \
-    pojav/input_bridge_v3.c \
-    pojav/virgl/virgl.c \
-    pojav/lwjgl_dlopen_hook.c \
-    pojav/jre_launcher.c
-LOCAL_C_INCLUDES        := $(LOCAL_PATH)/pojav
-ifeq ($(TARGET_ARCH_ABI),arm64-v8a)
-LOCAL_CFLAGS += -DADRENO_POSSIBLE
-LOCAL_LDLIBS += -lEGL -lGLESv2
-endif
+LOCAL_C_INCLUDES        := $(LOCAL_PATH)/h2co3/include
 include $(BUILD_SHARED_LIBRARY)
 
 $(call import-module,prefab/bytehook)

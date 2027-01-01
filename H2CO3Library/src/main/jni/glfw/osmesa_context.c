@@ -13,20 +13,13 @@
 
 #include "h2co3_launcher_internal.h"
 
-extern void installLwjglDlopenHook(JavaVM* vm);
+extern void glfw_installLwjglDlopenHook(JavaVM* vm);
 
 int (*vtest_main) (int argc, char** argv);
 void (*vtest_swap_buffers) (void);
 
 ANativeWindow_Buffer buf;
 int32_t stride;
-
-#ifndef H2CO3LAUNCHER_NSBYPASS_H
-#define H2CO3LAUNCHER_NSBYPASS_H
-
-void* loadTurnipVulkan();
-
-#endif
 
 void* makeContextCurrentEGL(void* win) {
     _GLFWwindow* window = win;
@@ -161,29 +154,6 @@ static int extensionSupportedOSMesa(const char* extension)
 //////////////////////////////////////////////////////////////////////////
 //////                       GLFW internal API                      //////
 //////////////////////////////////////////////////////////////////////////
-
-static void set_vulkan_ptr(void* ptr) {
-    char envval[64];
-    sprintf(envval, "%"PRIxPTR, (uintptr_t)ptr);
-    setenv("VULKAN_PTR", envval, 1);
-}
-
-void load_vulkan() {
-    if(getenv("VULKAN_DRIVER_SYSTEM") == NULL && android_get_device_api_level() >= 28) {
-#ifdef ADRENO_POSSIBLE
-        void* result = loadTurnipVulkan();
-        if(result != NULL) {
-            printf("AdrenoSupp: Loaded Turnip, loader address: %p\n", result);
-            set_vulkan_ptr(result);
-            return;
-        }
-#endif
-    }
-    printf("OSMDroid: loading vulkan regularly...\n");
-    void* vulkan_ptr = dlopen("libvulkan.so", RTLD_LAZY | RTLD_LOCAL);
-    printf("OSMDroid: loaded vulkan, ptr=%p\n", vulkan_ptr);
-    set_vulkan_ptr(vulkan_ptr);
-}
 
 GLFWbool _glfwInitOSMesa(void)
 {
@@ -472,23 +442,9 @@ GLFWAPI OSMesaContext glfwGetOSMesaContext(GLFWwindow* handle)
     return window->context.osmesa.handle;
 }
 
-void* maybe_load_vulkan() {
-    // We use the env var because
-    // 1. it's easier to do that
-    // 2. it won't break if something will try to load vulkan and osmesa simultaneously
-    if(getenv("VULKAN_PTR") == NULL) load_vulkan();
-    return (void*) strtoul(getenv("VULKAN_PTR"), NULL, 0x10);
-}
-
-JNIEXPORT jlong JNICALL
-Java_org_lwjgl_vulkan_VK_getVulkanDriverHandle(JNIEnv *env, jclass thiz) {
-    if (getenv("VULKAN_PTR") == NULL) load_vulkan();
-    return strtoul(getenv("VULKAN_PTR"), NULL, 0x10);
-}
-
 JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
     if (h2co3Launcher->android_jvm != vm) {
-        installLwjglDlopenHook(vm);
+        glfw_installLwjglDlopenHook(vm);
     }
     return JNI_VERSION_1_2;
 }

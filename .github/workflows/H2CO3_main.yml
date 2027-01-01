@@ -1,79 +1,181 @@
 name: Android CI
 
 on:
-  pull_request:  
+  pull_request:
   push:
-    branches-ignore:
-      - ''
+    branches:
+      - 'feat/**'
     tags:
       - '*'
     paths-ignore:
-      - '.github/workflows/**'
       - '**.md'
       - 'version_map.json'
   workflow_dispatch:
 
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  JAVA_VERSION: '17'
+  NDK_VERSION: '27.0.12077973'
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
   H2CO3Build:
-    if: github.repository_owner == 'Boat-H2CO3' && !startsWith(github.ref, 'refs/pull/')
+    if: >-
+      github.repository_owner == 'Boat-H2CO3' &&
+      !startsWith(github.ref, 'refs/pull/') &&
+      !startsWith(github.ref, 'refs/heads/feat/')
+    permissions:
+      contents: read
     strategy:
       matrix:
         arch: [ "all", "arm", "arm64", "x86", "x86_64" ]
       fail-fast: false
     env:
-      H2CO3_KEYSTORE_PASSWORD: ${{ secrets.H2CO3_KEYSTORE_PASSWORD }}
+      H2CO3_KEYSTORE_PASSWORD: ${{ secrets.H2CO3_KEYSTORE_PASSWORD_V2 }}
+      H2CO3_KEYSTORE_ALIAS: ${{ secrets.H2CO3_KEYSTORE_ALIAS }}
+      H2CO3_KEY_PASSWORD: ${{ secrets.H2CO3_KEY_PASSWORD }}
       CURSE_API_KEY: ${{ secrets.CURSE_API_KEY }}
       OAUTH_API_KEY: ${{ secrets.OAUTH_API_KEY }}
     name: Build for ${{matrix.arch}}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: 17
+          java-version: ${{ env.JAVA_VERSION }}
           cache: 'gradle'
+
+      - name: Ensure pinned Android NDK
+        run: |
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            echo "ANDROID_HOME is not set" >&2
+            exit 1
+          fi
+          NDK_ROOT="${ANDROID_HOME}/ndk/${NDK_VERSION}"
+          if [ ! -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" ]; then
+            SDKMANAGER="$(command -v sdkmanager || true)"
+            if [ -z "$SDKMANAGER" ]; then
+              SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            fi
+            test -x "$SDKMANAGER"
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" "ndk;${NDK_VERSION}" >/dev/null
+          fi
+          test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          echo "Using Android NDK ${NDK_VERSION} at $NDK_ROOT"
+
+      - name: Prepare release keystore
+        env:
+          H2CO3_KEYSTORE_BASE64: ${{ secrets.H2CO3_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "${H2CO3_KEYSTORE_BASE64:-}" ]; then
+            echo "H2CO3_KEYSTORE_BASE64 secret is required for release builds" >&2
+            exit 1
+          fi
+          umask 077
+          KEYSTORE_PATH="${RUNNER_TEMP}/h2co3-release.jks"
+          printf '%s' "$H2CO3_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+          echo "H2CO3_KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
       - name: Build ${{matrix.arch}} .apk
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease -Darch=${{matrix.arch}}
 
-      - name: Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
-        with:
-          token: "${{ secrets.TOKEN }}"
-          files: |
-            H2CO3/build/outputs/apk/release/*.apk
-
       - name: Upload apk
-        if: startsWith(github.ref, 'refs/heads/')
         uses: actions/upload-artifact@v4
         with:
-          name: app-${{matrix.arch}}
+          name: apk-${{ matrix.arch }}
           path: H2CO3/build/outputs/apk/release/*
-        #  retention-days: 1
+          if-no-files-found: error
+          retention-days: 3
 
-  #only for fork
+  Release:
+    if: startsWith(github.ref, 'refs/tags/') && github.repository_owner == 'Boat-H2CO3'
+    needs: H2CO3Build
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download built APKs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: apk-*
+          path: dist
+          merge-multiple: true
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          sha256sum *.apk > SHA256SUMS.txt
+
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          token: ${{ github.token }}
+          files: |
+            dist/*.apk
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
+
+  #only for fork / pull request / feature branch
   DebugBuild:
-    if: github.repository_owner != 'Boat-H2CO3' || startsWith(github.ref, 'refs/pull/')
+    if: >-
+      github.repository_owner != 'Boat-H2CO3' ||
+      startsWith(github.ref, 'refs/pull/') ||
+      startsWith(github.ref, 'refs/heads/feat/')
+    permissions:
+      contents: read
     name: Build Debug
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: 17
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'gradle'
+
+      - name: Ensure pinned Android NDK
+        run: |
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            echo "ANDROID_HOME is not set" >&2
+            exit 1
+          fi
+          NDK_ROOT="${ANDROID_HOME}/ndk/${NDK_VERSION}"
+          if [ ! -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/clang" ]; then
+            SDKMANAGER="$(command -v sdkmanager || true)"
+            if [ -z "$SDKMANAGER" ]; then
+              SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+            fi
+            test -x "$SDKMANAGER"
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" "ndk;${NDK_VERSION}" >/dev/null
+          fi
+          test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          echo "Using Android NDK ${NDK_VERSION} at $NDK_ROOT"
 
       - name: Build debug apk
         run: |
@@ -85,3 +187,5 @@ jobs:
         with:
           name: app-debug-all
           path: H2CO3/build/outputs/apk/debug/*
+          if-no-files-found: error
+          retention-days: 3
