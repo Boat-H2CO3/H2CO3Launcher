@@ -10,8 +10,6 @@ import org.koishi.launcher.h2co3.download.GameInstallerScreen
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
 import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3.ui.PageManager
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
@@ -35,8 +33,6 @@ import org.koishi.launcher.h2co3core.util.StringUtils
 import org.koishi.launcher.h2co3core.util.function.ExceptionalRunnable
 import org.koishi.launcher.h2co3core.util.io.ResponseCodeException
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
-import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherTempPage
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.net.SocketTimeoutException
 import java.net.URL
@@ -46,7 +42,7 @@ import java.util.zip.ZipException
 
 private class InstallersPageHost(
     private val context: Context,
-    private val parent: H2CO3LauncherUILayout,
+    private val openVersionChooser: (String, String, (RemoteVersion) -> Unit) -> Unit,
     private val gameVersion: String
 ) : GameInstallerHost {
 
@@ -62,18 +58,7 @@ private class InstallersPageHost(
                 cancelable = false
             )
         }
-        val page = InstallerVersionPage(
-            context,
-            PageManager.PAGE_ID_TEMP,
-            parent,
-            gameVersion,
-            libraryId,
-            InstallerVersionPage.Callback { remoteVersion ->
-                onSelected(remoteVersion)
-                DownloadPageManager.instance?.dismissCurrentTempPage()
-            }
-        )
-        DownloadPageManager.instance?.showTempPage(page)
+        openVersionChooser(gameVersion, libraryId, onSelected)
     }
 
     override fun install(gameVersion: String, name: String, libraries: Map<String, RemoteVersion>) {
@@ -146,55 +131,21 @@ private class InstallersPageHost(
     }
 }
 
-private class InstallersPageDeps(
-    val controller: GameInstallerController,
-    val host: InstallersPageHost
-)
-
-private fun createInstallersPageDeps(
+internal fun createInstallersController(
     context: Context,
-    parent: H2CO3LauncherUILayout,
-    gameVersion: String
-): InstallersPageDeps {
-    val host = InstallersPageHost(context, parent, gameVersion)
-    val controller = GameInstallerController(host, gameVersion)
-    return InstallersPageDeps(controller, host)
+    gameVersion: String,
+    openVersionChooser: (String, String, (RemoteVersion) -> Unit) -> Unit
+): GameInstallerController {
+    val host = InstallersPageHost(context, openVersionChooser, gameVersion)
+    return GameInstallerController(host, gameVersion)
 }
 
 /**
- * Compose replacement for the legacy new-game installer page: instance name
- * input, loader/library compatibility rows, version chooser bridge and game
- * build task dispatch.
+ * Shared failure dialog helper for game / library installer tasks.
  */
-class InstallersPage private constructor(
-    context: Context,
-    id: Int,
-    parent: H2CO3LauncherUILayout,
-    private val deps: InstallersPageDeps
-) : H2CO3LauncherTempPage(
-    context,
-    id,
-    parent,
-    ComposePage.createView(context) {
-        GameInstallerScreen(controller = deps.controller)
-    }
-) {
-
-    constructor(
-        context: Context,
-        id: Int,
-        parent: H2CO3LauncherUILayout,
-        gameVersion: String
-    ) : this(context, id, parent, createInstallersPageDeps(context, parent, gameVersion))
-
-    override fun refresh(vararg param: Any?): Task<*>? = null
-
-    override fun onRestart() {
-    }
-
-    companion object {
-        @JvmStatic
-        fun alertFailureMessage(context: Context, exception: Exception, next: Runnable) {
+object InstallersPage {
+    @JvmStatic
+    fun alertFailureMessage(context: Context, exception: Exception, next: Runnable) {
             var title = ""
             var msg = ""
             val cause = exception.cause
@@ -312,6 +263,5 @@ class InstallersPage private constructor(
                     onPositive = { next.run() }
                 )
             }
-        }
     }
 }

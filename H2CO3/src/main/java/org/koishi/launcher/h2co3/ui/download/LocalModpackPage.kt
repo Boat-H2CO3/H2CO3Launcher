@@ -40,11 +40,10 @@ class LocalModpackPage private constructor(
         parent,
         createModpackInstallDeps(
             context,
-            parent,
             profile,
             updateVersion,
             ModpackInstallSource.Local(modpackFile)
-        )
+        ) { org.koishi.launcher.h2co3.ui.manage.ManagePageManager.instance?.dismissCurrentTempPage() }
     )
 
     override fun refresh(vararg param: Any?): Task<*>? = null

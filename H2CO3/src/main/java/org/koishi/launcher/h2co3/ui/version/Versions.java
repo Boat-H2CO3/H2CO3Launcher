@@ -13,8 +13,7 @@ import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.ProgressDialog;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.ui.account.CreateAccountDialog;
-import org.koishi.launcher.h2co3.ui.download.DownloadPageManager;
-import org.koishi.launcher.h2co3.ui.download.LocalModpackPage;
+import org.koishi.launcher.h2co3.ui.download.DownloadNavigator;
 import org.koishi.launcher.h2co3.ui.download.ModpackSelectionPage;
 import org.koishi.launcher.h2co3.ui.manage.ManagePageManager;
 import org.koishi.launcher.h2co3.ui.manage.ModpackTypeSelectionPage;
@@ -44,15 +43,14 @@ import java.util.logging.Level;
 
 public class Versions {
 
-    public static void importModpack(Context context, H2CO3LauncherUILayout parent) {
+    public static void importModpack(Context context) {
         Profile profile = Profiles.getSelectedProfile();
         if (profile != null && profile.getRepository().isLoaded()) {
-            ModpackSelectionPage page = new ModpackSelectionPage(context, PageManager.PAGE_ID_TEMP, parent, profile, null);
-            DownloadPageManager.getInstance().showTempPage(page);
+            DownloadNavigator.showModpackSelection(context, profile);
         }
     }
 
-    public static void downloadModpackImpl(Context context, H2CO3LauncherUILayout parent, Profile profile, RemoteMod.Version file) {
+    public static void downloadModpackImpl(Context context, Profile profile, RemoteMod.Version file) {
         if (profile == null || file == null) return;
 
         Path modpack;
@@ -71,8 +69,7 @@ public class Versions {
         TaskExecutor executor = new FileDownloadTask(downloadURL, modpack.toFile())
                 .whenComplete(Schedulers.androidUIThread(), e -> {
                     if (e == null) {
-                        LocalModpackPage page = new LocalModpackPage(context, PageManager.PAGE_ID_TEMP, parent, profile, null, modpack.toFile());
-                        DownloadPageManager.getInstance().showTempPage(page);
+                        DownloadNavigator.showLocalModpack(context, profile, null, modpack.toFile());
                     } else if (e instanceof CancellationException) {
                         Toast.makeText(context, context.getString(R.string.message_cancelled), Toast.LENGTH_SHORT).show();
                     } else {

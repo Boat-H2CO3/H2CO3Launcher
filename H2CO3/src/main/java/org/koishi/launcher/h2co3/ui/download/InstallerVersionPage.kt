@@ -15,14 +15,14 @@ import org.koishi.launcher.h2co3library.component.ui.H2CO3LauncherTempPage
 import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.time.Instant
 
-private class InstallerVersionPageHost(
+private class InstallerVersionHost(
     private val context: Context,
-    private val callback: InstallerVersionPage.Callback
+    private val isActive: () -> Boolean,
+    private val callback: (RemoteVersion) -> Unit
 ) : VersionListHost {
-    var page: InstallerVersionPage? = null
 
     override fun onVersionSelected(version: RemoteVersion) {
-        callback.onSelect(version)
+        callback(version)
     }
 
     override fun formatDateTime(instant: Instant): String {
@@ -38,22 +38,18 @@ private class InstallerVersionPageHost(
         Toast.makeText(context, context.getString(R.string.download_failed_empty), Toast.LENGTH_SHORT).show()
     }
 
-    override fun isActive(): Boolean = page?.isShowing ?: true
+    override fun isActive(): Boolean = isActive()
 }
 
-private class InstallerVersionPageDeps(
-    val controller: VersionListController,
-    val host: InstallerVersionPageHost
-)
-
-private fun createInstallerVersionPageDeps(
+internal fun createInstallerVersionController(
     context: Context,
     gameVersion: String,
     libraryId: String,
-    callback: InstallerVersionPage.Callback
-): InstallerVersionPageDeps {
-    val host = InstallerVersionPageHost(context, callback)
-    val controller = VersionListController(
+    isActive: () -> Boolean,
+    callback: (RemoteVersion) -> Unit
+): VersionListController {
+    val host = InstallerVersionHost(context, isActive, callback)
+    return VersionListController(
         host = host,
         libraryId = libraryId,
         gameVersion = gameVersion,
@@ -61,25 +57,23 @@ private fun createInstallerVersionPageDeps(
         emptyAsFailure = true,
         filterBarByType = true
     )
-    return InstallerVersionPageDeps(controller, host)
 }
 
 /**
- * Compose replacement for the legacy installer-library version chooser temp
- * page: type filters (when the library has types), refresh and selection
- * callback back to the installer list.
+ * Legacy temp-page wrapper retained while the manage tab still uses the old
+ * page manager; the download tab now hosts the same controller in Compose.
  */
 class InstallerVersionPage private constructor(
     context: Context,
     id: Int,
     parent: H2CO3LauncherUILayout,
-    private val deps: InstallerVersionPageDeps
+    private val controller: VersionListController
 ) : H2CO3LauncherTempPage(
     context,
     id,
     parent,
     ComposePage.createView(context) {
-        VersionListScreen(controller = deps.controller)
+        VersionListScreen(controller = controller)
     }
 ) {
 
@@ -90,11 +84,18 @@ class InstallerVersionPage private constructor(
         gameVersion: String,
         libraryId: String,
         callback: Callback
-    ) : this(context, id, parent, createInstallerVersionPageDeps(context, gameVersion, libraryId, callback))
-
-    init {
-        deps.host.page = this
-    }
+    ) : this(
+        context,
+        id,
+        parent,
+        createInstallerVersionController(
+            context,
+            gameVersion,
+            libraryId,
+            isActive = { true },
+            callback = { remoteVersion -> callback.onSelect(remoteVersion) }
+        )
+    )
 
     override fun refresh(vararg param: Any?): Task<*>? = null
 
@@ -102,7 +103,7 @@ class InstallerVersionPage private constructor(
     }
 
     override fun onDestroy() {
-        deps.controller.dispose()
+        controller.dispose()
         super.onDestroy()
     }
 

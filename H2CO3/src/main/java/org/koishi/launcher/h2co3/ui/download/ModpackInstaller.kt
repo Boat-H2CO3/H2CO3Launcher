@@ -7,7 +7,6 @@ import org.koishi.launcher.h2co3.game.ModpackHelper
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.TaskDialog
-import org.koishi.launcher.h2co3.ui.manage.ManagePageManager
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
 import org.koishi.launcher.h2co3core.mod.MismatchedModpackTypeException
 import org.koishi.launcher.h2co3core.mod.Modpack
@@ -29,6 +28,17 @@ object ModpackInstaller {
 
     @JvmStatic
     fun installModpack(context: Context, task: Task<*>?, update: Boolean) {
+        installModpack(context, task) {
+            if (update) {
+                org.koishi.launcher.h2co3.ui.manage.ManagePageManager.instance?.dismissCurrentTempPage()
+            } else {
+                DownloadNavigator.dismissCurrentTempPage()
+            }
+        }
+    }
+
+    @JvmStatic
+    fun installModpack(context: Context, task: Task<*>?, onDismiss: () -> Unit) {
         val pane = TaskDialog(
             context,
             TaskCancellationAction(Consumer<TaskDialog> { it.dismissDialog() })
@@ -45,7 +55,7 @@ object ModpackInstaller {
                                 null,
                                 context.getString(R.string.install_success)
                             ) {
-                                dismissHost(update)
+                                onDismiss()
                             }
                         } else {
                             val exception = taskExecutor.exception ?: return@execute
@@ -57,7 +67,7 @@ object ModpackInstaller {
                                         context.getString(R.string.install_failed),
                                         context.getString(R.string.modpack_type_curse_not_found)
                                     ) {
-                                        dismissHost(update)
+                                        onDismiss()
                                     }
                                 } else {
                                     showAlert(
@@ -66,7 +76,7 @@ object ModpackInstaller {
                                         null,
                                         context.getString(R.string.install_success)
                                     ) {
-                                        dismissHost(update)
+                                        onDismiss()
                                     }
                                 }
                             } else {
@@ -282,11 +292,4 @@ object ModpackInstaller {
         )
     }
 
-    private fun dismissHost(update: Boolean) {
-        if (update) {
-            ManagePageManager.instance?.dismissCurrentTempPage()
-        } else {
-            DownloadPageManager.instance?.dismissCurrentTempPage()
-        }
-    }
 }

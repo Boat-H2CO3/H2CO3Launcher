@@ -33,17 +33,14 @@ import java.net.URL
 import java.nio.file.Files
 import java.util.function.Consumer
 
-private class ModpackSelectionDeps(
-    val handler: ModpackSelectionHandler
-)
-
-private class ModpackSelectionHandler(
+internal class ModpackSelectionHandler(
     private val context: Context,
     private val activity: Activity,
-    private val parent: H2CO3LauncherUILayout,
     private val profile: Profile,
-    private val updateVersion: String?
+    private val onLocal: (File) -> Unit,
+    private val onRemote: (ServerModpackManifest) -> Unit
 ) {
+
     fun chooseLocal() {
         val builder = FileBrowser.Builder(context)
         builder.setLibMode(LibMode.FILE_CHOOSER)
@@ -62,16 +59,7 @@ private class ModpackSelectionHandler(
                 if (path == null) return@browse
                 val selectedFile = File(path)
                 Schedulers.androidUIThread().execute {
-                    openPage(
-                        LocalModpackPage(
-                            context,
-                            PageManager.PAGE_ID_TEMP,
-                            parent,
-                            profile,
-                            updateVersion,
-                            selectedFile
-                        )
-                    )
+                    onLocal(selectedFile)
                 }
             }
         }
@@ -97,16 +85,7 @@ private class ModpackSelectionHandler(
                                     Toast.LENGTH_SHORT
                                 ).show()
                             } else if (e == null) {
-                                openPage(
-                                    RemoteModpackPage(
-                                        context,
-                                        PageManager.PAGE_ID_TEMP,
-                                        parent,
-                                        profile,
-                                        updateVersion,
-                                        manifest
-                                    )
-                                )
+                                onRemote(manifest)
                             } else {
                                 Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
                             }
@@ -116,22 +95,12 @@ private class ModpackSelectionHandler(
                     taskDialog.createDialog()
                     executor.start()
                 } else {
-                    // Otherwise still treat the URL as a modpack zip even if it does not end with ".zip".
                     val modpack = Files.createTempFile("modpack", ".zip")
                     val taskDialog = createTaskDialog()
                     val executor: TaskExecutor = FileDownloadTask(url, modpack.toFile(), null)
                         .whenComplete(Schedulers.androidUIThread()) { e ->
                             if (e == null) {
-                                openPage(
-                                    LocalModpackPage(
-                                        context,
-                                        PageManager.PAGE_ID_TEMP,
-                                        parent,
-                                        profile,
-                                        updateVersion,
-                                        modpack.toFile()
-                                    )
-                                )
+                                onLocal(modpack.toFile())
                             } else {
                                 Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
                             }
@@ -155,44 +124,25 @@ private class ModpackSelectionHandler(
         taskDialog.setTitle(context.getString(R.string.message_downloading))
         return taskDialog
     }
-
-    private fun openPage(page: H2CO3LauncherTempPage) {
-        if (updateVersion == null) {
-            DownloadPageManager.instance?.dismissCurrentTempPage()
-            DownloadPageManager.instance?.showTempPage(page)
-        } else {
-            ManagePageManager.instance?.dismissCurrentTempPage()
-            ManagePageManager.instance?.showTempPage(page)
-        }
-    }
-}
-
-private fun createModpackSelectionDeps(
-    context: Context,
-    parent: H2CO3LauncherUILayout,
-    profile: Profile,
-    updateVersion: String?
-): ModpackSelectionDeps {
-    val handler = ModpackSelectionHandler(context, context as Activity, parent, profile, updateVersion)
-    return ModpackSelectionDeps(handler)
 }
 
 /**
- * Compose replacement for the legacy local/remote modpack import chooser.
+ * Legacy temp-page wrapper retained while the manage tab still uses the old
+ * page manager for modpack updates; the download tab hosts Compose routes.
  */
 class ModpackSelectionPage private constructor(
     context: Context,
     id: Int,
     parent: H2CO3LauncherUILayout,
-    private val deps: ModpackSelectionDeps
+    private val handler: ModpackSelectionHandler
 ) : H2CO3LauncherTempPage(
     context,
     id,
     parent,
     ComposePage.createView(context) {
         ModpackSelectionScreen(
-            onChooseLocal = { deps.handler.chooseLocal() },
-            onChooseRemote = { deps.handler.chooseRemote() }
+            onChooseLocal = { handler.chooseLocal() },
+            onChooseRemote = { handler.chooseRemote() }
         )
     }
 ) {
@@ -203,7 +153,40 @@ class ModpackSelectionPage private constructor(
         parent: H2CO3LauncherUILayout,
         profile: Profile,
         updateVersion: String?
-    ) : this(context, id, parent, createModpackSelectionDeps(context, parent, profile, updateVersion))
+    ) : this(
+        context,
+        id,
+        parent,
+        ModpackSelectionHandler(
+            context,
+            context as Activity,
+            profile,
+            onLocal = { file ->
+                val page = LocalModpackPage(
+                    context,
+                    PageManager.PAGE_ID_TEMP,
+                    parent,
+                    profile,
+                    updateVersion,
+                    file
+                )
+                ManagePageManager.instance?.dismissCurrentTempPage()
+                ManagePageManager.instance?.showTempPage(page)
+            },
+            onRemote = { manifest ->
+                val page = RemoteModpackPage(
+                    context,
+                    PageManager.PAGE_ID_TEMP,
+                    parent,
+                    profile,
+                    updateVersion,
+                    manifest
+                )
+                ManagePageManager.instance?.dismissCurrentTempPage()
+                ManagePageManager.instance?.showTempPage(page)
+            }
+        )
+    )
 
     override fun refresh(vararg param: Any?): Task<*>? = null
 

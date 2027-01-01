@@ -9,10 +9,8 @@ import org.koishi.launcher.h2co3.download.ModpackInstallHost
 import org.koishi.launcher.h2co3.download.ModpackInstallSource
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
-import org.koishi.launcher.h2co3.ui.manage.ManagePageManager
 import org.koishi.launcher.h2co3core.mod.Modpack
 import org.koishi.launcher.h2co3core.mod.server.ServerModpackManifest
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherUILayout
 import java.io.File
 import java.nio.charset.Charset
 
@@ -22,7 +20,8 @@ internal class ModpackInstallDeps(
 
 private class ModpackInstallPageHost(
     private val context: Context,
-    private val updateVersion: String?
+    private val updateVersion: String?,
+    private val onDismiss: () -> Unit
 ) : ModpackInstallHost {
 
     override fun showToast(message: String) {
@@ -70,7 +69,7 @@ private class ModpackInstallPageHost(
     ) {
         val task = ModpackInstaller.getModpackInstallTask(profile, file, name, charset)
         if (task != null) {
-            ModpackInstaller.installModpack(context, task, update)
+            ModpackInstaller.installModpack(context, task, onDismiss)
         }
     }
 
@@ -88,7 +87,7 @@ private class ModpackInstallPageHost(
             ModpackInstaller.getModpackInstallTask(context, profile, updateVersion, file, modpack, name)
         }
         if (task != null) {
-            ModpackInstaller.installModpack(context, task, update)
+            ModpackInstaller.installModpack(context, task, onDismiss)
         }
     }
 
@@ -114,27 +113,23 @@ private class ModpackInstallPageHost(
             )
         }
         if (task != null) {
-            ModpackInstaller.installModpack(context, task, update)
+            ModpackInstaller.installModpack(context, task, onDismiss)
         }
     }
 
     override fun dismiss() {
-        if (updateVersion == null) {
-            DownloadPageManager.instance?.dismissCurrentTempPage()
-        } else {
-            ManagePageManager.instance?.dismissCurrentTempPage()
-        }
+        onDismiss()
     }
 }
 
 internal fun createModpackInstallDeps(
     context: Context,
-    parent: H2CO3LauncherUILayout,
     profile: Profile,
     updateVersion: String?,
-    source: ModpackInstallSource
+    source: ModpackInstallSource,
+    onDismiss: () -> Unit
 ): ModpackInstallDeps {
-    val host = ModpackInstallPageHost(context, updateVersion)
+    val host = ModpackInstallPageHost(context, updateVersion, onDismiss)
     val controller = ModpackInstallController(host, profile, updateVersion, source)
     return ModpackInstallDeps(controller)
 }
