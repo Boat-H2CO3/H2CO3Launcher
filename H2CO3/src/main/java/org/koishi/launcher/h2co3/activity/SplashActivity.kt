@@ -6,7 +6,7 @@ import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import org.koishi.launcher.h2co3.ui.ComposePage
 import org.koishi.launcher.h2co3.welcome.WelcomeFlow
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : BaseActivity() {

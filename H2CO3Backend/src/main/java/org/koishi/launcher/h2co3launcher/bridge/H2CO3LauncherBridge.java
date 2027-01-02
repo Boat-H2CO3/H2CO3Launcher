@@ -123,16 +123,21 @@ public class H2CO3LauncherBridge implements Serializable {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 String targetLink = link;
                 if (targetLink.startsWith("file://")) {
-                    targetLink = targetLink.replace("file://", "");
+                    targetLink = targetLink.substring("file://".length());
                 } else if (targetLink.startsWith("file:")) {
-                    targetLink = targetLink.replace("file:", "");
+                    targetLink = targetLink.substring("file:".length());
                 }
                 Uri uri;
                 if (targetLink.startsWith("http")) {
                     uri = Uri.parse(targetLink);
                 } else {
-                    //can`t get authority by R.string.file_browser_provider
-                    uri = FileProvider.getUriForFile(context, "org.koishi.launcher.h2co3launcher.provider", new File(targetLink));
+                    String authority = "org.koishi.launcher.h2co3.provider";
+                    int authorityRes = context.getResources().getIdentifier("file_browser_provider", "string", context.getPackageName());
+                    if (authorityRes != 0) {
+                        authority = context.getString(authorityRes);
+                    }
+                    uri = FileProvider.getUriForFile(context, authority, new File(targetLink));
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 }
                 intent.setDataAndType(uri, "*/*");
                 context.startActivity(intent);
@@ -146,14 +151,13 @@ public class H2CO3LauncherBridge implements Serializable {
         Context context = H2CO3LauncherTools.CONTEXT;
         ClipboardManager clipboard = (ClipboardManager) H2CO3LauncherTools.CONTEXT.getSystemService(Context.CLIPBOARD_SERVICE);
         ((Activity) context).runOnUiThread(() -> {
-            ClipData clipData = clipboard.getPrimaryClip();
-            if (clipData == null) {
+            ClipData clipData = clipboard != null ? clipboard.getPrimaryClip() : null;
+            if (clipData == null || clipData.getItemCount() == 0) {
                 nativeClipboardReceived(null, null);
                 return;
             }
             ClipData.Item firstClipItem = clipData.getItemAt(0);
-            //TODO: coerce to HTML if the clip item is styled
-            CharSequence clipItemText = firstClipItem.getText();
+            CharSequence clipItemText = firstClipItem != null ? firstClipItem.getText() : null;
             if (clipItemText == null) {
                 nativeClipboardReceived(null, null);
                 return;
@@ -362,7 +366,10 @@ public class H2CO3LauncherBridge implements Serializable {
 
     public void setPrimaryClipString(String string) {
         ClipboardManager clipboard = (ClipboardManager) H2CO3LauncherTools.CONTEXT.getSystemService(Context.CLIPBOARD_SERVICE);
-        ClipData clip = ClipData.newPlainText("H2CO3Launcher Clipboard", string);
+        if (clipboard == null) {
+            return;
+        }
+        ClipData clip = ClipData.newPlainText("H2CO3Launcher Clipboard", string != null ? string : "");
         clipboard.setPrimaryClip(clip);
     }
 

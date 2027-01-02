@@ -17,9 +17,9 @@ import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3core.task.TaskExecutor
 import org.koishi.launcher.h2co3core.util.gson.JsonUtils
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
-import org.koishi.launcher.h2co3library.browser.FileBrowser
-import org.koishi.launcher.h2co3library.browser.options.LibMode
-import org.koishi.launcher.h2co3library.browser.options.SelectionMode
+import org.koishi.launcher.h2co3.browser.FileBrowser
+import org.koishi.launcher.h2co3.browser.options.LibMode
+import org.koishi.launcher.h2co3.browser.options.SelectionMode
 import java.io.File
 import java.io.IOException
 import java.net.URL

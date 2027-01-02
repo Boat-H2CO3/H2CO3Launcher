@@ -31,7 +31,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 
-import org.koishi.launcher.h2co3.sdl.SdlBridge;
+import org.koishi.launcher.h2co3launcher.sdl.SdlBridge;
 
 
 /**

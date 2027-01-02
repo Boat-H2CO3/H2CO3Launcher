@@ -11,7 +11,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.Hashtable;
 import java.util.Locale;
 
-import org.koishi.launcher.h2co3.sdl.SdlBridge;
+import org.koishi.launcher.h2co3launcher.sdl.SdlBridge;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 
 import com.google.android.material.button.MaterialButton;

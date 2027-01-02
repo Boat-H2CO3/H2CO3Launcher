@@ -40,7 +40,7 @@ import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import org.koishi.launcher.h2co3.control.data.ControlDirectionStyle
 import org.koishi.launcher.h2co3.control.data.DirectionStyles
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
+import org.koishi.launcher.h2co3.component.dialog.H2CO3LauncherAlertDialog
 
 class DirectionStyleDialog(
     context: Context,

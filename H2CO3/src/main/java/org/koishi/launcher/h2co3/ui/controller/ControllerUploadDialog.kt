@@ -6,9 +6,9 @@ import android.content.Context
 import org.koishi.launcher.h2co3.controller.ControllerUploadDialogController
 import org.koishi.launcher.h2co3.controller.ControllerUploadDialogScreen
 import org.koishi.launcher.h2co3.setting.Controller
-import org.koishi.launcher.h2co3library.browser.FileBrowser
-import org.koishi.launcher.h2co3library.browser.options.LibMode
-import org.koishi.launcher.h2co3library.browser.options.SelectionMode
+import org.koishi.launcher.h2co3.browser.FileBrowser
+import org.koishi.launcher.h2co3.browser.options.LibMode
+import org.koishi.launcher.h2co3.browser.options.SelectionMode
 
 /**
  * Compose replacement for the legacy controller upload/share dialog.

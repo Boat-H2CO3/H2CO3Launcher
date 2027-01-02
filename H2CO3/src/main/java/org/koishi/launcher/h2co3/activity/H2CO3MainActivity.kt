@@ -29,7 +29,7 @@ import org.koishi.launcher.h2co3.ui.manage.ManageTabHost
 import org.koishi.launcher.h2co3.ui.setting.SettingTabHost
 import org.koishi.launcher.h2co3.upgrade.UpdateChecker
 import org.koishi.launcher.h2co3core.util.Logging
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 import java.io.IOException
 import java.lang.ref.WeakReference
 import java.util.logging.Level

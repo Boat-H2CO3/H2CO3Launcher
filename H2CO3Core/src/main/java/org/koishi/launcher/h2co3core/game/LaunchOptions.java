@@ -170,7 +170,7 @@ public class LaunchOptions implements Serializable {
     /**
      * vulkan Driver System
      */
-    public boolean isVKDriverSystem() {
+    public boolean isVkDriverSystem() {
         return vulkanDriverSystem;
     }
 
@@ -388,7 +388,7 @@ public class LaunchOptions implements Serializable {
         /**
          * vulkanDriverSystem
          */
-        public boolean isVKDriverSystem() {
+        public boolean isVkDriverSystem() {
             return options.vulkanDriverSystem;
         }
 

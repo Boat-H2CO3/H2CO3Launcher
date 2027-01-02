@@ -10,44 +10,54 @@ import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
 object DriverPlugin {
     data class Driver(val driver: String, val path: String)
 
-    private var isInit = false;
+    @Volatile
+    private var isInit = false
     private const val PACKAGE_FLAGS =
         PackageManager.GET_META_DATA or PackageManager.GET_SHARED_LIBRARY_FILES
+    private val _driverList = mutableListOf<Driver>()
 
     @JvmStatic
-    val driverList: MutableList<Driver> = mutableListOf()
+    val driverList: MutableList<Driver>
         get() {
-            if (!isInit) {
-                init(H2CO3LauncherTools.CONTEXT)
-            }
-            return field
+            ensureInit()
+            return _driverList
         }
 
     @JvmStatic
     var selected: Driver = Driver("Turnip", "")
 
+    private fun ensureInit() {
+        if (!isInit) {
+            init(H2CO3LauncherTools.CONTEXT)
+        }
+    }
+
     @JvmStatic
+    @Synchronized
     @SuppressLint("QueryPermissionsNeeded")
     fun init(context: Context) {
-        isInit = true
-        driverList.add(Driver("Turnip", context.applicationInfo.nativeLibraryDir))
-        selected = driverList[0]
+        if (isInit) return
+        val parsed = mutableListOf(Driver("Turnip", context.applicationInfo.nativeLibraryDir))
         val queryIntentActivities =
             context.packageManager.queryIntentActivities(Intent("android.intent.action.MAIN"),
                 PACKAGE_FLAGS
             )
         queryIntentActivities.forEach {
-            parse(it.activityInfo.applicationInfo)
+            parse(it.activityInfo.applicationInfo, parsed)
         }
+        _driverList.clear()
+        _driverList.addAll(parsed)
+        selected = _driverList[0]
+        isInit = true
     }
 
-    private fun parse(info: ApplicationInfo) {
+    private fun parse(info: ApplicationInfo, target: MutableList<Driver>) {
         if (info.flags and ApplicationInfo.FLAG_SYSTEM == 0) {
             val metaData = info.metaData ?: return
             if (metaData.getBoolean("h2co3LauncherPlugin", false)) {
                 val driver = metaData.getString("driver") ?: return
                 val nativeLibraryDir = info.nativeLibraryDir
-                driverList.add(
+                target.add(
                     Driver(
                         driver,
                         nativeLibraryDir

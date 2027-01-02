@@ -3,7 +3,7 @@ package org.lwjgl.glfw;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 
-import org.koishi.launcher.h2co3.sdl.SdlBridge;
+import org.koishi.launcher.h2co3launcher.sdl.SdlBridge;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.keycodes.EfficientAndroidLWJGLKeycode;
 import org.koishi.launcher.h2co3launcher.keycodes.LwjglGlfwKeycode;
@@ -13,7 +13,6 @@ import org.libsdl.app.SDLActivity;
 
 import android.content.ClipboardManager;
 import android.content.ClipData;
-import android.content.ClipDescription;
 import android.content.Context;
 import android.view.Choreographer;
 import android.view.KeyEvent;
@@ -24,8 +23,13 @@ import dalvik.annotation.optimization.CriticalNative;
 public class CallbackBridge {
     public static final Choreographer sChoreographer = Choreographer.getInstance();
     private static H2CO3LauncherBridge h2co3LauncherBridge = null;
-    private static boolean isGrabbing = false;
-    private static final Consumer<Boolean> grabListener = isGrabbing -> CallbackBridge.h2co3LauncherBridge.setCursorMode(isGrabbing ? H2CO3LauncherBridge.CursorDisabled : H2CO3LauncherBridge.CursorEnabled);
+    private static volatile boolean isGrabbing = false;
+    private static final Consumer<Boolean> grabListener = grabbing -> {
+        H2CO3LauncherBridge bridge = CallbackBridge.h2co3LauncherBridge;
+        if (bridge != null) {
+            bridge.setCursorMode(grabbing ? H2CO3LauncherBridge.CursorDisabled : H2CO3LauncherBridge.CursorEnabled);
+        }
+    };
 
     public static final int CLIPBOARD_COPY = 2000;
     public static final int CLIPBOARD_PASTE = 2001;
@@ -259,16 +263,25 @@ public class CallbackBridge {
     @SuppressWarnings("unused")
     public static @Nullable String accessAndroidClipboard(int type, String copy) {
         ClipboardManager clipboard = (ClipboardManager) H2CO3LauncherTools.CONTEXT.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) {
+            return type == CLIPBOARD_PASTE ? "" : null;
+        }
         switch (type) {
             case CLIPBOARD_COPY:
-                ClipData clip = ClipData.newPlainText("H2CO3Launcher Clipboard", copy);
+                ClipData clip = ClipData.newPlainText("H2CO3Launcher Clipboard", copy != null ? copy : "");
                 clipboard.setPrimaryClip(clip);
                 return null;
 
             case CLIPBOARD_PASTE:
-                if (clipboard.hasPrimaryClip() && clipboard.getPrimaryClipDescription().hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN)) {
-                    return clipboard.getPrimaryClip().getItemAt(0).getText().toString();
-                } else {
+                try {
+                    ClipData pasted = clipboard.getPrimaryClip();
+                    if (pasted == null || pasted.getItemCount() == 0) {
+                        return "";
+                    }
+                    ClipData.Item item = pasted.getItemAt(0);
+                    CharSequence text = item != null ? item.getText() : null;
+                    return text != null ? text.toString() : "";
+                } catch (RuntimeException e) {
                     return "";
                 }
 

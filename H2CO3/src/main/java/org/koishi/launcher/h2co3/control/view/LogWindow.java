@@ -12,7 +12,7 @@ import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.BooleanProperty;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.BooleanPropertyBase;
 import org.koishi.launcher.h2co3core.task.Schedulers;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherTextView;
+import org.koishi.launcher.h2co3.component.view.H2CO3LauncherTextView;
 
 public class LogWindow extends ScrollView {
 

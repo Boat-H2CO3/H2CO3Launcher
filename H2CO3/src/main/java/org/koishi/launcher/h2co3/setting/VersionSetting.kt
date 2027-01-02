@@ -201,7 +201,7 @@ class VersionSetting : Cloneable {
 
     val vkDriverSystemProperty: BooleanProperty =
         SimpleBooleanProperty(this, "vulkanDriverSystem", false)
-    var isVKDriverSystem: Boolean
+    var isVkDriverSystem: Boolean
         get() = vkDriverSystemProperty.get()
         set(vulkanDriverSystem) {
             vkDriverSystemProperty.set(vulkanDriverSystem)
@@ -297,7 +297,7 @@ class VersionSetting : Cloneable {
             it.scaleFactor = scaleFactor
             it.isIsolateGameDir = isIsolateGameDir
             it.isBeGesture = isBeGesture
-            it.isVKDriverSystem = isVKDriverSystem
+            it.isVkDriverSystem = isVkDriverSystem
             it.controller = controller
             it.renderer = renderer
             it.customRenderer = customRenderer
@@ -330,7 +330,7 @@ class VersionSetting : Cloneable {
                 addProperty("notCheckGame", src.isNotCheckGame)
                 addProperty("notCheckJVM", src.isNotCheckJVM)
                 addProperty("beGesture", src.isBeGesture)
-                addProperty("vulkanDriverSystem", src.isVKDriverSystem)
+                addProperty("vulkanDriverSystem", src.isVkDriverSystem)
                 addProperty("controller", src.controller)
                 addProperty("renderer", src.renderer.ordinal)
                 addProperty("driver", src.driver)
@@ -367,7 +367,7 @@ class VersionSetting : Cloneable {
                 vs.isNotCheckGame = json["notCheckGame"]?.asBoolean ?: false
                 vs.isNotCheckJVM = json["notCheckJVM"]?.asBoolean ?: false
                 vs.isBeGesture = json["beGesture"]?.asBoolean ?: false
-                vs.isVKDriverSystem = json["vulkanDriverSystem"]?.asBoolean ?: false
+                vs.isVkDriverSystem = json["vulkanDriverSystem"]?.asBoolean ?: false
                 vs.controller = json["controller"]?.asString ?: ("00000000")
                 val renderers = H2CO3LauncherConfig.Renderer.entries.toTypedArray()
                 vs.renderer = renderers[json["renderer"]?.asInt?.coerceIn(0, renderers.size - 1) ?: 0]

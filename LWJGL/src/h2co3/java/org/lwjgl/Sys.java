@@ -136,17 +136,18 @@ public final class Sys {
 	 * @return false if we are CERTAIN the call has failed
 	 */
 	public static boolean openURL(String url) {
-		if (!Desktop.isDesktopSupported())
-			return false;
-
-		Desktop desktop = Desktop.getDesktop();
-		if (!desktop.isSupported(Desktop.Action.BROWSE))
-			return false;
-
+		// AWT may be unavailable on Android; never let an Error from desktop initialization escape into the game.
 		try {
+			if (!Desktop.isDesktopSupported())
+				return false;
+
+			Desktop desktop = Desktop.getDesktop();
+			if (!desktop.isSupported(Desktop.Action.BROWSE))
+				return false;
+
 			desktop.browse(new URI(url));
 			return true;
-		} catch (Exception ex) {
+		} catch (Throwable ex) {
 			ex.printStackTrace();
 			return false;
 		}

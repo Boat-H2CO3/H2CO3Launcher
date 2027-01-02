@@ -11,7 +11,7 @@ import org.koishi.launcher.h2co3.ui.version.Versions
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge
 import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin
 import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 
 /**
  * App-side [MainHost]: keeps the existing version selection dialog,

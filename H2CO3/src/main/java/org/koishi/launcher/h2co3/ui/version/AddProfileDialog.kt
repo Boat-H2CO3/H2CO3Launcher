@@ -10,8 +10,8 @@ import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.version.AddProfileController
 import org.koishi.launcher.h2co3.version.AddProfileHost
 import org.koishi.launcher.h2co3.version.AddProfileScreen
-import org.koishi.launcher.h2co3library.browser.FileBrowser
-import org.koishi.launcher.h2co3library.browser.options.LibMode
+import org.koishi.launcher.h2co3.browser.FileBrowser
+import org.koishi.launcher.h2co3.browser.options.LibMode
 import java.io.File
 
 /**

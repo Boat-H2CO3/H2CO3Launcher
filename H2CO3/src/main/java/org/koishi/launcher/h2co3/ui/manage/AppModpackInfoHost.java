@@ -14,10 +14,10 @@ import org.koishi.launcher.h2co3core.auth.Account;
 import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorServer;
 import org.koishi.launcher.h2co3core.mod.ModAdviser;
 import org.koishi.launcher.h2co3core.mod.ModpackExportInfo;
-import org.koishi.launcher.h2co3library.browser.FileBrowser;
-import org.koishi.launcher.h2co3library.browser.options.LibMode;
-import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
-import org.koishi.launcher.h2co3library.component.BaseActivity;
+import org.koishi.launcher.h2co3.browser.FileBrowser;
+import org.koishi.launcher.h2co3.browser.options.LibMode;
+import org.koishi.launcher.h2co3.browser.options.SelectionMode;
+import org.koishi.launcher.h2co3.component.BaseActivity;
 
 import java.io.File;
 import java.util.ArrayList;

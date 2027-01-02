@@ -4,7 +4,7 @@ import org.koishi.launcher.h2co3.manage.ModpackInfoController
 import org.koishi.launcher.h2co3.manage.ModpackInfoOptions
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3core.mod.ModpackExportInfo
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 
 internal fun createModpackInfoController(
     activity: BaseActivity,

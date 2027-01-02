@@ -17,7 +17,7 @@ import org.koishi.launcher.h2co3core.auth.offline.OfflineAccount
 import org.koishi.launcher.h2co3core.auth.yggdrasil.YggdrasilAccount
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.task.Task
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 
 /**
  * Compose replacement for the legacy main account dialog.

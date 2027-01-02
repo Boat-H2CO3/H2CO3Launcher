@@ -67,11 +67,11 @@ import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener
 import org.koishi.launcher.h2co3core.fakefx.beans.property.BooleanProperty
 import org.koishi.launcher.h2co3core.fakefx.beans.property.IntegerProperty
 import org.koishi.launcher.h2co3core.fakefx.beans.value.ObservableValue
-import org.koishi.launcher.h2co3library.component.BaseActivity
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherImageView
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherProgressBar
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherTextView
-import org.koishi.launcher.h2co3library.util.ConvertUtils
+import org.koishi.launcher.h2co3.component.BaseActivity
+import org.koishi.launcher.h2co3.component.view.H2CO3LauncherImageView
+import org.koishi.launcher.h2co3.component.view.H2CO3LauncherProgressBar
+import org.koishi.launcher.h2co3.component.view.H2CO3LauncherTextView
+import org.koishi.launcher.h2co3.util.ConvertUtils
 
 private fun dp(context: Context, value: Int): Int = ConvertUtils.dip2px(context, value.toFloat())
 

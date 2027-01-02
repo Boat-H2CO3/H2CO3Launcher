@@ -29,7 +29,7 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.inputmethod.InputMethodManager;
 
-import org.koishi.launcher.h2co3.sdl.SdlBridge;
+import org.koishi.launcher.h2co3launcher.sdl.SdlBridge;
 
 /**
  * SDL 侧软键盘的显式控制器

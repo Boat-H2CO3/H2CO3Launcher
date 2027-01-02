@@ -58,8 +58,8 @@ import org.koishi.launcher.h2co3.navigation.ManageTempRoute
 import org.koishi.launcher.h2co3.navigation.RoutePayloadRegistry
 import org.koishi.launcher.h2co3.navigation.rememberRoutePayload
 import org.koishi.launcher.h2co3.setting.Profile
-import org.koishi.launcher.h2co3.settings.VersionSettingsController
-import org.koishi.launcher.h2co3.settings.VersionSettingsScreen
+import org.koishi.launcher.h2co3.ui.setting.VersionSettingsController
+import org.koishi.launcher.h2co3.ui.setting.VersionSettingsScreen
 import org.koishi.launcher.h2co3.util.WeakListenerHolder
 import org.koishi.launcher.h2co3core.download.RemoteVersion
 import org.koishi.launcher.h2co3core.event.EventBus
@@ -71,7 +71,7 @@ import org.koishi.launcher.h2co3core.mod.ModAdviser
 import org.koishi.launcher.h2co3core.mod.ModManager
 import org.koishi.launcher.h2co3core.mod.ModpackExportInfo
 import org.koishi.launcher.h2co3core.task.Schedulers
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 import java.io.File
 import java.nio.file.Path
 import java.util.function.Consumer

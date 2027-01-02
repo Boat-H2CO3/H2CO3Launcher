@@ -51,8 +51,14 @@ public class ProcessService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        String[] command = intent.getExtras().getStringArray("command");
-        int java = intent.getExtras().getInt("java");
+        Bundle extras = intent != null ? intent.getExtras() : null;
+        String[] command = extras != null ? extras.getStringArray("command") : null;
+        if (command == null) {
+            Logging.LOG.warning("ProcessService started without a command; ignoring");
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
+        int java = extras.getInt("java", 8);
         String jre = "jre" + java;
         H2CO3LauncherConfig config = new H2CO3LauncherConfig(
                 getApplicationContext(),
@@ -103,13 +109,11 @@ public class ProcessService extends Service {
     }
 
     private void sendCode(int code) {
-        try {
-            DatagramSocket socket = new DatagramSocket();
+        try (DatagramSocket socket = new DatagramSocket()) {
             socket.connect(new InetSocketAddress("127.0.0.1", PROCESS_SERVICE_PORT));
             byte[] data = (code + "").getBytes();
             DatagramPacket packet = new DatagramPacket(data, data.length);
             socket.send(packet);
-            socket.close();
         } catch (Exception e) {
             e.printStackTrace();
         }

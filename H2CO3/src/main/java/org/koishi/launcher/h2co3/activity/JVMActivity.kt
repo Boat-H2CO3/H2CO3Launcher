@@ -24,13 +24,13 @@ import org.koishi.launcher.h2co3.control.GameMenu
 import org.koishi.launcher.h2co3.control.JarExecutorMenu
 import org.koishi.launcher.h2co3.control.MenuCallback
 import org.koishi.launcher.h2co3.control.MenuType
-import org.koishi.launcher.h2co3.sdl.SdlBridge
+import org.koishi.launcher.h2co3launcher.sdl.SdlBridge
 import org.koishi.launcher.h2co3.setting.GameOption
 import org.koishi.launcher.h2co3core.util.Logging
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge
 import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes
 import org.koishi.launcher.h2co3launcher.keycodes.LwjglGlfwKeycode
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 import org.libsdl.app.SDLActivity
 import org.lwjgl.glfw.CallbackBridge
 import java.util.logging.Level

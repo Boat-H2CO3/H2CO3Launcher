@@ -38,7 +38,7 @@ import org.koishi.launcher.h2co3core.fakefx.beans.property.ObjectProperty;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.SimpleBooleanProperty;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.SimpleObjectProperty;
 import org.koishi.launcher.h2co3core.task.Schedulers;
-import org.koishi.launcher.h2co3library.util.ConvertUtils;
+import org.koishi.launcher.h2co3.util.ConvertUtils;
 
 import java.util.UUID;
 

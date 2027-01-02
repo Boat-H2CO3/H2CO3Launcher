@@ -7,9 +7,9 @@ import android.content.Intent
 import android.net.Uri
 import org.koishi.launcher.h2co3.H2CO3LauncherApplication
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.settings.JavaManageController
-import org.koishi.launcher.h2co3.settings.JavaManageDialogScreen
-import org.koishi.launcher.h2co3.settings.JavaManageHost
+import org.koishi.launcher.h2co3.ui.setting.JavaManageController
+import org.koishi.launcher.h2co3.ui.setting.JavaManageDialogScreen
+import org.koishi.launcher.h2co3.ui.setting.JavaManageHost
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.RuntimeUtils
@@ -17,9 +17,9 @@ import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.util.io.FileUtils
 import org.koishi.launcher.h2co3core.util.java.JavaManager
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
-import org.koishi.launcher.h2co3library.browser.FileBrowser
-import org.koishi.launcher.h2co3library.browser.options.LibMode
-import org.koishi.launcher.h2co3library.browser.options.SelectionMode
+import org.koishi.launcher.h2co3.browser.FileBrowser
+import org.koishi.launcher.h2co3.browser.options.LibMode
+import org.koishi.launcher.h2co3.browser.options.SelectionMode
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files

@@ -27,7 +27,7 @@ import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes;
 import org.koishi.launcher.h2co3launcher.keycodes.LwjglKeycodeMap;
-import org.koishi.launcher.h2co3library.util.ConvertUtils;
+import org.koishi.launcher.h2co3.util.ConvertUtils;
 import org.lwjgl.glfw.CallbackBridge;
 
 import android.annotation.SuppressLint;

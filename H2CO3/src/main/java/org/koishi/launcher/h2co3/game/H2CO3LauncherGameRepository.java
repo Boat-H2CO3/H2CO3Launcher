@@ -383,7 +383,7 @@ public class H2CO3LauncherGameRepository extends DefaultGameRepository {
                 .setServerIp(vs.getServerIp())
                 .setJavaAgents(javaAgents)
                 .setBEGesture(vs.isBeGesture())
-                .setVkDriverSystem(vs.isVKDriverSystem())
+                .setVkDriverSystem(vs.isVkDriverSystem())
                 .setBigCore(vs.isBigCore())
                 .setRenderer(vs.getRenderer());
 

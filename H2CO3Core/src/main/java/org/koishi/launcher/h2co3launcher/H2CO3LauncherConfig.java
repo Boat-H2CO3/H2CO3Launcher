@@ -15,7 +15,7 @@ public class H2CO3LauncherConfig implements Serializable {
     private final Renderer renderer;
     private final String[] args;
 
-    private boolean useVKDriverSystem = false;
+    private boolean useVkDriverSystem = false;
     private boolean bigCore = false;
     private boolean compatLwjgl = false;
     private InstalledModLoaders installedModLoaders = null;
@@ -53,12 +53,12 @@ public class H2CO3LauncherConfig implements Serializable {
         return args;
     }
 
-    public boolean isUseVKDriverSystem() {
-        return useVKDriverSystem;
+    public boolean isUseVkDriverSystem() {
+        return useVkDriverSystem;
     }
 
-    public void setUseVKDriverSystem(boolean useVKDriverSystem) {
-        this.useVKDriverSystem = useVKDriverSystem;
+    public void setUseVkDriverSystem(boolean useVkDriverSystem) {
+        this.useVkDriverSystem = useVkDriverSystem;
     }
 
     public boolean isBigCore() {

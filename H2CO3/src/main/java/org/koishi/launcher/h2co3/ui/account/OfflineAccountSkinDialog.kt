@@ -55,11 +55,11 @@ import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3core.util.Logging
 import org.koishi.launcher.h2co3core.util.StringUtils
 import org.koishi.launcher.h2co3.R as UiKitR
-import org.koishi.launcher.h2co3library.browser.FileBrowser
-import org.koishi.launcher.h2co3library.browser.options.LibMode
-import org.koishi.launcher.h2co3library.browser.options.SelectionMode
-import org.koishi.launcher.h2co3library.skin.SkinCanvas
-import org.koishi.launcher.h2co3library.skin.SkinRenderer
+import org.koishi.launcher.h2co3.browser.FileBrowser
+import org.koishi.launcher.h2co3.browser.options.LibMode
+import org.koishi.launcher.h2co3.browser.options.SelectionMode
+import org.koishi.launcher.h2co3.skin.SkinCanvas
+import org.koishi.launcher.h2co3.skin.SkinRenderer
 import java.util.logging.Level
 
 /**

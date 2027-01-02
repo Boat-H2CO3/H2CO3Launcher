@@ -5,8 +5,8 @@ import android.content.Context
 import org.koishi.launcher.h2co3.control.SelectControllerDialog
 import org.koishi.launcher.h2co3.ui.setting.JavaManageDialog
 import org.koishi.launcher.h2co3.setting.Profile
-import org.koishi.launcher.h2co3.settings.VersionSettingsController
-import org.koishi.launcher.h2co3.settings.VersionSettingsHost
+import org.koishi.launcher.h2co3.ui.setting.VersionSettingsController
+import org.koishi.launcher.h2co3.ui.setting.VersionSettingsHost
 
 internal fun createVersionSettingsController(
     context: Context,

@@ -29,7 +29,7 @@ import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.control.GameMenu;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
-import org.koishi.launcher.h2co3library.util.ConvertUtils;
+import org.koishi.launcher.h2co3.util.ConvertUtils;
 
 import java.io.File;
 

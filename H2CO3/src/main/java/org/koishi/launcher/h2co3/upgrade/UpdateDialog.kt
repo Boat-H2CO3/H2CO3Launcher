@@ -6,10 +6,10 @@ import android.content.Intent
 import android.view.WindowManager
 import androidx.core.content.FileProvider
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.settings.UpdateDialogContent
-import org.koishi.launcher.h2co3.settings.UpdateDialogController
-import org.koishi.launcher.h2co3.settings.UpdateDialogHost
-import org.koishi.launcher.h2co3.settings.UpdateDialogScreen
+import org.koishi.launcher.h2co3.ui.setting.UpdateDialogContent
+import org.koishi.launcher.h2co3.ui.setting.UpdateDialogController
+import org.koishi.launcher.h2co3.ui.setting.UpdateDialogHost
+import org.koishi.launcher.h2co3.ui.setting.UpdateDialogScreen
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.TaskCancellationAction

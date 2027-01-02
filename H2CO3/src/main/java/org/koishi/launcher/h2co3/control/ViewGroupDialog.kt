@@ -33,7 +33,7 @@ import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
 import org.koishi.launcher.h2co3.control.data.ControlViewGroup
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener
 import org.koishi.launcher.h2co3core.fakefx.collections.ObservableList
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
+import org.koishi.launcher.h2co3.component.dialog.H2CO3LauncherAlertDialog
 import java.util.Collections
 import java.util.UUID
 

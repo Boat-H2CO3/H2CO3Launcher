@@ -61,7 +61,7 @@ import org.koishi.launcher.h2co3core.fakefx.beans.Observable
 import org.koishi.launcher.h2co3core.fakefx.beans.property.BooleanProperty
 import org.koishi.launcher.h2co3core.fakefx.collections.FXCollections
 import org.koishi.launcher.h2co3core.fakefx.collections.ObservableList
-import org.koishi.launcher.h2co3library.util.ConvertUtils
+import org.koishi.launcher.h2co3.util.ConvertUtils
 
 class EditViewDialog(
     context: Context,

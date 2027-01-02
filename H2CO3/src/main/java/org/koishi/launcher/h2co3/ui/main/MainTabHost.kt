@@ -8,7 +8,7 @@ import org.koishi.launcher.h2co3.navigation.HomeActions
 import org.koishi.launcher.h2co3.navigation.LauncherNavigator
 import org.koishi.launcher.h2co3core.auth.Account
 import org.koishi.launcher.h2co3core.task.Task
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 
 /**
  * Compose host for the launcher home tab. Owns the [MainController] and bridges

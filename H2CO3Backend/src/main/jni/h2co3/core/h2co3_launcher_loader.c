@@ -79,9 +79,12 @@ void correctUtfBytes(char *bytes) {
 }
 
 static void *logger_thread() {
-    JNIEnv *env;
-    JavaVM *vm = h2co3Launcher->android_jvm;
-    (*vm)->AttachCurrentThread(vm, &env, NULL);
+    JNIEnv *env = NULL;
+    JavaVM *vm = h2co3Launcher != NULL ? h2co3Launcher->android_jvm : NULL;
+    if (vm == NULL || (*vm)->AttachCurrentThread(vm, &env, NULL) != JNI_OK || env == NULL) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "Failed to attach log thread to JavaVM.");
+        return NULL;
+    }
     char buffer[2048];
     ssize_t _s;
     jstring str;
@@ -112,22 +115,46 @@ static void *logger_thread() {
 JNIEXPORT jint JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3LauncherBridge_redirectStdio(JNIEnv* env, jobject jobject, jstring path) {
     setvbuf(stdout, 0, _IOLBF, 0);
     setvbuf(stderr, 0, _IONBF, 0);
-    if  (pipe(h2co3LauncherFd) < 0) {
+    if (pipe(h2co3LauncherFd) < 0) {
         __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "Failed to create log pipe!");
         return 1;
     }
-    if (dup2(h2co3LauncherFd[1], STDOUT_FILENO) != STDOUT_FILENO &&
-        dup2(h2co3LauncherFd[1], STDERR_FILENO) != STDERR_FILENO) {
-        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "failed to redirect stdio!");
+    if (dup2(h2co3LauncherFd[1], STDOUT_FILENO) != STDOUT_FILENO) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "failed to redirect stdout!");
+        close(h2co3LauncherFd[0]);
+        close(h2co3LauncherFd[1]);
         return 2;
     }
-    jclass bridge = (*env) -> FindClass(env, "org/koishi/launcher/h2co3launcher/bridge/H2CO3LauncherBridge");
-    log_method = (*env) -> GetMethodID(env, bridge, "receiveLog", "(Ljava/lang/String;)V");
-    if (!log_method) {
+    if (dup2(h2co3LauncherFd[1], STDERR_FILENO) != STDERR_FILENO) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "failed to redirect stderr!");
+        close(h2co3LauncherFd[0]);
+        close(h2co3LauncherFd[1]);
+        return 2;
+    }
+    jclass bridge = (*env)->FindClass(env, "org/koishi/launcher/h2co3launcher/bridge/H2CO3LauncherBridge");
+    if (bridge == NULL) {
+        (*env)->ExceptionClear(env);
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "Failed to find H2CO3LauncherBridge class!");
+        close(h2co3LauncherFd[0]);
+        close(h2co3LauncherFd[1]);
+        return 3;
+    }
+    log_method = (*env)->GetMethodID(env, bridge, "receiveLog", "(Ljava/lang/String;)V");
+    (*env)->DeleteLocalRef(env, bridge);
+    if (log_method == NULL) {
+        (*env)->ExceptionClear(env);
         __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "Failed to find receive method!");
+        close(h2co3LauncherFd[0]);
+        close(h2co3LauncherFd[1]);
         return 4;
     }
     h2co3Launcher->logFile = fdopen(h2co3LauncherFd[1], "a");
+    if (h2co3Launcher->logFile == NULL) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "Failed to open log file for stdio pipe!");
+        close(h2co3LauncherFd[0]);
+        close(h2co3LauncherFd[1]);
+        return 6;
+    }
     H2CO3LAUNCHER_INTERNAL_LOG("Log pipe ready.");
     (*env)->GetJavaVM(env, &log_pipe_jvm);
     int result = pthread_create(&logger, 0, logger_thread, 0);
@@ -180,18 +207,37 @@ JNIEXPORT jlong JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3Launc
 }
 
 JNIEXPORT void JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3LauncherBridge_setLdLibraryPath(JNIEnv *env, jobject jobject, jstring ldLibraryPath) {
-    android_update_LD_LIBRARY_PATH_t android_update_LD_LIBRARY_PATH;
     void *libdl_handle = dlopen("libdl.so", RTLD_LAZY);
+    if (libdl_handle == NULL) {
+        const char *error = dlerror();
+        __android_log_print(ANDROID_LOG_WARN, "H2CO3Launcher",
+                            "loading libdl.so failed (error = %s); LD_LIBRARY_PATH update skipped",
+                            error ? error : "unknown");
+        return;
+    }
+    dlerror();
     void *updateLdLibPath = dlsym(libdl_handle, "android_update_LD_LIBRARY_PATH");
     if (updateLdLibPath == NULL) {
+        dlerror();
         updateLdLibPath = dlsym(libdl_handle, "__loader_android_update_LD_LIBRARY_PATH");
-        char * error = dlerror();
-        __android_log_print(error == NULL ? ANDROID_LOG_INFO : ANDROID_LOG_ERROR, "H2CO3Launcher", "loading %s (error = %s)", "libdl.so", error);
     }
-    android_update_LD_LIBRARY_PATH = (android_update_LD_LIBRARY_PATH_t) updateLdLibPath;
-    const char* ldLibPathUtf = (*env)->GetStringUTFChars(env, ldLibraryPath, 0);
-    android_update_LD_LIBRARY_PATH(ldLibPathUtf);
+    if (updateLdLibPath == NULL) {
+        const char *error = dlerror();
+        __android_log_print(ANDROID_LOG_WARN, "H2CO3Launcher",
+                            "libdl.so provides no LD_LIBRARY_PATH updater (error = %s); update skipped",
+                            error ? error : "unknown");
+        dlclose(libdl_handle);
+        return;
+    }
+    const char *ldLibPathUtf = (*env)->GetStringUTFChars(env, ldLibraryPath, 0);
+    if (ldLibPathUtf == NULL) {
+        __android_log_print(ANDROID_LOG_WARN, "H2CO3Launcher", "Unable to read LD_LIBRARY_PATH string; update skipped");
+        dlclose(libdl_handle);
+        return;
+    }
+    ((android_update_LD_LIBRARY_PATH_t) updateLdLibPath)(ldLibPathUtf);
     (*env)->ReleaseStringUTFChars(env, ldLibraryPath, ldLibPathUtf);
+    dlclose(libdl_handle);
 }
 
 typedef void (*exit_func)(int);

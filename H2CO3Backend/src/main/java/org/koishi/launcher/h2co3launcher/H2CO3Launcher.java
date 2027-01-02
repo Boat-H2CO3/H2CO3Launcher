@@ -203,7 +203,7 @@ public class H2CO3Launcher {
             envMap.put("PATH", FFmpegPlugin.libraryPath + ":" + envMap.get("PATH"));
             envMap.put("LD_LIBRARY_PATH", FFmpegPlugin.libraryPath + ":" + envMap.get("LD_LIBRARY_PATH"));
         }
-        if (config.isUseVKDriverSystem()) {
+        if (config.isUseVkDriverSystem()) {
             envMap.put("VULKAN_DRIVER_SYSTEM", "1");
         }
         if (config.isBigCore()) {
@@ -336,7 +336,6 @@ public class H2CO3Launcher {
             log(bridge, "Env: " + key + "=" + envMap.get(key));
             bridge.setenv(key, envMap.get(key));
         }
-        printTaskTitle(bridge, "Env Map");
     }
 
     private static void setUpJavaRuntime(H2CO3LauncherConfig config, H2CO3LauncherBridge bridge) throws IOException {
@@ -379,11 +378,13 @@ public class H2CO3Launcher {
 
     private static void setupGraphicAndSoundEngine(H2CO3LauncherConfig config, H2CO3LauncherBridge bridge) {
         String nativeDir = config.getContext().getApplicationInfo().nativeLibraryDir;
+        H2CO3LauncherConfig.Renderer renderer = config.getRenderer() == null
+                ? H2CO3LauncherConfig.Renderer.RENDERER_GL4ES : config.getRenderer();
 
         // OSHI 7.7 FFM looks up utmp symbols that bionic does not provide; expose the stub library globally.
         bridge.dlopen(nativeDir + "/libosshim.so");
         bridge.dlopen(nativeDir + "/libopenal.so");
-        if (config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM) {
+        if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM) {
             for (List<String> envList : Arrays.asList(RendererPlugin.getSelected().getH2co3Env(), RendererPlugin.getSelected().getCompatEnv())) {
                 if (envList == null) {
                     continue;
@@ -399,9 +400,8 @@ public class H2CO3Launcher {
                 });
             }
             bridge.dlopen(RendererPlugin.getSelected().getPath() + "/" + RendererPlugin.getSelected().getGlName());
-//            bridge.dlopen(RendererPlugin.getSelected().getPath() + "/" + RendererPlugin.getSelected().getEglName());
         } else {
-            bridge.dlopen(nativeDir + "/" + config.getRenderer().getGlLibName());
+            bridge.dlopen(nativeDir + "/" + renderer.getGlLibName());
         }
     }
 
@@ -456,8 +456,10 @@ public class H2CO3Launcher {
                 log(bridge, "Working directory: " + config.getWorkingDir());
                 bridge.chdir(config.getWorkingDir());
                 launch(config, bridge, task);
-            } catch (IOException e) {
-                e.printStackTrace();
+            } catch (Throwable t) {
+                bridge.receiveLog("Failed to launch " + task + ":\n"
+                        + android.util.Log.getStackTraceString(t) + "\n");
+                t.printStackTrace();
                 bridge.onExit(-1);
             }
         });

@@ -40,7 +40,8 @@ public final class MobileGluesConfig {
             putIfAbsent(json, "angleDepthClearFixMode", 0);
             putIfAbsent(json, "customGLVersion", 0);
             putIfAbsent(json, "maxGlslCacheSize", 32);
-            putIfAbsent(json, "enableExtTimerQuery", 1);
+            // Force-disable: MobileGlues forwards glGetQueryObjectiv to Mali's glGetQueryObjectivEXT, which SIGSEGVs on Mali-G77.
+            json.put("enableExtTimerQuery", 0);
             putIfAbsent(json, "enableExtComputeShader", 0);
             putIfAbsent(json, "enableExtDirectStateAccess", 0);
             putIfAbsent(json, "fsr1Setting", 0);

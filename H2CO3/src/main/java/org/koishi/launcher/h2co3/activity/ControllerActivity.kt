@@ -11,8 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import org.koishi.launcher.h2co3.compose.H2ComposeTheme
 import org.koishi.launcher.h2co3.control.GameMenu
-import org.koishi.launcher.h2co3library.component.BaseActivity
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherImageView
+import org.koishi.launcher.h2co3.component.BaseActivity
+import org.koishi.launcher.h2co3.component.view.H2CO3LauncherImageView
 
 class ControllerActivity : BaseActivity() {
 
