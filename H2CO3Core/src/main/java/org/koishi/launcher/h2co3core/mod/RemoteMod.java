@@ -17,46 +17,22 @@
  */
 package org.koishi.launcher.h2co3core.mod;
 
-import static org.koishi.launcher.h2co3core.util.io.NetworkUtils.encodeLocation;
-
-import androidx.annotation.NonNull;
-
-import org.koishi.launcher.h2co3core.mod.curse.CurseForgeRemoteModRepository;
-import org.koishi.launcher.h2co3core.mod.modrinth.ModrinthRemoteModRepository;
-import org.koishi.launcher.h2co3core.task.FileDownloadTask;
-
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import org.koishi.launcher.h2co3core.mod.curse.CurseForgeRemoteModRepository;
+import org.koishi.launcher.h2co3core.mod.modrinth.ModrinthRemoteModRepository;
+import org.koishi.launcher.h2co3core.task.FileDownloadTask;
+
+import androidx.annotation.NonNull;
+
+import static org.koishi.launcher.h2co3core.util.io.NetworkUtils.encodeLocation;
+
 public class RemoteMod {
     private static RemoteMod EMPTY = null;
-    private final String slug;
-    private final String author;
-    private final String title;
-    private final String description;
-    private final List<String> categories;
-    private final String pageUrl;
-    private final String iconUrl;
-    private final IMod data;
-    private String modID;
-    public RemoteMod(String slug, String author, String title, String description, List<String> categories, String pageUrl, String iconUrl, IMod data) {
-        this.slug = slug;
-        this.author = author;
-        this.title = title;
-        this.description = description;
-        this.categories = categories;
-        this.pageUrl = pageUrl;
-        this.iconUrl = iconUrl;
-        this.data = data;
-        this.modID = "";
-    }
-    public RemoteMod(String slug, String author, String title, String description, List<String> categories, String pageUrl, String iconUrl, IMod data, String modID) {
-        this(slug, author, title, description, categories, pageUrl, iconUrl, data);
-        this.modID = modID;
-    }
 
     public static void registerEmptyRemoteMod(RemoteMod empty) {
         EMPTY = empty;
@@ -67,6 +43,38 @@ public class RemoteMod {
             throw new NullPointerException();
         }
         return EMPTY;
+    }
+
+    private final String slug;
+    private final String author;
+    private final String title;
+    private final String description;
+    private final List<String> categories;
+    private final String pageUrl;
+    private final String iconUrl;
+    private final IMod data;
+    private final int downloadCount;
+    private String modID;
+
+    public RemoteMod(String slug, String author, String title, String description, List<String> categories, String pageUrl, String iconUrl, IMod data, int downloadCount, String modID) {
+        this.slug = slug;
+        this.author = author;
+        this.title = title;
+        this.description = description;
+        this.categories = categories;
+        this.pageUrl = pageUrl;
+        this.iconUrl = iconUrl;
+        this.data = data;
+        this.downloadCount = downloadCount;
+        this.modID = modID;
+    }
+
+    public RemoteMod(String slug, String author, String title, String description, List<String> categories, String pageUrl, String iconUrl, IMod data) {
+        this(slug, author, title, description, categories, pageUrl, iconUrl, data, 0, "");
+    }
+
+    public RemoteMod(String slug, String author, String title, String description, List<String> categories, String pageUrl, String iconUrl, IMod data, String modID) {
+        this(slug, author, title, description, categories, pageUrl, iconUrl, data, 0, modID);
     }
 
     public String getSlug() {
@@ -101,6 +109,10 @@ public class RemoteMod {
         return data;
     }
 
+    public int getDownloadCount() {
+        return downloadCount;
+    }
+
     public String getModID() {
         return modID;
     }
@@ -123,33 +135,6 @@ public class RemoteMod {
         EMBEDDED,
         INCOMPATIBLE,
         BROKEN
-    }
-
-    public enum Type {
-        CURSEFORGE(CurseForgeRemoteModRepository.MODS),
-        MODRINTH(ModrinthRemoteModRepository.MODS);
-
-        private final RemoteModRepository remoteModRepository;
-
-        Type(RemoteModRepository remoteModRepository) {
-            this.remoteModRepository = remoteModRepository;
-        }
-
-        public RemoteModRepository getRemoteModRepository() {
-            return this.remoteModRepository;
-        }
-    }
-
-    public interface IMod {
-        List<RemoteMod> loadDependencies(RemoteModRepository modRepository) throws IOException;
-
-        Stream<Version> loadVersions(RemoteModRepository modRepository) throws IOException;
-
-        List<Screenshot> loadScreenshots(RemoteModRepository modRepository) throws IOException;
-    }
-
-    public interface IVersion {
-        Type getType();
     }
 
     public static final class Dependency {
@@ -228,32 +213,37 @@ public class RemoteMod {
         }
     }
 
-    public static class Version {
-        private final IVersion self;
-        private final String modid;
-        private final String name;
-        private final String version;
-        private final String changelog;
-        private final Instant datePublished;
-        private final VersionType versionType;
-        private final File file;
-        private final List<Dependency> dependencies;
-        private final List<String> gameVersions;
-        private final List<ModLoaderType> loaders;
+    public enum Type {
+        CURSEFORGE(CurseForgeRemoteModRepository.MODS),
+        MODRINTH(ModrinthRemoteModRepository.MODS);
 
-        public Version(IVersion self, String modid, String name, String version, String changelog, Instant datePublished, VersionType versionType, File file, List<Dependency> dependencies, List<String> gameVersions, List<ModLoaderType> loaders) {
-            this.self = self;
-            this.modid = modid;
-            this.name = name;
-            this.version = version;
-            this.changelog = changelog;
-            this.datePublished = datePublished;
-            this.versionType = versionType;
-            this.file = file;
-            this.dependencies = dependencies;
-            this.gameVersions = gameVersions;
-            this.loaders = loaders;
+        private final RemoteModRepository remoteModRepository;
+
+        public RemoteModRepository getRemoteModRepository() {
+            return this.remoteModRepository;
         }
+
+        Type(RemoteModRepository remoteModRepository) {
+            this.remoteModRepository = remoteModRepository;
+        }
+    }
+
+    public interface IMod {
+        List<RemoteMod> loadDependencies(RemoteModRepository modRepository) throws IOException;
+
+        Stream<Version> loadVersions(RemoteModRepository modRepository) throws IOException;
+
+        List<Screenshot> loadScreenshots(RemoteModRepository modRepository) throws IOException;
+    }
+
+    public interface IVersion {
+        Type getType();
+    }
+
+    public record Version(IVersion self, String modid, String name, String version,
+                          String changelog, Instant datePublished, VersionType versionType,
+                          File file, List<Dependency> dependencies, List<String> gameVersions,
+                          List<ModLoaderType> loaders) {
 
         public IVersion getSelf() {
             return self;
@@ -300,52 +290,41 @@ public class RemoteMod {
         }
     }
 
-    public static class File {
-        private final Map<String, String> hashes;
-        private final String url;
-        private final String filename;
-
-        public File(Map<String, String> hashes, String url, String filename) {
-            this.hashes = hashes;
-            this.url = url;
-            this.filename = filename;
-        }
-
-        public Map<String, String> getHashes() {
-            return hashes;
-        }
+    public record File(Map<String, String> hashes, String url, String filename) {
 
         public FileDownloadTask.IntegrityCheck getIntegrityCheck() {
-            if (hashes.containsKey("md5")) {
-                return new FileDownloadTask.IntegrityCheck("MD5", hashes.get("sha1"));
-            } else if (hashes.containsKey("sha1")) {
-                return new FileDownloadTask.IntegrityCheck("SHA-1", hashes.get("sha1"));
-            } else if (hashes.containsKey("sha512")) {
-                return new FileDownloadTask.IntegrityCheck("SHA-256", hashes.get("sha1"));
-            } else {
-                return null;
+                if (hashes.containsKey("md5")) {
+                    return new FileDownloadTask.IntegrityCheck("MD5", hashes.get("md5"));
+                } else if (hashes.containsKey("sha1")) {
+                    return new FileDownloadTask.IntegrityCheck("SHA-1", hashes.get("sha1"));
+                } else if (hashes.containsKey("sha256")) {
+                    return new FileDownloadTask.IntegrityCheck("SHA-256", hashes.get("sha256"));
+                } else if (hashes.containsKey("sha512")) {
+                    return new FileDownloadTask.IntegrityCheck("SHA-512", hashes.get("sha512"));
+                } else {
+                    return null;
+                }
+            }
+
+            @Override
+            public String url() {
+                return encodeLocation(url);
+            }
+
+            public Map<String, String> getHashes() {
+                return hashes;
+            }
+
+            public String getUrl() {
+                return url();
+            }
+
+            public String getFilename() {
+                return filename;
             }
         }
 
-        public String getUrl() {
-            return encodeLocation(url);
-        }
-
-        public String getFilename() {
-            return filename;
-        }
-    }
-
-    public static class Screenshot {
-        private final String imageUrl;
-        private final String title;
-        private final String description;
-
-        public Screenshot(String imageUrl, String title, String description) {
-            this.imageUrl = imageUrl;
-            this.title = title;
-            this.description = description;
-        }
+    public record Screenshot(String imageUrl, String title, String description) {
 
         public String getImageUrl() {
             return imageUrl;
@@ -360,13 +339,13 @@ public class RemoteMod {
         }
 
         @NonNull
-        @Override
-        public String toString() {
-            return "Screenshot{" +
-                    "imageUrl='" + imageUrl + '\'' +
-                    ", title='" + title + '\'' +
-                    ", description=" + description +
-                    '}';
+            @Override
+            public String toString() {
+                return "Screenshot{" +
+                        "imageUrl='" + imageUrl + '\'' +
+                        ", title='" + title + '\'' +
+                        ", description=" + description +
+                        '}';
+            }
         }
-    }
 }

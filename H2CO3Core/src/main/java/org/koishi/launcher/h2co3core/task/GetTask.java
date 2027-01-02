@@ -27,7 +27,14 @@ import java.util.*;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import com.google.gson.JsonParseException;
+import com.google.gson.reflect.TypeToken;
+import org.koishi.launcher.h2co3core.util.DigestUtils;
+import org.koishi.launcher.h2co3core.util.gson.JsonUtils;
+import org.koishi.launcher.h2co3core.util.io.ChecksumMismatchException;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
+
+import org.jetbrains.annotations.Nullable;
 
 public final class GetTask extends FetchTask<String> {
 
@@ -67,10 +74,11 @@ public final class GetTask extends FetchTask<String> {
     }
 
     @Override
-    protected Context getContext(URLConnection conn, boolean checkETag) {
-        return new Context() {
-            final ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    protected Context getContext(URLConnection conn, boolean checkETag, @Nullable String bmclapiHash) {
+        int length = conn.getContentLength();
+        final var baos = new ByteArrayOutputStream(length <= 0 ? 8192 : length);
 
+        return new Context() {
             @Override
             public void write(byte[] buffer, int offset, int len) {
                 baos.write(buffer, offset, len);
@@ -80,6 +88,13 @@ public final class GetTask extends FetchTask<String> {
             public void close() throws IOException {
                 if (!isSuccess()) return;
 
+                // 在解码与写缓存之前先按 BMCLAPI 哈希校验原始字节，防止损坏内容进入文本结果或缓存
+                if (bmclapiHash != null) {
+                    String actualHash = DigestUtils.digestToString("SHA-1", baos.toByteArray());
+                    if (!bmclapiHash.equalsIgnoreCase(actualHash))
+                        throw new ChecksumMismatchException("SHA-1", bmclapiHash, actualHash);
+                }
+
                 String result = baos.toString(charset.name());
                 setResult(result);
 
@@ -88,6 +103,25 @@ public final class GetTask extends FetchTask<String> {
                 }
             }
         };
+    }
+
+    public <T> Task<T> thenGetJsonAsync(Class<T> type) {
+        return thenGetJsonAsync(TypeToken.get(type));
+    }
+
+    public <T> Task<T> thenGetJsonAsync(TypeToken<T> type) {
+        return thenApplyAsync(jsonString -> {
+            try {
+                return JsonUtils.fromNonNullJson(jsonString, type);
+            } catch (JsonParseException e) {
+                // 响应内容解析失败说明正文不完整或已损坏（如传输中被截断后连同 ETag 一起写入缓存），
+                // 移除对应缓存条目，下次强制重新下载
+                for (URL url : urls) {
+                    repository.removeRemoteEntry(url.toString());
+                }
+                throw e;
+            }
+        });
     }
 
 }

@@ -1,22 +1,22 @@
 package org.koishi.launcher.h2co3.control.view;
 
-import android.view.View;
-import android.widget.Toast;
+import java.util.ArrayList;
 
-import androidx.drawerlayout.widget.DrawerLayout;
-
-import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.control.GameMenu;
 import org.koishi.launcher.h2co3.control.data.ControlButtonData;
 import org.koishi.launcher.h2co3.control.data.ControlDirectionData;
 import org.koishi.launcher.h2co3.control.data.ControlViewGroup;
 import org.koishi.launcher.h2co3.control.data.CustomControl;
+import org.koishi.launcher.h2co3.control.GameMenu;
+import org.koishi.launcher.h2co3.R;
 
-import java.util.ArrayList;
+import android.view.View;
+import android.widget.Toast;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 public class ViewManager {
 
     private final GameMenu gameMenu;
+    private MenuView menuView;
 
     public ViewManager(GameMenu gameMenu) {
         this.gameMenu = gameMenu;
@@ -24,8 +24,9 @@ public class ViewManager {
 
     public void setup() {
         // Initialize menu view
-        MenuView menuView = new MenuView(gameMenu.getActivity());
-        menuView.setElevation(114.0f);
+        menuView = new MenuView(gameMenu.getActivity());
+        menuView.setElevation(120.0f);
+        menuView.setClickable(true);
         menuView.setup(gameMenu);
         gameMenu.setMenuView(menuView);
         gameMenu.getBaseLayout().addView(menuView);
@@ -113,6 +114,9 @@ public class ViewManager {
                 it.getViewData().buttonList().forEach(data -> loadView(data, it.getVisibility() == ControlViewGroup.Visibility.VISIBLE));
                 it.getViewData().directionList().forEach(data -> loadView(data, it.getVisibility() == ControlViewGroup.Visibility.VISIBLE));
             });
+        }
+        if (menuView != null) {
+            menuView.bringToFront();
         }
     }
 

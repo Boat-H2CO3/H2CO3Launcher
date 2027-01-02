@@ -18,14 +18,14 @@
 package org.koishi.launcher.h2co3core.download.fabric;
 
 import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
-import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
-import org.koishi.launcher.h2co3core.download.RemoteVersion;
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion;
+import org.koishi.launcher.h2co3core.game.GameComponentType;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.Task;
 
 import java.util.List;
 
-public class FabricRemoteVersion extends RemoteVersion {
+public class FabricRemoteVersion extends ComponentRemoteVersion {
     /**
      * Constructor.
      *
@@ -34,7 +34,7 @@ public class FabricRemoteVersion extends RemoteVersion {
      * @param urls        the installer or universal jar original URL.
      */
     FabricRemoteVersion(String gameVersion, String selfVersion, List<String> urls) {
-        super(LibraryAnalyzer.LibraryType.FABRIC.getPatchId(), gameVersion, selfVersion, null, urls);
+        super(GameComponentType.FABRIC, gameVersion, selfVersion, null, urls);
     }
 
     @Override

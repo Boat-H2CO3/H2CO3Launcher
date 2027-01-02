@@ -17,21 +17,43 @@
  */
 package org.koishi.launcher.h2co3core.download;
 
-import org.koishi.launcher.h2co3core.util.io.NetworkUtils;
-
 import java.net.URL;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import org.koishi.launcher.h2co3core.game.GameComponentType;
+import org.koishi.launcher.h2co3core.util.io.NetworkUtils;
 
 /**
  * The service provider that provides Minecraft online file downloads.
  */
 public interface DownloadProvider {
 
-    String getVersionListURL();
+    /**
+     * 旧版接口：主版本列表地址。未重写时取 {@link #getVersionListURLs()} 的第一个候选。
+     */
+    default String getVersionListURL() {
+        List<URL> urls = getVersionListURLs();
+        if (urls.isEmpty()) {
+            throw new IllegalStateException("No version list URL");
+        }
+        return urls.get(0).toString();
+    }
 
-    String getAssetBaseURL();
+    /**
+     * FCL 新版接口：候选版本列表地址。尚未迁移到新接口的下载源默认由 {@link #getVersionListURL()} 包装。
+     */
+    default List<URL> getVersionListURLs() {
+        return Collections.singletonList(NetworkUtils.toURL(getVersionListURL()));
+    }
+
+    /**
+     * 旧版接口：资源基础地址。FCL 新版接口以 {@link #getAssetObjectCandidates(String)} 取代。
+     */
+    default String getAssetBaseURL() {
+        throw new UnsupportedOperationException("Download provider " + getClass().getName() + " has no asset base URL");
+    }
 
     default List<URL> getAssetObjectCandidates(String assetObjectLocation) {
         return Collections.singletonList(NetworkUtils.toURL(getAssetBaseURL() + assetObjectLocation));
@@ -72,7 +94,24 @@ public interface DownloadProvider {
      * @return the version list
      * @throws IllegalArgumentException if the version list does not exist
      */
-    VersionList<?> getVersionListById(String id);
+    /**
+     * 旧版接口：按 patch id 获取版本列表。未重写时把 FCL 新版 {@link ComponentVersionList} 包装为旧版 {@link VersionList}。
+     */
+    default VersionList<?> getVersionListById(String id) {
+        GameComponentType componentType = GameComponentType.fromPatchId(id);
+        if (componentType == null) {
+            throw new IllegalArgumentException("Unrecognized component type: " + id);
+        }
+        return new LegacyVersionListAdapter(getVersionList(componentType));
+    }
+
+    /**
+     * FCL 新版接口：按组件类型获取版本列表。尚未迁移到新组件版本列表的下载源默认不支持。
+     */
+    default ComponentVersionList<?> getVersionList(GameComponentType componentType) {
+        throw new UnsupportedOperationException("Download provider " + getClass().getName()
+                + " does not support component version list yet: " + componentType);
+    }
 
     /**
      * The maximum download concurrency that this download provider supports.

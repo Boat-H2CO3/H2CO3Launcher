@@ -15,25 +15,6 @@ public abstract class FloatProperty extends ReadOnlyFloatProperty implements
     public FloatProperty() {
     }
 
-    public static FloatProperty floatProperty(final Property<Float> property) {
-        Objects.requireNonNull(property, "Property cannot be null");
-        return new FloatPropertyBase() {
-            {
-                BidirectionalBinding.bindNumber(this, property);
-            }
-
-            @Override
-            public Object getBean() {
-                return null; // Virtual property, no bean
-            }
-
-            @Override
-            public String getName() {
-                return property.getName();
-            }
-        };
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -80,6 +61,25 @@ public abstract class FloatProperty extends ReadOnlyFloatProperty implements
         }
         result.append("value: ").append(get()).append("]");
         return result.toString();
+    }
+
+    public static FloatProperty floatProperty(final Property<Float> property) {
+        Objects.requireNonNull(property, "Property cannot be null");
+        return new FloatPropertyBase() {
+            {
+                BidirectionalBinding.bindNumber(this, property);
+            }
+
+            @Override
+            public Object getBean() {
+                return null; // Virtual property, no bean
+            }
+
+            @Override
+            public String getName() {
+                return property.getName();
+            }
+        };
     }
 
     @Override

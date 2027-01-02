@@ -7,7 +7,7 @@ import android.os.Bundle;
 
 import androidx.annotation.Nullable;
 
-import org.koishi.launcher.h2co3library.component.BaseActivity;
+import org.koishi.launcher.h2co3.component.BaseActivity;
 
 public class InstallActivity extends BaseActivity {
     @Override

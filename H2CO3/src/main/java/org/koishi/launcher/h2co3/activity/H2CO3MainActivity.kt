@@ -13,9 +13,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.main.MainShellLabels
-import org.koishi.launcher.h2co3.main.MainShellScreen
-import org.koishi.launcher.h2co3.main.MainShellTab
+import org.koishi.launcher.h2co3.ui.main.MainShellLabels
+import org.koishi.launcher.h2co3.ui.main.MainShellScreen
+import org.koishi.launcher.h2co3.ui.main.MainShellTab
 import org.koishi.launcher.h2co3.navigation.LauncherNavigator
 import org.koishi.launcher.h2co3.navigation.LauncherRoute
 import org.koishi.launcher.h2co3.navigation.resolveMainShellTab
@@ -29,7 +29,7 @@ import org.koishi.launcher.h2co3.ui.manage.ManageTabHost
 import org.koishi.launcher.h2co3.ui.setting.SettingTabHost
 import org.koishi.launcher.h2co3.upgrade.UpdateChecker
 import org.koishi.launcher.h2co3core.util.Logging
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 import java.io.IOException
 import java.lang.ref.WeakReference
 import java.util.logging.Level

@@ -3,8 +3,6 @@ package org.koishi.launcher.h2co3.ui.download
 import android.content.Context
 import android.widget.Toast
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.download.VersionListController
-import org.koishi.launcher.h2co3.download.VersionListHost
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3core.download.RemoteVersion
 import org.koishi.launcher.h2co3core.util.LocaleUtils

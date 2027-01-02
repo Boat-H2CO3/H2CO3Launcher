@@ -19,103 +19,28 @@ package org.koishi.launcher.h2co3core.download;
 
 import static org.koishi.launcher.h2co3core.util.Pair.pair;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import org.koishi.launcher.h2co3core.game.Argument;
-import org.koishi.launcher.h2co3core.game.Arguments;
-import org.koishi.launcher.h2co3core.game.Library;
-import org.koishi.launcher.h2co3core.game.StringArgument;
-import org.koishi.launcher.h2co3core.game.Version;
-import org.koishi.launcher.h2co3core.game.VersionProvider;
+import org.koishi.launcher.h2co3core.game.*;
 import org.koishi.launcher.h2co3core.mod.ModLoaderType;
 import org.koishi.launcher.h2co3core.util.Lang;
 import org.koishi.launcher.h2co3core.util.Pair;
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
 import org.koishi.launcher.h2co3core.util.versioning.VersionRange;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public final class LibraryAnalyzer implements Iterable<LibraryAnalyzer.LibraryMark> {
-    public static final String VANILLA_MAIN = "net.minecraft.client.main.Main";
-    public static final String LAUNCH_WRAPPER_MAIN = "net.minecraft.launchwrapper.Launch";
-    public static final String MOD_LAUNCHER_MAIN = "cpw.mods.modlauncher.Launcher";
-    public static final String BOOTSTRAP_LAUNCHER_MAIN = "cpw.mods.bootstraplauncher.BootstrapLauncher";
-    public static final String[] FORGE_TWEAKERS = new String[] {
-            "net.minecraftforge.legacy._1_5_2.LibraryFixerTweaker", // 1.5.2
-            "cpw.mods.fml.common.launcher.FMLTweaker", // 1.6.1 ~ 1.7.10
-            "net.minecraftforge.fml.common.launcher.FMLTweaker" // 1.8 ~ 1.12.2
-    };
-    public static final String[] OPTIFINE_TWEAKERS = new String[] {
-            "optifine.OptiFineTweaker",
-            "optifine.OptiFineForgeTweaker"
-    };
-    public static final String LITELOADER_TWEAKER = "com.mumfrey.liteloader.launch.LiteLoaderTweaker";
-    public static final String FORGE_BOOTSTRAP_MAIN = "net.minecraftforge.bootstrap.ForgeBootstrap";
-    public static final Set<String> FORGE_OPTIFINE_MAIN = new HashSet<>(Lang.immutableListOf(
-            LibraryAnalyzer.VANILLA_MAIN,
-            LibraryAnalyzer.LAUNCH_WRAPPER_MAIN,
-            LibraryAnalyzer.MOD_LAUNCHER_MAIN,
-            LibraryAnalyzer.BOOTSTRAP_LAUNCHER_MAIN,
-            LibraryAnalyzer.FORGE_BOOTSTRAP_MAIN
-    ));
-    public static final VersionRange<VersionNumber> FORGE_OPTIFINE_BROKEN_RANGE = VersionNumber.between("48.0.0", "49.0.50");
-
-    private final Map<String, Pair<Library, String>> libraries;
     private Version version;
+    private final Map<String, Pair<Library, String>> libraries;
 
     private LibraryAnalyzer(Version version, Map<String, Pair<Library, String>> libraries) {
         this.version = version;
         this.libraries = libraries;
-    }
-
-    public static LibraryAnalyzer analyze(Version version, String gameVersion) {
-        if (version.getInheritsFrom() != null)
-            throw new IllegalArgumentException("LibraryAnalyzer can only analyze independent game version");
-
-        Map<String, Pair<Library, String>> libraries = new HashMap<>();
-
-        if (gameVersion != null) {
-            libraries.put(LibraryType.MINECRAFT.getPatchId(), pair(null, gameVersion));
-        }
-
-        List<Library> rawLibraries = version.resolve(null).getLibraries();
-        for (Library library : rawLibraries) {
-            for (LibraryType type : LibraryType.values()) {
-                if (type.matchLibrary(library, rawLibraries)) {
-                    libraries.put(type.getPatchId(), pair(library, type.patchVersion(version, library.getVersion())));
-                    break;
-                }
-            }
-        }
-
-        for (Version patch : version.getPatches()) {
-            if (patch.isHidden()) continue;
-            libraries.put(patch.getId(), pair(null, patch.getVersion()));
-        }
-
-        return new LibraryAnalyzer(version, libraries);
-    }
-
-    public static boolean isModded(VersionProvider provider, Version version) {
-        Version resolvedVersion = version.resolve(provider);
-        String mainClass = resolvedVersion.getMainClass();
-        return mainClass != null && (LAUNCH_WRAPPER_MAIN.equals(mainClass)
-                || mainClass.startsWith("net.minecraftforge")
-                || mainClass.startsWith("net.fabricmc")
-                || mainClass.startsWith("org.quiltmc")
-                || mainClass.startsWith("cpw.mods"));
     }
 
     public Optional<String> getVersion(LibraryType type) {
@@ -197,7 +122,7 @@ public final class LibraryAnalyzer implements Iterable<LibraryAnalyzer.LibraryMa
     /**
      * Remove library by library id
      *
-     * @param libraryId patch id or "forge"/"optifine"/"liteloader"/"fabric"/"quilt"/"neoforge"
+     * @param libraryId patch id or "forge"/"optifine"/"liteloader"/"fabric"/"legacyfabric"/"quilt"/"neoforge"/"cleanroom"
      * @return this
      */
     public LibraryAnalyzer removeLibrary(String libraryId) {
@@ -214,6 +139,53 @@ public final class LibraryAnalyzer implements Iterable<LibraryAnalyzer.LibraryMa
         return version;
     }
 
+    public static LibraryAnalyzer analyze(Version version, String gameVersion) {
+        if (version.getInheritsFrom() != null)
+            throw new IllegalArgumentException("LibraryAnalyzer can only analyze independent game version");
+
+        Map<String, Pair<Library, String>> libraries = new HashMap<>();
+
+        if (gameVersion != null) {
+            libraries.put(LibraryType.MINECRAFT.getPatchId(), pair(null, gameVersion));
+        }
+
+        List<Library> rawLibraries = version.resolve(null).getLibraries();
+        for (Library library : rawLibraries) {
+            for (LibraryType type : LibraryType.values()) {
+                if (type.matchLibrary(library, rawLibraries)) {
+                    libraries.put(type.getPatchId(), pair(library, type.patchVersion(version, library.getVersion())));
+                    break;
+                }
+            }
+        }
+
+        for (Version patch : version.getPatches()) {
+            if (patch.isHidden()) continue;
+            libraries.put(patch.getId(), pair(null, patch.getVersion()));
+        }
+
+        return new LibraryAnalyzer(version, libraries);
+    }
+
+    public static boolean isModded(VersionProvider provider, Version version) {
+        Version resolvedVersion = version.resolve(provider);
+        String mainClass = resolvedVersion.getMainClass();
+        if (mainClass != null && (LAUNCH_WRAPPER_MAIN.equals(mainClass)
+                || mainClass.startsWith("net.minecraftforge")
+                || mainClass.startsWith("net.neoforged")
+                || mainClass.startsWith("top.outlands") //Cleanroom
+                || mainClass.startsWith("net.fabricmc")
+                || mainClass.startsWith("org.quiltmc")
+                // lwj3ify (RetroFuturaBootstrap)
+                || mainClass.startsWith("com.gtnewhorizons.retrofuturabootstrap")
+                || mainClass.startsWith("cpw.mods"))) {
+            return true;
+        }
+        // MultiMC 整合包合成补丁的入口由组件决定,一律视为 modded
+        List<Version> patches = resolvedVersion.getPatches();
+        return patches != null && patches.stream().anyMatch(patch -> "multimc".equals(patch.getId()));
+    }
+
     public Set<ModLoaderType> getModLoaders() {
         return Arrays.stream(LibraryType.values())
                 .filter(LibraryType::isModLoader)
@@ -222,10 +194,39 @@ public final class LibraryAnalyzer implements Iterable<LibraryAnalyzer.LibraryMa
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
+
     public enum LibraryType {
         MINECRAFT(true, "game", Pattern.compile("^$"), Pattern.compile("^$"), null),
-        FABRIC(true, "fabric", Pattern.compile("net\\.fabricmc"), Pattern.compile("fabric-loader"), ModLoaderType.FABRIC),
+        // 与 Legacy Fabric 共用 net.fabricmc:fabric-loader，按是否存在 net.legacyfabric 库区分归属
+        FABRIC(true, "fabric", Pattern.compile("net\\.fabricmc"), Pattern.compile("fabric-loader"), ModLoaderType.FABRIC) {
+            @Override
+            protected boolean matchLibrary(Library library, List<Library> libraries) {
+                if (super.matchLibrary(library, libraries)) {
+                    for (Library l : libraries) {
+                        if ("net.legacyfabric".equals(l.getGroupId())) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+                return false;
+            }
+        },
         FABRIC_API(true, "fabric-api", Pattern.compile("net\\.fabricmc"), Pattern.compile("fabric-api"), null),
+        LEGACY_FABRIC(true, "legacyfabric", Pattern.compile("net\\.fabricmc"), Pattern.compile("fabric-loader"), null) {
+            @Override
+            protected boolean matchLibrary(Library library, List<Library> libraries) {
+                if (super.matchLibrary(library, libraries)) {
+                    for (Library l : libraries) {
+                        if ("net.legacyfabric".equals(l.getGroupId())) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+        },
+        LEGACY_FABRIC_API(true, "legacyfabric-api", Pattern.compile("net\\.legacyfabric"), Pattern.compile("legacyfabric-api"), null),
         FORGE(true, "forge", Pattern.compile("net\\.minecraftforge"), Pattern.compile("(forge|fmlloader)"), ModLoaderType.FORGE) {
             private final Pattern FORGE_VERSION_MATCHER = Pattern.compile("^([0-9.]+)-(?<forge>[0-9.]+)(-([0-9.]+))?$");
 
@@ -248,6 +249,7 @@ public final class LibraryAnalyzer implements Iterable<LibraryAnalyzer.LibraryMa
                 return super.matchLibrary(library, libraries);
             }
         },
+        CLEANROOM(true, "cleanroom", Pattern.compile("com\\.cleanroommc"), Pattern.compile("cleanroom"), ModLoaderType.CLEANROOM),
         NEO_FORGE(true, "neoforge", Pattern.compile("net\\.neoforged\\.fancymodloader"), Pattern.compile("(core|loader)"), ModLoaderType.NEO_FORGED) {
             private final Pattern NEO_FORGE_VERSION_MATCHER = Pattern.compile("^([0-9.]+)-(?<forge>[0-9.]+)(-([0-9.]+))?$");
 
@@ -316,13 +318,6 @@ public final class LibraryAnalyzer implements Iterable<LibraryAnalyzer.LibraryMa
             this.modLoaderType = modLoaderType;
         }
 
-        public static LibraryType fromPatchId(String patchId) {
-            for (LibraryType type : values())
-                if (type.getPatchId().equals(patchId))
-                    return type;
-            return null;
-        }
-
         public boolean isModLoader() {
             return modLoader;
         }
@@ -333,6 +328,13 @@ public final class LibraryAnalyzer implements Iterable<LibraryAnalyzer.LibraryMa
 
         public ModLoaderType getModLoaderType() {
             return modLoaderType;
+        }
+
+        public static LibraryType fromPatchId(String patchId) {
+            for (LibraryType type : values())
+                if (type.getPatchId().equals(patchId))
+                    return type;
+            return null;
         }
 
         protected boolean matchLibrary(Library library, List<Library> libraries) {
@@ -346,21 +348,26 @@ public final class LibraryAnalyzer implements Iterable<LibraryAnalyzer.LibraryMa
 
     public final static class LibraryMark {
         /**
+         * If a library is provided in $.patches, it's structure is so clear that we can do any operation.
+         * Otherwise, we must guess how are these libraries mixed.
+         * Maybe a guessing implementation will be provided in the future. But by now, we simply set it to JUST_EXISTED.
+         */
+        public enum LibraryStatus {
+            CLEAR, UNSURE, JUST_EXISTED
+        }
+
+        private final String libraryId;
+        private final String libraryVersion;
+        /**
          * If this version is installed by HMCL, instead of external process,
          * which means $.patches contains this library, structureClear is true.
          */
         private final LibraryStatus status;
 
-        private final String libraryId;
-        private final String libraryVersion;
         private LibraryMark(@NotNull String libraryId, @Nullable String libraryVersion, LibraryStatus status) {
             this.libraryId = libraryId;
             this.libraryVersion = libraryVersion;
             this.status = status;
-        }
-
-        public LibraryStatus getStatus() {
-            return status;
         }
 
         @NotNull
@@ -373,13 +380,33 @@ public final class LibraryAnalyzer implements Iterable<LibraryAnalyzer.LibraryMa
             return libraryVersion;
         }
 
-        /**
-         * If a library is provided in $.patches, it's structure is so clear that we can do any operation.
-         * Otherwise, we must guess how are these libraries mixed.
-         * Maybe a guessing implementation will be provided in the future. But by now, we simply set it to JUST_EXISTED.
-         */
-        public enum LibraryStatus {
-            CLEAR, UNSURE, JUST_EXISTED
+        public LibraryStatus getStatus() {
+            return status;
         }
     }
+
+    public static final String VANILLA_MAIN = "net.minecraft.client.main.Main";
+    public static final String LAUNCH_WRAPPER_MAIN = "net.minecraft.launchwrapper.Launch";
+    public static final String MOD_LAUNCHER_MAIN = "cpw.mods.modlauncher.Launcher";
+    public static final String BOOTSTRAP_LAUNCHER_MAIN = "cpw.mods.bootstraplauncher.BootstrapLauncher";
+    public static final String FORGE_BOOTSTRAP_MAIN = "net.minecraftforge.bootstrap.ForgeBootstrap";
+    public static final Set<String> FORGE_OPTIFINE_MAIN = new HashSet<>(Lang.immutableListOf(
+            LibraryAnalyzer.VANILLA_MAIN,
+            LibraryAnalyzer.LAUNCH_WRAPPER_MAIN,
+            LibraryAnalyzer.MOD_LAUNCHER_MAIN,
+            LibraryAnalyzer.BOOTSTRAP_LAUNCHER_MAIN,
+            LibraryAnalyzer.FORGE_BOOTSTRAP_MAIN
+    ));
+    public static final VersionRange<VersionNumber> FORGE_OPTIFINE_BROKEN_RANGE = VersionNumber.between("48.0.0", "49.0.50");
+
+    public static final String[] FORGE_TWEAKERS = new String[]{
+            "net.minecraftforge.legacy._1_5_2.LibraryFixerTweaker", // 1.5.2
+            "cpw.mods.fml.common.launcher.FMLTweaker", // 1.6.1 ~ 1.7.10
+            "net.minecraftforge.fml.common.launcher.FMLTweaker" // 1.8 ~ 1.12.2
+    };
+    public static final String[] OPTIFINE_TWEAKERS = new String[]{
+            "optifine.OptiFineTweaker",
+            "optifine.OptiFineForgeTweaker"
+    };
+    public static final String LITELOADER_TWEAKER = "com.mumfrey.liteloader.launch.LiteLoaderTweaker";
 }

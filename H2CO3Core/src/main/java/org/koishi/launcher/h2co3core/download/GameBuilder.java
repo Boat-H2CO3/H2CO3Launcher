@@ -26,10 +26,10 @@ import java.util.*;
  */
 public abstract class GameBuilder {
 
-    protected final Map<String, String> toolVersions = new HashMap<>();
-    protected final Set<RemoteVersion> remoteVersions = new HashSet<>();
     protected String name = "";
     protected String gameVersion = "";
+    protected final Map<String, String> toolVersions = new HashMap<>();
+    protected final Set<ComponentRemoteVersion> remoteVersions = new HashSet<>();
 
     public String getName() {
         return name;
@@ -62,7 +62,7 @@ public abstract class GameBuilder {
         return this;
     }
 
-    public GameBuilder version(RemoteVersion remoteVersion) {
+    public GameBuilder version(ComponentRemoteVersion remoteVersion) {
         remoteVersions.add(remoteVersion);
         return this;
     }

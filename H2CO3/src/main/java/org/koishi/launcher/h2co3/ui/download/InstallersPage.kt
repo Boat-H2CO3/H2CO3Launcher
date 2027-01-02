@@ -4,9 +4,6 @@ import android.content.Context
 import android.view.ViewGroup
 import android.widget.Toast
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.download.GameInstallerController
-import org.koishi.launcher.h2co3.download.GameInstallerHost
-import org.koishi.launcher.h2co3.download.GameInstallerScreen
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
 import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
@@ -14,6 +11,7 @@ import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
 import org.koishi.launcher.h2co3core.download.ArtifactMalformedException
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion
 import org.koishi.launcher.h2co3core.download.DefaultDependencyManager
 import org.koishi.launcher.h2co3core.download.GameBuilder
 import org.koishi.launcher.h2co3core.download.LibraryAnalyzer
@@ -75,7 +73,11 @@ private class InstallersPageHost(
             builder.gameVersion(gameVersion)
             for ((libraryId, remoteVersion) in libraries) {
                 if (libraryId != LibraryAnalyzer.LibraryType.MINECRAFT.patchId) {
-                    builder.version(remoteVersion)
+                    if (remoteVersion is ComponentRemoteVersion) {
+                        builder.version(remoteVersion)
+                    } else {
+                        builder.version(libraryId, remoteVersion.getSelfVersion())
+                    }
                 }
             }
 

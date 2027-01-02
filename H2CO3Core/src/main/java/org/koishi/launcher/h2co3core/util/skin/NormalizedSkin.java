@@ -25,10 +25,20 @@ import android.graphics.Bitmap;
  */
 public final class NormalizedSkin {
 
+    private static void copyImage(Bitmap src, Bitmap dst, int sx, int sy, int dx, int dy, int w, int h, boolean flipHorizontal) {
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int pixel = src.getPixel(sx + x, sy + y);
+                dst.setPixel(dx + (flipHorizontal ? w - x - 1 : x), dy + y, pixel);
+            }
+        }
+    }
+
     private final Bitmap texture;
     private final Bitmap normalizedTexture;
     private final int scale;
     private final boolean oldFormat;
+
     public NormalizedSkin(Bitmap texture) throws InvalidSkinException {
         this.texture = texture;
 
@@ -53,15 +63,6 @@ public final class NormalizedSkin {
         copyImage(texture, normalizedTexture, 0, 0, 0, 0, w, h, false);
         if (oldFormat) {
             convertOldSkin();
-        }
-    }
-
-    private static void copyImage(Bitmap src, Bitmap dst, int sx, int sy, int dx, int dy, int w, int h, boolean flipHorizontal) {
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                int pixel = src.getPixel(sx + x, sy + y);
-                dst.setPixel(dx + (flipHorizontal ? w - x - 1 : x), dy + y, pixel);
-            }
         }
     }
 

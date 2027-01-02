@@ -36,6 +36,43 @@ public class When {
         this.condition = condition;
     }
 
+    private static class WhenListener implements InvalidationListener {
+
+        private final ObservableBooleanValue condition;
+        private final ObservableValue<?> thenValue;
+        private final ObservableValue<?> otherwiseValue;
+        private final WeakReference<Binding<?>> ref;
+
+        private WhenListener(Binding<?> binding, ObservableBooleanValue condition, ObservableValue<?> thenValue, ObservableValue<?> otherwiseValue) {
+            this.ref = new WeakReference<Binding<?>>(binding);
+            this.condition = condition;
+            this.thenValue = thenValue;
+            this.otherwiseValue = otherwiseValue;
+        }
+
+        @Override
+        public void invalidated(Observable observable) {
+            final Binding<?> binding = ref.get();
+            if (binding == null) {
+                condition.removeListener(this);
+                if (thenValue != null) {
+                    thenValue.removeListener(this);
+                }
+                if (otherwiseValue != null) {
+                    otherwiseValue.removeListener(this);
+                }
+            } else {
+                // short-circuit invalidation. This Binding becomes
+                // only invalid if the condition changes or the
+                // active branch.
+                if (condition.equals(observable) || (binding.isValid() && (condition.get() == observable.equals(thenValue)))) {
+                    binding.invalidate();
+                }
+            }
+        }
+
+    }
+
     private static NumberBinding createNumberCondition(
             final ObservableBooleanValue condition,
             final ObservableNumberValue thenValue,
@@ -155,156 +192,6 @@ public class When {
         }
     }
 
-    public NumberConditionBuilder then(final ObservableNumberValue thenValue) {
-        if (thenValue == null) {
-            throw new NullPointerException("Value needs to be specified");
-        }
-        return new NumberConditionBuilder(thenValue);
-    }
-
-    /**
-     * Defines a constant value of the ternary expression, that is returned if
-     * the condition is {@code true}.
-     *
-     * @param thenValue
-     *            the value
-     * @return the intermediate result which still requires the otherwise-branch
-     */
-    public NumberConditionBuilder then(double thenValue) {
-        return new NumberConditionBuilder(DoubleConstant.valueOf(thenValue));
-    }
-
-    /**
-     * Defines a constant value of the ternary expression, that is returned if
-     * the condition is {@code true}.
-     *
-     * @param thenValue
-     *            the value
-     * @return the intermediate result which still requires the otherwise-branch
-     */
-    public NumberConditionBuilder then(float thenValue) {
-        return new NumberConditionBuilder(FloatConstant.valueOf(thenValue));
-    }
-
-    /**
-     * Defines a constant value of the ternary expression, that is returned if
-     * the condition is {@code true}.
-     *
-     * @param thenValue
-     *            the value
-     * @return the intermediate result which still requires the otherwise-branch
-     */
-    public NumberConditionBuilder then(long thenValue) {
-        return new NumberConditionBuilder(LongConstant.valueOf(thenValue));
-    }
-
-    /**
-     * Defines a constant value of the ternary expression, that is returned if
-     * the condition is {@code true}.
-     *
-     * @param thenValue
-     *            the value
-     * @return the intermediate result which still requires the otherwise-branch
-     */
-    public NumberConditionBuilder then(int thenValue) {
-        return new NumberConditionBuilder(IntegerConstant.valueOf(thenValue));
-    }
-
-    public BooleanConditionBuilder then(final ObservableBooleanValue thenValue) {
-        if (thenValue == null) {
-            throw new NullPointerException("Value needs to be specified");
-        }
-        return new BooleanConditionBuilder(thenValue);
-    }
-
-    /**
-     * Defines a constant value of the ternary expression, that is returned if
-     * the condition is {@code true}.
-     *
-     * @param thenValue
-     *            the value
-     * @return the intermediate result which still requires the otherwise-branch
-     */
-    public BooleanConditionBuilder then(final boolean thenValue) {
-        return new BooleanConditionBuilder(thenValue);
-    }
-
-    public StringConditionBuilder then(final ObservableStringValue thenValue) {
-        if (thenValue == null) {
-            throw new NullPointerException("Value needs to be specified");
-        }
-        return new StringConditionBuilder(thenValue);
-    }
-
-    /**
-     * Defines a constant value of the ternary expression, that is returned if
-     * the condition is {@code true}.
-     *
-     * @param thenValue
-     *            the value
-     * @return the intermediate result which still requires the otherwise-branch
-     */
-    public StringConditionBuilder then(final String thenValue) {
-        return new StringConditionBuilder(thenValue);
-    }
-
-    public <T> ObjectConditionBuilder<T> then(final ObservableObjectValue<T> thenValue) {
-        if (thenValue == null) {
-            throw new NullPointerException("Value needs to be specified");
-        }
-        return new ObjectConditionBuilder<T>(thenValue);
-    }
-
-    /**
-     * Defines a constant value of the ternary expression, that is returned if
-     * the condition is {@code true}.
-     *
-     * @param <T> the type of the intermediate result
-     * @param thenValue
-     *            the value
-     * @return the intermediate result which still requires the otherwise-branch
-     */
-    public <T> ObjectConditionBuilder<T> then(final T thenValue) {
-        return new ObjectConditionBuilder<T>(thenValue);
-    }
-
-    private static class WhenListener implements InvalidationListener {
-
-        private final ObservableBooleanValue condition;
-        private final ObservableValue<?> thenValue;
-        private final ObservableValue<?> otherwiseValue;
-        private final WeakReference<Binding<?>> ref;
-
-        private WhenListener(Binding<?> binding, ObservableBooleanValue condition, ObservableValue<?> thenValue, ObservableValue<?> otherwiseValue) {
-            this.ref = new WeakReference<Binding<?>>(binding);
-            this.condition = condition;
-            this.thenValue = thenValue;
-            this.otherwiseValue = otherwiseValue;
-        }
-
-        @Override
-        public void invalidated(Observable observable) {
-            final Binding<?> binding = ref.get();
-            if (binding == null) {
-                condition.removeListener(this);
-                if (thenValue != null) {
-                    thenValue.removeListener(this);
-                }
-                if (otherwiseValue != null) {
-                    otherwiseValue.removeListener(this);
-                }
-            } else {
-                // short-circuit invalidation. This Binding becomes
-                // only invalid if the condition changes or the
-                // active branch.
-                if (condition.equals(observable) || (binding.isValid() && (condition.get() == observable.equals(thenValue)))) {
-                    binding.invalidate();
-                }
-            }
-        }
-
-    }
-
     /**
      * If-then-else expression returning a number.
      * @since JavaFX 2.0
@@ -371,6 +258,61 @@ public class When {
         public NumberBinding otherwise(int otherwiseValue) {
             return otherwise(IntegerConstant.valueOf(otherwiseValue));
         }
+    }
+
+    public NumberConditionBuilder then(final ObservableNumberValue thenValue) {
+        if (thenValue == null) {
+            throw new NullPointerException("Value needs to be specified");
+        }
+        return new NumberConditionBuilder(thenValue);
+    }
+
+    /**
+     * Defines a constant value of the ternary expression, that is returned if
+     * the condition is {@code true}.
+     *
+     * @param thenValue
+     *            the value
+     * @return the intermediate result which still requires the otherwise-branch
+     */
+    public NumberConditionBuilder then(double thenValue) {
+        return new NumberConditionBuilder(DoubleConstant.valueOf(thenValue));
+    }
+
+    /**
+     * Defines a constant value of the ternary expression, that is returned if
+     * the condition is {@code true}.
+     *
+     * @param thenValue
+     *            the value
+     * @return the intermediate result which still requires the otherwise-branch
+     */
+    public NumberConditionBuilder then(float thenValue) {
+        return new NumberConditionBuilder(FloatConstant.valueOf(thenValue));
+    }
+
+    /**
+     * Defines a constant value of the ternary expression, that is returned if
+     * the condition is {@code true}.
+     *
+     * @param thenValue
+     *            the value
+     * @return the intermediate result which still requires the otherwise-branch
+     */
+    public NumberConditionBuilder then(long thenValue) {
+        return new NumberConditionBuilder(LongConstant.valueOf(thenValue));
+    }
+
+    /**
+     * Defines a constant value of the ternary expression, that is returned if
+     * the condition is {@code true}.
+     *
+     * @param thenValue
+     *            the value
+     * @return the intermediate result which still requires the otherwise-branch
+     */
+    public NumberConditionBuilder then(int thenValue) {
+        return new NumberConditionBuilder(IntegerConstant.valueOf(thenValue));
     }
 
     /**
@@ -505,6 +447,25 @@ public class When {
         }
     }
 
+    public BooleanConditionBuilder then(final ObservableBooleanValue thenValue) {
+        if (thenValue == null) {
+            throw new NullPointerException("Value needs to be specified");
+        }
+        return new BooleanConditionBuilder(thenValue);
+    }
+
+    /**
+     * Defines a constant value of the ternary expression, that is returned if
+     * the condition is {@code true}.
+     *
+     * @param thenValue
+     *            the value
+     * @return the intermediate result which still requires the otherwise-branch
+     */
+    public BooleanConditionBuilder then(final boolean thenValue) {
+        return new BooleanConditionBuilder(thenValue);
+    }
+
     /**
      * If-then-else expression returning String.
      */
@@ -634,6 +595,25 @@ public class When {
             else
                 return new StringCondition(trueResultValue, otherwiseValue);
         }
+    }
+
+    public StringConditionBuilder then(final ObservableStringValue thenValue) {
+        if (thenValue == null) {
+            throw new NullPointerException("Value needs to be specified");
+        }
+        return new StringConditionBuilder(thenValue);
+    }
+
+    /**
+     * Defines a constant value of the ternary expression, that is returned if
+     * the condition is {@code true}.
+     *
+     * @param thenValue
+     *            the value
+     * @return the intermediate result which still requires the otherwise-branch
+     */
+    public StringConditionBuilder then(final String thenValue) {
+        return new StringConditionBuilder(thenValue);
     }
 
     /**
@@ -768,6 +748,26 @@ public class When {
             else
                 return new ObjectCondition<T>(trueResultValue, otherwiseValue);
         }
+    }
+
+    public <T> ObjectConditionBuilder<T> then(final ObservableObjectValue<T> thenValue) {
+        if (thenValue == null) {
+            throw new NullPointerException("Value needs to be specified");
+        }
+        return new ObjectConditionBuilder<T>(thenValue);
+    }
+
+    /**
+     * Defines a constant value of the ternary expression, that is returned if
+     * the condition is {@code true}.
+     *
+     * @param <T> the type of the intermediate result
+     * @param thenValue
+     *            the value
+     * @return the intermediate result which still requires the otherwise-branch
+     */
+    public <T> ObjectConditionBuilder<T> then(final T thenValue) {
+        return new ObjectConditionBuilder<T>(thenValue);
     }
 
 }

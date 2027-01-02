@@ -11,6 +11,11 @@ public abstract class BooleanExpression implements ObservableBooleanValue {
     public BooleanExpression() {
     }
 
+    @Override
+    public Boolean getValue() {
+        return get();
+    }
+
     public static BooleanExpression booleanExpression(
             final ObservableBooleanValue value) {
         if (value == null) {
@@ -65,11 +70,6 @@ public abstract class BooleanExpression implements ObservableBooleanValue {
                 return FXCollections.singletonObservableList(value);
             }
         };
-    }
-
-    @Override
-    public Boolean getValue() {
-        return get();
     }
 
     public BooleanBinding and(final ObservableBooleanValue other) {

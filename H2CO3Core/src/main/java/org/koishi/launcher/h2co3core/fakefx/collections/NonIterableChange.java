@@ -6,7 +6,6 @@ import org.koishi.launcher.h2co3core.fakefx.collections.ListChangeListener.Chang
 
 public abstract class NonIterableChange<E> extends Change<E> {
 
-    private static final int[] EMPTY_PERM = new int[0];
     private final int from;
     private final int to;
     private boolean invalid = true;
@@ -28,6 +27,8 @@ public abstract class NonIterableChange<E> extends Change<E> {
         checkState();
         return to;
     }
+
+    private static final int[] EMPTY_PERM = new int[0];
 
     @Override
     protected int[] getPermutation() {

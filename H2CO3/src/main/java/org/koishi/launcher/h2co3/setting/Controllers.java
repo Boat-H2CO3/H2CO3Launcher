@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.setting;
 
-import static org.koishi.launcher.h2co3.util.InvalidationUtils.onInvalidating;
+import static org.koishi.launcher.h2co3core.util.fakefx.InvalidationUtils.onInvalidating;
 import static org.koishi.launcher.h2co3core.fakefx.collections.FXCollections.observableArrayList;
 
 import com.google.gson.GsonBuilder;

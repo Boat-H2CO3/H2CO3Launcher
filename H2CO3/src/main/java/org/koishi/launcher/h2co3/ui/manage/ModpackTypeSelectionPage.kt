@@ -1,9 +1,7 @@
 package org.koishi.launcher.h2co3.ui.manage
 
-import org.koishi.launcher.h2co3.manage.ModpackTypeSelectionController
-import org.koishi.launcher.h2co3.manage.ModpackTypeSelectionHost
 import org.koishi.launcher.h2co3.setting.Profile
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 
 object ModpackTypeSelectionPage {
     const val MODPACK_TYPE_MCBBS: String = ModpackTypeSelectionHost.TYPE_MCBBS

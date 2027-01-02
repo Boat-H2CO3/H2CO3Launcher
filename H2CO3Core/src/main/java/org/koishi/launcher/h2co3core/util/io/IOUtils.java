@@ -16,8 +16,8 @@
  */
 package org.koishi.launcher.h2co3core.util.io;
 
-
 import java.io.*;
+import java.nio.charset.Charset;
 import java.util.zip.GZIPInputStream;
 
 /**
@@ -73,6 +73,25 @@ public final class IOUtils {
         return readFully(stream).toString("UTF-8");
     }
 
+    public static String readFullyAsString(InputStream stream, Charset charset) throws IOException {
+        return new String(readFullyAsByteArray(stream), charset);
+    }
+
+    public static void skipNBytes(InputStream input, long n) throws IOException {
+        while (n > 0) {
+            long ns = input.skip(n);
+            if (ns > 0 && ns <= n)
+                n -= ns;
+            else if (ns == 0) {
+                if (input.read() == -1)
+                    throw new EOFException();
+                n--;
+            } else {
+                throw new IOException("Unexpected skip bytes. Expected: " + n + ", Actual: " + ns);
+            }
+        }
+    }
+
     public static void copyTo(InputStream src, OutputStream dest) throws IOException {
         copyTo(src, dest, new byte[DEFAULT_BUFFER_SIZE]);
     }
@@ -88,5 +107,22 @@ public final class IOUtils {
 
     public static InputStream wrapFromGZip(InputStream inputStream) throws IOException {
         return new GZIPInputStream(inputStream);
+    }
+
+    public static void closeQuietly(AutoCloseable closeable) {
+        try {
+            if (closeable != null)
+                closeable.close();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static void closeQuietly(AutoCloseable closeable, Throwable exception) {
+        try {
+            if (closeable != null)
+                closeable.close();
+        } catch (Throwable e) {
+            exception.addSuppressed(e);
+        }
     }
 }

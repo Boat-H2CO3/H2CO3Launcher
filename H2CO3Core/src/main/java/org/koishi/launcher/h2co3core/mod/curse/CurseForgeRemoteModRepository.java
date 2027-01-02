@@ -17,35 +17,40 @@
  */
 package org.koishi.launcher.h2co3core.mod.curse;
 
-import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
-import static org.koishi.launcher.h2co3core.util.Pair.pair;
-
-import com.google.gson.reflect.TypeToken;
-
-import org.jetbrains.annotations.Nullable;
-import org.koishi.launcher.h2co3core.mod.LocalModFile;
-import org.koishi.launcher.h2co3core.mod.RemoteMod;
-import org.koishi.launcher.h2co3core.mod.RemoteModRepository;
-import org.koishi.launcher.h2co3core.util.LauncherPaths;
-import org.koishi.launcher.h2co3core.util.MurmurHash2;
-import org.koishi.launcher.h2co3core.util.Pair;
-import org.koishi.launcher.h2co3core.util.StringUtils;
-import org.koishi.launcher.h2co3core.util.io.HttpRequest;
-import org.koishi.launcher.h2co3core.R;
-
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
+import java.util.zip.Checksum;
+
+import org.jetbrains.annotations.Nullable;
+import org.koishi.launcher.h2co3core.mod.LocalModFile;
+import org.koishi.launcher.h2co3core.mod.RemoteMod;
+import org.koishi.launcher.h2co3core.mod.RemoteModCache;
+import org.koishi.launcher.h2co3core.mod.RemoteModRepository;
+import org.koishi.launcher.h2co3core.R;
+import org.koishi.launcher.h2co3core.util.io.HttpRequest;
+import org.koishi.launcher.h2co3core.util.LauncherPaths;
+import org.koishi.launcher.h2co3core.util.MurmurHash2;
+import org.koishi.launcher.h2co3core.util.Pair;
+import org.koishi.launcher.h2co3core.util.StringUtils;
+
+import com.google.gson.reflect.TypeToken;
+
+import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
+import static org.koishi.launcher.h2co3core.util.Pair.pair;
 
 public final class CurseForgeRemoteModRepository implements RemoteModRepository {
 
@@ -163,35 +168,144 @@ public final class CurseForgeRemoteModRepository implements RemoteModRepository 
         }).sorted(Comparator.comparingInt(Pair::getValue)).map(Pair::getKey), response.getData().stream().map(CurseAddon::toMod), calculateTotalPages(response, pageSize));
     }
 
-    @Override
-    public Optional<RemoteMod.Version> getRemoteVersionByLocalFile(LocalModFile localModFile, Path file) throws IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try (InputStream stream = Files.newInputStream(file)) {
-            byte[] buf = new byte[1024];
-            int len;
-            while ((len = stream.read(buf, 0, buf.length)) != -1) {
+    private static final long IGNORED_FINGERPRINT = 811513880;
+    private static final long IGNORED_FINGERPRINT_UNKNOWN = 252446230;
+
+    private static boolean isIgnoredFingerprint(long hash) {
+        return hash == IGNORED_FINGERPRINT || hash == IGNORED_FINGERPRINT_UNKNOWN;
+    }
+
+    /**
+     * 计算 CurseForge 文件指纹：剔除空白符（0x9/0xa/0xd/0x20）后按 MurmurHash2 32 位（种子 1）哈希。
+     * 采用流式两遍扫描（1MB 缓冲），不在内存中保留整个过滤后的文件，避免大文件 OOM。
+     */
+    public static long calculateFingerprint(Path file) throws IOException {
+        try (SeekableByteChannel channel = Files.newByteChannel(file, StandardOpenOption.READ)) {
+            long startPosition = channel.position();
+
+            byte[] bufferArray = new byte[1024 * 1024];
+            ByteBuffer buffer = ByteBuffer.wrap(bufferArray);
+
+            // 第一遍：统计过滤空白符后的总长度
+            long filteredLength = 0;
+            while (channel.read(buffer) > 0) {
+                int len = buffer.position();
                 for (int i = 0; i < len; i++) {
-                    byte b = buf[i];
+                    byte b = bufferArray[i];
                     if (b != 0x9 && b != 0xa && b != 0xd && b != 0x20) {
-                        baos.write(b);
+                        filteredLength++;
                     }
                 }
+                buffer.clear();
             }
+
+            channel.position(startPosition);
+
+            // 第二遍：原地剔除空白符，喂给流式哈希
+            Checksum hasher = MurmurHash2.hash32(filteredLength, 1);
+            while (channel.read(buffer) > 0) {
+                int len = buffer.position();
+
+                int pos = 0;
+                while (pos < len) {
+                    byte b = bufferArray[pos];
+                    if (b == 0x9 || b == 0xa || b == 0xd || b == 0x20) {
+                        break;
+                    }
+                    pos++;
+                }
+
+                if (pos < len) {
+                    int pos2 = pos + 1;
+                    while (pos2 < len) {
+                        byte b = bufferArray[pos2];
+                        if (b != 0x9 && b != 0xa && b != 0xd && b != 0x20) {
+                            bufferArray[pos++] = b;
+                        }
+                        pos2++;
+                    }
+                }
+
+                hasher.update(bufferArray, 0, pos);
+                buffer.clear();
+            }
+            return hasher.getValue();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new IOException(e);
         }
+    }
 
-        long hash = Integer.toUnsignedLong(MurmurHash2.hash32(baos.toByteArray(), baos.size(), 1));
-
-        Response<FingerprintMatchesResult> response = HttpRequest.POST(PREFIX + "/v1/fingerprints")
-                .json(mapOf(pair("fingerprints", Collections.singletonList(hash))))
-                .header("X-API-KEY", apiKey)
-                .getJson(new TypeToken<Response<FingerprintMatchesResult>>() {
-                }.getType());
-
-        if (response.getData().getExactMatches() == null || response.getData().getExactMatches().isEmpty()) {
+    @Override
+    public Optional<RemoteMod.Version> getRemoteVersionByLocalFile(LocalModFile localModFile, Path file) throws IOException {
+        long hash = calculateFingerprint(file);
+        // Workaround for https://github.com/HMCL-dev/HMCL/issues/4597
+        // 1.20.1 Forge GeckoLib（id=388172）与wonderland.jar real one（id=1634457）
+        if (isIgnoredFingerprint(hash)) {
             return Optional.empty();
         }
 
-        return Optional.of(response.getData().getExactMatches().get(0).getFile().toVersion());
+        // 指纹按文件内容寻址，命中结果与负结果均永久缓存
+        RemoteModCache.CachedValue<CurseAddon.LatestFile> cached = RemoteModCache.getCached("cf:fp:" + hash, CurseAddon.LatestFile.class);
+        if (cached != null) {
+            CurseAddon.LatestFile match = cached.getValue();
+            return match == null ? Optional.empty() : Optional.of(match.toVersion());
+        }
+
+        FingerprintMatchesResult result = matchFingerprintResponse(Collections.singletonList(hash));
+        CurseAddon.LatestFile match = result.getExactMatches() == null ? null : result.getExactMatches().stream()
+                .map(FingerprintMatch::getFile)
+                .filter(Objects::nonNull)
+                .filter(candidate -> candidate.getFileFingerprint() == hash)
+                .findFirst().orElse(null);
+        boolean definiteMiss = isDefiniteMiss(result, hash);
+        if (match != null || definiteMiss) {
+            RemoteModCache.putCached("cf:fp:" + hash, RemoteModCache.TTL_PERMANENT, match, CurseAddon.LatestFile.class);
+        }
+        return match == null ? Optional.empty() : Optional.of(match.toVersion());
+    }
+
+    private static FingerprintMatchesResult matchFingerprintResponse(Collection<Long> hashes) throws IOException {
+        Response<FingerprintMatchesResult> response = HttpRequest.POST(PREFIX + "/v1/fingerprints/432")
+                .json(mapOf(pair("fingerprints", hashes)))
+                .header("X-API-KEY", apiKey)
+                .getJson(new TypeToken<Response<FingerprintMatchesResult>>() {
+                }.getType());
+        return response.getData();
+    }
+
+    private static boolean isDefiniteMiss(FingerprintMatchesResult result, long hash) {
+        List<Long> exactFingerprints = result.getExactFingerprints();
+        if (exactFingerprints != null) {
+            return !exactFingerprints.contains(hash);
+        }
+        // 服务端未返回 exactFingerprints 时沿用旧逻辑：没有 exactMatches 即视为未命中
+        return result.getExactMatches() == null || result.getExactMatches().isEmpty();
+    }
+
+    /**
+     * 批量按指纹反查 CurseForge 文件，返回 指纹 → 文件 的映射，用于整合包导出时补全 projectID / fileID。
+     */
+    public static Map<Long, CurseAddon.LatestFile> matchFingerprints(Collection<Long> fingerprints) throws IOException {
+        List<Long> hashes = new ArrayList<>();
+        for (Long hash : fingerprints) {
+            if (!isIgnoredFingerprint(hash)) {
+                hashes.add(hash);
+            }
+        }
+        if (hashes.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Map<Long, CurseAddon.LatestFile> result = new HashMap<>();
+        List<FingerprintMatch> exactMatches = matchFingerprintResponse(hashes).getExactMatches();
+        if (exactMatches != null) {
+            for (FingerprintMatch match : exactMatches) {
+                if (match.getFile() != null) {
+                    result.put(match.getFile().getFileFingerprint(), match.getFile());
+                }
+            }
+        }
+        return result;
     }
 
     @Override

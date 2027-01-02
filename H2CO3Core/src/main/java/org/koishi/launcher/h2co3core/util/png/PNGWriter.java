@@ -20,10 +20,11 @@ public final class PNGWriter implements Closeable {
     private static final byte[] PNG_FILE_HEADER = {
             (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A
     };
-    private static final byte[] textSeparator = {0};
+
     private final OutputStream out;
     private final PNGType type;
     private final int compressLevel;
+
     private final Deflater deflater = new Deflater();
     private final CRC32 crc32 = new CRC32();
     private final byte[] writeBuffer = new byte[8];
@@ -130,6 +131,8 @@ public final class PNGWriter implements Closeable {
         writeBuffer[3] = (byte) (crc >>> 0);
         out.write(writeBuffer, 0, 4);
     }
+
+    private static final byte[] textSeparator = {0};
 
     private void textChunk(String keyword, String text) throws IOException {
         byte[] keywordBytes = keyword.getBytes(StandardCharsets.US_ASCII);

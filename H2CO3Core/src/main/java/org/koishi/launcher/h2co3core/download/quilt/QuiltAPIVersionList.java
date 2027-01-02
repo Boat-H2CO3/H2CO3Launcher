@@ -17,18 +17,16 @@
  */
 package org.koishi.launcher.h2co3core.download.quilt;
 
-import static org.koishi.launcher.h2co3core.util.Lang.wrap;
-
+import org.koishi.launcher.h2co3core.download.ComponentVersionList;
 import org.koishi.launcher.h2co3core.download.DownloadProvider;
-import org.koishi.launcher.h2co3core.download.VersionList;
 import org.koishi.launcher.h2co3core.mod.RemoteMod;
 import org.koishi.launcher.h2co3core.mod.modrinth.ModrinthRemoteModRepository;
+import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.Lang;
 
 import java.util.Collections;
-import java.util.concurrent.CompletableFuture;
 
-public class QuiltAPIVersionList extends VersionList<QuiltAPIRemoteVersion> {
+public class QuiltAPIVersionList extends ComponentVersionList<QuiltAPIRemoteVersion> {
 
     private final DownloadProvider downloadProvider;
 
@@ -42,14 +40,14 @@ public class QuiltAPIVersionList extends VersionList<QuiltAPIRemoteVersion> {
     }
 
     @Override
-    public CompletableFuture<?> refreshAsync() {
-        return CompletableFuture.runAsync(wrap(() -> {
+    public Task<?> refreshAsync() {
+        return Task.runAsync(() -> {
             for (RemoteMod.Version modVersion : Lang.toIterable(ModrinthRemoteModRepository.MODS.getRemoteVersionsById("qsl"))) {
-                for (String gameVersion : modVersion.getGameVersions()) {
-                    versions.put(gameVersion, new QuiltAPIRemoteVersion(gameVersion, modVersion.getVersion(), modVersion.getName(), modVersion.getDatePublished(), modVersion,
-                            Collections.singletonList(modVersion.getFile().getUrl())));
+                for (String gameVersion : modVersion.gameVersions()) {
+                    versions.put(gameVersion, new QuiltAPIRemoteVersion(gameVersion, modVersion.version(), modVersion.name(), modVersion.datePublished(), modVersion,
+                            Collections.singletonList(modVersion.file().url())));
                 }
             }
-        }));
+        });
     }
 }

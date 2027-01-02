@@ -18,17 +18,16 @@
 package org.koishi.launcher.h2co3core.download.forge;
 
 import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
-import static org.koishi.launcher.h2co3core.util.Lang.wrap;
 import static org.koishi.launcher.h2co3core.util.Logging.LOG;
 import static org.koishi.launcher.h2co3core.util.Pair.pair;
 
 import com.google.gson.JsonParseException;
-import com.google.gson.reflect.TypeToken;
-import org.koishi.launcher.h2co3core.download.VersionList;
+import org.koishi.launcher.h2co3core.download.ComponentVersionList;
+import org.koishi.launcher.h2co3core.task.GetTask;
+import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.Lang;
 import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.gson.Validation;
-import org.koishi.launcher.h2co3core.util.io.HttpRequest;
 import org.koishi.launcher.h2co3core.util.io.NetworkUtils;
 
 import org.jetbrains.annotations.NotNull;
@@ -40,10 +39,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
-public final class ForgeBMCLVersionList extends VersionList<ForgeRemoteVersion> {
+import static org.koishi.launcher.h2co3core.util.gson.JsonUtils.listTypeOf;
+
+public final class ForgeBMCLVersionList extends ComponentVersionList<ForgeRemoteVersion> {
     private final String apiRoot;
 
     /**
@@ -51,6 +51,16 @@ public final class ForgeBMCLVersionList extends VersionList<ForgeRemoteVersion> 
      */
     public ForgeBMCLVersionList(String apiRoot) {
         this.apiRoot = apiRoot;
+    }
+
+    @Override
+    public boolean hasType() {
+        return false;
+    }
+
+    @Override
+    public Task<?> refreshAsync() {
+        throw new UnsupportedOperationException("ForgeBMCLVersionList does not support loading the entire Forge remote version list.");
     }
 
     private static String toLookupVersion(String gameVersion) {
@@ -69,27 +79,11 @@ public final class ForgeBMCLVersionList extends VersionList<ForgeRemoteVersion> 
     }
 
     @Override
-    public boolean hasType() {
-        return false;
-    }
-
-    @Override
-    public CompletableFuture<?> loadAsync() {
-        throw new UnsupportedOperationException("ForgeBMCLVersionList does not support loading the entire Forge remote version list.");
-    }
-
-    @Override
-    public CompletableFuture<?> refreshAsync() {
-        throw new UnsupportedOperationException("ForgeBMCLVersionList does not support loading the entire Forge remote version list.");
-    }
-
-    @Override
-    public CompletableFuture<?> refreshAsync(String gameVersion) {
+    public Task<?> refreshAsync(String gameVersion) {
         String lookupVersion = toLookupVersion(gameVersion);
 
-        return CompletableFuture.completedFuture(null)
-                .thenApplyAsync(wrap(unused -> HttpRequest.GET(apiRoot + "/forge/minecraft/" + lookupVersion).<List<ForgeVersion>>getJson(new TypeToken<List<ForgeVersion>>() {
-                }.getType())))
+        return new GetTask(NetworkUtils.toURL(apiRoot + "/forge/minecraft/" + lookupVersion))
+                .thenGetJsonAsync(listTypeOf(ForgeVersion.class))
                 .thenAcceptAsync(forgeVersions -> {
                     lock.writeLock().lock();
 

@@ -1,27 +1,20 @@
 package org.koishi.launcher.h2co3.control;
 
-import android.annotation.SuppressLint;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.drawable.BitmapDrawable;
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.RelativeLayout;
-import android.widget.Toast;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.logging.Level;
+import java.util.UUID;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.drawerlayout.widget.DrawerLayout;
-
-import com.google.gson.GsonBuilder;
-
-import org.koishi.launcher.h2co3.BuildConfig;
-import org.koishi.launcher.h2co3.H2CO3LauncherApplication;
-import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.activity.JVMActivity;
 import org.koishi.launcher.h2co3.activity.JVMCrashActivity;
+import org.koishi.launcher.h2co3.BuildConfig;
+import org.koishi.launcher.h2co3.component.BaseActivity;
+import org.koishi.launcher.h2co3.component.dialog.H2CO3LauncherAlertDialog;
+import org.koishi.launcher.h2co3.component.view.H2CO3LauncherImageView;
+import org.koishi.launcher.h2co3.component.view.H2CO3LauncherProgressBar;
+import org.koishi.launcher.h2co3.component.view.H2CO3LauncherTextView;
 import org.koishi.launcher.h2co3.control.data.ButtonStyles;
 import org.koishi.launcher.h2co3.control.data.ControlButtonData;
 import org.koishi.launcher.h2co3.control.data.ControlDirectionData;
@@ -36,13 +29,14 @@ import org.koishi.launcher.h2co3.control.view.LogWindow;
 import org.koishi.launcher.h2co3.control.view.MenuView;
 import org.koishi.launcher.h2co3.control.view.TouchPad;
 import org.koishi.launcher.h2co3.control.view.ViewManager;
+import org.koishi.launcher.h2co3.H2CO3LauncherApplication;
+import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.setting.Controller;
 import org.koishi.launcher.h2co3.setting.Controllers;
 import org.koishi.launcher.h2co3.setting.GameOption;
 import org.koishi.launcher.h2co3.setting.MenuSetting;
-import org.koishi.launcher.h2co3.touch.TouchController;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
-import org.koishi.launcher.h2co3core.fakefx.beans.binding.Bindings;
+import org.koishi.launcher.h2co3.util.ConvertUtils;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.BooleanProperty;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.IntegerProperty;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.ObjectProperty;
@@ -52,27 +46,27 @@ import org.koishi.launcher.h2co3core.fakefx.beans.property.SimpleObjectProperty;
 import org.koishi.launcher.h2co3core.fakefx.collections.FXCollections;
 import org.koishi.launcher.h2co3core.fakefx.collections.ObservableList;
 import org.koishi.launcher.h2co3core.task.Schedulers;
-import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
+import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridgeCallback;
 import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
-import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherImageView;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherProgressBar;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherTextView;
-import org.koishi.launcher.h2co3library.util.ConvertUtils;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.UUID;
-import java.util.logging.Level;
-import java.util.stream.Collectors;
+import com.google.gson.GsonBuilder;
 
+import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
+import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.RelativeLayout;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.drawerlayout.widget.DrawerLayout;
 import fr.spse.gamepad_remapper.Remapper;
 import kotlin.Unit;
 
@@ -322,10 +316,10 @@ public class GameMenu implements MenuCallback {
         }
 
         this.menuSetting.addPropertyChangedListener(observable -> {
-            String content = new GsonBuilder().setPrettyPrinting().create().toJson(menuSetting);
             try {
+                String content = new GsonBuilder().setPrettyPrinting().create().toJson(menuSetting);
                 FileUtils.writeText(new File(H2CO3LauncherTools.FILES_DIR + "/menu_setting.json"), content);
-            } catch (IOException e) {
+            } catch (Exception e) {
                 Logging.LOG.log(Level.SEVERE, "Failed to save menu setting", e);
             }
         });
@@ -389,7 +383,7 @@ public class GameMenu implements MenuCallback {
     @Override
     public View getLayout() {
         if (layout == null) {
-            layout = org.koishi.launcher.h2co3.control.compose.GameMenuRootFactory.create(this);
+            layout = org.koishi.launcher.h2co3.control.GameMenuRootFactory.create(this);
         }
         return layout;
     }
@@ -627,6 +621,9 @@ public class GameMenu implements MenuCallback {
     public void applyWindowScale(int percent) {
         double doubleValue = percent / 100d;
         menuSetting.setWindowScale(doubleValue);
+        if (H2CO3LauncherBridge.FORCE_RESOLUTION) {
+            return;
+        }
         int screenWidth = AndroidUtils.getScreenWidth(H2CO3LauncherApplication.getCurrentActivity());
         int screenHeight = AndroidUtils.getScreenHeight(H2CO3LauncherApplication.getCurrentActivity());
         if (h2co3LauncherBridge != null) {
@@ -640,6 +637,9 @@ public class GameMenu implements MenuCallback {
 
     public void applyCursorOffset(int offset) {
         menuSetting.setCursorOffset(offset);
+        if (H2CO3LauncherBridge.FORCE_RESOLUTION) {
+            return;
+        }
         int screenWidth = AndroidUtils.getScreenWidth(H2CO3LauncherApplication.getCurrentActivity());
         int screenHeight = AndroidUtils.getScreenHeight(H2CO3LauncherApplication.getCurrentActivity());
         if (h2co3LauncherBridge != null) {
@@ -650,6 +650,23 @@ public class GameMenu implements MenuCallback {
             h2co3LauncherBridge.pushEventWindow(width, height);
         }
     }
+    public void applyForceResolution(boolean enabled, int width, int height) {
+        menuSetting.setForceResolution(enabled);
+        menuSetting.setForceResolutionWidth(width);
+        menuSetting.setForceResolutionHeight(height);
+        H2CO3LauncherBridge.setForceResolution(enabled, width, height);
+        Activity activity = H2CO3LauncherApplication.getCurrentActivity();
+        if (activity instanceof JVMActivity) {
+            ((JVMActivity) activity).applyForceResolutionLayout();
+        }
+        if (h2co3LauncherBridge != null && h2co3LauncherBridge.getSurfaceTexture() != null) {
+            int w = enabled ? width : (int) ((AndroidUtils.getScreenWidth(activity) + menuSetting.getCursorOffset()) * h2co3LauncherBridge.getScaleFactor());
+            int h = enabled ? height : (int) (AndroidUtils.getScreenHeight(activity) * h2co3LauncherBridge.getScaleFactor());
+            h2co3LauncherBridge.getSurfaceTexture().setDefaultBufferSize(w, h);
+            h2co3LauncherBridge.pushEventWindow(w, h);
+        }
+    }
+
     @Nullable
     public TouchController getTouchController() {
         return touchController;

@@ -199,6 +199,30 @@ class MenuSetting {
             gamepadAimAssistZoneProperty.set(gamepadAimAssistZone)
         }
 
+    val forceResolutionProperty: BooleanProperty =
+        SimpleBooleanProperty(this, "forceResolution", false)
+    var isForceResolution: Boolean
+        get() = forceResolutionProperty.get()
+        set(value) {
+            forceResolutionProperty.set(value)
+        }
+
+    val forceResolutionWidthProperty: IntegerProperty =
+        SimpleIntegerProperty(this, "forceResolutionWidth", 1920)
+    var forceResolutionWidth: Int
+        get() = forceResolutionWidthProperty.get()
+        set(value) {
+            forceResolutionWidthProperty.set(value)
+        }
+
+    val forceResolutionHeightProperty: IntegerProperty =
+        SimpleIntegerProperty(this, "forceResolutionHeight", 1080)
+    var forceResolutionHeight: Int
+        get() = forceResolutionHeightProperty.get()
+        set(value) {
+            forceResolutionHeightProperty.set(value)
+        }
+
     fun addPropertyChangedListener(listener: InvalidationListener?) {
         autoFitProperty.addListener(listener)
         autoFitDistProperty.addListener(listener)
@@ -222,6 +246,9 @@ class MenuSetting {
         gamepadDeadzoneProperty.addListener(listener)
         gamepadAimAssistZoneProperty.addListener(listener)
         gamepadButtonBindingProperty.addListener(listener)
+        forceResolutionProperty.addListener(listener)
+        forceResolutionWidthProperty.addListener(listener)
+        forceResolutionHeightProperty.addListener(listener)
     }
 
     class Serializer : JsonSerializer<MenuSetting?>, JsonDeserializer<MenuSetting?> {
@@ -253,6 +280,9 @@ class MenuSetting {
                 addProperty("cursorOffset", src.cursorOffset)
                 addProperty("gamepadDeadzone", src.gamepadDeadzone)
                 addProperty("gamepadAimAssistZone", src.gamepadAimAssistZone)
+                addProperty("forceResolution", src.isForceResolution)
+                addProperty("forceResolutionWidth", src.forceResolutionWidth)
+                addProperty("forceResolutionHeight", src.forceResolutionHeight)
                 add(
                     "gamepadButtonBinding", Optional.of(src.gamepadButtonBindingProperty)
                         .map {
@@ -296,6 +326,9 @@ class MenuSetting {
                 ms.cursorOffset = json["cursorOffset"]?.asDouble ?: 0.0
                 ms.gamepadDeadzone = json["gamepadDeadzone"]?.asDouble ?: 0.2
                 ms.gamepadAimAssistZone = json["gamepadAimAssistZone"]?.asDouble ?: 0.98
+                ms.isForceResolution = json["forceResolution"]?.asBoolean ?: false
+                ms.forceResolutionWidth = json["forceResolutionWidth"]?.asInt ?: 1920
+                ms.forceResolutionHeight = json["forceResolutionHeight"]?.asInt ?: 1080
                 ms.gamepadButtonBindingProperty.set(
                     Optional.ofNullable(json["gamepadButtonBinding"])
                         .map { it.asJsonArray }

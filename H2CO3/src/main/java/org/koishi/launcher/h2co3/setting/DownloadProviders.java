@@ -25,7 +25,7 @@ import static org.koishi.launcher.h2co3core.util.Pair.pair;
 import android.content.Context;
 
 import org.koishi.launcher.h2co3.util.AppEnv;
-import org.koishi.launcher.h2co3.util.InvalidationUtils;
+import org.koishi.launcher.h2co3core.util.fakefx.InvalidationUtils;
 import org.koishi.launcher.h2co3core.download.AdaptedDownloadProvider;
 import org.koishi.launcher.h2co3core.download.ArtifactMalformedException;
 import org.koishi.launcher.h2co3core.download.AutoDownloadProvider;

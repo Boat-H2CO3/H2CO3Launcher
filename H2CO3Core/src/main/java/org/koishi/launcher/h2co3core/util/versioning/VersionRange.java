@@ -26,13 +26,6 @@ import java.util.Objects;
 public final class VersionRange<T extends Comparable<T>> {
     private static final VersionRange<?> EMPTY = new VersionRange<>(null, null);
     private static final VersionRange<?> ALL = new VersionRange<>(null, null);
-    private final T minimum;
-    private final T maximum;
-
-    private VersionRange(T minimum, T maximum) {
-        this.minimum = minimum;
-        this.maximum = maximum;
-    }
 
     public static <T extends Comparable<T>> VersionRange<T> empty() {
         return (VersionRange<T>) EMPTY;
@@ -55,6 +48,14 @@ public final class VersionRange<T extends Comparable<T>> {
     public static <T extends Comparable<T>> VersionRange<T> atMost(T maximum) {
         assert maximum != null;
         return new VersionRange<>(null, maximum);
+    }
+
+    private final T minimum;
+    private final T maximum;
+
+    private VersionRange(T minimum, T maximum) {
+        this.minimum = minimum;
+        this.maximum = maximum;
     }
 
     public T getMinimum() {

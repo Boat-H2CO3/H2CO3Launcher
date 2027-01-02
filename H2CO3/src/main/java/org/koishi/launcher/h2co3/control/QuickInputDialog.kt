@@ -32,7 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3.control.data.QuickInputTexts
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener
 import org.koishi.launcher.h2co3core.util.StringUtils
@@ -42,7 +42,7 @@ import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes
 class QuickInputDialog(
     context: Context,
     private val menu: GameMenu
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     private var refreshTick by mutableStateOf(0)
 

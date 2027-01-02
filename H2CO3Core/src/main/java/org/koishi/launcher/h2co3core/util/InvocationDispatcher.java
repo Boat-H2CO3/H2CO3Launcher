@@ -23,16 +23,17 @@ import java.util.function.Consumer;
 
 public final class InvocationDispatcher<T> implements Consumer<T> {
 
+    public static <T> InvocationDispatcher<T> runOn(Executor executor, Consumer<T> action) {
+        return new InvocationDispatcher<>(executor, action);
+    }
+
     private final Executor executor;
     private final Consumer<T> action;
     private final AtomicReference<Holder<T>> pendingArg = new AtomicReference<>();
+
     private InvocationDispatcher(Executor executor, Consumer<T> action) {
         this.executor = executor;
         this.action = action;
-    }
-
-    public static <T> InvocationDispatcher<T> runOn(Executor executor, Consumer<T> action) {
-        return new InvocationDispatcher<>(executor, action);
     }
 
     @Override

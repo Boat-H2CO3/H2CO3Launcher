@@ -1,21 +1,24 @@
 package org.lwjgl.glfw;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.nio.FloatBuffer;
 import java.util.function.Consumer;
 
-import org.koishi.launcher.h2co3.sdl.SdlBridge;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.keycodes.EfficientAndroidLWJGLKeycode;
 import org.koishi.launcher.h2co3launcher.keycodes.LwjglGlfwKeycode;
 import org.koishi.launcher.h2co3launcher.keycodes.LwjglKeycodeMap;
+import org.koishi.launcher.h2co3launcher.sdl.SdlBridge;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 import org.libsdl.app.SDLActivity;
 
 import android.content.ClipboardManager;
 import android.content.ClipData;
-import android.content.ClipDescription;
 import android.content.Context;
 import android.view.Choreographer;
+import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import androidx.annotation.Nullable;
@@ -24,8 +27,22 @@ import dalvik.annotation.optimization.CriticalNative;
 public class CallbackBridge {
     public static final Choreographer sChoreographer = Choreographer.getInstance();
     private static H2CO3LauncherBridge h2co3LauncherBridge = null;
-    private static boolean isGrabbing = false;
-    private static final Consumer<Boolean> grabListener = isGrabbing -> CallbackBridge.h2co3LauncherBridge.setCursorMode(isGrabbing ? H2CO3LauncherBridge.CursorDisabled : H2CO3LauncherBridge.CursorEnabled);
+    private static volatile boolean isGrabbing = false;
+    private static final Consumer<Boolean> grabListener = grabbing -> {
+        H2CO3LauncherBridge bridge = CallbackBridge.h2co3LauncherBridge;
+        if (bridge != null) {
+            bridge.setCursorMode(grabbing ? H2CO3LauncherBridge.CursorDisabled : H2CO3LauncherBridge.CursorEnabled);
+        }
+    };
+    private static volatile boolean cleanroomActive = false;
+
+    public static void setCleanroomActive(boolean active) {
+        cleanroomActive = active;
+    }
+
+    public static boolean isCleanroomActive() {
+        return cleanroomActive;
+    }
 
     public static final int CLIPBOARD_COPY = 2000;
     public static final int CLIPBOARD_PASTE = 2001;
@@ -47,9 +64,21 @@ public class CallbackBridge {
     }
 
     public static void clearSdlBridgeState() {
+        sGamepadDirectInput = false;
         sMouseButtonState = 0;
         deltaX = 0f;
         deltaY = 0f;
+    }
+
+    /**
+     * 游戏请求 GLFW direct gamepad 输入时启用：向 native 确认能力后允许 DirectGamepad 直写共享缓冲。
+     * @return 直通通道是否可用
+     */
+    public static boolean enableGamepadDirectInput() {
+        if (!sGamepadDirectInput) {
+            sGamepadDirectInput = nativeEnableGamepadDirectInput();
+        }
+        return sGamepadDirectInput;
     }
 
     /** Called from native sdl_hook when the game starts SDL text input. */
@@ -82,6 +111,11 @@ public class CallbackBridge {
             android.view.KeyCharacterMap.load(android.view.KeyCharacterMap.VIRTUAL_KEYBOARD);
     public volatile static boolean holdingAlt, holdingCapslock, holdingCtrl,
             holdingNumlock, holdingShift;
+
+    // GLFW direct gamepad 共享缓冲：native 侧 h2co3_gamepad_buttons[15] 与 h2co3_gamepad_axes[6] 的直写视图
+    public static final ByteBuffer sGamepadButtonBuffer;
+    public static final FloatBuffer sGamepadAxisBuffer;
+    public static boolean sGamepadDirectInput = false;
 
     public static void putMouseEventWithCoords(int button, float x, float y) {
         putMouseEventWithCoords(button, true, x, y);
@@ -137,6 +171,17 @@ public class CallbackBridge {
                 return;
             }
             nativeSendKey(code, scancode, isDown ? 1 : 0, modifiers);
+            // Cleanroom's lwjglx LWJGL2 layer expects keydown and character events in pairs.
+            // Synthesize the character for keys that carry none, only for Cleanroom instances.
+            char charToSend = keychar;
+            if (isDown && charToSend == '\u0000' && cleanroomActive
+                    && code > LwjglGlfwKeycode.KEY_SPACE && code <= LwjglGlfwKeycode.KEY_GRAVE_ACCENT) {
+                charToSend = getUnicodeChar(EfficientAndroidLWJGLKeycode.getAndroidKeycode(code), modifiers);
+            }
+            if (isDown && !Character.isISOControl(charToSend)) {
+                nativeSendCharMods(charToSend, modifiers);
+                nativeSendChar(charToSend);
+            }
             if (SdlBridge.getSdlEnabled()) {
                 int androidKeycode = EfficientAndroidLWJGLKeycode.getSdlAndroidKeycode(code);
                 if (androidKeycode != KeyEvent.KEYCODE_UNKNOWN) {
@@ -150,11 +195,19 @@ public class CallbackBridge {
                     }
                 }
             }
-        }
-        if (isDown && keychar != '\u0000') {
+        } else if (isDown && keychar != '\u0000') {
             nativeSendCharMods(keychar, modifiers);
             nativeSendChar(keychar);
         }
+    }
+
+    private static char getUnicodeChar(int androidKeycode, int glfwMods) {
+        int meta = 0;
+        if ((glfwMods & LwjglGlfwKeycode.GLFW_MOD_SHIFT) != 0) meta |= KeyEvent.META_SHIFT_ON;
+        if ((glfwMods & LwjglGlfwKeycode.GLFW_MOD_ALT) != 0) meta |= KeyEvent.META_ALT_ON;
+        if ((glfwMods & LwjglGlfwKeycode.GLFW_MOD_CONTROL) != 0) meta |= KeyEvent.META_CTRL_ON;
+        int unicode = sKeyCharacterMap.get(androidKeycode, meta);
+        return unicode > 0 && unicode < 0x10000 ? (char) unicode : '\u0000';
     }
 
     public static void sendChar(char keychar, int modifiers) {
@@ -259,16 +312,25 @@ public class CallbackBridge {
     @SuppressWarnings("unused")
     public static @Nullable String accessAndroidClipboard(int type, String copy) {
         ClipboardManager clipboard = (ClipboardManager) H2CO3LauncherTools.CONTEXT.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) {
+            return type == CLIPBOARD_PASTE ? "" : null;
+        }
         switch (type) {
             case CLIPBOARD_COPY:
-                ClipData clip = ClipData.newPlainText("H2CO3Launcher Clipboard", copy);
+                ClipData clip = ClipData.newPlainText("H2CO3Launcher Clipboard", copy != null ? copy : "");
                 clipboard.setPrimaryClip(clip);
                 return null;
 
             case CLIPBOARD_PASTE:
-                if (clipboard.hasPrimaryClip() && clipboard.getPrimaryClipDescription().hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN)) {
-                    return clipboard.getPrimaryClip().getItemAt(0).getText().toString();
-                } else {
+                try {
+                    ClipData pasted = clipboard.getPrimaryClip();
+                    if (pasted == null || pasted.getItemCount() == 0) {
+                        return "";
+                    }
+                    ClipData.Item item = pasted.getItemAt(0);
+                    CharSequence text = item != null ? item.getText() : null;
+                    return text != null ? text.toString() : "";
+                } catch (RuntimeException e) {
                     return "";
                 }
 
@@ -375,7 +437,15 @@ public class CallbackBridge {
 
     public static native int getFps();
 
+    public static native boolean nativeEnableGamepadDirectInput();
+
+    private static native ByteBuffer nativeCreateGamepadButtonBuffer();
+
+    private static native ByteBuffer nativeCreateGamepadAxisBuffer();
+
     static {
         System.loadLibrary("h2co3");
+        sGamepadButtonBuffer = nativeCreateGamepadButtonBuffer();
+        sGamepadAxisBuffer = nativeCreateGamepadAxisBuffer().order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
     }
 }

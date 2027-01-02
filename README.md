@@ -6,100 +6,115 @@
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](./LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-brightgreen.svg)](#requirements)
 
-**H2CO3Launcher** is an Android launcher for **Minecraft: Java Edition**, derived from the open-source Fold Craft Launcher / HMCL-PE / PojavLauncher / Boat ecosystem. It bundles Java runtimes and native compatibility layers so that desktop Minecraft versions, mod loaders and modpacks can run on Android devices.
+**H2CO3Launcher** is an Android launcher for **Minecraft: Java Edition**, built on the open-source Fold Craft Launcher (FCL), HMCL / HMCL-PE, PojavLauncher and Boat ecosystem. It bundles Java runtimes and native compatibility layers so that desktop Minecraft versions, mod loaders and modpacks can run on Android devices.
 
 ## Features
 
-- **Multiple game versions and profiles** — manage isolated game directories and per-version settings.
-- **Mod loader installation** — official releases plus Forge, NeoForge, Fabric, Quilt, OptiFine and LiteLoader.
-- **Modpack support** — import and install modpacks from local files, CurseForge, Modrinth and other supported sources.
+- **Game versions and profiles** — isolated game directories and per-version settings.
+- **Game installation and mod loaders** — official releases plus Forge, NeoForge, Cleanroom, Fabric, Legacy Fabric, Quilt, OptiFine and LiteLoader.
+- **Modpack support** — install from local archives and supported remote sources, including CurseForge, Modrinth, MCBBS, MultiMC, server modpacks and HMCL modpacks.
 - **Accounts** — Microsoft OAuth, offline accounts and authlib-injector (Yggdrasil) authentication.
-- **Game content management** — mods, resource packs, shader packs, worlds, datapacks and screenshots, including remote mod browsing and update checks.
-- **Download sources** — choose official, fastest-available or mirror download providers (including BMCLAPI/MCBBS mirrors).
-- **Java runtimes** — Java 8 / 11 / 17 / 21 runtime packages for different Minecraft versions.
-- **Customizable controls** — on-screen touch buttons, direction pads, multiple button styles, gamepad/controller mapping and keyboard/mouse controls.
-- **Multiple renderer backends** — select a renderer per version or globally:
-  - Holy GL4ES / GL4ES+ (OpenGL 2.1)
-  - VirGLRenderer (OpenGL 4.3)
-  - VGPU (OpenGL 2.1+, 1.17 and below)
-  - Vulkan Zink (OpenGL 4.6)
-  - Freedreno (OpenGL 4.6, Adreno a616–a660)
-  - Custom renderer plugins
+- **Game content management** — manage mods, worlds and datapacks, with remote mod browsing and update checks.
+- **Downloads** — browse and download mods, modpacks, resource packs and shader packs; the version management page can open the resource-pack and shader-pack folders directly. Download providers include official, automatic/balanced and mirror sources such as BMCLAPI.
+- **Runtime management** — the welcome flow installs or updates Cacio, JNA, LWJGL and Java 8 / 11 / 17 / 21 / 25 runtimes as needed.
+- **Renderer backends** — choose per version or globally:
+  - Holy-GL4ES (OpenGL 2.1)
+  - GL4ES+
+  - VGPU (OpenGL 2.1+)
+  - VirGLRenderer
+  - Freedreno
+  - Zink (Kopper Zink, OpenGL 4.6)
+  - Krypton Wrapper (OpenGL 3.1+)
+  - MobileGlues (OpenGL 4.0)
+
+  Renderer, driver and native-library plugins are supported via the plugin manager, together with the SFPEW compatibility layer and Vulkan capability checks / driver configuration.
+- **Customizable controls** — on-screen touch buttons, direction pads, button styles and layout editing, gamepad (SDL and direct gamepad input), keyboard/mouse and keycode support, plus controller profile management.
+- **Launcher tools** — built-in file browser (also used when a game asks to open a folder), Jar executor, Shell terminal, 3D skin preview, crash reports, announcements and update checks.
+- **Modern UI** — Jetpack Compose (Material 3) interface with responsive layouts and localized UI strings.
 
 ## Project structure
 
 | Module / directory | Description |
 |---|---|
-| `H2CO3` | Android application module: activities, app shell hosting, game controls and app resources |
-| `fakefx` | Pure Java observable/property library (former `h2co3core.fakefx`), no Android dependencies |
-| `core` | Launcher core logic: game/download/auth/mod/pack, no Android UI dependencies |
-| `native` | Native JNI/EGL bridge, plugins, keycodes and C/C++ layer under `native/src/main/jni` (built with Android ndk-build: launcher JNI bridge, GLFW/LWJGL compatibility, driver/linker helpers, EGL/OSMesa/VirGL bridges) |
-| `ui` | Unified UI module (former `ui-kit`, `ui-compose` and all `feature-*` modules; namespace `org.koishi.launcher.h2co3.ui`): Compose design system (`H2ComposeTheme`, Material3 shared components, Coil `H2AsyncImage`), lifecycle-aware fakefx bridge (`observeAsStateWithLifecycle`), windowless dialog base (`H2ComposeDialog` + `H2DialogCenter`), `Navigation Compose` + `LauncherNavigator`, all launcher Compose screens and business dialogs, plus retained platform boundaries (file browser bridge, crash reporter, 3D skin renderer, `BaseActivity` on `AppCompatActivity`) and shared resources |
-| `LWJGL-H2CO3` | LWJGL bindings for the H2CO3 backend |
-| `LWJGL-POJAV` | LWJGL bindings for the Pojav backend |
-| `ZipFileSystem` | ZIP filesystem helper |
-| `Documents` | Additional documentation (Chinese README and blacklists) |
+| `H2CO3/` | Android application (`org.koishi.launcher.h2co3`). Compose UI is split between `compose/` (theme, shared components, dialogs, lifecycle bindings) and `ui/` (`account`, `controller`, `download`, `main`, `manage`, `setting`, `version`, plus shared dialog/task UI). `control/` holds the in-game input layer and layout editor; `game/` the launch, repository and modpack helpers; `setting/` the configuration models. Other packages are `activity/`, `browser/`, `component/`, `crash/`, `navigation/`, `skin/`, `upgrade/`, `util/` and `welcome/`. `com.mio.*` keeps upstream-compatible renderer, plugin, Vulkan-check and Flite TTS packages. `src/main/assets/` contains controllers, game files and `runtime/` (Java runtimes, JNA, LWJGL and Cacio). |
+| `H2CO3Core/` | Core library (`org.koishi.launcher.h2co3core`) containing `auth`, `download`, `event`, `fakefx`, `game`, `message`, `mod`, `task` and `util`. It has no UI dependencies and carries the version data in `src/main/resources/assets/game/versions.txt` and the mod translation data in `src/main/assets/mod_data.txt` and `src/main/assets/modpack_data.txt`. |
+| `H2CO3Backend/` | Native runtime and backend library (`org.koishi.launcher.h2co3launcher`) with `bridge`, `launch`, `plugins`, `keycodes`, `sdl` and `utils`, plus `org.lwjgl.glfw` and `org.libsdl.app` bridges. `src/main/jni/Android.mk` builds the JNI and native compatibility modules with ndk-build: `h2co3`, `glfw`, `driver_helper`, `linkerhook`, `osshim`, `awt_headless`, `awt_xawt`, `h2co3exec_awt`, `jsound`, `vulkan_check`, `vkshim`, `glxshim`, `flite` and the Flite wrapper/voice modules. |
+| `LWJGL/` | LWJGL 3.x bindings with two source sets: `h2co3` (LWJGL 3.3.3, standard engine) and `compat341` (LWJGL 3.4.1, compatibility engine). The `h2co3Jar` and `compat341Jar` tasks write the jars under `H2CO3/src/main/assets/runtime/lwjgl-h2co3/`. |
+| `scripts/` | `verify-compose-guardrails.ps1` — read-only static checks for UI and resource conventions. |
+| `gradle/` | Gradle wrapper configuration (Gradle 8.14.5). |
+| `Documents/` | Simplified Chinese README and blacklist documents. |
+| `.github/workflows/` | CI workflows: `H2CO3_main.yml` and `cleanup-artifacts.yml`. |
 
-## Compose UI principles
+## UI and architecture
 
-All launcher UI is Jetpack Compose (Material3) hosted in the unified `:ui` module (with `:H2CO3` app-shell bridges). The UI is designed for landscape phones, tablets, foldables, split-screen and freeform windows rather than narrow portrait phones:
+- The launcher UI is Jetpack Compose (Material 3) hosted by the single application module. Screens, dialogs and state holders follow the FCL-style feature layout: screens live under `ui/<domain>/`, while shared Compose infrastructure (theme, tokens, common components, lifecycle-aware fakefx bindings and the `H2CO3ComposeDialog` base) lives in `compose/`.
+- Android-specific surfaces stay native: the game window and rendering surface, the multi-touch control layer (`control/view/`, `GameMenu`), the keycode input matrix (`KeycodeView`) and the OpenGL 3D skin preview (`skin/`).
+- Native runtime pieces (JNI bridge, GLFW/LWJGL compatibility, drivers and shims) are built in `H2CO3Backend` with ndk-build; `LWJGL` produces the bundled LWJGL 3.3.3 and 3.4.1 jars.
+- Pure logic for authentication, downloading, installation, modpack handling and utilities lives in `H2CO3Core`, covered by JVM unit tests and free of UI dependencies.
 
-- **Responsive re-flow over fixed portrait dimensions**: dual-pane screens and dialogs use `BoxWithConstraints` with `H2ResponsivePolicy` thresholds (typically `600.dp` side-by-side, `520.dp` for detail panes) and stack vertically in narrow windows. Content columns are capped with `widthIn(max = 960/1100/1200.dp)` so lines do not over-stretch on tablets.
-- **Bounded dialogs with fixed actions**: dialogs set `DialogProperties(usePlatformDefaultWidth = false)`, constrain width/height via `widthIn` / `heightIn` (`H2ResponsivePolicy` / `wrapContentHeight`), keep the primary action bar outside a `Modifier.weight(1f, fill = false)` scrolling body, and preserve intentional `dismissOnBackPress` / `dismissOnClickOutside` semantics.
-- **Text integrity**: account names, versions, paths, mod/world/datapack names and button labels avoid `maxLines = 1` + `TextOverflow.Ellipsis`; key labels wrap within bounded heights (`maxLines = 2`–`4`) and button labels stay centered. `FlowRow` reflows button groups and tags instead of clipping them.
-- **Touch targets and single interaction sources**: buttons are at least `48.dp` high, list rows `56.dp` minimum, icon actions and tree expanders have `>= 48.dp` touch areas. Rows use `clickable` before `padding` (with `clip` for ripple bounds) and nested `Checkbox` / `RadioButton` / `Switch` set `onCheckedChange = null` when the row handles the click, avoiding dual interaction sources.
-- **Bounded scrolling and state feedback**: lazy lists live inside `weight(1f)` / bounded containers with stable `key`s; same-direction nested scrollables are avoided. Screens provide explicit loading, empty (`ui_state_empty`) and error/retry states.
-- **Material3 tokens and spacing scale**: surfaces, content, outlines and disabled states use `MaterialTheme.colorScheme` tokens (hard-coded grays removed); destructive/remove actions use `colorScheme.error` (`H2OutlinedDangerButton` or `error` text/icon tint) and keep their original confirmation callbacks. Spacing follows the `4 / 8 / 12 / 16 / 24.dp` scale (`H2Spacing`).
-- **Insets and lifecycle safety**: shell and dialogs respect window safe-area insets; standalone `ComposeView` hosts (`ComposePage`, `createCrashComposeView`) bind `ViewTreeLifecycleOwner` / `SavedStateRegistryOwner` / `ViewModelStoreOwner`, and fakefx properties are observed via `observeAsStateWithLifecycle` / `DisposableEffect`.
-- **Native rendering & touch boundaries stay native**: game `TextureView`, `TouchPad` / `ControlButton` / `ViewManager`, `GameMenu` `DrawerLayout` skeleton (`baseLayout`, `logWindow`, `fps`, `cursor`, `gameItemBar`), 3D `SkinCanvas`/`SkinRenderer` and `KeycodeView` remain native; Compose only overlays the surrounding menus/panels without adding full-screen click interceptors over touch/mouse simulation layers.
 ## Requirements
 
 - **Android 8.0 (API 26) or newer**
 - **JDK 17** (CI uses Temurin 17)
-- **Android SDK Platform 35**
-- **Android NDK 27.0.12077973** (pinned by `native/build.gradle`)
-- Gradle 8.14.5 is provided through the Gradle wrapper
+- **Android SDK Platform 35** (`compileSdk` / `targetSdk` 35)
+- **Android NDK 27.0.12077973** (pinned in `H2CO3Backend/build.gradle`)
+- **Gradle 8.14.5** through the Gradle wrapper (Android Gradle Plugin 8.10.0, Kotlin 2.0.21)
 
 ## Build from source
 
+Build with the Gradle wrapper (`./gradlew`, or `gradlew.bat` on Windows). `-Darch` selects the target ABI: `all` (default), `arm`, `arm64`, `x86` or `x86_64`.
+
 ```bash
-# Build a debug APK for all ABIs (all / arm / arm64 / x86 / x86_64)
-chmod +x gradlew
+# Debug APK for one ABI
+./gradlew assembleDebug -Darch=arm64
+
+# Debug APK for every ABI
 ./gradlew assembleDebug -Darch=all
 
-# Build a release APK for a specific architecture
+# Release APK for a specific ABI
 ./gradlew assembleRelease -Darch=arm64
 ```
 
-No signing keystores or passwords are stored in this repository. Release signing reads `H2CO3_KEYSTORE_FILE` (path to a `.jks`/`.p12` keystore), `H2CO3_KEYSTORE_PASSWORD`, and optional `H2CO3_KEYSTORE_ALIAS` / `H2CO3_KEY_PASSWORD` from the environment (or `keystore.file`, `pwd`, `keystore.alias`, `key.password` in `local.properties`). Debug builds use the Android Gradle Plugin default debug keystore. In CI, set the `H2CO3_KEYSTORE_BASE64` secret to the base64-encoded release keystore and the `H2CO3_KEYSTORE_PASSWORD_V2` secret to the keystore password. `curse.api.key` and `oauth.api.key` may also be placed in `local.properties` for local builds.
+The application module can also be built directly, for example `./gradlew :H2CO3:assembleDebug -Darch=arm64`. For fast local iteration, `-PfastDebug` excludes the bundled `runtime/` assets from the APK; use it only when the device already has the runtime unpacked from a full build.
 
-APK outputs are written to `H2CO3/build/outputs/apk/`.
+APKs are written to `H2CO3/build/outputs/apk/` as `H2CO3Launcher-<buildType>-<versionName>-<abi>.apk` (`all` when every ABI is built).
 
-### Compose verification & architecture guardrails
+### Signing and API keys
+
+No keystores, passwords or API keys are stored in this repository.
+
+- **Release signing** reads the environment variables `H2CO3_KEYSTORE_FILE` (path to a `.jks` or `.p12` keystore), `H2CO3_KEYSTORE_PASSWORD`, `H2CO3_KEYSTORE_ALIAS` (default `app_key`) and `H2CO3_KEY_PASSWORD` (defaults to the store password), or the matching `local.properties` entries `keystore.file`, `pwd`, `keystore.alias` and `key.password`. Without a complete keystore configuration the release APK is left unsigned.
+- **Debug builds** use the Android Gradle Plugin's default debug keystore.
+- **CurseForge and OAuth API keys** can be supplied through the `CURSE_API_KEY` and `OAUTH_API_KEY` environment variables or through `curse.api.key` and `oauth.api.key` in `local.properties`.
+- **CI secrets**: `H2CO3_KEYSTORE_BASE64` (base64-encoded keystore), `H2CO3_KEYSTORE_PASSWORD_V2`, `H2CO3_KEYSTORE_ALIAS`, `H2CO3_KEY_PASSWORD`, `CURSE_API_KEY` and `OAUTH_API_KEY`.
+
+## Tests and checks
+
+```bash
+# JVM unit tests for the application and core modules
+./gradlew :H2CO3:testDebugUnitTest :H2CO3Core:testDebugUnitTest
+```
 
 ```powershell
-# JVM unit tests (pure logic, dialog queue, navigation, ColorHexCodec, control editors)
-.\gradlew.bat :ui:testDebugUnitTest --console=plain
-
-# Local static guardrails (single :ui module, no Rikka/MaterialDialog, H2ComposeDialog-only,
-# observeAsStateWithLifecycle-only, layout XML whitelist, img_* drawable contract, strings_* shards)
+# Read-only static guardrails for the Compose UI and resources
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-compose-guardrails.ps1
 ```
 
-UI is consolidated in the single `:ui` module. Native boundaries kept intentionally: game `TextureView` (`JVMActivity` / `ControllerActivity` Compose shells), multi-touch sampling kernel (`TouchPad` / `ControlButton` / `ControlDirection` / `ViewManager` / `GameMenu` drawer skeleton), `SkinCanvas` / `SkinRenderer` GL preview, and the `KeycodeView` input matrix (loaded via `AndroidView` from the only two remaining layout XMLs, `dialog_select_keycode.xml` and `view_keyboard.xml`). Business dialogs never open separate `MaterialDialog` windows; they render through `H2ComposeDialog` and Compose `Dialog` inside composition. All native-touch / on-device UI flows require real-device manual verification.
+The JVM unit tests currently total 21 suites / 121 tests (application: 20 suites, 119 tests; core: 1 suite, 2 tests), all passing. The guardrail script currently passes all 11 checks, covering the Gradle module layout, Compose dialog and lifecycle conventions, retained XML layouts, image drawable names and string resource shards. Native rendering, touch input and other on-device flows still require manual verification on a real device.
 
 ## CI and downloads
 
-- **CI workflow**: [`.github/workflows/H2CO3_main.yml`](./.github/workflows/H2CO3_main.yml)
-  - Pull requests and `feat/**` branch pushes run a debug build for all ABIs.
-  - Tag pushes build the release matrix and publish APKs with a `SHA256SUMS.txt` file.
-  - Release builds decode the keystore from the `H2CO3_KEYSTORE_BASE64` secret; no keystore is stored in the repository.
+- **Android CI**: [`.github/workflows/H2CO3_main.yml`](./.github/workflows/H2CO3_main.yml)
+  - `DebugBuild` handles pull requests, `feat/**` branch pushes and fork builds: `./gradlew assembleDebug -Darch=all`, uploading the `app-debug-all` artifact.
+  - On the `Boat-H2CO3` repository, tag pushes and manual `workflow_dispatch` runs use `H2CO3Build`: a release matrix for `all`, `arm`, `arm64`, `x86` and `x86_64` running `./gradlew assembleRelease -Darch=<arch>` and uploading `apk-<arch>` artifacts. For tag pushes, the `Release` job attaches the APKs and a generated `SHA256SUMS.txt` to the GitHub Release.
+  - Pushes that only change `**.md` files or `version_map.json` are ignored; artifacts are retained for 3 days. The build jobs run on `ubuntu-24.04` with Temurin JDK 17 and Android NDK 27.0.12077973.
+- **Artifact cleanup**: [`.github/workflows/cleanup-artifacts.yml`](./.github/workflows/cleanup-artifacts.yml) can be dispatched manually to remove workflow artifacts older than 2 days.
 - **Releases**: [GitHub Releases](https://github.com/Boat-H2CO3/H2CO3Launcher/releases)
 - **CI artifacts**: [GitHub Actions](https://github.com/Boat-H2CO3/H2CO3Launcher/actions)
 
 ## Documentation
 
-- [中文 README](./Documents/README_cn.md)
+- [Simplified Chinese README](./Documents/README_cn.md)
 - [Blacklist](./Documents/BLACKLIST_en.md)
 - [Chinese Blacklist](./Documents/BLACKLIST.md)
 

@@ -8,14 +8,6 @@ import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.control.download.ControllerCategory
 import org.koishi.launcher.h2co3.control.download.ControllerIndex
 import org.koishi.launcher.h2co3.control.download.ControllerVersion
-import org.koishi.launcher.h2co3.controller.ControllerDownloadController
-import org.koishi.launcher.h2co3.controller.ControllerManageController
-import org.koishi.launcher.h2co3.controller.ControllerRepoCategory
-import org.koishi.launcher.h2co3.controller.ControllerRepoController
-import org.koishi.launcher.h2co3.controller.ControllerRepoHost
-import org.koishi.launcher.h2co3.controller.ControllerRepoItem
-import org.koishi.launcher.h2co3.controller.ControllerRepoResult
-import org.koishi.launcher.h2co3.controller.ControllerRepoUrls
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3.setting.DownloadProviders

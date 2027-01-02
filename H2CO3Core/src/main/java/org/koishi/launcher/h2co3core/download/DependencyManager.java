@@ -17,6 +17,7 @@
  */
 package org.koishi.launcher.h2co3core.download;
 
+import org.koishi.launcher.h2co3core.game.GameComponentType;
 import org.koishi.launcher.h2co3core.game.GameRepository;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.Task;
@@ -89,13 +90,13 @@ public interface DependencyManager {
      * @param libraryVersion the remote version of being installed library.
      * @return the task to install the specific library.
      */
-    Task<?> installLibraryAsync(Version baseVersion, RemoteVersion libraryVersion);
+    Task<?> installLibraryAsync(Version baseVersion, ComponentRemoteVersion libraryVersion);
 
     /**
      * Get registered version list.
      *
-     * @param id the id of version list. i.e. game, forge, liteloader, optifine
+     * @param componentType the component type of version list. i.e. game, forge, liteloader, optifine
      * @throws IllegalArgumentException if the version list of specific id is not found.
      */
-    VersionList<?> getVersionList(String id);
+    ComponentVersionList<?> getVersionList(GameComponentType componentType);
 }

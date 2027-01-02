@@ -40,12 +40,12 @@ import org.koishi.launcher.h2co3core.fakefx.collections.SetChangeListener;
  */
 public abstract class SetBinding<E> extends SetExpression<E> implements Binding<ObservableSet<E>> {
 
-    private ObservableSet<E> value;
-    private boolean valid = false;
-    private BindingHelperObserver observer;
-    private SetExpressionHelper<E> helper = null;
-    private SizeProperty size0;
-    private EmptyProperty empty0;
+    /**
+     * Creates a default {@code SetBinding}.
+     */
+    public SetBinding() {
+    }
+
     private final SetChangeListener<E> setChangeListener = new SetChangeListener<E>() {
         @Override
         public void onChanged(Change<? extends E> change) {
@@ -54,11 +54,14 @@ public abstract class SetBinding<E> extends SetExpression<E> implements Binding<
             SetExpressionHelper.fireValueChangedEvent(helper, change);
         }
     };
-    /**
-     * Creates a default {@code SetBinding}.
-     */
-    public SetBinding() {
-    }
+
+    private ObservableSet<E> value;
+    private boolean valid = false;
+    private BindingHelperObserver observer;
+    private SetExpressionHelper<E> helper = null;
+
+    private SizeProperty size0;
+    private EmptyProperty empty0;
 
     @Override
     public ReadOnlyIntegerProperty sizeProperty() {
@@ -68,12 +71,55 @@ public abstract class SetBinding<E> extends SetExpression<E> implements Binding<
         return size0;
     }
 
+    private class SizeProperty extends ReadOnlyIntegerPropertyBase {
+        @Override
+        public int get() {
+            return size();
+        }
+
+        @Override
+        public Object getBean() {
+            return SetBinding.this;
+        }
+
+        @Override
+        public String getName() {
+            return "size";
+        }
+
+        protected void fireValueChangedEvent() {
+            super.fireValueChangedEvent();
+        }
+    }
+
     @Override
     public ReadOnlyBooleanProperty emptyProperty() {
         if (empty0 == null) {
             empty0 = new EmptyProperty();
         }
         return empty0;
+    }
+
+    private class EmptyProperty extends ReadOnlyBooleanPropertyBase {
+
+        @Override
+        public boolean get() {
+            return isEmpty();
+        }
+
+        @Override
+        public Object getBean() {
+            return SetBinding.this;
+        }
+
+        @Override
+        public String getName() {
+            return "empty";
+        }
+
+        protected void fireValueChangedEvent() {
+            super.fireValueChangedEvent();
+        }
     }
 
     @Override
@@ -234,49 +280,6 @@ public abstract class SetBinding<E> extends SetExpression<E> implements Binding<
     public String toString() {
         return valid ? "SetBinding [value: " + get() + "]"
                 : "SetBinding [invalid]";
-    }
-
-    private class SizeProperty extends ReadOnlyIntegerPropertyBase {
-        @Override
-        public int get() {
-            return size();
-        }
-
-        @Override
-        public Object getBean() {
-            return SetBinding.this;
-        }
-
-        @Override
-        public String getName() {
-            return "size";
-        }
-
-        protected void fireValueChangedEvent() {
-            super.fireValueChangedEvent();
-        }
-    }
-
-    private class EmptyProperty extends ReadOnlyBooleanPropertyBase {
-
-        @Override
-        public boolean get() {
-            return isEmpty();
-        }
-
-        @Override
-        public Object getBean() {
-            return SetBinding.this;
-        }
-
-        @Override
-        public String getName() {
-            return "empty";
-        }
-
-        protected void fireValueChangedEvent() {
-            super.fireValueChangedEvent();
-        }
     }
 
 }

@@ -231,10 +231,10 @@ public abstract class ModifiableObservableListBase<E> extends ObservableListBase
 
     private class SubObservableList implements List<E> {
 
-        private List<E> sublist;
         public SubObservableList(List<E> sublist) {
             this.sublist = sublist;
         }
+        private List<E> sublist;
 
         @Override
         public int size() {

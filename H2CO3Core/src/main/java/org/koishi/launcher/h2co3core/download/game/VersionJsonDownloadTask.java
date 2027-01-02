@@ -17,9 +17,10 @@
  */
 package org.koishi.launcher.h2co3core.download.game;
 
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion;
+import org.koishi.launcher.h2co3core.download.ComponentVersionList;
 import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
-import org.koishi.launcher.h2co3core.download.RemoteVersion;
-import org.koishi.launcher.h2co3core.download.VersionList;
+import org.koishi.launcher.h2co3core.game.GameComponentType;
 import org.koishi.launcher.h2co3core.task.GetTask;
 import org.koishi.launcher.h2co3core.task.Task;
 
@@ -33,16 +34,18 @@ public final class VersionJsonDownloadTask extends Task<String> {
     private final DefaultDependencyManager dependencyManager;
     private final List<Task<?>> dependents = new ArrayList<>(1);
     private final List<Task<?>> dependencies = new ArrayList<>(1);
-    private final VersionList<?> gameVersionList;
+    private final ComponentVersionList<?> gameVersionList;
 
     public VersionJsonDownloadTask(String gameVersion, DefaultDependencyManager dependencyManager) {
         this.gameVersion = gameVersion;
         this.dependencyManager = dependencyManager;
-        this.gameVersionList = dependencyManager.getVersionList("game");
+        this.gameVersionList = dependencyManager.getVersionList(GameComponentType.GAME);
 
-        dependents.add(Task.fromCompletableFuture(gameVersionList.loadAsync(gameVersion)));
+        // 命名该任务使其在任务列表可见，否则联网刷新版本列表期间对话框长时间无任何输出
+        dependents.add(gameVersionList.loadAsync(gameVersion)
+                .setName("Refreshing version list"));
 
-        setSignificance(TaskSignificance.MODERATE);
+        setSignificance(Task.TaskSignificance.MODERATE);
     }
 
     @Override
@@ -57,7 +60,7 @@ public final class VersionJsonDownloadTask extends Task<String> {
 
     @Override
     public void execute() throws IOException {
-        RemoteVersion remoteVersion = gameVersionList.getVersion(gameVersion, gameVersion)
+        ComponentRemoteVersion remoteVersion = gameVersionList.getVersion(gameVersion, gameVersion)
                 .orElseThrow(() -> new IOException("Cannot find specific version " + gameVersion + " in remote repository"));
         dependencies.add(new GetTask(dependencyManager.getDownloadProvider().injectURLsWithCandidates(remoteVersion.getUrls())).storeTo(this::setResult));
     }

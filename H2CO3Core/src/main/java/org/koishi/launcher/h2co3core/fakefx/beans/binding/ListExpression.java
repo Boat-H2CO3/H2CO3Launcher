@@ -23,6 +23,11 @@ public abstract class ListExpression<E> implements ObservableListValue<E> {
     public ListExpression() {
     }
 
+    @Override
+    public ObservableList<E> getValue() {
+        return get();
+    }
+
     public static <E> ListExpression<E> listExpression(final ObservableListValue<E> value) {
         if (value == null) {
             throw new NullPointerException("List must be specified.");
@@ -48,11 +53,6 @@ public abstract class ListExpression<E> implements ObservableListValue<E> {
                 return FXCollections.singletonObservableList(value);
             }
         };
-    }
-
-    @Override
-    public ObservableList<E> getValue() {
-        return get();
     }
 
     /**

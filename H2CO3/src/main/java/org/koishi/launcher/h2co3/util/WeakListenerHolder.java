@@ -17,6 +17,7 @@
  */
 package org.koishi.launcher.h2co3.util;
 
+
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener;
 import org.koishi.launcher.h2co3core.fakefx.beans.WeakInvalidationListener;
 import org.koishi.launcher.h2co3core.fakefx.beans.value.ChangeListener;

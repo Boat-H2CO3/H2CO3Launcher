@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.koishi.launcher.h2co3.main.MainShellTab
+import org.koishi.launcher.h2co3.ui.main.MainShellTab
 import org.koishi.launcher.h2co3core.auth.Account
 
 class LauncherNavigatorTest {

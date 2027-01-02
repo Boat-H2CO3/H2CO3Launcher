@@ -6,8 +6,8 @@ import androidx.annotation.Nullable;
 
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridgeCallback;
-import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherImageView;
+import org.koishi.launcher.h2co3.component.BaseActivity;
+import org.koishi.launcher.h2co3.component.view.H2CO3LauncherImageView;
 
 public interface MenuCallback {
 

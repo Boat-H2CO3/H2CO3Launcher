@@ -3,7 +3,6 @@ package org.koishi.launcher.h2co3.ui.manage;
 import android.content.Context;
 
 import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.manage.ModpackFileSelectionHost;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.VersionSetting;
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
@@ -20,7 +19,7 @@ import org.koishi.launcher.h2co3core.task.TaskExecutor;
 import org.koishi.launcher.h2co3core.task.TaskListener;
 import org.koishi.launcher.h2co3core.util.Lang;
 import org.koishi.launcher.h2co3core.util.StringUtils;
-import org.koishi.launcher.h2co3library.component.BaseActivity;
+import org.koishi.launcher.h2co3.component.BaseActivity;
 
 import java.io.File;
 import java.util.Collection;

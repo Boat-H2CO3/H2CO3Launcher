@@ -12,12 +12,10 @@ import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.xz.XZCompressorInputStream;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
 import org.koishi.launcher.h2co3core.util.io.IOUtils;
-import org.koishi.launcher.h2co3core.util.io.Unzipper;
 import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.Pack200Utils;
-import org.koishi.launcher.h2co3launcher.H2CO3Launcher;
 import org.koishi.launcher.h2co3core.util.platform.Architecture;
-import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
+import org.koishi.launcher.h2co3launcher.H2CO3Launcher;
 
 import android.content.Context;
 import android.system.Os;
@@ -25,16 +23,21 @@ import android.system.Os;
 public class RuntimeUtils {
 
     public static boolean isLatest(String targetDir, String srcDir) throws IOException {
-        File targetFile = new File(targetDir + "/version");
         try (InputStream stream = RuntimeUtils.class.getResourceAsStream(srcDir + "/version")) {
+            // assets 未声明版本时视为无需安装
             if (stream == null) {
                 return true;
             }
+            Logging.LOG.info("Checking version of " + targetDir + " with " + srcDir);
+            long version = Long.parseLong(IOUtils.readFullyAsString(stream).trim());
+            File targetFile = new File(targetDir + "/version");
+            if (!targetFile.exists()) {
+                return false;
+            }
+            String installedVersion = FileUtils.readText(targetFile).trim();
+            Logging.LOG.info("Version of " + targetDir + " is " + installedVersion);
+            return !installedVersion.isEmpty() && Long.parseLong(installedVersion) == version;
         }
-        Logging.LOG.info("Checking version of " + targetDir + " with " + srcDir);
-        long version = Long.parseLong(IOUtils.readFullyAsString(RuntimeUtils.class.getResourceAsStream(srcDir + "/version")));
-        Logging.LOG.info("Version of " + targetDir + " is " + version);
-        return targetFile.exists() && Long.parseLong(FileUtils.readText(targetFile)) == version;
     }
 
     @SuppressWarnings("ResultOfMethodCallIgnored")
@@ -47,10 +50,16 @@ public class RuntimeUtils {
     public static void installJna(Context context, String targetDir, String srcDir) throws IOException {
         FileUtils.deleteDirectory(new File(targetDir));
         new File(targetDir).mkdirs();
-        copyAssets(context, srcDir, targetDir);
-        File file = new File(H2CO3LauncherTools.JNA_PATH, "jna-arm64.zip");
-        new Unzipper(file, new File(H2CO3LauncherTools.RUNTIME_DIR)).unzip();
-        file.delete();
+        copyAssets(context, srcDir + "/version", targetDir + "/version");
+        // assets 按 <版本>/natives/<abi>/libjnidispatch.so 分架构存放，
+        // 将当前架构的 so 复制到 <版本>/ 下，得到运行时加载所需的 libjnidispatch.so 结构
+        String abi = Architecture.archAsStringAndroid(Architecture.getDeviceArchitecture());
+        for (String version : context.getAssets().list(srcDir)) {
+            String nativesDir = srcDir + "/" + version + "/natives/" + abi;
+            if (context.getAssets().list(nativesDir).length > 0) {
+                copyAssets(context, nativesDir, targetDir + "/" + version);
+            }
+        }
     }
 
     @SuppressWarnings("ResultOfMethodCallIgnored")

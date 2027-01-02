@@ -3,7 +3,7 @@ package org.koishi.launcher.h2co3.game;
 import android.content.Context;
 
 import org.koishi.launcher.h2co3.util.AppEnv;
-import org.koishi.launcher.h2co3.util.ElfUtils;
+import org.koishi.launcher.h2co3core.util.ElfUtils;
 import org.koishi.launcher.h2co3core.mod.LocalModFile;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.plugins.FFmpegPlugin;

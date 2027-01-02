@@ -1,10 +1,9 @@
 package org.koishi.launcher.h2co3.ui.manage
 
-import org.koishi.launcher.h2co3.manage.ModpackFileSelectionController
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3core.mod.ModAdviser
 import org.koishi.launcher.h2co3core.mod.ModpackExportInfo
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 import java.io.File
 
 internal fun createModpackFileSelectionController(

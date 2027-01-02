@@ -12,12 +12,6 @@ public abstract class ArrayListenerHelper<T extends ObservableArray<T>> extends 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     // Static methods
 
-    protected final T observable;
-
-    public ArrayListenerHelper(T observable) {
-        this.observable = observable;
-    }
-
     public static <T extends ObservableArray<T>> ArrayListenerHelper addListener(ArrayListenerHelper helper, T observable, InvalidationListener listener) {
         if (listener == null) {
             throw new NullPointerException();
@@ -46,9 +40,6 @@ public abstract class ArrayListenerHelper<T extends ObservableArray<T>> extends 
         return (helper == null)? null : helper.removeListener(listener);
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    // Common implementations
-
     public static  void fireValueChangedEvent(ArrayListenerHelper helper, boolean sizeChanged, int from, int to) {
         if (helper != null && (from < to || sizeChanged)) {
             helper.fireValueChangedEvent(sizeChanged, from, to);
@@ -57,6 +48,15 @@ public abstract class ArrayListenerHelper<T extends ObservableArray<T>> extends 
 
     public static  boolean hasListeners(ArrayListenerHelper helper) {
         return helper != null;
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Common implementations
+
+    protected final T observable;
+
+    public ArrayListenerHelper(T observable) {
+        this.observable = observable;
     }
 
     protected abstract ArrayListenerHelper addListener(InvalidationListener listener);

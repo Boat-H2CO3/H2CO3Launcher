@@ -17,31 +17,13 @@
  */
 package org.koishi.launcher.h2co3core.mod.modrinth;
 
-import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
-import static org.koishi.launcher.h2co3core.util.Pair.pair;
-
-import com.google.gson.annotations.SerializedName;
-import com.google.gson.reflect.TypeToken;
-
-import org.jetbrains.annotations.Nullable;
-import org.koishi.launcher.h2co3core.mod.LocalModFile;
-import org.koishi.launcher.h2co3core.mod.ModLoaderType;
-import org.koishi.launcher.h2co3core.mod.RemoteMod;
-import org.koishi.launcher.h2co3core.mod.RemoteModRepository;
-import org.koishi.launcher.h2co3core.util.DigestUtils;
-import org.koishi.launcher.h2co3core.util.Lang;
-import org.koishi.launcher.h2co3core.util.Pair;
-import org.koishi.launcher.h2co3core.util.StringUtils;
-import org.koishi.launcher.h2co3core.util.gson.JsonUtils;
-import org.koishi.launcher.h2co3core.util.io.HttpRequest;
-import org.koishi.launcher.h2co3core.util.io.NetworkUtils;
-import org.koishi.launcher.h2co3core.util.io.ResponseCodeException;
-
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -49,6 +31,26 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import org.jetbrains.annotations.Nullable;
+import org.koishi.launcher.h2co3core.mod.LocalModFile;
+import org.koishi.launcher.h2co3core.mod.ModLoaderType;
+import org.koishi.launcher.h2co3core.mod.RemoteMod;
+import org.koishi.launcher.h2co3core.mod.RemoteModRepository;
+import org.koishi.launcher.h2co3core.util.DigestUtils;
+import org.koishi.launcher.h2co3core.util.gson.JsonUtils;
+import org.koishi.launcher.h2co3core.util.io.HttpRequest;
+import org.koishi.launcher.h2co3core.util.io.NetworkUtils;
+import org.koishi.launcher.h2co3core.util.io.ResponseCodeException;
+import org.koishi.launcher.h2co3core.util.Lang;
+import org.koishi.launcher.h2co3core.util.Pair;
+import org.koishi.launcher.h2co3core.util.StringUtils;
+
+import com.google.gson.annotations.SerializedName;
+import com.google.gson.reflect.TypeToken;
+
+import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
+import static org.koishi.launcher.h2co3core.util.Pair.pair;
 
 public final class ModrinthRemoteModRepository implements RemoteModRepository {
     public static final ModrinthRemoteModRepository MODS = new ModrinthRemoteModRepository("mod");
@@ -107,6 +109,44 @@ public final class ModrinthRemoteModRepository implements RemoteModRepository {
                 .getJson(new TypeToken<Response<ProjectSearchResult>>() {
                 }.getType());
         return new SearchResult(response.getHits().stream().map(ProjectSearchResult::toMod), (int)Math.ceil((double)response.totalHits / pageSize));
+    }
+
+    /**
+     * 批量按 SHA-1 反查 Modrinth 文件，返回 SHA-1 → 文件 的映射，用于整合包导出时补全下载地址与大小。
+     */
+    public static Map<String, ProjectVersionFile> matchFilesBySha1(Collection<String> sha1s) throws IOException {
+        if (sha1s.isEmpty()) {
+            return Collections.emptyMap();
+        }
+
+        Map<String, BulkFiles> response = HttpRequest.POST(PREFIX + "/v2/version_files")
+                .json(mapOf(pair("hashes", sha1s), pair("algorithm", "sha1")))
+                .getJson(new TypeToken<Map<String, BulkFiles>>() {
+                }.getType());
+
+        Map<String, ProjectVersionFile> result = new HashMap<>();
+        for (Map.Entry<String, BulkFiles> entry : response.entrySet()) {
+            List<ProjectVersionFile> files = entry.getValue().getFiles();
+            if (files == null || files.isEmpty()) {
+                continue;
+            }
+            files.stream().filter(ProjectVersionFile::isPrimary).findFirst()
+                    .or(() -> files.stream().findFirst())
+                    .ifPresent(file -> result.put(entry.getKey(), file));
+        }
+        return result;
+    }
+
+    private static class BulkFiles {
+        private final List<ProjectVersionFile> files;
+
+        public BulkFiles(List<ProjectVersionFile> files) {
+            this.files = files;
+        }
+
+        public List<ProjectVersionFile> getFiles() {
+            return files;
+        }
     }
 
     @Override

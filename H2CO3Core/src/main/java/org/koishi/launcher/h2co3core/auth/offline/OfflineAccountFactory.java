@@ -36,10 +36,6 @@ public final class OfflineAccountFactory extends AccountFactory<OfflineAccount> 
         this.downloader = downloader;
     }
 
-    public static UUID getUUIDFromUserName(String username) {
-        return UUID.nameUUIDFromBytes(("OfflinePlayer:" + username).getBytes(UTF_8));
-    }
-
     @Override
     public AccountLoginType getLoginType() {
         return AccountLoginType.USERNAME;
@@ -75,6 +71,10 @@ public final class OfflineAccountFactory extends AccountFactory<OfflineAccount> 
         Skin skin = Skin.fromStorage(tryCast(storage.get("skin"), Map.class).orElse(null));
 
         return new OfflineAccount(downloader, username, uuid, skin);
+    }
+
+    public static UUID getUUIDFromUserName(String username) {
+        return UUID.nameUUIDFromBytes(("OfflinePlayer:" + username).getBytes(UTF_8));
     }
 
     public static class AdditionalData {

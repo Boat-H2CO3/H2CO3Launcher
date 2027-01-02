@@ -30,23 +30,54 @@ __attribute__((constructor)) void h2co3_launcher_env_init() {
 }
 
 void h2co3LauncherSetPrimaryClipString(const char* string) {
+    if (string == NULL || h2co3Launcher == NULL || h2co3Launcher->android_jvm == NULL) return;
     PrepareH2CO3LauncherBridgeJNI();
-    CallH2CO3LauncherBridgeJNIFunc( , Void, setPrimaryClipString, "(Ljava/lang/String;)V", (*env)->NewStringUTF(env, string));
+    if (env == NULL) return;
+    jmethodID method = (*env)->GetMethodID(env, h2co3Launcher->class_H2CO3LauncherBridge, "setPrimaryClipString", "(Ljava/lang/String;)V");
+    if (method == NULL) {
+        (*env)->ExceptionClear(env);
+        H2CO3LAUNCHER_INTERNAL_LOG("Failed to find method setPrimaryClipString");
+        return;
+    }
+    jstring javaString = (*env)->NewStringUTF(env, string);
+    if (javaString == NULL) {
+        (*env)->ExceptionClear(env);
+        return;
+    }
+    (*env)->CallVoidMethod(env, h2co3Launcher->object_H2CO3LauncherBridge, method, javaString);
+    if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
+        H2CO3LAUNCHER_INTERNAL_LOG("setPrimaryClipString threw an exception");
+    }
+    (*env)->DeleteLocalRef(env, javaString);
 }
 
 const char* h2co3LauncherGetPrimaryClipString() {
+    if (h2co3Launcher == NULL || h2co3Launcher->android_jvm == NULL) return NULL;
     PrepareH2CO3LauncherBridgeJNI();
+    if (env == NULL) return NULL;
     if (h2co3Launcher->clipboard_string != NULL) {
         free(h2co3Launcher->clipboard_string);
         h2co3Launcher->clipboard_string = NULL;
     }
-    CallH2CO3LauncherBridgeJNIFunc(jstring clipstr = , Object, getPrimaryClipString, "()Ljava/lang/String;");
-    const char* string = NULL;
+    jmethodID method = (*env)->GetMethodID(env, h2co3Launcher->class_H2CO3LauncherBridge, "getPrimaryClipString", "()Ljava/lang/String;");
+    if (method == NULL) {
+        (*env)->ExceptionClear(env);
+        H2CO3LAUNCHER_INTERNAL_LOG("Failed to find method getPrimaryClipString");
+        return NULL;
+    }
+    jstring clipstr = (jstring) (*env)->CallObjectMethod(env, h2co3Launcher->object_H2CO3LauncherBridge, method);
     if (clipstr != NULL) {
-        string = (*env)->GetStringUTFChars(env, clipstr, NULL);
-        if (string != NULL) {
-            h2co3Launcher->clipboard_string = strdup(string);
+        const char *chars = (*env)->GetStringUTFChars(env, clipstr, NULL);
+        if (chars != NULL) {
+            h2co3Launcher->clipboard_string = strdup(chars);
+            (*env)->ReleaseStringUTFChars(env, clipstr, chars);
+        } else {
+            (*env)->ExceptionClear(env);
         }
+        (*env)->DeleteLocalRef(env, clipstr);
+    } else if ((*env)->ExceptionCheck(env)) {
+        (*env)->ExceptionClear(env);
     }
     return h2co3Launcher->clipboard_string;
 }
