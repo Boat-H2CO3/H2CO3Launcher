@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.version
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
@@ -20,7 +20,7 @@ class DuplicateVersionDialog(
     profile: Profile,
     version: String,
     callback: FutureCallback<ArrayList<Object>>
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     init {
         setCancelable(false)

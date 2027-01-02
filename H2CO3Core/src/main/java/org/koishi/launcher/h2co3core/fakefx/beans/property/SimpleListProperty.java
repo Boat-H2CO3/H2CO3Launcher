@@ -20,6 +20,22 @@ public class SimpleListProperty<E> extends ListPropertyBase<E> {
     private final String name;
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Object getBean() {
+        return bean;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    /**
      * The constructor of {@code SimpleListProperty}
      */
     public SimpleListProperty() {
@@ -63,22 +79,6 @@ public class SimpleListProperty<E> extends ListPropertyBase<E> {
         super(initialValue);
         this.bean = bean;
         this.name = (name == null) ? DEFAULT_NAME : name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Object getBean() {
-        return bean;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getName() {
-        return name;
     }
 
 }

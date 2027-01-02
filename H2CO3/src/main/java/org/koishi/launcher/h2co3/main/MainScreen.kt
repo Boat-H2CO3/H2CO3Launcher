@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.graphics.drawable.toBitmap
-import org.koishi.launcher.h2co3.compose.H2Progress
+import org.koishi.launcher.h2co3.compose.H2CO3Progress
 import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.game.TexturesLoader
@@ -279,7 +279,7 @@ private fun VersionCard(controller: MainController) {
     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(13.dp)) {
             if (loading) {
-                H2Progress(progress = null, modifier = Modifier.fillMaxWidth())
+                H2CO3Progress(progress = null, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
             }
             Row(

@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
-import org.koishi.launcher.h2co3.compose.event.H2EventHost
+import org.koishi.launcher.h2co3.compose.event.H2CO3EventHost
 import org.koishi.launcher.h2co3.R
 
 enum class MainShellTab {
@@ -185,6 +185,6 @@ fun MainShellScreen(
                 }
             }
         }
-        H2EventHost()
+        H2CO3EventHost()
     }
 }

@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.koishi.launcher.h2co3.compose.control.KeycodeSelectionLogic
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3.control.view.KeycodeView
 import org.koishi.launcher.h2co3.control.view.KeycodeView.OnKeycodeChangeListener
 import org.koishi.launcher.h2co3.R
@@ -35,7 +35,7 @@ class SelectKeycodeDialog(
     private val list: ObservableList<Int>,
     private val singleSelection: Boolean,
     mouse: Boolean
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
     private val selectionProperty = SimpleIntegerProperty(this, "selection", -1)
 
     private val mouseEnabled: Boolean = mouse

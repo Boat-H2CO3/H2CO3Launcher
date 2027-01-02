@@ -9,14 +9,6 @@ public abstract class StringExpression implements ObservableStringValue {
     public StringExpression() {
     }
 
-    public static StringExpression stringExpression(
-            final ObservableValue<?> value) {
-        if (value == null) {
-            throw new NullPointerException("Value must be specified.");
-        }
-        return StringFormatter.convert(value);
-    }
-
     @Override
     public String getValue() {
         return get();
@@ -25,6 +17,14 @@ public abstract class StringExpression implements ObservableStringValue {
     public final String getValueSafe() {
         final String value = get();
         return value == null ? "" : value;
+    }
+
+    public static StringExpression stringExpression(
+            final ObservableValue<?> value) {
+        if (value == null) {
+            throw new NullPointerException("Value must be specified.");
+        }
+        return StringFormatter.convert(value);
     }
 
     public StringExpression concat(Object other) {

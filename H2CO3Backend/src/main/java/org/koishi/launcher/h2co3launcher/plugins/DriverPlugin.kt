@@ -8,7 +8,12 @@ import android.content.pm.PackageManager
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
 
 object DriverPlugin {
-    data class Driver(val driver: String, val path: String)
+    const val DEFAULT_DRIVER_LIB = "libvulkan_freedreno.so"
+    const val GPU_ADRENO = "adreno"
+    const val GPU_MALI = "mali"
+    const val GPU_ANY = "any"
+
+    data class Driver(val driver: String, val path: String, val lib: String = DEFAULT_DRIVER_LIB, val gpu: String = GPU_ADRENO)
 
     @Volatile
     private var isInit = false
@@ -60,7 +65,9 @@ object DriverPlugin {
                 target.add(
                     Driver(
                         driver,
-                        nativeLibraryDir
+                        nativeLibraryDir,
+                        metaData.getString("driverLib") ?: DEFAULT_DRIVER_LIB,
+                        metaData.getString("driverGpu") ?: GPU_ADRENO
                     )
                 )
             }

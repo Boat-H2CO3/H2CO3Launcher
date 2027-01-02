@@ -20,6 +20,22 @@ public class SimpleSetProperty<E> extends SetPropertyBase<E> {
     private final String name;
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Object getBean() {
+        return bean;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    /**
      * The constructor of {@code SimpleSetProperty}
      */
     public SimpleSetProperty() {
@@ -63,22 +79,6 @@ public class SimpleSetProperty<E> extends SetPropertyBase<E> {
         super(initialValue);
         this.bean = bean;
         this.name = (name == null) ? DEFAULT_NAME : name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Object getBean() {
-        return bean;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getName() {
-        return name;
     }
 
 }

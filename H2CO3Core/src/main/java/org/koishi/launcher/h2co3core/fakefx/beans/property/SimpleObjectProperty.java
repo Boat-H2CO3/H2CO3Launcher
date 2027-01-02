@@ -20,6 +20,22 @@ public class SimpleObjectProperty<T> extends ObjectPropertyBase<T> {
     private final String name;
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Object getBean() {
+        return bean;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    /**
      * The constructor of {@code ObjectProperty}
      */
     public SimpleObjectProperty() {
@@ -63,22 +79,6 @@ public class SimpleObjectProperty<T> extends ObjectPropertyBase<T> {
         super(initialValue);
         this.bean = bean;
         this.name = (name == null) ? DEFAULT_NAME : name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Object getBean() {
-        return bean;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getName() {
-        return name;
     }
 
 }

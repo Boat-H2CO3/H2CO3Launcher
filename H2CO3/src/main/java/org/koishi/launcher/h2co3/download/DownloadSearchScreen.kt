@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.download
 
-import org.koishi.launcher.h2co3.compose.H2AsyncImage
+import org.koishi.launcher.h2co3.compose.H2CO3AsyncImage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -357,7 +357,7 @@ private fun DownloadItemCard(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            H2AsyncImage(
+            H2CO3AsyncImage(
                 model = item.iconUrl,
                 modifier = Modifier.size(36.dp)
             )

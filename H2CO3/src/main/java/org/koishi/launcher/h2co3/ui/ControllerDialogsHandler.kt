@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.app.Activity
 import org.koishi.launcher.h2co3.H2CO3LauncherApplication
 import org.koishi.launcher.h2co3.R
@@ -58,7 +58,7 @@ class ControllerDialogsHandler : ControllerDialogs.Handler {
 
     private fun showNotice(activity: Activity, build: (Activity) -> Notice) {
         val notice = build(activity)
-        val dialog = H2ComposeDialog(activity)
+        val dialog = H2CO3ComposeDialog(activity)
         dialog.setCancelable(false)
         dialog.setDialogContent {
                 ControllerNoticeDialogScreen(

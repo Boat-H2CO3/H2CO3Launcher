@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.version
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.version.RenameVersionController
 import org.koishi.launcher.h2co3.version.RenameVersionScreen
@@ -15,7 +15,7 @@ class RenameVersionDialog(
     context: Context,
     oldName: String,
     callback: FutureCallback<String>
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     private val future = CompletableFuture<String>()
 

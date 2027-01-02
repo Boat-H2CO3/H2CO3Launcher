@@ -1,17 +1,16 @@
 package org.koishi.launcher.h2co3launcher;
 
-import static org.koishi.launcher.h2co3core.util.platform.Architecture.ARCH_X86;
-import static org.koishi.launcher.h2co3core.util.platform.Architecture.is64BitsDevice;
-
-import android.content.Context;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.os.Build;
-import android.system.Os;
-import android.util.ArrayMap;
-
-import com.jaredrummler.android.device.DeviceName;
-import com.oracle.dalvik.VMLauncher;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.InputStreamReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import org.koishi.launcher.h2co3core.util.platform.Architecture;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
@@ -20,17 +19,18 @@ import org.koishi.launcher.h2co3launcher.plugins.FFmpegPlugin;
 import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
+import com.jaredrummler.android.device.DeviceName;
+import com.oracle.dalvik.VMLauncher;
+
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.system.Os;
+import android.util.ArrayMap;
+
+import static org.koishi.launcher.h2co3core.util.platform.Architecture.ARCH_X86;
+import static org.koishi.launcher.h2co3core.util.platform.Architecture.is64BitsDevice;
 
 public class H2CO3Launcher {
 
@@ -160,13 +160,17 @@ public class H2CO3Launcher {
     }
 
     private static String[] rebaseArgs(H2CO3LauncherConfig config) throws IOException {
-        String pluginLibPath = config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM
-                ? RendererPlugin.getSelected().getPath() : null;
+        H2CO3LauncherConfig.RendererOverride override = config.getRendererOverride();
+        String pluginLibPath = override != null
+                ? (override.getPath() == null || override.getPath().isEmpty() ? null : override.getPath())
+                : (config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM
+                ? RendererPlugin.getSelected().getPath() : null);
         String libraryPath = getLibraryPath(config.getContext(), config.getJavaPath(), pluginLibPath, getCompatLwjglNativesDir(config));
-        String glLibName = config.getRenderer() == null ? null
+        String glLibName = override != null ? override.getGLPath()
+                : (config.getRenderer() == null ? null
                 : (config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM
                 ? RendererPlugin.getSelected().getPath() + "/" + RendererPlugin.getSelected().getGlName()
-                : config.getRenderer().getGlLibName());
+                : config.getRenderer().getGlLibName()));
         ArrayList<String> argList = new ArrayList<>(Arrays.asList(config.getArgs()));
         argList.add(0, config.getJavaPath() + "/bin/java");
         String[] args = new String[argList.size()];
@@ -185,6 +189,10 @@ public class H2CO3Launcher {
         return args;
     }
 
+    private static boolean hasLwjgl3ify(File gameDir) {
+        return new File(gameDir, "config/lwjgl3ify.cfg").isFile();
+    }
+
     private static void addCommonEnv(H2CO3LauncherConfig config, HashMap<String, String> envMap) {
         if (H2CO3_VERSION_CODE != -1) {
             envMap.put("H2CO3_VERSION_CODE", H2CO3_VERSION_CODE + "");
@@ -194,10 +202,22 @@ public class H2CO3Launcher {
         envMap.put("H2CO3LAUNCHER_NATIVEDIR", config.getContext().getApplicationInfo().nativeLibraryDir);
         envMap.put("POJAV_NATIVEDIR", config.getContext().getApplicationInfo().nativeLibraryDir);
         envMap.put("DRIVER_PATH", DriverPlugin.getSelected().getPath());
+        envMap.put("DRIVER_LIB", DriverPlugin.getSelected().getLib());
+        envMap.put("DRIVER_GPU", DriverPlugin.getSelected().getGpu());
         envMap.put("TMPDIR", config.getContext().getCacheDir().getAbsolutePath());
         envMap.put("PATH", config.getJavaPath() + "/bin:" + Os.getenv("PATH"));
         envMap.put("LD_LIBRARY_PATH", getLibraryPath(config.getContext(), config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM ? RendererPlugin.getSelected().getPath() : null, getCompatLwjglNativesDir(config)));
         envMap.put("FORCE_VSYNC", "false");
+        envMap.put("ALSOFT_DRIVERS", "opensl");
+        File gameDir = new File(config.getWorkingDir());
+        if (hasLwjgl3ify(gameDir)) {
+            File xdgDataHome = new File(gameDir, ".local/share");
+            if (!xdgDataHome.isDirectory()) {
+                xdgDataHome.mkdirs();
+            }
+            envMap.put("XDG_DATA_HOME", xdgDataHome.getAbsolutePath());
+        }
+        envMap.put("MOD_ANDROID_RUNTIME", config.getContext().getDir("runtime_mod", 0).getAbsolutePath());
         FFmpegPlugin.discover(config.getContext());
         if (FFmpegPlugin.isAvailable) {
             envMap.put("PATH", FFmpegPlugin.libraryPath + ":" + envMap.get("PATH"));
@@ -206,8 +226,20 @@ public class H2CO3Launcher {
         if (config.isUseVkDriverSystem()) {
             envMap.put("VULKAN_DRIVER_SYSTEM", "1");
         }
+        if (config.isUseVulkanShim()) {
+            envMap.put("VKSHIM_ENABLE", "1");
+        }
         if (config.isBigCore()) {
             envMap.put("POJAV_BIG_CORE_AFFINITY", "1");
+        }
+        // 供 flite 等原生桥在游戏 JVM 内 attach 回安卓运行时（对应 FCL 的 DALVIK_JAVAVM / DALVIK_APPLICATION）。
+        long javaVmPtr = H2CO3LauncherBridge.getJavaVMPointer();
+        if (javaVmPtr != -1L) {
+            envMap.put("DALVIK_JAVAVM", String.valueOf(javaVmPtr));
+            String applicationPtr = H2CO3LauncherBridge.jObjectToString(config.getContext().getApplicationContext());
+            if (applicationPtr != null) {
+                envMap.put("DALVIK_APPLICATION", applicationPtr);
+            }
         }
     }
 
@@ -217,6 +249,9 @@ public class H2CO3Launcher {
 
         if (config.getInstalledModLoaders().isInstallForge()) {
             envMap.put("INST_FORGE", "1");
+        }
+        if (config.getInstalledModLoaders().isInstallCleanroom()) {
+            envMap.put("INST_CLEANROOM", "1");
         }
         if (config.getInstalledModLoaders().isInstallNeoForge()) {
             envMap.put("INST_NEOFORGE", "1");
@@ -236,6 +271,11 @@ public class H2CO3Launcher {
     }
 
     private static void addRendererEnv(H2CO3LauncherConfig config, HashMap<String, String> envMap) {
+        H2CO3LauncherConfig.RendererOverride override = config.getRendererOverride();
+        if (override != null) {
+            addRendererEnvOverride(config, override, envMap);
+            return;
+        }
         H2CO3LauncherConfig.Renderer renderer = config.getRenderer() == null ? H2CO3LauncherConfig.Renderer.RENDERER_GL4ES : config.getRenderer();
         if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM) {
             String eglName = RendererPlugin.getSelected().getEglName();
@@ -308,7 +348,144 @@ public class H2CO3Launcher {
         }
     }
 
+    private static void addRendererEnvOverride(H2CO3LauncherConfig config, H2CO3LauncherConfig.RendererOverride override, HashMap<String, String> envMap) {
+        String nativeDir = config.getContext().getApplicationInfo().nativeLibraryDir;
+        String path = override.getPath() == null ? "" : override.getPath();
+        String id = override.getId();
+        String rendererLibDir = path.isEmpty() ? nativeDir : path;
+        envMap.put("LIBGL_STRING", override.getName());
+        envMap.put("LIBGL_NAME", override.getGlName());
+        envMap.put("LIBEGL_NAME", override.getEglName());
+        envMap.put("LIBGL_BACKEND_ANGLE", "0");
+        if (!path.isEmpty()) {
+            if (override.getPojavRendererId() != null && !override.getPojavRendererId().isEmpty()) {
+                envMap.put("POJAV_RENDERER", override.getPojavRendererId());
+            }
+            String eglName = override.getEglName();
+            if (eglName.startsWith("/")) {
+                eglName = path + eglName;
+            }
+            envMap.put("LIBEGL_NAME", eglName);
+            envMap.put("POJAVEXEC_EGL", eglName);
+            applyRendererEnvList(override.getPojavEnv(), envMap, path);
+            applyRendererEnvList(override.getBoatEnv(), envMap, path);
+            if (!envMap.containsKey("MESA_GLSL_CACHE_DIR")) {
+                envMap.put("MESA_GLSL_CACHE_DIR", config.getContext().getCacheDir().getAbsolutePath());
+            }
+            if ("gallium_virgl".equals(envMap.get("POJAV_RENDERER")) && !envMap.containsKey("VTEST_SOCKET_NAME")) {
+                envMap.put("VTEST_SOCKET_NAME", new File(config.getContext().getCacheDir(), ".virgl_test").getAbsolutePath());
+            }
+            File vts = new File(rendererLibDir, "libvirgl_test_server.so");
+            if (vts.isFile()) {
+                envMap.put("VIRGL_TEST_SERVER", vts.getAbsolutePath());
+            }
+        } else if (H2CO3LauncherConfig.RENDERER_ID_GL4ES.equals(id) || H2CO3LauncherConfig.RENDERER_ID_VGPU.equals(id)) {
+            envMap.put("LIBGL_ES", "2");
+            envMap.put("LIBGL_MIPMAP", "3");
+            envMap.put("LIBGL_NORMALIZE", "1");
+            envMap.put("LIBGL_NOINTOVLHACK", "1");
+            envMap.put("LIBGL_NOERROR", "1");
+            envMap.put("POJAV_RENDERER", H2CO3LauncherConfig.RENDERER_ID_GL4ES.equals(id) ? "opengles2" : "opengles2_vgpu");
+        } else if (H2CO3LauncherConfig.RENDERER_ID_NGGL4ES.equals(id)) {
+            envMap.put("LIBGL_USE_MC_COLOR", "1");
+            envMap.put("DLOPEN", "libspirv-cross-c-shared.so");
+            envMap.put("LIBGL_GL", "31");
+            envMap.put("LIBGL_ES", "3");
+            envMap.put("LIBGL_NORMALIZE", "1");
+            envMap.put("LIBGL_NOINTOVLHACK", "1");
+            envMap.put("LIBGL_NOERROR", "1");
+            envMap.put("POJAV_RENDERER", "opengles3");
+            envMap.put("POJAVEXEC_EGL", "libEGL.so");
+        } else if (H2CO3LauncherConfig.RENDERER_ID_GL4ESPLUS.equals(id)) {
+            envMap.put("LIBGL_ES", "3");
+            envMap.put("LIBGL_MIPMAP", "3");
+            envMap.put("LIBGL_NORMALIZE", "1");
+            envMap.put("LIBGL_NOINTOVLHACK", "1");
+            envMap.put("LIBGL_SHADERCONVERTER", "1");
+            envMap.put("LIBGL_GL", "21");
+            envMap.put("LIBGL_USEVBO", "1");
+            envMap.put("POJAV_RENDERER", "opengles3");
+            envMap.put("POJAVEXEC_EGL", override.getEglName());
+        } else if (H2CO3LauncherConfig.RENDERER_ID_ZINK.equals(id)) {
+            envMap.put("MESA_GLSL_CACHE_DIR", config.getContext().getCacheDir().getAbsolutePath());
+            envMap.put("MESA_GL_VERSION_OVERRIDE", "4.6");
+            envMap.put("MESA_GLSL_VERSION_OVERRIDE", "460");
+            envMap.put("force_glsl_extensions_warn", "true");
+            envMap.put("allow_higher_compat_version", "true");
+            envMap.put("allow_glsl_extension_directive_midshader", "true");
+            envMap.put("POJAV_RENDERER", "opengles3_desktopgl_zink_kopper");
+            envMap.put("LIBGL_ES", "3");
+            envMap.put("POJAVEXEC_EGL", override.getEglName());
+        } else if (H2CO3LauncherConfig.RENDERER_ID_MOBILEGLUES.equals(id)) {
+            envMap.put("POJAV_RENDERER", "opengles3_mobileglues");
+            envMap.put("LIBGL_ES", "3");
+            envMap.put("LIBGL_EGL", "libmobileglues.so");
+            envMap.put("POJAVEXEC_EGL", "libmobileglues.so");
+            File mgDir = new File(config.getContext().getFilesDir(), "mobileglues");
+            org.koishi.launcher.h2co3launcher.utils.MobileGluesConfig.writeDefaults(mgDir);
+            envMap.put("MG_DIR_PATH", mgDir.getAbsolutePath());
+            envMap.put("MG_COUNT_LAUNCH", "1");
+        } else if (H2CO3LauncherConfig.RENDERER_ID_VIRGL.equals(id)) {
+            envMap.put("MESA_GLSL_CACHE_DIR", config.getContext().getCacheDir().getAbsolutePath());
+            envMap.put("MESA_GL_VERSION_OVERRIDE", "4.3");
+            envMap.put("MESA_GLSL_VERSION_OVERRIDE", "430");
+            envMap.put("force_glsl_extensions_warn", "true");
+            envMap.put("allow_higher_compat_version", "true");
+            envMap.put("allow_glsl_extension_directive_midshader", "true");
+            envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "zink");
+            envMap.put("VTEST_SOCKET_NAME", new File(config.getContext().getCacheDir(), ".virgl_test").getAbsolutePath());
+            envMap.put("GALLIUM_DRIVER", "virpipe");
+            envMap.put("POJAV_RENDERER", "gallium_virgl");
+            envMap.put("OSMESA_NO_FLUSH_FRONTBUFFER", "1");
+        } else if (H2CO3LauncherConfig.RENDERER_ID_FREEDRENO.equals(id)) {
+            envMap.put("MESA_GLSL_CACHE_DIR", config.getContext().getCacheDir().getAbsolutePath());
+            envMap.put("MESA_GL_VERSION_OVERRIDE", "4.6");
+            envMap.put("MESA_GLSL_VERSION_OVERRIDE", "460");
+            envMap.put("force_glsl_extensions_warn", "true");
+            envMap.put("allow_higher_compat_version", "true");
+            envMap.put("allow_glsl_extension_directive_midshader", "true");
+            envMap.put("MESA_LOADER_DRIVER_OVERRIDE", "kgsl");
+            envMap.put("VTEST_SOCKET_NAME", new File(config.getContext().getCacheDir(), ".virgl_test").getAbsolutePath());
+            envMap.put("GALLIUM_DRIVER", "freedreno");
+            envMap.put("POJAV_RENDERER", "gallium_freedreno");
+        } else {
+            envMap.put("POJAVEXEC_EGL", override.getEglName());
+            applyRendererEnvList(override.getPojavEnv(), envMap, path);
+            applyRendererEnvList(override.getBoatEnv(), envMap, path);
+        }
+        if ("1".equals(envMap.get("SFPEW_LAYER"))) {
+            String sfpewEgl = envMap.get("POJAVEXEC_EGL");
+            if (sfpewEgl != null) {
+                envMap.put("SFPEW_EGL", sfpewEgl);
+            }
+        }
+        String egl = "1".equals(envMap.get("SFPEW_LAYER")) ? nativeDir + "/libSimpleFPEWrapper.so" : envMap.get("POJAVEXEC_EGL");
+        if (egl != null && !egl.startsWith("/")) {
+            File candidate = new File(rendererLibDir, egl);
+            egl = candidate.isFile() ? candidate.getAbsolutePath() : null;
+        }
+        if (egl != null) {
+            envMap.put("SDL_EGL_LIBRARY", egl);
+        }
+        String gl;
+        if ("1".equals(envMap.get("SFPEW_LAYER"))) {
+            gl = nativeDir + "/libSimpleFPEWrapper.so";
+        } else {
+            gl = override.getGlName();
+            if (!gl.isEmpty()) {
+                gl = gl.startsWith("/") ? (path.isEmpty() ? gl : path + gl) : rendererLibDir + "/" + gl;
+            }
+        }
+        if (!gl.isEmpty() && new File(gl).isFile()) {
+            envMap.put("SDL_OPENGL_LIBRARY", gl);
+        }
+    }
+
     private static void applyRendererEnvList(List<String> envList, HashMap<String, String> envMap) {
+        applyRendererEnvList(envList, envMap, RendererPlugin.getSelected().getPath());
+    }
+
+    private static void applyRendererEnvList(List<String> envList, HashMap<String, String> envMap, String pluginPath) {
         if (envList == null) {
             return;
         }
@@ -318,7 +495,7 @@ public class H2CO3Launcher {
                 return;
             }
             if (split[0].equals("LIB_MESA_NAME") || split[0].equals("MESA_LIBRARY")) {
-                envMap.put(split[0], RendererPlugin.getSelected().getPath() + "/" + split[1]);
+                envMap.put(split[0], pluginPath + "/" + split[1]);
             } else {
                 envMap.put(split[0], split[1]);
             }
@@ -384,7 +561,31 @@ public class H2CO3Launcher {
         // OSHI 7.7 FFM looks up utmp symbols that bionic does not provide; expose the stub library globally.
         bridge.dlopen(nativeDir + "/libosshim.so");
         bridge.dlopen(nativeDir + "/libopenal.so");
-        if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM) {
+        H2CO3LauncherConfig.RendererOverride override = config.getRendererOverride();
+        if (override != null) {
+            String path = override.getPath() == null ? "" : override.getPath();
+            if (!path.isEmpty()) {
+                for (List<String> envList : Arrays.asList(override.getPojavEnv(), override.getBoatEnv())) {
+                    if (envList == null) {
+                        continue;
+                    }
+                    envList.forEach(env -> {
+                        String[] split = env.split("=", 2);
+                        if (split[0].equals("DLOPEN") && split.length > 1) {
+                            for (String lib : split[1].split(",")) {
+                                bridge.dlopen(path + "/" + lib);
+                            }
+                        }
+                    });
+                }
+                bridge.dlopen(override.getGLPath());
+            } else {
+                if (H2CO3LauncherConfig.RENDERER_ID_NGGL4ES.equals(override.getId())) {
+                    bridge.dlopen(nativeDir + "/libspirv-cross-c-shared.so");
+                }
+                bridge.dlopen(nativeDir + "/" + override.getGlName());
+            }
+        } else if (renderer == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM) {
             for (List<String> envList : Arrays.asList(RendererPlugin.getSelected().getH2co3Env(), RendererPlugin.getSelected().getCompatEnv())) {
                 if (envList == null) {
                     continue;
@@ -403,6 +604,10 @@ public class H2CO3Launcher {
         } else {
             bridge.dlopen(nativeDir + "/" + renderer.getGlLibName());
         }
+        // flite 系列 shim 把游戏 text-to-speech 桥接到安卓系统 TTS，供游戏经 JNA 按名加载。
+        bridge.dlopen(nativeDir + "/libflite_cmu_us_kal16.so");
+        bridge.dlopen(nativeDir + "/libflite.so");
+        bridge.dlopen(nativeDir + "/libfliteWrapper.so");
     }
 
     private static void launch(H2CO3LauncherConfig config, H2CO3LauncherBridge bridge, String task) throws IOException {
@@ -431,6 +636,7 @@ public class H2CO3Launcher {
         }
         bridge.setLdLibraryPath(getLibraryPath(config.getContext(), config.getJavaPath(), config.getRenderer() == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM ? RendererPlugin.getSelected().getPath() : null, getCompatLwjglNativesDir(config)));
         bridge.setupExitTrap(bridge);
+        H2CO3LauncherBridge.initializeHooks();
         log(bridge, "Hook success");
         int exitCode = VMLauncher.launchJVM(args);
         bridge.onExit(exitCode);
@@ -471,7 +677,11 @@ public class H2CO3Launcher {
     }
 
     public static H2CO3LauncherBridge launchMinecraft(H2CO3LauncherConfig config) {
-        return launchTask(config, "latest_game.log", "Minecraft", true, true, true, config.isCompatLwjgl());
+        H2CO3LauncherBridge bridge = launchTask(config, "latest_game.log", "Minecraft", true, true, true, config.isCompatLwjgl());
+        // 标志先落在 bridge 实例上：launch 线程无 Looper，不能在此触碰 CallbackBridge（类初始化含 Choreographer）
+        bridge.setCleanroomActive(config.getInstalledModLoaders() != null
+                && config.getInstalledModLoaders().isInstallCleanroom());
+        return bridge;
     }
 
     public static H2CO3LauncherBridge launchJarExecutor(H2CO3LauncherConfig config) {

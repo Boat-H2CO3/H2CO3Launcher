@@ -30,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.koishi.launcher.h2co3.compose.H2Progress
+import org.koishi.launcher.h2co3.compose.H2CO3Progress
 import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.util.AppEnv
@@ -172,7 +172,7 @@ private fun TaskProgressRow(item: ActiveTaskItem) {
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(4.dp))
-        H2Progress(
+        H2CO3Progress(
             progress = if (progress < 0.0) null else progress.toFloat(),
             modifier = Modifier.fillMaxWidth()
         )

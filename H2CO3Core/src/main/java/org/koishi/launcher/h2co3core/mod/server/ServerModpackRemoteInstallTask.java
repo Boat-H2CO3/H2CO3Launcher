@@ -35,7 +35,6 @@ import java.util.List;
 
 public class ServerModpackRemoteInstallTask extends Task<Void> {
 
-    public static final String MODPACK_TYPE = "Server";
     private final String name;
     private final DefaultDependencyManager dependency;
     private final DefaultGameRepository repository;
@@ -91,4 +90,6 @@ public class ServerModpackRemoteInstallTask extends Task<Void> {
     public void execute() throws Exception {
         dependencies.add(new ServerModpackCompletionTask(dependency, name, new ModpackConfiguration<>(manifest, MODPACK_TYPE, manifest.getName(), manifest.getVersion(), Collections.emptyList())));
     }
+
+    public static final String MODPACK_TYPE = "Server";
 }

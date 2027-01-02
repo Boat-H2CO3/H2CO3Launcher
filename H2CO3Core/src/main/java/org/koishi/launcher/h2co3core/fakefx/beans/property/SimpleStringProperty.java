@@ -17,6 +17,22 @@ public class SimpleStringProperty extends StringPropertyBase {
     private final String name;
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Object getBean() {
+        return bean;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    /**
      * The constructor of {@code StringProperty}
      */
     public SimpleStringProperty() {
@@ -60,22 +76,6 @@ public class SimpleStringProperty extends StringPropertyBase {
         super(initialValue);
         this.bean = bean;
         this.name = (name == null) ? DEFAULT_NAME : name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Object getBean() {
-        return bean;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getName() {
-        return name;
     }
 
 }

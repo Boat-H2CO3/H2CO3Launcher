@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.main
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.game.JarExecutorHelper
 import org.koishi.launcher.h2co3.main.JarExecuteArgsScreen
@@ -10,7 +10,7 @@ import org.koishi.launcher.h2co3.main.JarExecuteArgsScreen
  */
 class JarExecuteDialog(
     context: Context
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     init {
         setDialogContent {

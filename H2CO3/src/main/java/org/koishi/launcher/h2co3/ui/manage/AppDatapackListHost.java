@@ -13,7 +13,7 @@ import org.koishi.launcher.h2co3.browser.FileBrowser;
 import org.koishi.launcher.h2co3.browser.options.LibMode;
 import org.koishi.launcher.h2co3.browser.options.SelectionMode;
 import org.koishi.launcher.h2co3.component.BaseActivity;
-import org.koishi.launcher.h2co3.compose.dialog.H2DialogHandle;
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3DialogHandle;
 
 import java.io.File;
 import java.io.IOException;
@@ -47,7 +47,7 @@ public class AppDatapackListHost implements DatapackListHost {
         builder.create().browse(activity, paths -> {
                 ArrayList<String> path = paths;
                 List<File> res = path.stream().map(File::new).collect(Collectors.toList());
-                H2DialogHandle installDialog = ComposeAlertDialog.showRunnable(
+                H2CO3DialogHandle installDialog = ComposeAlertDialog.showRunnable(
                         activity,
                         activity.getString(R.string.datapack_add),
                         activity.getString(org.koishi.launcher.h2co3.R.string.dialog_info),

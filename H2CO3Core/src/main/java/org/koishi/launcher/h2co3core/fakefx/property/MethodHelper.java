@@ -17,15 +17,15 @@ public class MethodHelper {
             = AccessController.doPrivileged((PrivilegedAction<Boolean>) ()
                     -> Boolean.getBoolean("sun.reflect.debugModuleAccessChecks"));
 
-    // Utility class, do not instantiate
-    private MethodHelper() {
-    }
-
     public static Object invoke(Method m, Object obj, Object[] params)
             throws InvocationTargetException, IllegalAccessException {
 
         final Class<?> clazz = m.getDeclaringClass();
         return MethodUtil.invoke(m, obj, params);
+    }
+
+    // Utility class, do not instantiate
+    private MethodHelper() {
     }
 
 }

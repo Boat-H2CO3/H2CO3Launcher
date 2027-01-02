@@ -17,6 +17,7 @@
  */
 package org.koishi.launcher.h2co3core.download;
 
+import org.koishi.launcher.h2co3core.download.cleanroom.CleanroomInstallTask;
 import org.koishi.launcher.h2co3core.download.forge.ForgeInstallTask;
 import org.koishi.launcher.h2co3core.download.game.GameAssetDownloadTask;
 import org.koishi.launcher.h2co3core.download.game.GameDownloadTask;
@@ -25,6 +26,7 @@ import org.koishi.launcher.h2co3core.download.neoforge.NeoForgeInstallTask;
 import org.koishi.launcher.h2co3core.download.optifine.OptiFineInstallTask;
 import org.koishi.launcher.h2co3core.game.Artifact;
 import org.koishi.launcher.h2co3core.game.DefaultGameRepository;
+import org.koishi.launcher.h2co3core.game.GameComponentType;
 import org.koishi.launcher.h2co3core.game.Library;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.Task;
@@ -145,20 +147,25 @@ public class DefaultDependencyManager extends AbstractDependencyManager {
     public Task<Version> installLibraryAsync(String gameVersion, Version baseVersion, String libraryId, String libraryVersion) {
         if (baseVersion.isResolved()) throw new IllegalArgumentException("Version should not be resolved");
 
-        VersionList<?> versionList = getVersionList(libraryId);
-        return Task.fromCompletableFuture(versionList.loadAsync(gameVersion))
+        GameComponentType componentType = GameComponentType.fromPatchId(libraryId);
+        if (componentType == null)
+            throw new IllegalArgumentException("Unrecognized component type: " + libraryId);
+        ComponentVersionList<?> versionList = getVersionList(componentType);
+        // 命名该任务使其在任务列表可见，否则联网刷新版本列表期间对话框长时间无任何输出
+        return versionList.loadAsync(gameVersion)
+                .setName("Refreshing version list")
                 .thenComposeAsync(() -> installLibraryAsync(baseVersion, versionList.getVersion(gameVersion, libraryVersion)
                         .orElseThrow(() -> new IOException("Remote library " + libraryId + " has no version " + libraryVersion))))
-                .withStage(String.format("h2co3Launcher.install.%s:%s", libraryId, libraryVersion));
+                .withStage(String.format("fcl.install.%s:%s", libraryId, libraryVersion));
     }
 
     @Override
-    public Task<Version> installLibraryAsync(Version baseVersion, RemoteVersion libraryVersion) {
+    public Task<Version> installLibraryAsync(Version baseVersion, ComponentRemoteVersion libraryVersion) {
         if (baseVersion.isResolved()) throw new IllegalArgumentException("Version should not be resolved");
 
         AtomicReference<Version> removedLibraryVersion = new AtomicReference<>();
 
-        return removeLibraryAsync(baseVersion.resolvePreservingPatches(repository), libraryVersion.getLibraryId())
+        return removeLibraryAsync(baseVersion.resolvePreservingPatches(repository), libraryVersion.getComponentType().getPatchId())
                 .thenComposeAsync(version -> {
                     removedLibraryVersion.set(version);
                     return libraryVersion.getInstallTask(this, version);
@@ -170,7 +177,7 @@ public class DefaultDependencyManager extends AbstractDependencyManager {
                         return removedLibraryVersion.get().addPatch(patch);
                     }
                 })
-                .withStage(String.format("h2co3Launcher.install.%s:%s", libraryVersion.getLibraryId(), libraryVersion.getSelfVersion()));
+                .withStage(String.format("fcl.install.%s:%s", libraryVersion.getComponentType().getPatchId(), libraryVersion.getSelfVersion()));
     }
 
     public Task<Version> installLibraryAsync(Version oldVersion, Path installer) {
@@ -178,6 +185,11 @@ public class DefaultDependencyManager extends AbstractDependencyManager {
 
         return Task
                 .composeAsync(() -> {
+                    try {
+                        return CleanroomInstallTask.install(this, oldVersion, installer);
+                    } catch (IOException ignore) {
+                    }
+
                     try {
                         return NeoForgeInstallTask.install(this, oldVersion, installer);
                     } catch (IOException ignore) {
@@ -198,6 +210,9 @@ public class DefaultDependencyManager extends AbstractDependencyManager {
                 .thenApplyAsync(oldVersion::addPatch);
     }
 
+    public static class UnsupportedLibraryInstallerException extends Exception {
+    }
+
     /**
      * Remove installed library.
      * Will try to remove libraries and patches.
@@ -213,13 +228,9 @@ public class DefaultDependencyManager extends AbstractDependencyManager {
         if (version.isResolved())
             throw new IllegalArgumentException("removeLibraryWithoutSavingAsync requires non-resolved version");
         Version independentVersion = version.resolvePreservingPatches(repository);
-
         String gameVersion = repository.getGameVersion(independentVersion).orElse(null);
 
         return Task.supplyAsync(() -> LibraryAnalyzer.analyze(independentVersion, gameVersion).removeLibrary(libraryId).build());
-    }
-
-    public static class UnsupportedLibraryInstallerException extends Exception {
     }
 
 }

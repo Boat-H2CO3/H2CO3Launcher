@@ -36,11 +36,11 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.koishi.launcher.h2co3.compose.H2Card
-import org.koishi.launcher.h2co3.compose.H2DropdownRow
-import org.koishi.launcher.h2co3.compose.H2LocaleState
-import org.koishi.launcher.h2co3.compose.H2SettingRow
-import org.koishi.launcher.h2co3.compose.H2SwitchRow
+import org.koishi.launcher.h2co3.compose.H2CO3Card
+import org.koishi.launcher.h2co3.compose.H2CO3DropdownRow
+import org.koishi.launcher.h2co3.compose.H2CO3LocaleState
+import org.koishi.launcher.h2co3.compose.H2CO3SettingRow
+import org.koishi.launcher.h2co3.compose.H2CO3SwitchRow
 import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.setting.ConfigHolder
 import org.koishi.launcher.h2co3.R
@@ -76,6 +76,8 @@ fun LauncherSettingsScreen(
     val threads by config.downloadThreadsProperty().observeAsStateWithLifecycle()
     var updateChecking by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<MessageDialog?>(null) }
+    val pluginManageDialog = remember { PluginManageDialog(context) }
+    val vulkanCheckDialog = remember { VulkanCheckDialog(context) }
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
@@ -133,17 +135,17 @@ fun LauncherSettingsScreen(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         SettingsCard {
-            H2DropdownRow(
+            H2CO3DropdownRow(
                 title = stringResource(R.string.feature_settings_language),
                 options = languageOptions,
                 selected = languageOptions.firstOrNull { it.index == languageIndex } ?: languageOptions[0],
                 onSelected = { option ->
                     languageIndex = option.index
-                    H2LocaleState.applyLanguage(context, option.index)
+                    H2CO3LocaleState.applyLanguage(context, option.index)
                 },
                 label = { it.label }
             )
-            H2SettingRow(
+            H2CO3SettingRow(
                 title = stringResource(R.string.settings_launcher_upgrade),
                 trailing = {
                     SettingsActionButton(
@@ -152,7 +154,7 @@ fun LauncherSettingsScreen(
                     )
                 }
             )
-            H2SettingRow(
+            H2CO3SettingRow(
                 title = stringResource(R.string.settings_launcher_cache),
                 trailing = {
                     SettingsActionButton(
@@ -161,7 +163,7 @@ fun LauncherSettingsScreen(
                     )
                 }
             )
-            H2SettingRow(
+            H2CO3SettingRow(
                 title = stringResource(R.string.settings_launcher_debug),
                 trailing = {
                     SettingsActionButton(
@@ -173,7 +175,7 @@ fun LauncherSettingsScreen(
         }
 
         SettingsCard {
-            H2SettingRow(
+            H2CO3SettingRow(
                 title = stringResource(R.string.settings_launcher_cursor),
                 trailing = {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -188,7 +190,7 @@ fun LauncherSettingsScreen(
                     }
                 }
             )
-            H2SettingRow(
+            H2CO3SettingRow(
                 title = stringResource(R.string.settings_launcher_menu_icon),
                 trailing = {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -207,7 +209,7 @@ fun LauncherSettingsScreen(
 
         SettingsCard {
             SettingsGroupHeader(text = stringResource(R.string.feature_settings_download_source))
-            H2SwitchRow(
+            H2CO3SwitchRow(
                 title = stringResource(R.string.settings_launcher_download_source_auto),
                 checked = autoSource,
                 onCheckedChange = { checked ->
@@ -215,7 +217,7 @@ fun LauncherSettingsScreen(
                 }
             )
             if (autoSource) {
-                H2DropdownRow(
+                H2CO3DropdownRow(
                     title = stringResource(R.string.feature_settings_download_source),
                     options = versionListOptions,
                     selected = versionListOptions.firstOrNull { it.id == versionListSource }
@@ -226,7 +228,7 @@ fun LauncherSettingsScreen(
                     label = { it.label }
                 )
             } else {
-                H2DropdownRow(
+                H2CO3DropdownRow(
                     title = stringResource(R.string.feature_settings_download_source),
                     options = downloadTypeOptions,
                     selected = downloadTypeOptions.firstOrNull { it.id == downloadType }
@@ -241,7 +243,7 @@ fun LauncherSettingsScreen(
 
         SettingsCard {
             SettingsGroupHeader(text = stringResource(R.string.settings_launcher_download))
-            H2SwitchRow(
+            H2CO3SwitchRow(
                 title = stringResource(R.string.settings_launcher_download_threads_auto),
                 checked = autoThreads,
                 onCheckedChange = { checked ->
@@ -253,7 +255,7 @@ fun LauncherSettingsScreen(
             )
             val threadProgress = threads.toInt()
                 .coerceIn(MIN_DOWNLOAD_THREADS, MAX_DOWNLOAD_THREADS)
-            H2SettingRow(
+            H2CO3SettingRow(
                 title = stringResource(R.string.settings_launcher_download_threads),
                 trailing = { Text(text = threadProgress.toString()) }
             )
@@ -269,6 +271,26 @@ fun LauncherSettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
+            )
+        }
+        SettingsCard {
+            H2CO3SettingRow(
+                title = stringResource(R.string.plugin_manage_title),
+                trailing = {
+                    SettingsActionButton(
+                        text = stringResource(R.string.plugin_manage_open),
+                        onClick = { pluginManageDialog.show() }
+                    )
+                }
+            )
+            H2CO3SettingRow(
+                title = stringResource(R.string.vulkan_check_title),
+                trailing = {
+                    SettingsActionButton(
+                        text = stringResource(R.string.vulkan_check_start),
+                        onClick = { vulkanCheckDialog.show() }
+                    )
+                }
             )
         }
     }
@@ -304,7 +326,7 @@ fun LauncherSettingsScreen(
 
 @Composable
 private fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
-    H2Card(
+    H2CO3Card(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(vertical = 4.dp),
         content = content

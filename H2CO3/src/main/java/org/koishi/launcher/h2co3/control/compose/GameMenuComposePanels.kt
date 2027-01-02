@@ -34,6 +34,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,7 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import kotlin.math.roundToInt
-import org.koishi.launcher.h2co3.compose.H2ComposeTheme
+import org.koishi.launcher.h2co3.compose.H2CO3ComposeTheme
 import org.koishi.launcher.h2co3.control.data.ControlViewGroup
 import org.koishi.launcher.h2co3.control.GameMenu
 import org.koishi.launcher.h2co3.control.GestureMode
@@ -60,6 +61,8 @@ import org.koishi.launcher.h2co3.control.MouseMoveMode
 import org.koishi.launcher.h2co3.control.view.GameItemBar
 import org.koishi.launcher.h2co3.control.view.LogWindow
 import org.koishi.launcher.h2co3.control.view.TouchPad
+import org.koishi.launcher.h2co3.game.sdl.GamepadInputMode
+import org.koishi.launcher.h2co3.game.sdl.SdlSettings
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.setting.Controllers
@@ -232,7 +235,7 @@ object GameMenuRootFactory {
             isClickable = true
             isFocusable = true
             setContent {
-                H2ComposeTheme {
+                H2CO3ComposeTheme {
                     GameLeftMenuPanel(menu)
                 }
             }
@@ -247,7 +250,7 @@ object GameMenuRootFactory {
             isClickable = true
             isFocusable = true
             setContent {
-                H2ComposeTheme {
+                H2CO3ComposeTheme {
                     GameRightMenuPanel(menu)
                 }
             }
@@ -299,7 +302,7 @@ object JarExecutorLayoutFactory {
         fun addCornerOverlay(gravity: Int, content: @Composable () -> Unit) {
             val composeView = ComposeView(activity).apply {
                 setContent {
-                    H2ComposeTheme {
+                    H2CO3ComposeTheme {
                         content()
                     }
                 }
@@ -781,6 +784,17 @@ fun GameRightMenuPanel(menu: GameMenu) {
             }
             item {
                 SectionHeader(stringResource(R.string.menu_settings_gamepad))
+                val gamepadInputMode by SdlSettings.gamepadInputMode.collectAsState()
+                val mappedLabel = "映射控制布局（MAPPED）"
+                val directLabel = "直通游戏（SDL_DIRECT）"
+                DropdownRow(
+                    label = "手柄输入模式",
+                    selectedLabel = if (gamepadInputMode == GamepadInputMode.SDL_DIRECT) directLabel else mappedLabel,
+                    options = listOf(
+                        mappedLabel to { SdlSettings.setGamepadInputMode(GamepadInputMode.MAPPED) },
+                        directLabel to { SdlSettings.setGamepadInputMode(GamepadInputMode.SDL_DIRECT) }
+                    )
+                )
                 ActionRow(
                     label = stringResource(R.string.menu_settings_gamepad_reset_mapper),
                     buttonText = stringResource(R.string.menu_settings_gamepad_reset)

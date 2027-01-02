@@ -1,9 +1,9 @@
 package org.koishi.launcher.h2co3launcher.launch;
 
+import java.util.ArrayList;
+
 import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
 import org.koishi.launcher.h2co3core.game.Version;
-
-import java.util.ArrayList;
 
 public class InjectorMap {
 
@@ -65,11 +65,12 @@ public class InjectorMap {
         }
 
         public String getArgument(Version version, String gameVersion) {
-            if (LibraryAnalyzer.analyze(version, gameVersion).has(LibraryAnalyzer.LibraryType.FORGE))
+            LibraryAnalyzer analyzer = LibraryAnalyzer.analyze(version, gameVersion);
+            if (analyzer.has(LibraryAnalyzer.LibraryType.FORGE))
                 return getForge();
-            else if (LibraryAnalyzer.analyze(version, gameVersion).has(LibraryAnalyzer.LibraryType.NEO_FORGE))
+            else if (analyzer.has(LibraryAnalyzer.LibraryType.NEO_FORGE))
                 return getNeoforge();
-            else if (LibraryAnalyzer.analyze(version, gameVersion).has(LibraryAnalyzer.LibraryType.FABRIC) || LibraryAnalyzer.analyze(version,gameVersion).has(LibraryAnalyzer.LibraryType.QUILT))
+            else if (analyzer.has(LibraryAnalyzer.LibraryType.FABRIC) || analyzer.has(LibraryAnalyzer.LibraryType.LEGACY_FABRIC) || analyzer.has(LibraryAnalyzer.LibraryType.QUILT))
                 return getFabric();
             else
                 return getVanilla();

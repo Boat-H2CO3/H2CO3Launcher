@@ -11,12 +11,6 @@ public abstract class ExpressionHelper<T> extends ExpressionHelperBase {
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     // Static methods
 
-    protected final ObservableValue<T> observable;
-
-    private ExpressionHelper(ObservableValue<T> observable) {
-        this.observable = observable;
-    }
-
     public static <T> ExpressionHelper<T> addListener(ExpressionHelper<T> helper, ObservableValue<T> observable, InvalidationListener listener) {
         if ((observable == null) || (listener == null)) {
             throw new NullPointerException();
@@ -39,9 +33,6 @@ public abstract class ExpressionHelper<T> extends ExpressionHelperBase {
         return (helper == null)? new SingleChange<T>(observable, listener) : helper.addListener(listener);
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    // Common implementations
-
     public static <T> ExpressionHelper<T> removeListener(ExpressionHelper<T> helper, ChangeListener<? super T> listener) {
         if (listener == null) {
             throw new NullPointerException();
@@ -53,6 +44,15 @@ public abstract class ExpressionHelper<T> extends ExpressionHelperBase {
         if (helper != null) {
             helper.fireValueChangedEvent();
         }
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Common implementations
+
+    protected final ObservableValue<T> observable;
+
+    private ExpressionHelper(ObservableValue<T> observable) {
+        this.observable = observable;
     }
 
     protected abstract ExpressionHelper<T> addListener(InvalidationListener listener);

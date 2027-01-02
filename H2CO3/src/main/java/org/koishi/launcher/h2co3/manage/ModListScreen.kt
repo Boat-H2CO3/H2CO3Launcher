@@ -1,7 +1,7 @@
 package org.koishi.launcher.h2co3.manage
 
 import androidx.compose.ui.layout.ContentScale
-import org.koishi.launcher.h2co3.compose.H2AsyncImage
+import org.koishi.launcher.h2co3.compose.H2CO3AsyncImage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -385,7 +385,7 @@ private fun RemoteModIcon(
     iconUrl: String,
     modifier: Modifier = Modifier
 ) {
-    H2AsyncImage(
+    H2CO3AsyncImage(
         model = iconUrl,
         modifier = modifier,
         contentScale = ContentScale.Crop

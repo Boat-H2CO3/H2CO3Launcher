@@ -1,7 +1,7 @@
 package org.koishi.launcher.h2co3.controller
 
 import androidx.compose.ui.layout.ContentScale
-import org.koishi.launcher.h2co3.compose.H2AsyncImage
+import org.koishi.launcher.h2co3.compose.H2CO3AsyncImage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -384,7 +384,7 @@ private fun RemoteImage(
     url: String,
     modifier: Modifier = Modifier
 ) {
-    H2AsyncImage(
+    H2CO3AsyncImage(
         model = url,
         modifier = modifier,
         contentScale = ContentScale.Fit

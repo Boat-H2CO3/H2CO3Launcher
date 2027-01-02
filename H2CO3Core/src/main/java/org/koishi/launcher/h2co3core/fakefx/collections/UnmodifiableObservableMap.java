@@ -14,9 +14,10 @@ import org.koishi.launcher.h2co3core.fakefx.collections.MapChangeListener.Change
 public class UnmodifiableObservableMap<K, V> extends AbstractMap<K, V>
         implements ObservableMap<K, V>
 {
+    private MapListenerHelper<K, V> listenerHelper;
     private final ObservableMap<K, V> backingMap;
     private final MapChangeListener<K, V> listener;
-    private MapListenerHelper<K, V> listenerHelper;
+
     private Set<K> keyset;
     private Collection<V> values;
     private Set<Entry<K, V>> entryset;

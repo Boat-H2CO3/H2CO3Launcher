@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.mio.plugin.DriverPlugin
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.setting.VersionSetting
@@ -18,7 +19,6 @@ import org.koishi.launcher.h2co3core.util.LauncherPaths
 import org.koishi.launcher.h2co3core.util.Logging
 import org.koishi.launcher.h2co3core.util.io.FileUtils
 import org.koishi.launcher.h2co3core.util.platform.MemoryUtils
-import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin
 import org.koishi.launcher.h2co3.browser.FileBrowser
 import org.koishi.launcher.h2co3.browser.options.LibMode
 import org.koishi.launcher.h2co3.browser.options.SelectionMode
@@ -53,6 +53,8 @@ class VersionSettingsController(
     var versionId: String? by mutableStateOf(null)
         private set
     var versionSetting: VersionSetting? by mutableStateOf(null)
+        private set
+    var gameVersion: String? by mutableStateOf(null)
         private set
     var enableSpecificSettings: Boolean by mutableStateOf(globalSetting)
         private set
@@ -89,6 +91,7 @@ class VersionSettingsController(
         setting.checkController()
 
         modpack = versionId != null && profile.repository.isModpack(versionId)
+        gameVersion = versionId?.let { profile.repository.getGameVersion(it).orElse(null) }
         usedMemory = MemoryUtils.getUsedDeviceMemory(activity)
 
         if (trackRunDirectoryChange) {

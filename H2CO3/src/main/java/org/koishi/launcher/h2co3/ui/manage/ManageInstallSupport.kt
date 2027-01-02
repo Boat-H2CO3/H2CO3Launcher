@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.manage
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.app.Activity
 import android.content.Context
 import android.net.Uri
@@ -134,7 +134,7 @@ class ManageModpackSelectionHandler(
 private class ManageModpackUrlDialog(
     context: Context,
     private val callback: Callback
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     init {
         setCancelable(false)

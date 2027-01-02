@@ -13,6 +13,26 @@ public abstract class ReadOnlyDoubleProperty extends DoubleExpression implements
     public ReadOnlyDoubleProperty() {
     }
 
+    /**
+     * Returns a string representation of this {@code ReadOnlyDoubleProperty} object.
+     * @return a string representation of this {@code ReadOnlyDoubleProperty} object.
+     */
+    @Override
+    public String toString() {
+        final Object bean = getBean();
+        final String name = getName();
+        final StringBuilder result = new StringBuilder(
+                "ReadOnlyDoubleProperty [");
+        if (bean != null) {
+            result.append("bean: ").append(bean).append(", ");
+        }
+        if ((name != null) && !name.equals("")) {
+            result.append("name: ").append(name).append(", ");
+        }
+        result.append("value: ").append(get()).append("]");
+        return result.toString();
+    }
+
     public static <T extends Number> ReadOnlyDoubleProperty readOnlyDoubleProperty(final ReadOnlyProperty<T> property) {
         if (property == null) {
             throw new NullPointerException("Property cannot be null");
@@ -49,26 +69,6 @@ public abstract class ReadOnlyDoubleProperty extends DoubleExpression implements
                 return property.getName();
             }
         };
-    }
-
-    /**
-     * Returns a string representation of this {@code ReadOnlyDoubleProperty} object.
-     * @return a string representation of this {@code ReadOnlyDoubleProperty} object.
-     */
-    @Override
-    public String toString() {
-        final Object bean = getBean();
-        final String name = getName();
-        final StringBuilder result = new StringBuilder(
-                "ReadOnlyDoubleProperty [");
-        if (bean != null) {
-            result.append("bean: ").append(bean).append(", ");
-        }
-        if ((name != null) && !name.equals("")) {
-            result.append("name: ").append(name).append(", ");
-        }
-        result.append("value: ").append(get()).append("]");
-        return result.toString();
     }
 
     @Override

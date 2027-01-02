@@ -48,6 +48,7 @@ import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.util.gson.UUIDTypeAdapter;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
 import org.koishi.launcher.h2co3core.util.io.IOUtils;
+import org.koishi.launcher.h2co3core.util.platform.Architecture;
 import org.koishi.launcher.h2co3core.util.platform.CommandBuilder;
 import org.koishi.launcher.h2co3core.util.platform.OperatingSystem;
 import org.koishi.launcher.h2co3core.util.StringUtils;
@@ -55,7 +56,6 @@ import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.H2CO3Launcher;
 import org.koishi.launcher.h2co3launcher.H2CO3LauncherConfig;
-import org.koishi.launcher.h2co3core.util.platform.Architecture;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
 import com.google.gson.GsonBuilder;
@@ -189,7 +189,6 @@ public class DefaultLauncher extends Launcher {
         appendJvmArgs(res);
 
         res.addDefault("-Dminecraft.client.jar=", repository.getVersionJar(version).toString());
-
 
         // As 32-bit JVM allocate 320KB for stack by default rather than 64-bit version allocating 1MB,
         // causing Minecraft 1.13 crashed accounting for java.lang.StackOverflowError.
@@ -493,19 +492,27 @@ public class DefaultLauncher extends Launcher {
         config.setUseVkDriverSystem(options.isVkDriverSystem());
         config.setBigCore(options.isBigCore());
         config.setCompatLwjgl(GameRepository.requiresLwjgl341(version));
+        config.setRendererOverride(options.getRendererOverride());
+        config.setUseVulkanShim(options.isUseVulkanShim());
         config.setInstalledModLoaders(new H2CO3LauncherConfig.InstalledModLoaders(
                 analyzer.has(LibraryAnalyzer.LibraryType.FORGE),
                 analyzer.has(LibraryAnalyzer.LibraryType.NEO_FORGE),
                 analyzer.has(LibraryAnalyzer.LibraryType.OPTIFINE),
                 analyzer.has(LibraryAnalyzer.LibraryType.LITELOADER),
                 analyzer.has(LibraryAnalyzer.LibraryType.FABRIC),
-                analyzer.has(LibraryAnalyzer.LibraryType.QUILT)
+                analyzer.has(LibraryAnalyzer.LibraryType.QUILT),
+                analyzer.has(LibraryAnalyzer.LibraryType.CLEANROOM)
         ));
         return H2CO3Launcher.launchMinecraft(config);
     }
 
     public void setJnaVersion(String jnaVersion) {
         // Mojang ships artifacts such as 5.19.1-mojang, while the Android natives are stored under the base version.
-        this.jnaVersion = jnaVersion == null ? null : jnaVersion.replaceFirst("-mojang$", "");
+        if (jnaVersion == null) {
+            this.jnaVersion = null;
+            return;
+        }
+        int dash = jnaVersion.indexOf('-');
+        this.jnaVersion = dash >= 0 ? jnaVersion.substring(0, dash) : jnaVersion;
     }
 }

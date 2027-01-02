@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.upgrade
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import android.content.Intent
 import android.view.WindowManager
@@ -32,7 +32,7 @@ import java.util.function.Consumer
 class UpdateDialog(
     context: Context,
     private val version: RemoteVersion
-) : H2ComposeDialog(context), UpdateDialogHost {
+) : H2CO3ComposeDialog(context), UpdateDialogHost {
 
     private lateinit var controller: UpdateDialogController
 

@@ -12,7 +12,7 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import org.koishi.launcher.h2co3.compose.H2ComposeTheme
+import org.koishi.launcher.h2co3.compose.H2CO3ComposeTheme
 
 /**
  * Helper for hosting Compose content inside activities and legacy view pages.
@@ -45,7 +45,7 @@ object ComposePage {
     }
 
     /**
-     * Creates a [ComposeView] synchronously, applies [H2ComposeTheme], attaches
+     * Creates a [ComposeView] synchronously, applies [H2CO3ComposeTheme], attaches
      * the view-tree owners directly to the view and sets the composable content.
      */
     @JvmStatic
@@ -56,7 +56,7 @@ object ComposePage {
             ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool
         )
         composeView.setContent {
-            H2ComposeTheme {
+            H2CO3ComposeTheme {
                 content()
             }
         }

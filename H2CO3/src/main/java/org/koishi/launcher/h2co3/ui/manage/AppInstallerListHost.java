@@ -13,6 +13,7 @@ import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
 import org.koishi.launcher.h2co3.util.RequestCodes;
 import org.koishi.launcher.h2co3.util.TaskCancellationAction;
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion;
 import org.koishi.launcher.h2co3core.download.RemoteVersion;
 import org.koishi.launcher.h2co3core.event.Event;
 import org.koishi.launcher.h2co3core.game.Version;
@@ -138,7 +139,7 @@ public class AppInstallerListHost implements org.koishi.launcher.h2co3.manage.In
         // so if installation failed will not break down current version.
         Task<Version> ret = Task.supplyAsync(() -> version);
         List<String> stages = new ArrayList<>();
-        ret = ret.thenComposeAsync(v -> profile.getDependency(DownloadProviders.getDownloadProvider()).installLibraryAsync(v, remoteVersion));
+        ret = ret.thenComposeAsync(v -> profile.getDependency(DownloadProviders.getDownloadProvider()).installLibraryAsync(v, (ComponentRemoteVersion) remoteVersion));
         stages.add(String.format("h2co3Launcher.install.%s:%s", remoteVersion.getLibraryId(), remoteVersion.getSelfVersion()));
 
         Task<?> task = ret.thenComposeAsync(profile.getRepository()::saveAsync).thenComposeAsync(profile.getRepository()::refreshVersionsAsync).withStagesHint(stages);

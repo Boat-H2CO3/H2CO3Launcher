@@ -17,24 +17,22 @@
  */
 package org.koishi.launcher.h2co3core.download.neoforge;
 
-import static org.koishi.launcher.h2co3core.util.Lang.wrap;
-
 import com.google.gson.JsonParseException;
 import com.google.gson.annotations.SerializedName;
-import com.google.gson.reflect.TypeToken;
-import org.koishi.launcher.h2co3core.download.VersionList;
-import org.koishi.launcher.h2co3core.util.Lang;
-import org.koishi.launcher.h2co3core.util.StringUtils;
+import org.koishi.launcher.h2co3core.download.ComponentVersionList;
+import org.koishi.launcher.h2co3core.task.GetTask;
+import org.koishi.launcher.h2co3core.task.Task;
+import org.koishi.launcher.h2co3core.util.gson.JsonUtils;
 import org.koishi.launcher.h2co3core.util.gson.Validation;
-import org.koishi.launcher.h2co3core.util.io.HttpRequest;
-import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
+import org.koishi.launcher.h2co3core.util.io.NetworkUtils;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 
-public final class NeoForgeBMCLVersionList extends VersionList<NeoForgeRemoteVersion> {
+import static org.koishi.launcher.h2co3core.util.gson.JsonUtils.listTypeOf;
+
+public final class NeoForgeBMCLVersionList extends ComponentVersionList<NeoForgeRemoteVersion> {
     private final String apiRoot;
 
     /**
@@ -46,16 +44,11 @@ public final class NeoForgeBMCLVersionList extends VersionList<NeoForgeRemoteVer
 
     @Override
     public boolean hasType() {
-        return false;
+        return true;
     }
 
     @Override
-    public CompletableFuture<?> loadAsync() {
-        throw new UnsupportedOperationException("NeoForgeBMCLVersionList does not support loading the entire NeoForge remote version list.");
-    }
-
-    @Override
-    public CompletableFuture<?> refreshAsync() {
+    public Task<?> refreshAsync() {
         throw new UnsupportedOperationException("NeoForgeBMCLVersionList does not support loading the entire NeoForge remote version list.");
     }
 
@@ -68,10 +61,9 @@ public final class NeoForgeBMCLVersionList extends VersionList<NeoForgeRemoteVer
     }
 
     @Override
-    public CompletableFuture<?> refreshAsync(String gameVersion) {
-        return CompletableFuture.completedFuture((Void) null)
-                .thenApplyAsync(wrap(unused -> HttpRequest.GET(apiRoot + "/neoforge/list/" + gameVersion).<List<NeoForgeVersion>>getJson(new TypeToken<List<NeoForgeVersion>>() {
-                }.getType())))
+    public Task<?> refreshAsync(String gameVersion) {
+        return new GetTask(NetworkUtils.toURL(apiRoot + "/neoforge/list/" + gameVersion))
+                .thenGetJsonAsync(listTypeOf(NeoForgeVersion.class))
                 .thenAcceptAsync(neoForgeVersions -> {
                     lock.writeLock().lock();
 
@@ -97,6 +89,10 @@ public final class NeoForgeBMCLVersionList extends VersionList<NeoForgeRemoteVer
 
         @SerializedName("mcversion")
         private final String mcVersion;
+
+        public NeoForgeVersion() {
+            this(null, null, null);
+        }
 
         public NeoForgeVersion(String rawVersion, String version, String mcVersion) {
             this.rawVersion = rawVersion;

@@ -231,6 +231,14 @@ class VersionSetting : Cloneable {
             customRendererProperty.set(renderer)
         }
 
+    val rendererIdProperty: StringProperty =
+        SimpleStringProperty(this, "rendererId", "")
+    var rendererId: String
+        get() = rendererIdProperty.get()
+        set(value) {
+            rendererIdProperty.set(value)
+        }
+
     val driverProperty: StringProperty =
         SimpleStringProperty(this, "driver", "Turnip")
     var driver: String
@@ -277,6 +285,7 @@ class VersionSetting : Cloneable {
         controllerProperty.addListener(listener)
         rendererProperty.addListener(listener)
         customRendererProperty.addListener(listener)
+        rendererIdProperty.addListener(listener)
         driverProperty.addListener(listener)
         bigCoreProperty.addListener(listener)
     }
@@ -301,6 +310,7 @@ class VersionSetting : Cloneable {
             it.controller = controller
             it.renderer = renderer
             it.customRenderer = customRenderer
+            it.rendererId = rendererId
             it.driver = driver
             it.isBigCore = isBigCore
         }
@@ -336,6 +346,7 @@ class VersionSetting : Cloneable {
                 addProperty("driver", src.driver)
                 addProperty("isolateGameDir", src.isIsolateGameDir)
                 addProperty("customRenderer", src.customRenderer)
+                addProperty("rendererId", src.rendererId)
                 addProperty("bigCore", src.isBigCore)
             }
         }
@@ -374,6 +385,7 @@ class VersionSetting : Cloneable {
                 vs.driver = json["driver"]?.asString ?: "Turnip"
                 vs.isIsolateGameDir = json["isolateGameDir"]?.asBoolean ?: false
                 vs.customRenderer = json["customRenderer"]?.asString ?: ""
+                vs.rendererId = json["rendererId"]?.asString ?: ""
                 vs.isBigCore = json["bigCore"]?.asBoolean ?: false
                 if (!RendererPlugin.isAvailable() && vs.customRenderer != "") {
                     vs.renderer = H2CO3LauncherConfig.Renderer.entries.toTypedArray()[0]

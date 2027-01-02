@@ -1,6 +1,7 @@
 package org.koishi.launcher.h2co3launcher.sdl;
 
 import java.lang.ref.WeakReference;
+import java.util.function.BooleanSupplier;
 
 import org.libsdl.app.SDL;
 import org.libsdl.app.SDLActivity;
@@ -20,6 +21,7 @@ public final class SdlBridge {
     private static volatile boolean sdlEnabled = false;
     private static boolean sdlInitialized = false;
     private static boolean jniReady = false;
+    private static volatile BooleanSupplier sdlImeAutoShowProvider;
 
     private SdlBridge() {
     }
@@ -126,7 +128,13 @@ public final class SdlBridge {
     }
 
     public static boolean getSdlImeAutoShowEnabled() {
-        return true;
+        BooleanSupplier provider = sdlImeAutoShowProvider;
+        return provider == null || provider.getAsBoolean();
+    }
+
+    /** 接入启动器侧设置（SdlSettings.sdlAutoShowIme）；未接入时默认允许自动唤起 */
+    public static void setSdlImeAutoShowProvider(BooleanSupplier provider) {
+        sdlImeAutoShowProvider = provider;
     }
 
     public static native boolean setNativeTextInputActive(boolean active);

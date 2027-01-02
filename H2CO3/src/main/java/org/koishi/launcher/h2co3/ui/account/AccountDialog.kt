@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.account
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.view.WindowManager
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.account.AccountDialogController
@@ -28,7 +28,7 @@ import org.koishi.launcher.h2co3.component.BaseActivity
  */
 class AccountDialog(
     private val activity: BaseActivity
-) : H2ComposeDialog(activity), AccountDialogHost {
+) : H2CO3ComposeDialog(activity), AccountDialogHost {
 
     private lateinit var controller: AccountDialogController
 

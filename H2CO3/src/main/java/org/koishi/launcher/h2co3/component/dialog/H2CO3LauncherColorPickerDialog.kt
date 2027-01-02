@@ -60,7 +60,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import org.koishi.launcher.h2co3.compose.color.ColorHexCodec
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3.R
 
 /**
@@ -72,7 +72,7 @@ class H2CO3LauncherColorPickerDialog(
     context: Context,
     private val initColor: Int,
     private val listener: Listener?
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     private var currentColor: Int = initColor
 

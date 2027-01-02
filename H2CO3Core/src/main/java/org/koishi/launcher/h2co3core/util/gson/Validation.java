@@ -21,11 +21,6 @@ import com.google.gson.JsonParseException;
 
 public interface Validation {
 
-    static void requireNonNull(Object object, String message) throws JsonParseException {
-        if (object == null)
-            throw new JsonParseException(message);
-    }
-
     /**
      * 1. Check some non-null fields and;
      * 2. Check strings and;
@@ -38,4 +33,9 @@ public interface Validation {
      * @throws TolerableValidationException if we want to replace this object with null (i.e. the object does not fulfill the constraints).
      */
     void validate() throws JsonParseException, TolerableValidationException;
+
+    static void requireNonNull(Object object, String message) throws JsonParseException {
+        if (object == null)
+            throw new JsonParseException(message);
+    }
 }

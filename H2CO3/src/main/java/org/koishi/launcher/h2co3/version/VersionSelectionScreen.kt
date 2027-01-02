@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.version
 
-import org.koishi.launcher.h2co3.compose.H2AsyncImage
+import org.koishi.launcher.h2co3.compose.H2CO3AsyncImage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -233,7 +233,7 @@ private fun VersionItem(
                 .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            H2AsyncImage(
+            H2CO3AsyncImage(
                 model = row.icon,
                 modifier = Modifier.size(40.dp)
             )

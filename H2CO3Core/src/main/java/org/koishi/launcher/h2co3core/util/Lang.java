@@ -31,17 +31,6 @@ import java.util.stream.Stream;
 
 public final class Lang {
 
-    /**
-     * This is a useful function to prevent exceptions being eaten when using CompletableFuture.
-     * You can write:
-     * ... .exceptionally(handleUncaught);
-     */
-    public static final Function<Throwable, Void> handleUncaught = e -> {
-        handleUncaughtException(e);
-        return null;
-    };
-    private static Timer timer;
-
     private Lang() {
     }
 
@@ -396,6 +385,8 @@ public final class Lang {
             action.accept(it1.next(), it2.next());
     }
 
+    private static Timer timer;
+
     public static synchronized Timer getTimer() {
         if (timer == null) {
             timer = new Timer();
@@ -420,6 +411,16 @@ public final class Lang {
         else
             return e;
     }
+
+    /**
+     * This is a useful function to prevent exceptions being eaten when using CompletableFuture.
+     * You can write:
+     * ... .exceptionally(handleUncaught);
+     */
+    public static final Function<Throwable, Void> handleUncaught = e -> {
+        handleUncaughtException(e);
+        return null;
+    };
 
     public static <R> R handleUncaughtException(Throwable e) {
         Thread.currentThread().getUncaughtExceptionHandler().uncaughtException(Thread.currentThread(), e);

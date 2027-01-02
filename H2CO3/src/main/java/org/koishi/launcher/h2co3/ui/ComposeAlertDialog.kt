@@ -22,8 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
-import org.koishi.launcher.h2co3.compose.dialog.H2DialogHandle
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3DialogHandle
 import org.koishi.launcher.h2co3.R as UiKitR
 
 /**
@@ -41,8 +41,8 @@ object ComposeAlertDialog {
         cancelable: Boolean = true,
         onPositive: (() -> Unit)? = null,
         onNegative: (() -> Unit)? = null
-    ): H2DialogHandle {
-        val dialog = H2ComposeDialog(context)
+    ): H2CO3DialogHandle {
+        val dialog = H2CO3ComposeDialog(context)
         dialog.setCancelable(cancelable)
         dialog.setPreferredMaxWidth(440f)
         dialog.setCanceledOnTouchOutside(cancelable)
@@ -63,7 +63,7 @@ object ComposeAlertDialog {
             )
         }
         dialog.show()
-        return H2DialogHandle { dialog.dismiss() }
+        return H2CO3DialogHandle { dialog.dismiss() }
     }
 
     /**
@@ -79,7 +79,7 @@ object ComposeAlertDialog {
         cancelable: Boolean,
         onPositive: Runnable?,
         onNegative: Runnable?
-    ): H2DialogHandle {
+    ): H2CO3DialogHandle {
         return show(
             context = context,
             message = message,

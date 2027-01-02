@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.account
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -19,7 +19,7 @@ import java.util.concurrent.CountDownLatch
  */
 class CharacterSelectorDialog(
     context: Context
-) : H2ComposeDialog(context), CharacterSelector {
+) : H2CO3ComposeDialog(context), CharacterSelector {
 
     private val handler = Handler(Looper.getMainLooper())
     private val latch = CountDownLatch(1)

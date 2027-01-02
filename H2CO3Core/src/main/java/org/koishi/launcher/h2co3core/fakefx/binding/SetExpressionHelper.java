@@ -15,12 +15,6 @@ public abstract class SetExpressionHelper<E> extends ExpressionHelperBase {
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     // Static methods
 
-    protected final ObservableSetValue<E> observable;
-
-    protected SetExpressionHelper(ObservableSetValue<E> observable) {
-        this.observable = observable;
-    }
-
     public static <E> SetExpressionHelper<E> addListener(SetExpressionHelper<E> helper, ObservableSetValue<E> observable, InvalidationListener listener) {
         if ((observable == null) || (listener == null)) {
             throw new NullPointerException();
@@ -64,9 +58,6 @@ public abstract class SetExpressionHelper<E> extends ExpressionHelperBase {
         return (helper == null)? null : helper.removeListener(listener);
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    // Common implementations
-
     public static <E> void fireValueChangedEvent(SetExpressionHelper<E> helper) {
         if (helper != null) {
             helper.fireValueChangedEvent();
@@ -77,6 +68,15 @@ public abstract class SetExpressionHelper<E> extends ExpressionHelperBase {
         if (helper != null) {
             helper.fireValueChangedEvent(change);
         }
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Common implementations
+
+    protected final ObservableSetValue<E> observable;
+
+    protected SetExpressionHelper(ObservableSetValue<E> observable) {
+        this.observable = observable;
     }
 
     protected abstract SetExpressionHelper<E> addListener(InvalidationListener listener);

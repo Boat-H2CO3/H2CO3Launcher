@@ -77,6 +77,18 @@ public class H2CO3LauncherBridge implements Serializable {
      */
     private static boolean compatLwjgl = false;
 
+    public static boolean FORCE_RESOLUTION = false;
+    public static float FORCE_RESOLUTION_SCALE = -1f;
+    public static int FORCE_RESOLUTION_WIDTH = 1920;
+    public static int FORCE_RESOLUTION_HEIGHT = 1080;
+    public static int FORCE_RESOLUTION_START_SIZE = -1;
+
+    public static void setForceResolution(boolean enabled, int width, int height) {
+        FORCE_RESOLUTION = enabled;
+        FORCE_RESOLUTION_WIDTH = width;
+        FORCE_RESOLUTION_HEIGHT = height;
+    }
+
     /** Must be called on a thread with a Looper (UI thread) so libh2co3 and CallbackBridge initialize there. */
     public static void initBackend() {
     }
@@ -108,36 +120,72 @@ public class H2CO3LauncherBridge implements Serializable {
     private SurfaceTexture surfaceTexture;
     private String modSummary;
     private boolean hasTouchController = false;
+    private volatile boolean cleanroomActive = false;
 
     public H2CO3LauncherBridge() {
+    }
+
+    public void setCleanroomActive(boolean cleanroomActive) {
+        this.cleanroomActive = cleanroomActive;
     }
 
     public static native void nativeClipboardReceived(String data, String mimeTypeSub);
 
     public static native int nativeGetFps();
 
+    /** 返回当前 Dalvik/ART JavaVM 指针，供游戏 JVM 侧原生库（如 flite 桥）经环境变量 attach 回安卓运行时。 */
+    public static native long getJavaVMPointer();
+
+    /** 为对象创建全局引用并以十六进制地址字符串返回，配合 getJavaVMPointer 注入 DALVIK_APPLICATION。 */
+    @Nullable
+    public static native String jObjectToString(@Nullable Object object);
+
+    public static native void initializeHooks();
+
+    public interface LocalFileOpener {
+        boolean open(Activity activity, String path);
+    }
+
+    private static volatile LocalFileOpener localFileOpener;
+
+    public static void setLocalFileOpener(LocalFileOpener opener) {
+        localFileOpener = opener;
+    }
+
     public static void openLink(final String link) {
         Context context = H2CO3LauncherTools.CONTEXT;
-        ((Activity) context).runOnUiThread(() -> {
+        if (!(context instanceof Activity)) {
+            Log.e("openLink error", "link:" + link + " err:no foreground Activity");
+            return;
+        }
+        final Activity activity = (Activity) context;
+        activity.runOnUiThread(() -> {
             try {
-                Intent intent = new Intent(Intent.ACTION_VIEW);
-                String targetLink = link;
-                if (targetLink.startsWith("file://")) {
-                    targetLink = targetLink.substring("file://".length());
-                } else if (targetLink.startsWith("file:")) {
-                    targetLink = targetLink.substring("file:".length());
+                String localPath = resolveLocalPath(link);
+                if (localPath != null) {
+                    LocalFileOpener opener = localFileOpener;
+                    if (opener != null) {
+                        try {
+                            if (opener.open(activity, localPath)) {
+                                return;
+                            }
+                        } catch (RuntimeException e) {
+                            Log.w("H2CO3LauncherBridge", "In-app file browser failed; falling back to system", e);
+                        }
+                    }
                 }
+                Intent intent = new Intent(Intent.ACTION_VIEW);
                 Uri uri;
-                if (targetLink.startsWith("http")) {
-                    uri = Uri.parse(targetLink);
-                } else {
+                if (localPath != null) {
                     String authority = "org.koishi.launcher.h2co3.provider";
                     int authorityRes = context.getResources().getIdentifier("file_browser_provider", "string", context.getPackageName());
                     if (authorityRes != 0) {
                         authority = context.getString(authorityRes);
                     }
-                    uri = FileProvider.getUriForFile(context, authority, new File(targetLink));
+                    uri = FileProvider.getUriForFile(context, authority, new File(localPath));
                     intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } else {
+                    uri = Uri.parse(link);
                 }
                 intent.setDataAndType(uri, "*/*");
                 context.startActivity(intent);
@@ -145,6 +193,18 @@ public class H2CO3LauncherBridge implements Serializable {
                 Log.e("openLink error", "link:" + link + " err:" + e.toString());
             }
         });
+    }
+
+    private static String resolveLocalPath(String link) {
+        if (link == null) {
+            return null;
+        }
+        String value = link.trim();
+        if (value.startsWith("file:")) {
+            String path = Uri.parse(value).getPath();
+            return path != null && path.startsWith("/") ? path : null;
+        }
+        return value.startsWith("/") ? value : null;
     }
 
     public static void querySystemClipboard() {
@@ -246,6 +306,7 @@ public class H2CO3LauncherBridge implements Serializable {
         this.surface = surface;
         setH2CO3LauncherBridge(this);
         CallbackBridge.setH2CO3LauncherBridge(this);
+        CallbackBridge.setCleanroomActive(cleanroomActive);
         receiveLog("invoke redirectStdio" + "\n");
         int errorCode = redirectStdio(getLogPath());
         if (errorCode != 0) {
@@ -299,10 +360,22 @@ public class H2CO3LauncherBridge implements Serializable {
     }
 
     public void pushEventPointer(float x, float y) {
+        if (FORCE_RESOLUTION) {
+            x = (x - FORCE_RESOLUTION_START_SIZE) / FORCE_RESOLUTION_SCALE;
+            y = y / FORCE_RESOLUTION_SCALE;
+        }
         pushEvent(System.nanoTime(), MotionNotify, (int) x, (int) y);
         if (compatLwjgl) {
             CallbackBridge.sendCursorPos(x, y);
         }
+    }
+
+    public static void pushEventLookDelta(float x, float y) {
+        if (FORCE_RESOLUTION) {
+            x /= FORCE_RESOLUTION_SCALE;
+            y /= FORCE_RESOLUTION_SCALE;
+        }
+        CallbackBridge.sendCursorDelta(x, y);
     }
 
     public void pushEventKey(int keyCode, int keyChar, boolean press) {

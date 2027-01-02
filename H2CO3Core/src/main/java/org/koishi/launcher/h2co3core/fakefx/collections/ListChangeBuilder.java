@@ -19,29 +19,6 @@ final class ListChangeBuilder<E> {
     private List<SubChange<E>> updateChanges;
     private SubChange<E> permutationChange;
 
-    ListChangeBuilder(ObservableListBase<E> list) {
-        this.list = list;
-    }
-
-    private static <E> SubChange<E>[] finalizeSubChangeArray(final SubChange<E>[] changes) {
-        for (SubChange<E> c : changes) {
-            finalizeSubChange(c);
-        }
-        return changes;
-    }
-
-    private static <E> SubChange<E> finalizeSubChange(final SubChange<E> c) {
-        if (c.perm == null) {
-            c.perm = EMPTY_PERM;
-        }
-        if (c.removed == null) {
-            c.removed = Collections.<E>emptyList();
-        } else {
-            c.removed = Collections.unmodifiableList(c.removed);
-        }
-        return c;
-    }
-
     private void checkAddRemoveList() {
         if (addRemoveChanges == null) {
             addRemoveChanges = new ArrayList<SubChange<E>>();
@@ -168,6 +145,26 @@ final class ListChangeBuilder<E> {
         }
         return removed;
 
+    }
+
+    private static class SubChange<E> {
+
+        int from, to;
+        List<E> removed;
+        int[] perm;
+        boolean updated;
+
+        public SubChange(int from, int to, List<E> removed, int[] perm, boolean updated) {
+            this.from = from;
+            this.to = to;
+            this.removed = removed;
+            this.perm = perm;
+            this.updated = updated;
+        }
+    }
+
+    ListChangeBuilder(ObservableListBase<E> list) {
+        this.list = list;
     }
 
     public void nextRemove(int idx, E removed) {
@@ -420,6 +417,7 @@ final class ListChangeBuilder<E> {
         }
     }
 
+
     public void nextReplace(int from, int to, List<? extends E> removed) {
         nextRemove(from, removed);
         nextAdd(from, to);
@@ -517,20 +515,23 @@ final class ListChangeBuilder<E> {
         commit();
     }
 
-    private static class SubChange<E> {
-
-        int from, to;
-        List<E> removed;
-        int[] perm;
-        boolean updated;
-
-        public SubChange(int from, int to, List<E> removed, int[] perm, boolean updated) {
-            this.from = from;
-            this.to = to;
-            this.removed = removed;
-            this.perm = perm;
-            this.updated = updated;
+    private static <E> SubChange<E>[] finalizeSubChangeArray(final SubChange<E>[] changes) {
+        for (SubChange<E> c : changes) {
+            finalizeSubChange(c);
         }
+        return changes;
+    }
+
+    private static <E> SubChange<E> finalizeSubChange(final SubChange<E> c) {
+        if (c.perm == null) {
+            c.perm = EMPTY_PERM;
+        }
+        if (c.removed == null) {
+            c.removed = Collections.<E>emptyList();
+        } else {
+            c.removed = Collections.unmodifiableList(c.removed);
+        }
+        return c;
     }
 
     private static class SingleChange<E> extends Change<E> {

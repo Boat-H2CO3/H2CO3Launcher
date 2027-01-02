@@ -58,7 +58,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.browser.FileBrowser
 import org.koishi.launcher.h2co3.browser.FileOperator
@@ -89,7 +89,7 @@ object FileBrowserDialogLauncher {
 
     @JvmStatic
     fun show(activity: Activity, config: FileBrowser, listener: FileBrowser.OnFilesSelectedListener?, onCancel: Runnable? = null) {
-        val dialog = object : H2ComposeDialog(activity) {
+        val dialog = object : H2CO3ComposeDialog(activity) {
             init {
                 window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
                 setDialogContent {

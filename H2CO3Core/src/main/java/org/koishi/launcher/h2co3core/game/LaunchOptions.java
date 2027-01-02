@@ -49,6 +49,8 @@ public class LaunchOptions implements Serializable {
     private boolean vulkanDriverSystem;
     private boolean bigCore;
     private H2CO3LauncherConfig.Renderer renderer;
+    private H2CO3LauncherConfig.RendererOverride rendererOverride;
+    private boolean useVulkanShim;
 
     /**
      * The game directory
@@ -183,6 +185,14 @@ public class LaunchOptions implements Serializable {
      */
     public H2CO3LauncherConfig.Renderer getRenderer() {
         return renderer;
+    }
+
+    public H2CO3LauncherConfig.RendererOverride getRendererOverride() {
+        return rendererOverride;
+    }
+
+    public boolean isUseVulkanShim() {
+        return useVulkanShim;
     }
 
     public static class Builder {
@@ -401,6 +411,16 @@ public class LaunchOptions implements Serializable {
 
         public Builder setRenderer(H2CO3LauncherConfig.Renderer renderer) {
             options.renderer = renderer;
+            return this;
+        }
+
+        public Builder setRendererOverride(H2CO3LauncherConfig.RendererOverride rendererOverride) {
+            options.rendererOverride = rendererOverride;
+            return this;
+        }
+
+        public Builder setUseVulkanShim(boolean useVulkanShim) {
+            options.useVulkanShim = useVulkanShim;
             return this;
         }
 

@@ -18,15 +18,15 @@
 package org.koishi.launcher.h2co3core.download.forge;
 
 import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
-import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
-import org.koishi.launcher.h2co3core.download.RemoteVersion;
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion;
+import org.koishi.launcher.h2co3core.game.GameComponentType;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.Task;
 
 import java.time.Instant;
 import java.util.List;
 
-public class ForgeRemoteVersion extends RemoteVersion {
+public class ForgeRemoteVersion extends ComponentRemoteVersion {
     /**
      * Constructor.
      *
@@ -35,7 +35,7 @@ public class ForgeRemoteVersion extends RemoteVersion {
      * @param url         the installer or universal jar original URL.
      */
     public ForgeRemoteVersion(String gameVersion, String selfVersion, Instant releaseDate, List<String> url) {
-        super(LibraryAnalyzer.LibraryType.FORGE.getPatchId(), gameVersion, selfVersion, releaseDate, url);
+        super(GameComponentType.FORGE, gameVersion, selfVersion, releaseDate, url);
     }
 
     @Override

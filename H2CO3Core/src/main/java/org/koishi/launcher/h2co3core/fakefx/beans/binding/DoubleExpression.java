@@ -15,6 +15,31 @@ public abstract class DoubleExpression extends NumberExpressionBase implements
     public DoubleExpression() {
     }
 
+    @Override
+    public int intValue() {
+        return (int) get();
+    }
+
+    @Override
+    public long longValue() {
+        return (long) get();
+    }
+
+    @Override
+    public float floatValue() {
+        return (float) get();
+    }
+
+    @Override
+    public double doubleValue() {
+        return get();
+    }
+
+    @Override
+    public Double getValue() {
+        return get();
+    }
+
     public static DoubleExpression doubleExpression(
             final ObservableDoubleValue value) {
         if (value == null) {
@@ -69,31 +94,6 @@ public abstract class DoubleExpression extends NumberExpressionBase implements
                 return FXCollections.singletonObservableList(value);
             }
         };
-    }
-
-    @Override
-    public int intValue() {
-        return (int) get();
-    }
-
-    @Override
-    public long longValue() {
-        return (long) get();
-    }
-
-    @Override
-    public float floatValue() {
-        return (float) get();
-    }
-
-    @Override
-    public double doubleValue() {
-        return get();
-    }
-
-    @Override
-    public Double getValue() {
-        return get();
     }
 
     @Override

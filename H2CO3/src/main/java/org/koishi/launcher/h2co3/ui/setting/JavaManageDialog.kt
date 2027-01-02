@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.setting
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -36,7 +36,7 @@ import java.util.concurrent.CompletableFuture
 class JavaManageDialog(
     context: Context,
     private val onSelected: OnSelectedListener
-) : H2ComposeDialog(context), JavaManageHost {
+) : H2CO3ComposeDialog(context), JavaManageHost {
 
     private lateinit var controller: JavaManageController
 

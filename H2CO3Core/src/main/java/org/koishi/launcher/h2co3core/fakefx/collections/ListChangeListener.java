@@ -14,14 +14,6 @@ import java.util.List;
 public interface ListChangeListener<E> {
 
     /**
-     * Called after a change has been made to an ObservableList.
-     *
-     * @param c an object representing the change that was done
-     * @see Change
-     */
-    public void onChanged(Change<? extends E> c);
-
-    /**
      * Represents a report of changes done to an {@link ObservableList}. The change may consist of one or more actual
      * changes and must be iterated by calling the {@link #next()} method.
      *
@@ -97,14 +89,6 @@ public interface ListChangeListener<E> {
         private final ObservableList<E> list;
 
         /**
-         * Constructs a new Change instance on the given list.
-         * @param list The list that was changed
-         */
-        public Change(ObservableList<E> list) {
-            this.list = list;
-        }
-
-        /**
          * Goes to the next change.
          * The Change instance, in its initial state, is invalid and requires a call to {@code next()} before
          * calling other methods. The first {@code next()} call will make this object
@@ -118,6 +102,14 @@ public interface ListChangeListener<E> {
          * before working with the first change.
          */
         public abstract void reset();
+
+        /**
+         * Constructs a new Change instance on the given list.
+         * @param list The list that was changed
+         */
+        public Change(ObservableList<E> list) {
+            this.list = list;
+        }
 
         /**
          * The source list of the change.
@@ -279,4 +271,11 @@ public interface ListChangeListener<E> {
         }
 
     }
+    /**
+     * Called after a change has been made to an ObservableList.
+     *
+     * @param c an object representing the change that was done
+     * @see Change
+     */
+    public void onChanged(Change<? extends E> c);
 }

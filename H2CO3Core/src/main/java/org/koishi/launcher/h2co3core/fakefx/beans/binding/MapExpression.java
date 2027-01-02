@@ -17,6 +17,39 @@ public abstract class MapExpression<K, V> implements ObservableMapValue<K, V> {
 
     private static final ObservableMap EMPTY_MAP = new EmptyObservableMap();
 
+    private static class EmptyObservableMap<K, V> extends AbstractMap<K, V> implements ObservableMap<K, V> {
+
+        @Override
+        public Set<Entry<K, V>> entrySet() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public void addListener(MapChangeListener<? super K, ? super V> mapChangeListener) {
+            // no-op
+        }
+
+        @Override
+        public void removeListener(MapChangeListener<? super K, ? super V> mapChangeListener) {
+            // no-op
+        }
+
+        @Override
+        public void addListener(InvalidationListener listener) {
+            // no-op
+        }
+
+        @Override
+        public void removeListener(InvalidationListener listener) {
+            // no-op
+        }
+    }
+
+    @Override
+    public ObservableMap<K, V> getValue() {
+        return get();
+    }
+
     /**
      * Creates a default {@code MapExpression}.
      */
@@ -48,11 +81,6 @@ public abstract class MapExpression<K, V> implements ObservableMapValue<K, V> {
                 return FXCollections.singletonObservableList(value);
             }
         };
-    }
-
-    @Override
-    public ObservableMap<K, V> getValue() {
-        return get();
     }
 
     /**
@@ -224,34 +252,6 @@ public abstract class MapExpression<K, V> implements ObservableMapValue<K, V> {
     public V get(Object key) {
         final ObservableMap<K, V> map = get();
         return (map == null)? (V) EMPTY_MAP.get(key) : map.get(key);
-    }
-
-    private static class EmptyObservableMap<K, V> extends AbstractMap<K, V> implements ObservableMap<K, V> {
-
-        @Override
-        public Set<Entry<K, V>> entrySet() {
-            return Collections.emptySet();
-        }
-
-        @Override
-        public void addListener(MapChangeListener<? super K, ? super V> mapChangeListener) {
-            // no-op
-        }
-
-        @Override
-        public void removeListener(MapChangeListener<? super K, ? super V> mapChangeListener) {
-            // no-op
-        }
-
-        @Override
-        public void addListener(InvalidationListener listener) {
-            // no-op
-        }
-
-        @Override
-        public void removeListener(InvalidationListener listener) {
-            // no-op
-        }
     }
 
 }

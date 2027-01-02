@@ -9,7 +9,7 @@ import android.os.StrictMode;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.koishi.launcher.h2co3.compose.dialog.H2DialogCenter;
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3DialogCenter;
 import org.koishi.launcher.h2co3.setting.ControllerDialogs;
 import org.koishi.launcher.h2co3.ui.ControllerDialogsHandler;
 import org.koishi.launcher.h2co3.util.AndroidAppEnv;
@@ -20,9 +20,18 @@ import java.lang.ref.WeakReference;
 
 public class H2CO3LauncherApplication extends Application implements Application.ActivityLifecycleCallbacks {
     private static WeakReference<Activity> currentActivity;
+    private static volatile Context appContext;
 
     public static Activity getCurrentActivity() {
         return currentActivity != null ? currentActivity.get() : null;
+    }
+
+    public static Context getAppContext() {
+        if (appContext != null) {
+            return appContext;
+        }
+        Activity activity = getCurrentActivity();
+        return activity != null ? activity.getApplicationContext() : null;
     }
 
     @Override
@@ -36,9 +45,10 @@ public class H2CO3LauncherApplication extends Application implements Application
     @Override
     public void onCreate() {
         super.onCreate();
+        appContext = getApplicationContext();
         ProcessService.registerStarter();
         this.registerActivityLifecycleCallbacks(this);
-        H2DialogCenter.INSTANCE.registerActivityLifecycleTracking(this);
+        H2CO3DialogCenter.INSTANCE.registerActivityLifecycleTracking(this);
         enableStrictMode();
     }
 

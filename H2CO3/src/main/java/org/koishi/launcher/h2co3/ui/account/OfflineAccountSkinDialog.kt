@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.activity.H2CO3MainActivity
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3.game.TexturesLoader.getDefaultSkin
 import org.koishi.launcher.h2co3core.auth.offline.OfflineAccount
 import org.koishi.launcher.h2co3core.auth.offline.Skin
@@ -70,7 +70,7 @@ import java.util.logging.Level
 class OfflineAccountSkinDialog(
     context: Context,
     private val account: OfflineAccount
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     private val skinRenderer: SkinRenderer = SkinRenderer(context)
 

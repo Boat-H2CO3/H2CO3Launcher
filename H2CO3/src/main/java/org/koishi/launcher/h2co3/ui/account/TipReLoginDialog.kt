@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.account
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.account.TipReLoginController
 import org.koishi.launcher.h2co3.account.TipReLoginDialogScreen
@@ -19,7 +19,7 @@ class TipReLoginDialog(
     context: Context,
     private val account: Account,
     private val future: CompletableFuture<Task<AuthInfo>>
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     private lateinit var controller: TipReLoginController
 

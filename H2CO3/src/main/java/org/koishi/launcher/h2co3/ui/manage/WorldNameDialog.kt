@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.manage
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.manage.WorldNameController
 import org.koishi.launcher.h2co3.manage.WorldNameScreen
@@ -14,7 +14,7 @@ class WorldNameDialog(
     context: Context,
     name: String,
     callback: FutureCallback<String>
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     init {
         setCancelable(false)

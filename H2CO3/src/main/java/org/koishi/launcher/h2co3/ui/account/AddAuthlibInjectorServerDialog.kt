@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.account
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.account.AddAuthServerController
 import org.koishi.launcher.h2co3.account.AddAuthServerDialogScreen
@@ -15,7 +15,7 @@ import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
  */
 class AddAuthlibInjectorServerDialog(
     context: Context
-) : H2ComposeDialog(context), AddAuthServerHost {
+) : H2CO3ComposeDialog(context), AddAuthServerHost {
 
     private lateinit var controller: AddAuthServerController
 

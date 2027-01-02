@@ -2,7 +2,7 @@ package org.koishi.launcher.h2co3.download
 
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImagePainter
-import org.koishi.launcher.h2co3.compose.H2AsyncImage
+import org.koishi.launcher.h2co3.compose.H2CO3AsyncImage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -147,7 +147,7 @@ private fun AddonHeader(controller: RemoteModInfoController) {
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            H2AsyncImage(
+            H2CO3AsyncImage(
                 model = controller.iconUrl,
                 modifier = Modifier.size(36.dp)
             )
@@ -281,7 +281,7 @@ private fun ScreenshotCard(screenshot: RemoteMod.Screenshot) {
                     .height(160.dp),
                 contentAlignment = Alignment.Center
             ) {
-                H2AsyncImage(
+                H2CO3AsyncImage(
                     model = screenshot.imageUrl,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Fit,

@@ -27,9 +27,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.mio.data.Renderer
+import com.mio.manager.LegacyRendererMapping
+import com.mio.manager.RendererManager
+import com.mio.plugin.DriverPlugin
 import org.koishi.launcher.h2co3.R
+import org.koishi.launcher.h2co3core.util.versioning.GameVersionNumber
 import org.koishi.launcher.h2co3launcher.H2CO3LauncherConfig
-import org.koishi.launcher.h2co3launcher.plugins.DriverPlugin
 import org.koishi.launcher.h2co3launcher.plugins.RendererPlugin
 
 internal data class InstallLinksDialogSpec(
@@ -161,50 +165,70 @@ private fun Modifier.wrapContentHeightSafe(): Modifier =
 private fun PickerRow(
     label: String,
     selected: Boolean,
+    subtitle: String? = null,
     onClick: () -> Unit
 ) {
-    Text(
-        text = label,
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp)
-            .wrapContentHeightSafe(),
-        style = MaterialTheme.typography.bodyLarge,
-        color = if (selected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurface
+            .wrapContentHeightSafe()
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+        )
+        if (!subtitle.isNullOrEmpty()) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-    )
+    }
+}
+
+private fun Renderer.supportsGameVersion(gameVersion: String?): Boolean {
+    if (gameVersion.isNullOrEmpty()) return true
+    val version = GameVersionNumber.asGameVersion(gameVersion)
+    if (minMCver.isNotEmpty() && version.compareTo(minMCver) < 0) return false
+    if (maxMCver.isNotEmpty() && version.compareTo(maxMCver) > 0) return false
+    return true
+}
+
+private fun Renderer.versionRangeText(): String {
+    val parts = mutableListOf<String>()
+    if (minMCver.isNotEmpty()) parts += "≥ $minMCver"
+    val displayMax = displayMaxMCver.ifEmpty { maxMCver }
+    if (displayMax.isNotEmpty()) parts += "≤ $displayMax"
+    return parts.joinToString(", ")
 }
 
 @Composable
 internal fun RendererPickerDialog(
-    selected: H2CO3LauncherConfig.Renderer,
+    selectedId: String,
+    selectedLegacy: H2CO3LauncherConfig.Renderer,
     selectedCustom: String,
-    onSelectBuiltIn: (H2CO3LauncherConfig.Renderer) -> Unit,
-    onSelectPlugin: (RendererPlugin.Renderer) -> Unit,
+    gameVersion: String?,
+    onSelectRenderer: (Renderer) -> Unit,
+    onSelectCustom: (RendererPlugin.Renderer) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val builtIns = listOf(
-        H2CO3LauncherConfig.Renderer.RENDERER_GL4ES to
-            stringResource(R.string.settings_h2co3Launcher_renderer_gl4es),
-        H2CO3LauncherConfig.Renderer.RENDERER_VIRGL to
-            stringResource(R.string.settings_h2co3Launcher_renderer_virgl),
-        H2CO3LauncherConfig.Renderer.RENDERER_VGPU to
-            stringResource(R.string.settings_h2co3Launcher_renderer_vgpu),
-        H2CO3LauncherConfig.Renderer.RENDERER_ZINK to
-            stringResource(R.string.settings_h2co3Launcher_renderer_zink),
-        H2CO3LauncherConfig.Renderer.RENDERER_FREEDRENO to
-            stringResource(R.string.settings_h2co3Launcher_renderer_freedreno),
-        H2CO3LauncherConfig.Renderer.RENDERER_GL4ESPLUS to
-            stringResource(R.string.settings_h2co3Launcher_renderer_gl4esp),
-        H2CO3LauncherConfig.Renderer.RENDERER_MOBILEGLUES to
-            stringResource(R.string.settings_h2co3Launcher_renderer_mobileglues)
-    )
-    val plugins = RendererPlugin.rendererList
+    val renderers = RendererManager.rendererList.filter { it.supportsGameVersion(gameVersion) }
+    val effectiveId = selectedId.ifEmpty {
+        LegacyRendererMapping.idForOrdinal(selectedLegacy.ordinal).orEmpty()
+    }
+    // CUSTOM 旧路径仅保留新框架未识别的旧插件，避免同一插件重复出现
+    val legacyPlugins = RendererPlugin.rendererList.filter { plugin ->
+        renderers.none { it.des == plugin.des || it.name == plugin.des }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.widthIn(min = 280.dp, max = 480.dp),
@@ -217,21 +241,26 @@ internal fun RendererPickerDialog(
                     .heightIn(max = 360.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                builtIns.forEach { (renderer, label) ->
+                renderers.forEach { renderer ->
+                    val range = renderer.versionRangeText()
+                    val subtitle = listOf(renderer.des, range)
+                        .filter { it.isNotEmpty() }
+                        .joinToString(" · ")
                     PickerRow(
-                        label = label,
-                        selected = selected == renderer
+                        label = renderer.name,
+                        selected = renderer.id == effectiveId,
+                        subtitle = subtitle.takeIf { it.isNotEmpty() }
                     ) {
-                        onSelectBuiltIn(renderer)
+                        onSelectRenderer(renderer)
                     }
                 }
-                plugins.forEach { plugin ->
+                legacyPlugins.forEach { plugin ->
                     PickerRow(
                         label = plugin.des,
-                        selected = selected == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM &&
+                        selected = selectedLegacy == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM &&
                             plugin.des == selectedCustom
                     ) {
-                        onSelectPlugin(plugin)
+                        onSelectCustom(plugin)
                     }
                 }
             }

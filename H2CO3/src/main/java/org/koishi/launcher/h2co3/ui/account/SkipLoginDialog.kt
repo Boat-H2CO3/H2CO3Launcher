@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.account
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.account.SkipLoginController
 import org.koishi.launcher.h2co3.account.SkipLoginDialogScreen
@@ -21,7 +21,7 @@ class SkipLoginDialog(
     private val account: Account,
     private val future: CompletableFuture<Task<AuthInfo>>,
     private val retryAction: Supplier<Task<AuthInfo>>
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     private lateinit var controller: SkipLoginController
 

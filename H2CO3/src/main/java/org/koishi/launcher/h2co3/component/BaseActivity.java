@@ -14,8 +14,8 @@ import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
-import org.koishi.launcher.h2co3.compose.message.H2ComposeMessageManager;
-import org.koishi.launcher.h2co3.compose.message.H2MessageOverlayInstaller;
+import org.koishi.launcher.h2co3.compose.message.H2CO3ComposeMessageManager;
+import org.koishi.launcher.h2co3.compose.message.H2CO3MessageOverlayInstaller;
 import org.koishi.launcher.h2co3core.message.H2CO3MessageManager;
 import org.koishi.launcher.h2co3core.util.LauncherPaths;
 import org.koishi.launcher.h2co3core.util.LocaleUtils;
@@ -70,7 +70,7 @@ public class BaseActivity extends AppCompatActivity {
      * Kept with its legacy method name so existing subclasses need no changes.
      */
     protected void showMessageListView() {
-        H2ComposeMessageManager manager = H2MessageOverlayInstaller.INSTANCE.install(this);
+        H2CO3ComposeMessageManager manager = H2CO3MessageOverlayInstaller.INSTANCE.install(this);
         h2co3MessageManager = manager;
     }
 }

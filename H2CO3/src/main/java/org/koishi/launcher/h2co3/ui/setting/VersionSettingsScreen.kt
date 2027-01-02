@@ -48,10 +48,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.mio.manager.RendererManager
+import com.mio.plugin.DriverPlugin
 import kotlin.math.roundToInt
-import org.koishi.launcher.h2co3.compose.H2Card
-import org.koishi.launcher.h2co3.compose.H2SettingRow
-import org.koishi.launcher.h2co3.compose.H2SwitchRow
+import org.koishi.launcher.h2co3.compose.H2CO3Card
+import org.koishi.launcher.h2co3.compose.H2CO3SettingRow
+import org.koishi.launcher.h2co3.compose.H2CO3SwitchRow
 import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
 import org.koishi.launcher.h2co3.setting.VersionSetting
@@ -102,6 +104,7 @@ fun VersionSettingsScreen(
     val notCheckGame by setting.notCheckGameProperty.observeAsStateWithLifecycle()
     val notCheckJvm by setting.notCheckJVMProperty.observeAsStateWithLifecycle()
     val renderer by setting.rendererProperty.observeAsStateWithLifecycle()
+    val rendererId by setting.rendererIdProperty.observeAsStateWithLifecycle()
     val customRenderer by setting.customRendererProperty.observeAsStateWithLifecycle()
     val driver by setting.driverProperty.observeAsStateWithLifecycle()
 
@@ -109,10 +112,11 @@ fun VersionSettingsScreen(
     val scalePercent = (scaleFactor.toDouble().coerceIn(0.25, 1.0) * 100).roundToInt()
     val currentRenderer =
         renderer ?: H2CO3LauncherConfig.Renderer.RENDERER_GL4ES
-    val rendererLabel = if (currentRenderer == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM) {
-        customRenderer
-    } else {
-        currentRenderer.toString()
+    val rendererLabel = when {
+        rendererId.isNotEmpty() ->
+            RendererManager.findRenderer(rendererId)?.name ?: currentRenderer.toString()
+        currentRenderer == H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM -> customRenderer
+        else -> currentRenderer.toString()
     }
     val javaLabel = if (javaVersion == "Auto") {
         stringResource(R.string.feature_settings_java_auto)
@@ -145,15 +149,15 @@ fun VersionSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (!controller.globalSetting) {
-                H2Card(contentPadding = PaddingValues(vertical = 4.dp)) {
-                    H2SwitchRow(
+                H2CO3Card(contentPadding = PaddingValues(vertical = 4.dp)) {
+                    H2CO3SwitchRow(
                         title = stringResource(R.string.settings_type_special_enable),
                         checked = controller.enableSpecificSettings,
                         onCheckedChange = { controller.updateEnableSpecificSettings(it) },
                         enabled = !controller.modpack
                     )
                     SettingsDivider()
-                    H2SettingRow(
+                    H2CO3SettingRow(
                         title = stringResource(R.string.settings_icon),
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -180,8 +184,8 @@ fun VersionSettingsScreen(
             }
 
             if (controller.globalSetting || controller.enableSpecificSettings) {
-                H2Card(contentPadding = PaddingValues(vertical = 4.dp)) {
-                    H2SettingRow(
+                H2CO3Card(contentPadding = PaddingValues(vertical = 4.dp)) {
+                    H2CO3SettingRow(
                         title = stringResource(R.string.settings_game_java_version),
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -205,7 +209,7 @@ fun VersionSettingsScreen(
                         }
                     )
                     SettingsDivider()
-                    H2SwitchRow(
+                    H2CO3SwitchRow(
                         title = stringResource(R.string.settings_game_working_directory),
                         checked = isolateGameDir,
                         onCheckedChange = { setting.isolateGameDirProperty.set(it) },
@@ -220,7 +224,7 @@ fun VersionSettingsScreen(
                         onEditValue = { showMemoryEditor = true }
                     )
                     SettingsDivider()
-                    H2SettingRow(
+                    H2CO3SettingRow(
                         title = stringResource(R.string.feature_settings_dimension),
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -250,8 +254,8 @@ fun VersionSettingsScreen(
                     )
                 }
 
-                H2Card(contentPadding = PaddingValues(vertical = 4.dp)) {
-                    H2SettingRow(
+                H2CO3Card(contentPadding = PaddingValues(vertical = 4.dp)) {
+                    H2CO3SettingRow(
                         title = stringResource(R.string.settings_h2co3Launcher_controller),
                         trailing = {
                             SettingsIconButton(R.drawable.feature_settings_ic_settings) {
@@ -262,13 +266,13 @@ fun VersionSettingsScreen(
                         }
                     )
                     SettingsDivider()
-                    H2SwitchRow(
+                    H2CO3SwitchRow(
                         title = stringResource(R.string.settings_h2co3Launcher_controller_injector),
                         checked = beGesture,
                         onCheckedChange = { setting.beGestureProperty.set(it) }
                     )
                     SettingsDivider()
-                    H2SwitchRow(
+                    H2CO3SwitchRow(
                         title = stringResource(R.string.settings_h2co3Launcher_vulkan_driver_system),
                         checked = vkDriverSystem,
                         onCheckedChange = { checked ->
@@ -280,7 +284,7 @@ fun VersionSettingsScreen(
                         }
                     )
                     SettingsDivider()
-                    H2SettingRow(
+                    H2CO3SettingRow(
                         title = stringResource(R.string.settings_h2co3Launcher_renderer),
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -302,7 +306,7 @@ fun VersionSettingsScreen(
                         }
                     )
                     SettingsDivider()
-                    H2SettingRow(
+                    H2CO3SettingRow(
                         title = stringResource(R.string.settings_h2co3Launcher_driver),
                         trailing = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -324,21 +328,21 @@ fun VersionSettingsScreen(
                         }
                     )
                     SettingsDivider()
-                    H2SwitchRow(
+                    H2CO3SwitchRow(
                         title = stringResource(R.string.settings_h2co3Launcher_bigcore),
                         checked = bigCore,
                         onCheckedChange = { setting.bigCoreProperty.set(it) }
                     )
                 }
 
-                H2Card(contentPadding = PaddingValues(vertical = 4.dp)) {
-                    H2SwitchRow(
+                H2CO3Card(contentPadding = PaddingValues(vertical = 4.dp)) {
+                    H2CO3SwitchRow(
                         title = stringResource(R.string.settings_advanced_dont_check_game_completeness),
                         checked = notCheckGame,
                         onCheckedChange = { setting.notCheckGameProperty.set(it) }
                     )
                     SettingsDivider()
-                    H2SwitchRow(
+                    H2CO3SwitchRow(
                         title = stringResource(R.string.settings_advanced_dont_check_jvm_validity),
                         checked = notCheckJvm,
                         onCheckedChange = { setting.notCheckJVMProperty.set(it) }
@@ -386,13 +390,16 @@ fun VersionSettingsScreen(
         }
         if (showRendererPicker) {
             RendererPickerDialog(
-                selected = currentRenderer,
+                selectedId = rendererId,
+                selectedLegacy = currentRenderer,
                 selectedCustom = customRenderer,
-                onSelectBuiltIn = { renderer ->
-                    setting.rendererProperty.set(renderer)
+                gameVersion = controller.gameVersion,
+                onSelectRenderer = { renderer ->
+                    setting.rendererIdProperty.set(renderer.id)
                     showRendererPicker = false
                 },
-                onSelectPlugin = { plugin ->
+                onSelectCustom = { plugin ->
+                    setting.rendererIdProperty.set("")
                     setting.rendererProperty.set(H2CO3LauncherConfig.Renderer.RENDERER_CUSTOM)
                     RendererPlugin.selected = plugin
                     setting.customRendererProperty.set(plugin.des)
@@ -406,7 +413,7 @@ fun VersionSettingsScreen(
                 currentDriver = driver,
                 onSelect = { selectedDriver ->
                     setting.driverProperty.set(selectedDriver.driver)
-                    org.koishi.launcher.h2co3launcher.plugins.DriverPlugin.selected = selectedDriver
+                    DriverPlugin.selected = selectedDriver
                     showDriverPicker = false
                 },
                 onDismiss = { showDriverPicker = false }
@@ -459,7 +466,7 @@ private fun MemorySection(
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary
         )
-        H2SwitchRow(
+        H2CO3SwitchRow(
             title = stringResource(R.string.settings_memory_auto_allocate),
             checked = autoMemory,
             onCheckedChange = { setting.autoMemoryProperty.set(it) }

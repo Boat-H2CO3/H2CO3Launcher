@@ -36,7 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import java.io.IOException
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3.R
 
 /**
@@ -44,7 +44,7 @@ import org.koishi.launcher.h2co3.R
  * Preserves the legacy public API (Builder, AlertLevel, ButtonListener and
  * listener-nullable overloads) so control/style callers need no changes.
  */
-class H2CO3LauncherAlertDialog(context: Context) : H2ComposeDialog(context) {
+class H2CO3LauncherAlertDialog(context: Context) : H2CO3ComposeDialog(context) {
 
     enum class AlertLevel { ALERT, INFO }
 

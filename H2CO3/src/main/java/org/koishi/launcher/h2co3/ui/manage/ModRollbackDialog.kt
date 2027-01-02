@@ -1,6 +1,6 @@
 package org.koishi.launcher.h2co3.ui.manage
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.manage.ModRollbackScreen
 import org.koishi.launcher.h2co3core.mod.LocalModFile
@@ -12,7 +12,7 @@ class ModRollbackDialog(
     context: Context,
     private val oldVersions: List<LocalModFile>,
     private val callback: Callback
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     interface Callback {
         fun onOldVersionSelect(localModFile: LocalModFile)

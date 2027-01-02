@@ -17,20 +17,26 @@
  */
 package org.koishi.launcher.h2co3.game;
 
-import static org.koishi.launcher.h2co3core.util.Logging.LOG;
-
-import android.annotation.SuppressLint;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
-
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonParseException;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 
 import org.jetbrains.annotations.Nullable;
-import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.VersionSetting;
+import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
 import org.koishi.launcher.h2co3core.event.Event;
 import org.koishi.launcher.h2co3core.event.EventManager;
@@ -43,30 +49,25 @@ import org.koishi.launcher.h2co3core.mod.ModAdviser;
 import org.koishi.launcher.h2co3core.mod.Modpack;
 import org.koishi.launcher.h2co3core.mod.ModpackConfiguration;
 import org.koishi.launcher.h2co3core.mod.ModpackProvider;
-import org.koishi.launcher.h2co3core.util.Lang;
-import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.gson.JsonUtils;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
+import org.koishi.launcher.h2co3core.util.Lang;
 import org.koishi.launcher.h2co3core.util.platform.MemoryUtils;
 import org.koishi.launcher.h2co3core.util.platform.OperatingSystem;
+import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
+import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.logging.Level;
-import java.util.stream.Stream;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+
+import android.annotation.SuppressLint;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+
+import static org.koishi.launcher.h2co3core.util.Logging.LOG;
 
 public class H2CO3LauncherGameRepository extends DefaultGameRepository {
     private static final Gson GSON = new GsonBuilder()
@@ -378,14 +379,44 @@ public class H2CO3LauncherGameRepository extends DefaultGameRepository {
                 ) / 1024 / 1024))
                 .setMinMemory(vs.getMinMemory())
                 .setMetaspace(Lang.toIntOrNull(vs.getPermSize()))
-                .setWidth((int) (AppEnv.getScreenWidth() * vs.getScaleFactor()))
-                .setHeight((int) (AppEnv.getScreenHeight() * vs.getScaleFactor()))
+                .setWidth(H2CO3LauncherBridge.FORCE_RESOLUTION ? H2CO3LauncherBridge.FORCE_RESOLUTION_WIDTH : (int) (AppEnv.getScreenWidth() * vs.getScaleFactor()))
+                .setHeight(H2CO3LauncherBridge.FORCE_RESOLUTION ? H2CO3LauncherBridge.FORCE_RESOLUTION_HEIGHT : (int) (AppEnv.getScreenHeight() * vs.getScaleFactor()))
                 .setServerIp(vs.getServerIp())
                 .setJavaAgents(javaAgents)
                 .setBEGesture(vs.isBeGesture())
                 .setVkDriverSystem(vs.isVkDriverSystem())
                 .setBigCore(vs.isBigCore())
                 .setRenderer(vs.getRenderer());
+
+        // 新框架渲染器解析：rendererId 优先，旧枚举 ordinal 经 LegacyRendererMapping 回退；CUSTOM（null）保留旧路径
+        String rendererId = vs.getRendererId();
+        if (rendererId == null || rendererId.isEmpty()) {
+            rendererId = com.mio.manager.LegacyRendererMapping.INSTANCE.idForOrdinal(vs.getRenderer().ordinal());
+        }
+        if (rendererId != null) {
+            com.mio.data.Renderer r = com.mio.manager.RendererManager.findRenderer(rendererId);
+            if (r != null) {
+                java.util.List<String> pojavEnv = r.getPojavEnv() == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(r.getPojavEnv());
+                if (com.mio.plugin.RendererPlugin.isSfpewLayerEnabled(r)) {
+                    pojavEnv.add("SFPEW_LAYER=1");
+                    if (com.mio.plugin.RendererPlugin.isSfpewRelaxedContextEnabled()) {
+                        pojavEnv.add("SFPEW_RELAXED_CONTEXT=1");
+                    }
+                }
+                builder.setRendererOverride(new org.koishi.launcher.h2co3launcher.H2CO3LauncherConfig.RendererOverride(
+                        r.getName(), r.getGlName(), r.getEglName(), r.getPath(), r.getPojavRendererId(), r.getSource(), r.getId(),
+                        pojavEnv, r.getBoatEnv()));
+                if (com.mio.data.Renderer.ID_MOBILEGLUES.equals(r.getId())) {
+                    java.io.File mgDir = new java.io.File(H2CO3LauncherTools.CONTEXT.getFilesDir(), "mobileglues");
+                    org.koishi.launcher.h2co3launcher.utils.MobileGluesConfig.write(mgDir, com.mio.plugin.RendererPlugin.builtinEnvConfigMap(H2CO3LauncherTools.CONTEXT, r.getId()));
+                }
+            }
+        }
+        builder.setUseVulkanShim(com.mio.device.VulkanCheckManager.INSTANCE.getNeedsVulkanShim());
+        com.mio.plugin.DriverPlugin.Driver selectedDriver = com.mio.plugin.DriverPlugin.getSelected();
+        org.koishi.launcher.h2co3launcher.plugins.DriverPlugin.setSelected(
+                new org.koishi.launcher.h2co3launcher.plugins.DriverPlugin.Driver(
+                        selectedDriver.getDriver(), selectedDriver.getPath(), selectedDriver.getLib(), selectedDriver.getGpu()));
 
         File json = getModpackConfiguration(version);
         if (json.exists()) {
