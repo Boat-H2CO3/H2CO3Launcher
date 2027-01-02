@@ -1,7 +1,7 @@
 package org.koishi.launcher.h2co3.navigation
 
 import kotlinx.serialization.Serializable
-import org.koishi.launcher.h2co3.main.MainShellTab
+import org.koishi.launcher.h2co3.ui.main.MainShellTab
 
 /**
  * Type-safe top-level destinations for the launcher shell NavHost.

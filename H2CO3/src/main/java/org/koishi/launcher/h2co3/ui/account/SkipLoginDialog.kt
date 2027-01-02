@@ -2,8 +2,6 @@ package org.koishi.launcher.h2co3.ui.account
 
 import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
-import org.koishi.launcher.h2co3.account.SkipLoginController
-import org.koishi.launcher.h2co3.account.SkipLoginDialogScreen
 import org.koishi.launcher.h2co3core.auth.Account
 import org.koishi.launcher.h2co3core.auth.AuthInfo
 import org.koishi.launcher.h2co3core.auth.AuthenticationException

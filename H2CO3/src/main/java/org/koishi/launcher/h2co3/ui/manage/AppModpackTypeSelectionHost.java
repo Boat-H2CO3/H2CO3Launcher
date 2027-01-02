@@ -1,7 +1,6 @@
 package org.koishi.launcher.h2co3.ui.manage;
 
 import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.manage.ModpackTypeSelectionHost;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3core.mod.ModpackExportInfo;
 import org.koishi.launcher.h2co3core.mod.mcbbs.McbbsModpackExportTask;

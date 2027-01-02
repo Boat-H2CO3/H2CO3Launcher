@@ -5,7 +5,6 @@ import static org.koishi.launcher.h2co3.setting.ConfigHolder.config;
 import android.app.Activity;
 
 import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.manage.ModpackInfoHost;
 import org.koishi.launcher.h2co3.setting.Accounts;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.VersionSetting;

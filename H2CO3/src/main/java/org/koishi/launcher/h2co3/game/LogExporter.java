@@ -17,6 +17,10 @@
  */
 package org.koishi.launcher.h2co3.game;
 
+import org.koishi.launcher.h2co3core.util.Logging;
+import org.koishi.launcher.h2co3core.util.StringUtils;
+
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -29,8 +33,6 @@ import java.util.List;
 import org.koishi.launcher.h2co3core.game.DefaultGameRepository;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.util.io.Zipper;
-import org.koishi.launcher.h2co3core.util.Logging;
-import org.koishi.launcher.h2co3core.util.StringUtils;
 
 public final class LogExporter {
     private LogExporter() {

@@ -67,7 +67,7 @@ public class JarExecutorMenu implements MenuCallback, View.OnTouchListener {
     @Override
     public View getLayout() {
         if (layout == null) {
-            layout = org.koishi.launcher.h2co3.control.compose.JarExecutorLayoutFactory.create(this, activity);
+            layout = org.koishi.launcher.h2co3.control.JarExecutorLayoutFactory.create(this, activity);
         }
         return layout;
     }

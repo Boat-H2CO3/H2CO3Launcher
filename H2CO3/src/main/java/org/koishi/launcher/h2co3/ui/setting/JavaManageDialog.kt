@@ -1,5 +1,6 @@
 package org.koishi.launcher.h2co3.ui.setting
 
+
 import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.app.Activity
 import android.content.Context
@@ -7,9 +8,6 @@ import android.content.Intent
 import android.net.Uri
 import org.koishi.launcher.h2co3.H2CO3LauncherApplication
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.ui.setting.JavaManageController
-import org.koishi.launcher.h2co3.ui.setting.JavaManageDialogScreen
-import org.koishi.launcher.h2co3.ui.setting.JavaManageHost
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.util.RuntimeUtils

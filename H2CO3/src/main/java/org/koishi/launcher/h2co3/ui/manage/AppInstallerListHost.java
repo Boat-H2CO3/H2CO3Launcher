@@ -35,7 +35,7 @@ import java.util.List;
  * App-side host for the Compose installer list page. The existing version
  * chooser page, file picker, dialogs and task flows are kept unchanged.
  */
-public class AppInstallerListHost implements org.koishi.launcher.h2co3.manage.InstallerListHost {
+public class AppInstallerListHost implements org.koishi.launcher.h2co3.ui.manage.InstallerListHost {
 
     private final BaseActivity activity;
 

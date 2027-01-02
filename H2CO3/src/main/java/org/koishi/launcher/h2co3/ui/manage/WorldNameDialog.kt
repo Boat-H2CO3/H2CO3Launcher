@@ -2,8 +2,6 @@ package org.koishi.launcher.h2co3.ui.manage
 
 import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
-import org.koishi.launcher.h2co3.manage.WorldNameController
-import org.koishi.launcher.h2co3.manage.WorldNameScreen
 import org.koishi.launcher.h2co3core.util.FutureCallback
 import java.util.function.Consumer
 

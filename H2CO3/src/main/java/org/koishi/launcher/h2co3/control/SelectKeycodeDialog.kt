@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import org.koishi.launcher.h2co3.compose.control.KeycodeSelectionLogic
 import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3.control.view.KeycodeView
 import org.koishi.launcher.h2co3.control.view.KeycodeView.OnKeycodeChangeListener

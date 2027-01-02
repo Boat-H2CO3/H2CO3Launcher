@@ -2,8 +2,6 @@ package org.koishi.launcher.h2co3.ui.download
 
 import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
-import org.koishi.launcher.h2co3.download.DownloadAddonController
-import org.koishi.launcher.h2co3.download.DownloadAddonScreen
 
 /**
  * Compose replacement for the legacy add-on download filename dialog.

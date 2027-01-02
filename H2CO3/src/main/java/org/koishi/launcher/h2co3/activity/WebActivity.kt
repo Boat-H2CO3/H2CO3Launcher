@@ -2,7 +2,6 @@ package org.koishi.launcher.h2co3.activity
 
 import android.os.Bundle
 import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3.ui.web.WebScreen
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3.component.BaseActivity
 

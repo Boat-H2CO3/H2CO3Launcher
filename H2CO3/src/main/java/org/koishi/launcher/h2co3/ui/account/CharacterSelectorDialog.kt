@@ -4,8 +4,6 @@ import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import org.koishi.launcher.h2co3.account.CharacterSelectorController
-import org.koishi.launcher.h2co3.account.CharacterSelectorScreen
 import org.koishi.launcher.h2co3core.auth.CharacterSelector
 import org.koishi.launcher.h2co3core.auth.NoSelectedCharacterException
 import org.koishi.launcher.h2co3core.auth.yggdrasil.GameProfile

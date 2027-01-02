@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.util.function.Consumer
 import kotlin.math.roundToInt
-import org.koishi.launcher.h2co3.compose.control.StyleNumericInputParser
 import org.koishi.launcher.h2co3.control.data.BaseInfoData
 import org.koishi.launcher.h2co3.control.data.ControlButtonStyle
 import org.koishi.launcher.h2co3.control.data.ControlDirectionStyle

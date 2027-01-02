@@ -1,7 +1,6 @@
 package org.koishi.launcher.h2co3.ui.manage;
 
 import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.manage.ManagePageHost;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.ProgressDialog;

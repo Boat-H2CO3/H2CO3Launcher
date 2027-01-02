@@ -3,7 +3,6 @@ package org.koishi.launcher.h2co3.ui.manage
 import android.app.Activity
 import android.net.Uri
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.manage.ManageHost
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3core.game.World

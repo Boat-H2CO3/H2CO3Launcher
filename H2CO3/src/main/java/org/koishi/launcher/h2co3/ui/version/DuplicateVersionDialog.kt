@@ -5,9 +5,6 @@ import android.content.Context
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
 import org.koishi.launcher.h2co3.setting.Profile
-import org.koishi.launcher.h2co3.version.DuplicateVersionController
-import org.koishi.launcher.h2co3.version.DuplicateVersionHost
-import org.koishi.launcher.h2co3.version.DuplicateVersionScreen
 import org.koishi.launcher.h2co3core.util.FutureCallback
 import java.util.ArrayList
 import java.util.function.Consumer

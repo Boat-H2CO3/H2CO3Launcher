@@ -7,7 +7,6 @@ import android.net.Uri;
 import androidx.annotation.Nullable;
 import android.os.Environment;
 
-import org.koishi.launcher.h2co3.compose.browser.FileBrowserDialogLauncher;
 import org.koishi.launcher.h2co3.R;
 import org.koishi.launcher.h2co3.browser.options.LibMode;
 import org.koishi.launcher.h2co3.browser.options.SelectionMode;

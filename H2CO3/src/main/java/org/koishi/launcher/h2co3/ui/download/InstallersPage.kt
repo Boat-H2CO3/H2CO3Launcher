@@ -4,9 +4,6 @@ import android.content.Context
 import android.view.ViewGroup
 import android.widget.Toast
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.download.GameInstallerController
-import org.koishi.launcher.h2co3.download.GameInstallerHost
-import org.koishi.launcher.h2co3.download.GameInstallerScreen
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
 import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog

@@ -3,8 +3,6 @@ package org.koishi.launcher.h2co3.ui.download
 import android.app.Activity
 import android.content.Context
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.download.RemoteModVersionController
-import org.koishi.launcher.h2co3.download.RemoteModVersionHost
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.TaskCancellationAction

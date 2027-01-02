@@ -2,8 +2,6 @@ package org.koishi.launcher.h2co3.ui.main
 
 import android.content.Context
 import androidx.compose.runtime.Composable
-import org.koishi.launcher.h2co3.main.MainController
-import org.koishi.launcher.h2co3.main.MainScreen
 import org.koishi.launcher.h2co3.navigation.HomeActions
 import org.koishi.launcher.h2co3.navigation.LauncherNavigator
 import org.koishi.launcher.h2co3core.auth.Account

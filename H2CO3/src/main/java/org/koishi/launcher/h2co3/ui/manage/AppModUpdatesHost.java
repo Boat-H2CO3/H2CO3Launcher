@@ -1,13 +1,12 @@
 package org.koishi.launcher.h2co3.ui.manage;
 
+
 import static org.koishi.launcher.h2co3core.util.Pair.pair;
 
 import android.content.Context;
 import android.os.Environment;
 
 import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.manage.ModUpdateRow;
-import org.koishi.launcher.h2co3.manage.ModUpdatesHost;
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.util.TaskCancellationAction;

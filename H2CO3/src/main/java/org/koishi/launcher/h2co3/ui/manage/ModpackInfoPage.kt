@@ -1,7 +1,5 @@
 package org.koishi.launcher.h2co3.ui.manage
 
-import org.koishi.launcher.h2co3.manage.ModpackInfoController
-import org.koishi.launcher.h2co3.manage.ModpackInfoOptions
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3core.mod.ModpackExportInfo
 import org.koishi.launcher.h2co3.component.BaseActivity

@@ -3,9 +3,6 @@ package org.koishi.launcher.h2co3.ui.account
 import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.view.WindowManager
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.account.AccountDialogController
-import org.koishi.launcher.h2co3.account.AccountDialogHost
-import org.koishi.launcher.h2co3.account.AccountDialogScreen
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.setting.ConfigHolder.config
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog

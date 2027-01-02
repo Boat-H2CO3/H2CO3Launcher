@@ -2,7 +2,6 @@ package org.koishi.launcher.h2co3.ui.main
 
 import android.os.Looper
 import org.koishi.launcher.h2co3.game.JarExecutorHelper
-import org.koishi.launcher.h2co3.main.MainHost
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3.setting.Profiles
 import org.koishi.launcher.h2co3.ui.account.AccountDialog

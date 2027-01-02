@@ -9,8 +9,6 @@ import androidx.core.content.FileProvider
 import com.google.gson.GsonBuilder
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.activity.ControllerActivity
-import org.koishi.launcher.h2co3.controller.ControllerManageController
-import org.koishi.launcher.h2co3.controller.ControllerManageHost
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.util.AndroidUtils

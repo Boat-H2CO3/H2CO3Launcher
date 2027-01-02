@@ -2,9 +2,6 @@ package org.koishi.launcher.h2co3.ui.account
 
 import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
-import org.koishi.launcher.h2co3.account.AddAuthServerController
-import org.koishi.launcher.h2co3.account.AddAuthServerDialogScreen
-import org.koishi.launcher.h2co3.account.AddAuthServerHost
 import org.koishi.launcher.h2co3.setting.ConfigHolder.config
 import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorServer
 import org.koishi.launcher.h2co3core.message.H2CO3MessageManager

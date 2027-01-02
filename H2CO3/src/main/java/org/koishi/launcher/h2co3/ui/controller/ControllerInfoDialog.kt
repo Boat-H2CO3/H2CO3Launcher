@@ -2,8 +2,6 @@ package org.koishi.launcher.h2co3.ui.controller
 
 import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
-import org.koishi.launcher.h2co3.controller.ControllerInfoDialogController
-import org.koishi.launcher.h2co3.controller.ControllerInfoDialogScreen
 import org.koishi.launcher.h2co3.setting.Controller
 
 /**

@@ -1,5 +1,8 @@
 package org.koishi.launcher.h2co3.ui.setting
 
+import org.koishi.launcher.h2co3.setting.ConfigHolder
+
+
 import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,7 +45,6 @@ import org.koishi.launcher.h2co3.compose.H2CO3LocaleState
 import org.koishi.launcher.h2co3.compose.H2CO3SettingRow
 import org.koishi.launcher.h2co3.compose.H2CO3SwitchRow
 import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
-import org.koishi.launcher.h2co3.setting.ConfigHolder
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.upgrade.UpdateChecker
 import org.koishi.launcher.h2co3core.task.FetchTask

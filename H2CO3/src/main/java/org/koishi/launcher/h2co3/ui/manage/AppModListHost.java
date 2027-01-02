@@ -1,5 +1,6 @@
 package org.koishi.launcher.h2co3.ui.manage;
 
+
 import static org.koishi.launcher.h2co3core.util.Logging.LOG;
 import static org.koishi.launcher.h2co3.browser.FileBrowser.SELECTED_FILES;
 
@@ -9,7 +10,6 @@ import android.net.Uri;
 import android.widget.Toast;
 
 import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.manage.ModListHost;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.koishi.launcher.h2co3.ui.TaskDialog;

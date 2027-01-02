@@ -1,5 +1,8 @@
 package org.koishi.launcher.h2co3.ui.setting
 
+import org.koishi.launcher.h2co3.setting.Profiles
+
+
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -15,20 +18,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
-import org.koishi.launcher.h2co3.setting.Profiles
-import org.koishi.launcher.h2co3.ui.setting.AboutController
-import org.koishi.launcher.h2co3.ui.setting.AboutHost
-import org.koishi.launcher.h2co3.ui.setting.AboutScreen
-import org.koishi.launcher.h2co3.ui.setting.CommunityController
-import org.koishi.launcher.h2co3.ui.setting.CommunityHost
-import org.koishi.launcher.h2co3.ui.setting.CommunityScreen
-import org.koishi.launcher.h2co3.ui.setting.HelpController
-import org.koishi.launcher.h2co3.ui.setting.HelpHost
-import org.koishi.launcher.h2co3.ui.setting.HelpScreen
-import org.koishi.launcher.h2co3.ui.setting.LauncherSettingsScreen
-import org.koishi.launcher.h2co3.ui.setting.SettingShellController
-import org.koishi.launcher.h2co3.ui.setting.SettingShellScreen
-import org.koishi.launcher.h2co3.ui.setting.VersionSettingsScreen
 import org.koishi.launcher.h2co3.ui.manage.createVersionSettingsController
 
 private const val PAGE_ID_SETTING_GAME = 15030

@@ -11,7 +11,7 @@ import androidx.annotation.Nullable;
 
 import org.koishi.launcher.h2co3.compose.dialog.H2CO3DialogCenter;
 import org.koishi.launcher.h2co3.setting.ControllerDialogs;
-import org.koishi.launcher.h2co3.ui.ControllerDialogsHandler;
+import org.koishi.launcher.h2co3.ui.controller.ControllerDialogsHandler;
 import org.koishi.launcher.h2co3.util.AndroidAppEnv;
 import org.koishi.launcher.h2co3.util.AppEnv;
 import org.koishi.launcher.h2co3launcher.ProcessService;

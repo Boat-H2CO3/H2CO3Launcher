@@ -3,9 +3,6 @@ package org.koishi.launcher.h2co3.ui.version
 import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import org.koishi.launcher.h2co3.setting.Profile
-import org.koishi.launcher.h2co3.version.VersionSelectionController
-import org.koishi.launcher.h2co3.version.VersionSelectionHost
-import org.koishi.launcher.h2co3.version.VersionSelectionScreen
 
 /**
  * Compose replacement for the legacy version selection dialog.

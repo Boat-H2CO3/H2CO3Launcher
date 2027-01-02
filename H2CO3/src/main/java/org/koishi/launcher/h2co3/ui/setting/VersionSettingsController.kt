@@ -1,5 +1,9 @@
 package org.koishi.launcher.h2co3.ui.setting
 
+import org.koishi.launcher.h2co3.setting.Profile
+import org.koishi.launcher.h2co3.setting.VersionSetting
+
+
 import android.app.Activity
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -9,8 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.mio.plugin.DriverPlugin
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.setting.Profile
-import org.koishi.launcher.h2co3.setting.VersionSetting
 import org.koishi.launcher.h2co3.util.AppEnv
 import org.koishi.launcher.h2co3core.event.Event
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener

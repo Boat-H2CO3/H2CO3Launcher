@@ -1,8 +1,6 @@
 package org.koishi.launcher.h2co3.ui.download
 
 import android.content.Context
-import org.koishi.launcher.h2co3.download.RemoteModInfoController
-import org.koishi.launcher.h2co3.download.RemoteModInfoHost
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3core.mod.RemoteMod
 import org.koishi.launcher.h2co3core.mod.RemoteModRepository

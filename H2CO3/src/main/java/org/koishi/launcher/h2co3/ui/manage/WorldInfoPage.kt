@@ -1,7 +1,6 @@
 package org.koishi.launcher.h2co3.ui.manage
 
 import android.content.Context
-import org.koishi.launcher.h2co3.manage.WorldInfoController
 import org.koishi.launcher.h2co3core.game.World
 import java.io.IOException
 

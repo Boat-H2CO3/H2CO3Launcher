@@ -1,5 +1,10 @@
 package org.koishi.launcher.h2co3.ui
 
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3DialogHandle
+
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
+
+
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,8 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
-import org.koishi.launcher.h2co3.compose.dialog.H2CO3DialogHandle
 import org.koishi.launcher.h2co3.R as UiKitR
 
 /**

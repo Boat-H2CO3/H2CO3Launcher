@@ -35,7 +35,6 @@ import org.koishi.launcher.h2co3.setting.Controller;
 import org.koishi.launcher.h2co3.setting.Controllers;
 import org.koishi.launcher.h2co3.setting.GameOption;
 import org.koishi.launcher.h2co3.setting.MenuSetting;
-import org.koishi.launcher.h2co3.touch.TouchController;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
 import org.koishi.launcher.h2co3.util.ConvertUtils;
 import org.koishi.launcher.h2co3core.fakefx.beans.property.BooleanProperty;
@@ -384,7 +383,7 @@ public class GameMenu implements MenuCallback {
     @Override
     public View getLayout() {
         if (layout == null) {
-            layout = org.koishi.launcher.h2co3.control.compose.GameMenuRootFactory.create(this);
+            layout = org.koishi.launcher.h2co3.control.GameMenuRootFactory.create(this);
         }
         return layout;
     }

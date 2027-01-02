@@ -2,7 +2,6 @@ package org.koishi.launcher.h2co3core.fakefx.collections;
 
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener;
 import org.koishi.launcher.h2co3core.fakefx.binding.ExpressionHelperBase;
-import org.koishi.launcher.h2co3core.fakefx.collections.MapChangeListener;
 
 import java.util.Arrays;
 

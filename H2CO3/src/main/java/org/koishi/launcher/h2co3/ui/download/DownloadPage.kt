@@ -3,9 +3,6 @@ package org.koishi.launcher.h2co3.ui.download
 import android.content.Context
 import android.widget.Toast
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.download.DownloadKind
-import org.koishi.launcher.h2co3.download.DownloadSearchController
-import org.koishi.launcher.h2co3.download.DownloadSearchHost
 import org.koishi.launcher.h2co3.setting.DownloadProviders
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog

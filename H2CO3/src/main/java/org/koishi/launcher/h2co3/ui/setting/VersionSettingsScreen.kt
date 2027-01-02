@@ -1,5 +1,8 @@
 package org.koishi.launcher.h2co3.ui.setting
 
+import org.koishi.launcher.h2co3.setting.VersionSetting
+
+
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,7 +59,6 @@ import org.koishi.launcher.h2co3.compose.H2CO3SettingRow
 import org.koishi.launcher.h2co3.compose.H2CO3SwitchRow
 import org.koishi.launcher.h2co3.compose.observeAsStateWithLifecycle
 import org.koishi.launcher.h2co3.game.H2CO3LauncherGameRepository
-import org.koishi.launcher.h2co3.setting.VersionSetting
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3core.util.platform.MemoryUtils
 import org.koishi.launcher.h2co3launcher.H2CO3LauncherConfig
