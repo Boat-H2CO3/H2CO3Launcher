@@ -25,16 +25,11 @@ import java.util.function.Predicate;
  */
 public final class FilteredList<E> extends TransformationList<E, E>{
 
-    private static final Predicate ALWAYS_TRUE = t -> true;
     private int[] filtered;
     private int size;
+
     private SortHelper helper;
-    /**
-     * The predicate that will match the elements that will be in this FilteredList.
-     * Elements not matching the predicate will be filtered-out.
-     * Null predicate means "always true" predicate, all elements will be matched.
-     */
-    private ObjectProperty<Predicate<? super E>> predicate;
+    private static final Predicate ALWAYS_TRUE = t -> true;
 
     /**
      * Constructs a new FilteredList wrapper around the source list.
@@ -67,6 +62,13 @@ public final class FilteredList<E> extends TransformationList<E, E>{
     public FilteredList(@NamedArg("source") ObservableList<E> source) {
         this(source, null);
     }
+
+    /**
+     * The predicate that will match the elements that will be in this FilteredList.
+     * Elements not matching the predicate will be filtered-out.
+     * Null predicate means "always true" predicate, all elements will be matched.
+     */
+    private ObjectProperty<Predicate<? super E>> predicate;
 
     public final ObjectProperty<Predicate<? super E>> predicateProperty() {
         if (predicate == null) {

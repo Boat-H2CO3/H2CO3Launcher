@@ -15,25 +15,6 @@ public abstract class BooleanProperty extends ReadOnlyBooleanProperty implements
     public BooleanProperty() {
     }
 
-    public static BooleanProperty booleanProperty(final Property<Boolean> property) {
-        Objects.requireNonNull(property, "Property cannot be null");
-        return property instanceof BooleanProperty ? (BooleanProperty)property : new BooleanPropertyBase() {
-            {
-                BidirectionalBinding.bind(this, property);
-            }
-
-            @Override
-            public Object getBean() {
-                return null; // Virtual property, no bean
-            }
-
-            @Override
-            public String getName() {
-                return property.getName();
-            }
-        };
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -80,6 +61,25 @@ public abstract class BooleanProperty extends ReadOnlyBooleanProperty implements
         }
         result.append("value: ").append(get()).append("]");
         return result.toString();
+    }
+
+    public static BooleanProperty booleanProperty(final Property<Boolean> property) {
+        Objects.requireNonNull(property, "Property cannot be null");
+        return property instanceof BooleanProperty ? (BooleanProperty)property : new BooleanPropertyBase() {
+            {
+                BidirectionalBinding.bind(this, property);
+            }
+
+            @Override
+            public Object getBean() {
+                return null; // Virtual property, no bean
+            }
+
+            @Override
+            public String getName() {
+                return property.getName();
+            }
+        };
     }
 
     @Override

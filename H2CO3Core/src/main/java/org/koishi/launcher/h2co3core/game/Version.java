@@ -17,29 +17,29 @@
  */
 package org.koishi.launcher.h2co3core.game;
 
-import com.google.gson.JsonParseException;
-
-import org.jetbrains.annotations.Nullable;
-import org.koishi.launcher.h2co3core.util.Constants;
-import org.koishi.launcher.h2co3core.util.Lang;
-import org.koishi.launcher.h2co3core.util.Logging;
-import org.koishi.launcher.h2co3core.util.StringUtils;
-import org.koishi.launcher.h2co3core.util.ToStringBuilder;
-import org.koishi.launcher.h2co3core.util.gson.JsonMap;
-import org.koishi.launcher.h2co3core.util.gson.Validation;
-
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.logging.Level;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.logging.Level;
 import java.util.stream.Collectors;
+
+import org.jetbrains.annotations.Nullable;
+import org.koishi.launcher.h2co3core.util.Constants;
+import org.koishi.launcher.h2co3core.util.gson.JsonMap;
+import org.koishi.launcher.h2co3core.util.gson.Validation;
+import org.koishi.launcher.h2co3core.util.Lang;
+import org.koishi.launcher.h2co3core.util.Logging;
+import org.koishi.launcher.h2co3core.util.StringUtils;
+import org.koishi.launcher.h2co3core.util.ToStringBuilder;
+
+import com.google.gson.JsonParseException;
 
 public class Version implements Comparable<Version>, Validation {
 
@@ -136,6 +136,10 @@ public class Version implements Comparable<Version>, Validation {
     }
 
     public Version setMainClass(String mainClass) {
+        return new Version(resolved, id, version, priority, minecraftArguments, arguments, mainClass, inheritsFrom, jar, assetIndex, assets, complianceLevel, javaVersion, libraries, compatibilityRules, downloads, logging, type, time, releaseTime, minimumLauncherVersion, hidden, root, patches);
+    }
+
+    public Version setJavaVersion(GameJavaVersion javaVersion) {
         return new Version(resolved, id, version, priority, minecraftArguments, arguments, mainClass, inheritsFrom, jar, assetIndex, assets, complianceLevel, javaVersion, libraries, compatibilityRules, downloads, logging, type, time, releaseTime, minimumLauncherVersion, hidden, root, patches);
     }
 

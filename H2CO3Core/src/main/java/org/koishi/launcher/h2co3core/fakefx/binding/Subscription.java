@@ -27,6 +27,30 @@ public interface Subscription {
     static final Subscription EMPTY = () -> {};
 
     /**
+     * Cancels this subscription.
+     */
+    void unsubscribe();
+
+    /**
+     * Combines this {@link Subscription} with the given {@code Subscription}
+     * and returns a new {@code Subscription} which will cancel both when
+     * cancelled.
+     *
+     * @param other another {@link Subscription}, cannot be {@code null}
+     * @return a combined {@link Subscription} which will cancel both when
+     *     cancelled, never {@code null}
+     * @throws NullPointerException when {@code other} is {@code null}
+     */
+    default Subscription and(Subscription other) {
+        Objects.requireNonNull(other);
+
+        return () -> {
+            unsubscribe();
+            other.unsubscribe();
+        };
+    }
+
+    /**
      * Creates a {@link Subscription} on this {@link ObservableValue} which
      * immediately provides its current value to the given {@code subscriber},
      * followed by any subsequent changes in value.
@@ -69,29 +93,5 @@ public interface Subscription {
         observableValue.addListener(listener);
 
         return () -> observableValue.removeListener(listener);
-    }
-
-    /**
-     * Cancels this subscription.
-     */
-    void unsubscribe();
-
-    /**
-     * Combines this {@link Subscription} with the given {@code Subscription}
-     * and returns a new {@code Subscription} which will cancel both when
-     * cancelled.
-     *
-     * @param other another {@link Subscription}, cannot be {@code null}
-     * @return a combined {@link Subscription} which will cancel both when
-     *     cancelled, never {@code null}
-     * @throws NullPointerException when {@code other} is {@code null}
-     */
-    default Subscription and(Subscription other) {
-        Objects.requireNonNull(other);
-
-        return () -> {
-            unsubscribe();
-            other.unsubscribe();
-        };
     }
 }

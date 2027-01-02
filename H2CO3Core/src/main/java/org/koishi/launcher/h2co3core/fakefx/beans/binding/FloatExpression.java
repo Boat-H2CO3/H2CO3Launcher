@@ -14,6 +14,31 @@ public abstract class FloatExpression extends NumberExpressionBase implements
     public FloatExpression() {
     }
 
+    @Override
+    public int intValue() {
+        return (int) get();
+    }
+
+    @Override
+    public long longValue() {
+        return (long) get();
+    }
+
+    @Override
+    public float floatValue() {
+        return get();
+    }
+
+    @Override
+    public double doubleValue() {
+        return (double) get();
+    }
+
+    @Override
+    public Float getValue() {
+        return get();
+    }
+
     public static FloatExpression floatExpression(
             final ObservableFloatValue value) {
         if (value == null) {
@@ -70,30 +95,6 @@ public abstract class FloatExpression extends NumberExpressionBase implements
         };
     }
 
-    @Override
-    public int intValue() {
-        return (int) get();
-    }
-
-    @Override
-    public long longValue() {
-        return (long) get();
-    }
-
-    @Override
-    public float floatValue() {
-        return get();
-    }
-
-    @Override
-    public double doubleValue() {
-        return (double) get();
-    }
-
-    @Override
-    public Float getValue() {
-        return get();
-    }
 
     @Override
     public FloatBinding negate() {

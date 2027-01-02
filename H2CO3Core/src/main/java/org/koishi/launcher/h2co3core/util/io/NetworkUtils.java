@@ -17,19 +17,9 @@
  */
 package org.koishi.launcher.h2co3core.util.io;
 
-import static org.koishi.launcher.h2co3core.util.Pair.pair;
-import static org.koishi.launcher.h2co3core.util.StringUtils.removeSurrounding;
-import static org.koishi.launcher.h2co3core.util.StringUtils.substringAfter;
-import static org.koishi.launcher.h2co3core.util.StringUtils.substringAfterLast;
-import static java.nio.charset.StandardCharsets.UTF_8;
-
-import org.koishi.launcher.h2co3core.util.LauncherPaths;
-import org.koishi.launcher.h2co3core.util.Pair;
-import org.koishi.launcher.h2co3core.R;
-
 import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.io.InputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
@@ -45,14 +35,35 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.regex.Pattern;
 import java.util.Scanner;
+
+import org.koishi.launcher.h2co3core.R;
+import org.koishi.launcher.h2co3core.util.LauncherPaths;
+import org.koishi.launcher.h2co3core.util.Pair;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.koishi.launcher.h2co3core.util.Pair.pair;
+import static org.koishi.launcher.h2co3core.util.StringUtils.removeSurrounding;
+import static org.koishi.launcher.h2co3core.util.StringUtils.substringAfter;
+import static org.koishi.launcher.h2co3core.util.StringUtils.substringAfterLast;
 
 public final class NetworkUtils {
     public static final String PARAMETER_SEPARATOR = "&";
     public static final String NAME_VALUE_SEPARATOR = "=";
-    private static final int TIME_OUT = 8000;
+    private static final int TIME_OUT = 10000;
 
     private NetworkUtils() {
+    }
+
+    public static String addHttpsIfMissing(String url) {
+        if (Pattern.compile("^(?<scheme>[a-zA-Z][a-zA-Z0-9+.-]*)://").matcher(url).find())
+            return url;
+
+        if (url.startsWith("//"))
+            return "https:" + url;
+        else
+            return "https://" + url;
     }
 
     public static String withQuery(String baseUrl, Map<String, String> params) {
@@ -159,7 +170,7 @@ public final class NetworkUtils {
     }
 
     public static HttpURLConnection resolveConnection(HttpURLConnection conn) throws IOException {
-        return resolveConnection(conn, null);
+        return resolveConnection(conn, null, null);
     }
 
     /**
@@ -172,6 +183,16 @@ public final class NetworkUtils {
      * @throws IOException if an I/O error occurs.
      */
     public static HttpURLConnection resolveConnection(HttpURLConnection conn, List<String> redirects) throws IOException {
+        return resolveConnection(conn, redirects, null);
+    }
+
+    /**
+     * @param redirectResponses if non-null, collects the response headers of every redirect hop in order,
+     *                          so that callers can read intermediate headers which are otherwise
+     *                          discarded (e.g. x-bmclapi-hash on BMCLAPI master's 302 response)
+     */
+    public static HttpURLConnection resolveConnection(HttpURLConnection conn, List<String> redirects,
+                                                      List<Map<String, List<String>>> redirectResponses) throws IOException {
         int redirect = 0;
         while (true) {
 
@@ -184,6 +205,9 @@ public final class NetworkUtils {
             int code = conn.getResponseCode();
             if (code >= 300 && code <= 307 && code != 306 && code != 304) {
                 String newURL = conn.getHeaderField("Location");
+                if (redirectResponses != null) {
+                    redirectResponses.add(conn.getHeaderFields());
+                }
                 conn.disconnect();
 
                 if (redirects != null) {
@@ -211,6 +235,35 @@ public final class NetworkUtils {
         HttpURLConnection con = createHttpConnection(url);
         con = resolveConnection(con);
         return IOUtils.readFullyAsString(con.getInputStream());
+    }
+
+    /**
+     * 依次尝试每个候选地址，全部失败时抛出携带各次异常的 IOException。
+     */
+    public static String doGet(List<URL> urls) throws IOException {
+        List<IOException> exceptions = null;
+        for (URL url : urls) {
+            try {
+                return doGet(url);
+            } catch (IOException e) {
+                if (exceptions == null) {
+                    exceptions = new ArrayList<>(1);
+                }
+                exceptions.add(e);
+            }
+        }
+
+        if (exceptions == null) {
+            throw new IOException("No candidate URL");
+        } else if (exceptions.size() == 1) {
+            throw exceptions.get(0);
+        } else {
+            IOException exception = new IOException("Failed to doGet");
+            for (IOException e : exceptions) {
+                exception.addSuppressed(e);
+            }
+            throw exception;
+        }
     }
 
     public static String doPost(URL u, Map<String, String> params) throws IOException {
@@ -241,16 +294,25 @@ public final class NetworkUtils {
         return readData(con);
     }
 
+    static boolean isGzipEncoded(HttpURLConnection con) {
+        String encoding = con.getContentEncoding();
+        if (encoding == null) {
+            return false;
+        }
+        encoding = encoding.trim();
+        return "gzip".equalsIgnoreCase(encoding) || "x-gzip".equalsIgnoreCase(encoding);
+    }
+
     public static String readData(HttpURLConnection con) throws IOException {
         try {
             try (InputStream stdout = con.getInputStream()) {
-                return IOUtils.readFullyAsString("gzip".equals(con.getContentEncoding()) ? IOUtils.wrapFromGZip(stdout) : stdout);
+                return IOUtils.readFullyAsString(isGzipEncoded(con) ? IOUtils.wrapFromGZip(stdout) : stdout);
             }
         } catch (IOException e) {
             try (InputStream stderr = con.getErrorStream()) {
                 if (stderr == null)
                     throw e;
-                return IOUtils.readFullyAsString("gzip".equals(con.getContentEncoding()) ? IOUtils.wrapFromGZip(stderr) : stderr);
+                return IOUtils.readFullyAsString(isGzipEncoded(con) ? IOUtils.wrapFromGZip(stderr) : stderr);
             }
         }
     }

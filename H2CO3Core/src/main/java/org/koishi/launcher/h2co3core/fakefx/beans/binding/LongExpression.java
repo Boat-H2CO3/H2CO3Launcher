@@ -14,6 +14,31 @@ public abstract class LongExpression extends NumberExpressionBase implements
     public LongExpression() {
     }
 
+    @Override
+    public int intValue() {
+        return (int) get();
+    }
+
+    @Override
+    public long longValue() {
+        return get();
+    }
+
+    @Override
+    public float floatValue() {
+        return (float) get();
+    }
+
+    @Override
+    public double doubleValue() {
+        return (double) get();
+    }
+
+    @Override
+    public Long getValue() {
+        return get();
+    }
+
     public static LongExpression longExpression(final ObservableLongValue value) {
         if (value == null) {
             throw new NullPointerException("Value must be specified.");
@@ -69,30 +94,6 @@ public abstract class LongExpression extends NumberExpressionBase implements
         };
     }
 
-    @Override
-    public int intValue() {
-        return (int) get();
-    }
-
-    @Override
-    public long longValue() {
-        return get();
-    }
-
-    @Override
-    public float floatValue() {
-        return (float) get();
-    }
-
-    @Override
-    public double doubleValue() {
-        return (double) get();
-    }
-
-    @Override
-    public Long getValue() {
-        return get();
-    }
 
     @Override
     public LongBinding negate() {

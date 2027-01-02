@@ -36,18 +36,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3.control.data.ControlDirectionStyle
 import org.koishi.launcher.h2co3.control.data.DirectionStyles
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog
+import org.koishi.launcher.h2co3.component.dialog.H2CO3LauncherAlertDialog
 
 class DirectionStyleDialog(
     context: Context,
     private val select: Boolean,
     private val initStyle: ControlDirectionStyle?,
     private val callback: Callback?
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     fun interface Callback {
         fun onStyleSelect(style: ControlDirectionStyle?)

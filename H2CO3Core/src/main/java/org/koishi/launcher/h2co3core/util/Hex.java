@@ -23,8 +23,6 @@ public final class Hex {
 
     private static final char[] DIGITS_LOWER = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
 
-    private Hex() {}
-
     public static byte[] decodeHex(String str) throws IOException {
         char[] data = str.toCharArray();
         int len = data.length;
@@ -64,4 +62,6 @@ public final class Hex {
             throw new IOException("Illegal hexadecimal character " + ch + " at index " + index);
         return digit;
     }
+
+    private Hex() {}
 }

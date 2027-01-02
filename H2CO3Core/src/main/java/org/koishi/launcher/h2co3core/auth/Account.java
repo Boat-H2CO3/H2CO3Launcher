@@ -35,9 +35,6 @@ import java.util.UUID;
 
 public abstract class Account implements Observable {
 
-    private final BooleanProperty portable = new SimpleBooleanProperty(false);
-    private final ObservableHelper helper = new ObservableHelper(this);
-
     /**
      * @return the name of the account who owns the character
      */
@@ -71,6 +68,8 @@ public abstract class Account implements Observable {
     public void clearCache() {
     }
 
+    private final BooleanProperty portable = new SimpleBooleanProperty(false);
+
     public BooleanProperty portableProperty() {
         return portable;
     }
@@ -84,6 +83,8 @@ public abstract class Account implements Observable {
     }
 
     public abstract String getIdentifier();
+
+    private final ObservableHelper helper = new ObservableHelper(this);
 
     @Override
     public void addListener(InvalidationListener listener) {

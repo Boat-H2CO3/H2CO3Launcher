@@ -1,9 +1,7 @@
 package org.koishi.launcher.h2co3.ui.controller
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
-import org.koishi.launcher.h2co3.controller.ControllerInfoDialogController
-import org.koishi.launcher.h2co3.controller.ControllerInfoDialogScreen
 import org.koishi.launcher.h2co3.setting.Controller
 
 /**
@@ -14,7 +12,7 @@ class ControllerInfoDialog(
     create: Boolean,
     controller: Controller,
     private val callback: Callback
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     private lateinit var state: ControllerInfoDialogController
 

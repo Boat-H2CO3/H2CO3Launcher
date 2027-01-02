@@ -27,14 +27,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3core.fakefx.collections.FXCollections
 import org.koishi.launcher.h2co3launcher.keycodes.GamepadKeycodeMap
 
 class GamepadButtonBindingDialog(
     context: Context,
     val map: MutableMap<Int, Int>
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     private var bindingRevision by mutableIntStateOf(0)
 

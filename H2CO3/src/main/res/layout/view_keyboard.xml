@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/keyboard"
@@ -7,7 +7,7 @@
     android:layout_height="168dp"
     android:orientation="vertical">
 
-    <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout
+    <org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -251,14 +251,14 @@
             android:layout_height="match_parent"
             android:layout_weight="4"/>
 
-    </org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout>
+    </org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="0.5" />
 
-    <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout
+    <org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -547,9 +547,9 @@
             app:keycode="74"
             tools:ignore="HardcodedText,SmallSp"/>
 
-    </org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout>
+    </org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout>
 
-    <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout
+    <org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -838,9 +838,9 @@
             app:keycode="78"
             tools:ignore="HardcodedText,SmallSp"/>
 
-    </org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout>
+    </org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout>
 
-    <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout
+    <org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -1065,9 +1065,9 @@
             android:layout_height="match_parent"
             android:layout_weight="1" />
 
-    </org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout>
+    </org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout>
 
-    <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout
+    <org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -1306,9 +1306,9 @@
             app:keycode="96"
             tools:ignore="HardcodedText,SmallSp"/>
 
-    </org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout>
+    </org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout>
 
-    <org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout
+    <org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -1498,6 +1498,6 @@
             android:layout_height="match_parent"
             android:layout_weight="1" />
 
-    </org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout>
+    </org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout>
 
-</org.koishi.launcher.h2co3library.component.view.H2CO3LauncherLinearLayout>
+</org.koishi.launcher.h2co3.component.view.H2CO3LauncherLinearLayout>

@@ -32,7 +32,7 @@ import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.gson.JsonUtils;
 import org.koishi.launcher.h2co3core.util.io.CompressingUtils;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
-import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
+import org.koishi.launcher.h2co3core.util.versioning.GameVersionNumber;
 
 import java.io.IOException;
 import java.nio.file.FileSystem;
@@ -47,8 +47,8 @@ public final class ForgeInstallTask extends Task<Version> {
 
     private final DefaultDependencyManager dependencyManager;
     private final Version version;
-    private final ForgeRemoteVersion remote;
     private Path installer;
+    private final ForgeRemoteVersion remote;
     private FileDownloadTask dependent;
     private Task<Version> dependency;
 
@@ -57,6 +57,59 @@ public final class ForgeInstallTask extends Task<Version> {
         this.version = version;
         this.remote = remoteVersion;
         setSignificance(TaskSignificance.MODERATE);
+    }
+
+    @Override
+    public boolean doPreExecute() {
+        return true;
+    }
+
+    @Override
+    public void preExecute() throws Exception {
+        installer = Files.createTempFile("forge-installer", ".jar");
+
+        dependent = new FileDownloadTask(
+                dependencyManager.getDownloadProvider().injectURLsWithCandidates(remote.getUrls()),
+                installer.toFile(), null);
+        dependent.setCacheRepository(dependencyManager.getCacheRepository());
+        dependent.setCaching(true);
+        dependent.addIntegrityCheckHandler(FileDownloadTask.ZIP_INTEGRITY_CHECK_HANDLER);
+    }
+
+    @Override
+    public boolean doPostExecute() {
+        return true;
+    }
+
+    @Override
+    public void postExecute() throws Exception {
+        Files.deleteIfExists(installer);
+        setResult(dependency.getResult());
+    }
+
+    @Override
+    public Collection<Task<?>> getDependents() {
+        return Collections.singleton(dependent);
+    }
+
+    @Override
+    public Collection<Task<?>> getDependencies() {
+        return Collections.singleton(dependency);
+    }
+
+    @Override
+    public void execute() throws IOException, VersionMismatchException, UnsupportedInstallationException {
+        String originalMainClass = version.resolve(dependencyManager.getGameRepository()).getMainClass();
+        if (GameVersionNumber.compare("1.13", remote.getGameVersion()) <= 0) {
+            // Forge 1.13 is not compatible with fabric.
+            if (!LibraryAnalyzer.FORGE_OPTIFINE_MAIN.contains(originalMainClass))
+                throw new UnsupportedInstallationException(UNSUPPORTED_LAUNCH_WRAPPER);
+        }
+
+        if (detectForgeInstallerType(dependencyManager, version, installer))
+            dependency = new ForgeNewInstallTask(dependencyManager, version, remote.getSelfVersion(), installer);
+        else
+            dependency = new ForgeOldInstallTask(dependencyManager, version, remote.getSelfVersion(), installer);
     }
 
     /**
@@ -126,58 +179,5 @@ public final class ForgeInstallTask extends Task<Version> {
 
     private static String modifyVersion(String gameVersion, String version) {
         return removeSuffix(removePrefix(removeSuffix(removePrefix(version.replace(gameVersion, "").trim(), "-"), "-"), "_"), "_");
-    }
-
-    @Override
-    public boolean doPreExecute() {
-        return true;
-    }
-
-    @Override
-    public void preExecute() throws Exception {
-        installer = Files.createTempFile("forge-installer", ".jar");
-
-        dependent = new FileDownloadTask(
-                dependencyManager.getDownloadProvider().injectURLsWithCandidates(remote.getUrls()),
-                installer.toFile(), null);
-        dependent.setCacheRepository(dependencyManager.getCacheRepository());
-        dependent.setCaching(true);
-        dependent.addIntegrityCheckHandler(FileDownloadTask.ZIP_INTEGRITY_CHECK_HANDLER);
-    }
-
-    @Override
-    public boolean doPostExecute() {
-        return true;
-    }
-
-    @Override
-    public void postExecute() throws Exception {
-        Files.deleteIfExists(installer);
-        setResult(dependency.getResult());
-    }
-
-    @Override
-    public Collection<Task<?>> getDependents() {
-        return Collections.singleton(dependent);
-    }
-
-    @Override
-    public Collection<Task<?>> getDependencies() {
-        return Collections.singleton(dependency);
-    }
-
-    @Override
-    public void execute() throws IOException, VersionMismatchException, UnsupportedInstallationException {
-        String originalMainClass = version.resolve(dependencyManager.getGameRepository()).getMainClass();
-        if (VersionNumber.compare("1.13", remote.getGameVersion()) <= 0) {
-            // Forge 1.13 is not compatible with fabric.
-            if (!LibraryAnalyzer.FORGE_OPTIFINE_MAIN.contains(originalMainClass))
-                throw new UnsupportedInstallationException(UNSUPPORTED_LAUNCH_WRAPPER);
-        }
-
-        if (detectForgeInstallerType(dependencyManager, version, installer))
-            dependency = new ForgeNewInstallTask(dependencyManager, version, remote.getSelfVersion(), installer);
-        else
-            dependency = new ForgeOldInstallTask(dependencyManager, version, remote.getSelfVersion(), installer);
     }
 }

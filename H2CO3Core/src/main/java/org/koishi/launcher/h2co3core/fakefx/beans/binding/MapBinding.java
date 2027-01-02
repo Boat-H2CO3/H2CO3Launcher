@@ -16,12 +16,6 @@ import org.koishi.launcher.h2co3core.fakefx.collections.ObservableMap;
 
 public abstract class MapBinding<K, V> extends MapExpression<K, V> implements Binding<ObservableMap<K, V>> {
 
-    private ObservableMap<K, V> value;
-    private boolean valid = false;
-    private BindingHelperObserver observer;
-    private MapExpressionHelper<K, V> helper = null;
-    private SizeProperty size0;
-    private EmptyProperty empty0;
     private final MapChangeListener<K, V> mapChangeListener = new MapChangeListener<K, V>() {
         @Override
         public void onChanged(Change<? extends K, ? extends V> change) {
@@ -30,6 +24,14 @@ public abstract class MapBinding<K, V> extends MapExpression<K, V> implements Bi
             MapExpressionHelper.fireValueChangedEvent(helper, change);
         }
     };
+
+    private ObservableMap<K, V> value;
+    private boolean valid = false;
+    private BindingHelperObserver observer;
+    private MapExpressionHelper<K, V> helper = null;
+
+    private SizeProperty size0;
+    private EmptyProperty empty0;
 
     /**
      * Creates a default {@code MapBinding}.
@@ -45,12 +47,55 @@ public abstract class MapBinding<K, V> extends MapExpression<K, V> implements Bi
         return size0;
     }
 
+    private class SizeProperty extends ReadOnlyIntegerPropertyBase {
+        @Override
+        public int get() {
+            return size();
+        }
+
+        @Override
+        public Object getBean() {
+            return MapBinding.this;
+        }
+
+        @Override
+        public String getName() {
+            return "size";
+        }
+
+        protected void fireValueChangedEvent() {
+            super.fireValueChangedEvent();
+        }
+    }
+
     @Override
     public ReadOnlyBooleanProperty emptyProperty() {
         if (empty0 == null) {
             empty0 = new EmptyProperty();
         }
         return empty0;
+    }
+
+    private class EmptyProperty extends ReadOnlyBooleanPropertyBase {
+
+        @Override
+        public boolean get() {
+            return isEmpty();
+        }
+
+        @Override
+        public Object getBean() {
+            return MapBinding.this;
+        }
+
+        @Override
+        public String getName() {
+            return "empty";
+        }
+
+        protected void fireValueChangedEvent() {
+            super.fireValueChangedEvent();
+        }
     }
 
     @Override
@@ -211,49 +256,6 @@ public abstract class MapBinding<K, V> extends MapExpression<K, V> implements Bi
     public String toString() {
         return valid ? "MapBinding [value: " + get() + "]"
                 : "MapBinding [invalid]";
-    }
-
-    private class SizeProperty extends ReadOnlyIntegerPropertyBase {
-        @Override
-        public int get() {
-            return size();
-        }
-
-        @Override
-        public Object getBean() {
-            return MapBinding.this;
-        }
-
-        @Override
-        public String getName() {
-            return "size";
-        }
-
-        protected void fireValueChangedEvent() {
-            super.fireValueChangedEvent();
-        }
-    }
-
-    private class EmptyProperty extends ReadOnlyBooleanPropertyBase {
-
-        @Override
-        public boolean get() {
-            return isEmpty();
-        }
-
-        @Override
-        public Object getBean() {
-            return MapBinding.this;
-        }
-
-        @Override
-        public String getName() {
-            return "empty";
-        }
-
-        protected void fireValueChangedEvent() {
-            super.fireValueChangedEvent();
-        }
     }
 
 }

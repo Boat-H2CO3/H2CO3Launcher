@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import org.koishi.launcher.h2co3.main.MainShellTab
+import org.koishi.launcher.h2co3.ui.main.MainShellTab
 import org.koishi.launcher.h2co3core.auth.Account
 
 /**

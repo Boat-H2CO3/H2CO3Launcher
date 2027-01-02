@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_empty">No plugins detected</string>
+    <string name="plugin_type_renderer">Renderer</string>
+    <string name="plugin_type_driver">Driver</string>
+    <string name="plugin_type_native">Native Library</string>
+    <string name="plugin_enable">Enable</string>
+    <string name="plugin_uninstall">Uninstall</string>
+    <string name="plugin_miolibpatcher_name" translatable="false">MioLibPatcher</string>
+    <string name="plugin_miolibpatcher_desc">JVM bytecode patch that fixes mod compatibility issues on Android</string>
+    <string name="plugin_miolibpatcher_alc10">ALC10 patch</string>
+    <string name="plugin_miolibpatcher_alc10_desc">Replaces alcGetCurrentContext to fix the no-audio issue in Mite (1.6.4)</string>
+    <string name="plugin_miolibpatcher_sable">Sable Rapier patch</string>
+    <string name="plugin_miolibpatcher_sable_desc">Enabled by default (no property is set); disable to force-disable the Rapier patch</string>
+    <string name="plugin_miolibpatcher_asm">ASM backdoor</string>
+    <string name="plugin_miolibpatcher_asm_desc">Removes the ASM 5.0.4 API check to support older mods like AE1 (affects all ASM 5.0.4 mods, use with caution)</string>
+    <string name="plugin_env_config">Configure</string>
+    <string name="settings_fcl_renderer">OpenGL Implementation</string>
+    <string name="settings_fcl_renderer_desc">Choose the OpenGL renderer implementation.</string>
+    <string name="settings_fcl_renderer_gl4es" translatable="false">Holy GL4ES (OpenGL 2.1)</string>
+    <string name="settings_fcl_renderer_vgpu">VGPU (OpenGL 2.1+)</string>
+    <string name="settings_fcl_renderer_zink" translatable="false">Kopper Zink (OpenGL 4.6)</string>
+    <string name="settings_fcl_renderer_nggl4es">Krypton Wrapper (OpenGL 3.1+)</string>
+    <string name="settings_fcl_renderer_mobileglues" translatable="false">MobileGlues (OpenGL 4.0)</string>
+    <string name="renderer_sfpew_advanced">Advanced</string>
+    <string name="renderer_version_all">All versions</string>
+    <string name="renderer_sfpew_plugin_layer">SFPEW compatibility layer (renderer plugins)</string>
+    <string name="renderer_sfpew_layer_desc">Overlay the SimpleFPEWrapper OpenGL compatibility layer on renderer plugins without a fixed-function pipeline, for legacy titles that use OpenGL 1.x/2.1-style rendering. Built-in renderers follow known behavior automatically</string>
+    <string name="renderer_config_mg_count_launch">MG_COUNT_LAUNCH</string>
+    <string name="renderer_config_mg_count_launch_desc">Report a launch session to MobileGlues only when the game is started from the launcher; benchmarks and tools are not counted</string>
+    <string name="renderer_config_mg_angle">enableANGLE</string>
+    <string name="renderer_config_mg_angle_desc">ANGLE (GLES-on-Vulkan) backend: 0=disable if possible, 1=enable if possible, 2=force disable, 3=force enable</string>
+    <string name="renderer_config_mg_noerror">enableNoError</string>
+    <string name="renderer_config_mg_noerror_desc">Ignore GL errors for compatibility and speed: 0=auto, 1=off, 2=ignore shader/program errors, 3=also ignore framebuffer errors</string>
+    <string name="renderer_config_mg_multidraw_order_desc">Higher strategies are preferred; failed strategies fall back in this order</string>
+    <string name="renderer_config_mg_multidraw_exception_desc">Enable to use an independent strategy order instead of the global order</string>
+    <string name="renderer_config_mg_multidraw_native">Native / Native EXT</string>
+    <string name="renderer_config_mg_multidraw_native_desc">Matches the equivalent GLES core or extension function when available</string>
+    <string name="renderer_config_mg_multidraw_unroll">Draw One by One</string>
+    <string name="renderer_config_mg_multidraw_compute">Compute Shader</string>
+    <string name="renderer_config_mg_depthfix">angleDepthClearFixMode</string>
+    <string name="renderer_config_mg_depthfix_desc">Workaround for broken depth clears when the ANGLE backend is active; enable if the world renders through geometry</string>
+    <string name="renderer_config_mg_glversion">customGLVersion</string>
+    <string name="renderer_config_mg_glversion_desc">OpenGL version reported to the game: 0=decided by MobileGlues, otherwise fixed 4.6 down to 3.2</string>
+    <string name="renderer_config_mg_glslcache">maxGlslCacheSize</string>
+    <string name="renderer_config_mg_glslcache_desc">Shader translation cache limit in MiB; &lt;=0 disables caching. Larger values speed up repeated shader compilation</string>
+    <string name="renderer_config_mg_ext_timer">enableExtTimerQuery</string>
+    <string name="renderer_config_mg_ext_timer_desc">Expose the timer_query extension, required by some performance profiling mods</string>
+    <string name="renderer_config_mg_ext_compute">enableExtComputeShader</string>
+    <string name="renderer_config_mg_ext_compute_desc">Expose the compute shader extension, required by a few mods</string>
+    <string name="renderer_config_mg_ext_dsa">enableExtDirectStateAccess</string>
+    <string name="renderer_config_mg_ext_dsa_desc">Expose the GL_EXT_direct_state_access extension</string>
+    <string name="renderer_config_mg_fsr1">fsr1Setting</string>
+    <string name="renderer_config_mg_fsr1_desc">FSR1 upscaling preset that trades quality for FPS: 0=off, 1=UltraQuality, 2=Quality, 3=Balanced, 4=Performance</string>
+    <string name="renderer_config_sfpew_relaxed_context">SFPEW_RELAXED_CONTEXT</string>
+    <string name="renderer_config_sfpew_relaxed_context_desc">Assumes the game keeps one GL context per thread for its whole lifetime, skipping per-call context checks (strict mode is the default). Enable only after confirming the game\'s thread/context discipline</string>
+    <string name="vulkan_check_title">Vulkan Check</string>
+    <string name="vulkan_check_running">Checking Vulkan support...</string>
+    <string name="vulkan_check_failed">Vulkan check failed. The device may not support Vulkan, or the driver failed to load.</string>
+    <string name="vulkan_check_support_all">The device supports all Vulkan features required by Minecraft %s and later.</string>
+    <string name="vulkan_check_support_none">The device does not meet the Vulkan requirements of any Minecraft version.</string>
+    <string name="vulkan_check_support_partial">The device only supports the Vulkan backend for some Minecraft versions.</string>
+    <string name="vulkan_check_versions">Version ranges</string>
+    <string name="vulkan_check_version_range">Minecraft %s:</string>
+    <string name="vulkan_check_profile_support">Supported</string>
+    <string name="vulkan_check_profile_unsupport">Not supported</string>
+    <string name="vulkan_check_version">Vulkan version: %s</string>
+    <string name="vulkan_check_driver">Driver: %s</string>
+    <string name="vulkan_check_driver_system">System driver</string>
+    <string name="vulkan_check_extensions">Extensions</string>
+    <string name="vulkan_check_features">Features</string>
+    <string name="vulkan_check_item_name_missing">%s (missing)</string>
+    <string name="vulkan_check_dep_required">Required in: %s</string>
+    <string name="vulkan_check_dep_optional">Optional in: %s</string>
+    <string name="vulkan_check_launch_tip">This version ships with a Vulkan rendering backend. Check whether the device supports it now?</string>
+    <string name="vulkan_check_launch_warning">The device does not fully meet the Vulkan requirements of this version. The Vulkan renderer in game may not work:\n%s\n\nYou can switch Graphics Backend to OpenGL in version settings and launch with the built-in MobileGlues renderer.</string>
+    <string name="vulkan_check_launch_warning_cached">The device does not meet the Vulkan requirements of this version. The Vulkan renderer in game may not work. You can switch Graphics Backend to OpenGL in version settings and launch with the built-in MobileGlues renderer.</string>
+    <string name="vulkan_check_gl_alternative">You can switch Graphics Backend to OpenGL in version settings and launch with the built-in MobileGlues renderer.</string>
+    <string name="vulkan_check_launch_continue">Launch anyway</string>
+    <string name="renderer_override_title">Renderer Overrides</string>
+    <string name="renderer_override_desc">Assign a renderer to each version individually; versions left as "Follow Settings" use the renderer from global/per-version settings.</string>
+    <string name="renderer_follow_settings">Follow Settings</string>
+    <string name="renderer_clear_override">Clear Override</string>
+    <string name="renderer_update_override">Update Override</string>
+    <string name="renderer_keep_override">Keep Override</string>
+    <string name="renderer_source">Source:</string>
+    <string name="renderer_source_builtin">Built-in</string>
+    <string name="settings_fcl_renderer_gl4esp">GL4ES+ (OpenGL 2.1)</string>
+    <string name="settings_fcl_renderer_virgl">VirGLRenderer (OpenGL 4.3)</string>
+    <string name="settings_fcl_renderer_freedreno">Freedreno (OpenGL 4.6, Adreno a616-a660 only)</string>
+    <string name="plugin_manage_title">Plugin Management</string>
+    <string name="plugin_manage_open">Open</string>
+    <string name="vulkan_check_start">Start Check</string>
+</resources>

@@ -21,9 +21,9 @@ import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridgeCallback;
 import org.koishi.launcher.h2co3launcher.keycodes.AWTInputEvent;
 import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
-import org.koishi.launcher.h2co3library.component.BaseActivity;
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherAlertDialog;
-import org.koishi.launcher.h2co3library.component.view.H2CO3LauncherImageView;
+import org.koishi.launcher.h2co3.component.BaseActivity;
+import org.koishi.launcher.h2co3.component.dialog.H2CO3LauncherAlertDialog;
+import org.koishi.launcher.h2co3.component.view.H2CO3LauncherImageView;
 
 import java.io.File;
 import java.io.IOException;
@@ -67,7 +67,7 @@ public class JarExecutorMenu implements MenuCallback, View.OnTouchListener {
     @Override
     public View getLayout() {
         if (layout == null) {
-            layout = org.koishi.launcher.h2co3.control.compose.JarExecutorLayoutFactory.create(this, activity);
+            layout = org.koishi.launcher.h2co3.control.JarExecutorLayoutFactory.create(this, activity);
         }
         return layout;
     }

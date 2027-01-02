@@ -1,10 +1,7 @@
 package org.koishi.launcher.h2co3.ui.account
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
-import org.koishi.launcher.h2co3.account.ClassicLoginController
-import org.koishi.launcher.h2co3.account.ClassicLoginDialogScreen
-import org.koishi.launcher.h2co3.account.ClassicLoginHost
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3core.auth.AuthInfo
@@ -22,7 +19,7 @@ class ClassicAccountLoginDialog(
     account: ClassicAccount,
     private val success: Consumer<AuthInfo>,
     private val failed: Runnable
-) : H2ComposeDialog(context), ClassicLoginHost {
+) : H2CO3ComposeDialog(context), ClassicLoginHost {
 
     private lateinit var controller: ClassicLoginController
 

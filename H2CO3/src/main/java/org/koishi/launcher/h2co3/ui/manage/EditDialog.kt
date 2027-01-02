@@ -26,13 +26,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.function.Consumer
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3.R
 
 class EditDialog(
     context: Context,
     private val callback: Consumer<String>
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     init {
         setCancelable(false)

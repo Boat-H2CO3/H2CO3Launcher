@@ -1,6 +1,6 @@
 /*
  * Hello Minecraft! Launcher
- * Copyright (C) 2020  huangyuhui <huanghongxun2008@126.com> and contributors
+ * Copyright (C) 2022  huangyuhui <huanghongxun2008@126.com> and contributors
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,34 +17,26 @@
  */
 package org.koishi.launcher.h2co3core.download.quilt;
 
-import static org.koishi.launcher.h2co3core.util.Lang.wrap;
-
-import com.google.gson.reflect.TypeToken;
+import org.koishi.launcher.h2co3core.download.ComponentVersionList;
 import org.koishi.launcher.h2co3core.download.DownloadProvider;
-import org.koishi.launcher.h2co3core.download.VersionList;
+import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.gson.JsonUtils;
 import org.koishi.launcher.h2co3core.util.io.NetworkUtils;
 
-import org.jetbrains.annotations.Nullable;
-
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
-public final class QuiltVersionList extends VersionList<QuiltRemoteVersion> {
-    private static final String LOADER_META_URL = "https://meta.quiltmc.org/v3/versions/loader";
-    private static final String GAME_META_URL = "https://meta.quiltmc.org/v3/versions/game";
+import org.jetbrains.annotations.Nullable;
+
+import static org.koishi.launcher.h2co3core.util.gson.JsonUtils.listTypeOf;
+
+public final class QuiltVersionList extends ComponentVersionList<QuiltRemoteVersion> {
     private final DownloadProvider downloadProvider;
 
     public QuiltVersionList(DownloadProvider downloadProvider) {
         this.downloadProvider = downloadProvider;
-    }
-
-    private static String getLaunchMetaUrl(String gameVersion, String loaderVersion) {
-        return String.format("https://meta.quiltmc.org/v3/versions/loader/%s/%s", gameVersion, loaderVersion);
     }
 
     @Override
@@ -53,8 +45,8 @@ public final class QuiltVersionList extends VersionList<QuiltRemoteVersion> {
     }
 
     @Override
-    public CompletableFuture<?> refreshAsync() {
-        return CompletableFuture.runAsync(wrap(() -> {
+    public Task<?> refreshAsync() {
+        return Task.runAsync(() -> {
             List<String> gameVersions = getGameVersions(GAME_META_URL);
             List<String> loaderVersions = getGameVersions(LOADER_META_URL);
 
@@ -68,13 +60,20 @@ public final class QuiltVersionList extends VersionList<QuiltRemoteVersion> {
             } finally {
                 lock.writeLock().unlock();
             }
-        }));
+        });
     }
 
+    private static final String LOADER_META_URL = "https://meta.quiltmc.org/v3/versions/loader";
+    private static final String GAME_META_URL = "https://meta.quiltmc.org/v3/versions/game";
+
     private List<String> getGameVersions(String metaUrl) throws IOException {
-        String json = NetworkUtils.doGet(NetworkUtils.toURL(downloadProvider.injectURL(metaUrl)));
-        return JsonUtils.GSON.<ArrayList<GameVersion>>fromJson(json, new TypeToken<ArrayList<GameVersion>>() {
-        }.getType()).stream().map(GameVersion::getVersion).collect(Collectors.toList());
+        String json = NetworkUtils.doGet(downloadProvider.injectURLWithCandidates(metaUrl));
+        return JsonUtils.GSON.fromJson(json, listTypeOf(GameVersion.class))
+                .stream().map(GameVersion::getVersion).collect(Collectors.toList());
+    }
+
+    private static String getLaunchMetaUrl(String gameVersion, String loaderVersion) {
+        return String.format("https://meta.quiltmc.org/v3/versions/loader/%s/%s", gameVersion, loaderVersion);
     }
 
     private static class GameVersion {
@@ -96,7 +95,6 @@ public final class QuiltVersionList extends VersionList<QuiltRemoteVersion> {
             return version;
         }
 
-        @Nullable
         public String getMaven() {
             return maven;
         }

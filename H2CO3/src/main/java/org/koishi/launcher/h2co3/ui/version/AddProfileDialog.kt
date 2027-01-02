@@ -1,23 +1,20 @@
 package org.koishi.launcher.h2co3.ui.version
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.app.Activity
 import android.content.Context
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.activity.H2CO3MainActivity
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.setting.Profiles
-import org.koishi.launcher.h2co3.version.AddProfileController
-import org.koishi.launcher.h2co3.version.AddProfileHost
-import org.koishi.launcher.h2co3.version.AddProfileScreen
-import org.koishi.launcher.h2co3library.browser.FileBrowser
-import org.koishi.launcher.h2co3library.browser.options.LibMode
+import org.koishi.launcher.h2co3.browser.FileBrowser
+import org.koishi.launcher.h2co3.browser.options.LibMode
 import java.io.File
 
 /**
  * Compose replacement for the legacy new-profile dialog.
  */
-class AddProfileDialog(context: Context) : H2ComposeDialog(context) {
+class AddProfileDialog(context: Context) : H2CO3ComposeDialog(context) {
 
     init {
         setCancelable(false)

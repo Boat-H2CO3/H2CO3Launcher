@@ -17,54 +17,48 @@
  */
 package org.koishi.launcher.h2co3core.download.neoforge;
 
-import static org.koishi.launcher.h2co3core.util.Logging.LOG;
-import static org.koishi.launcher.h2co3core.util.gson.JsonUtils.fromNonNullJson;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.InputStream;
+import java.io.IOException;
+import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.FileSystem;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.jar.Attributes;
+import java.util.jar.JarFile;
+import java.util.zip.ZipException;
 
-import android.app.ActivityManager;
-import android.content.Context;
-
+import org.jetbrains.annotations.NotNull;
 import org.koishi.launcher.h2co3core.download.ArtifactMalformedException;
 import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
-import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
-import org.koishi.launcher.h2co3core.download.ProcessServiceLauncher;
 import org.koishi.launcher.h2co3core.download.forge.ForgeNewInstallProfile;
 import org.koishi.launcher.h2co3core.download.game.GameLibrariesTask;
 import org.koishi.launcher.h2co3core.download.game.VersionJsonDownloadTask;
+import org.koishi.launcher.h2co3core.download.InstallerProcessRunner;
+import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
 import org.koishi.launcher.h2co3core.game.Artifact;
 import org.koishi.launcher.h2co3core.game.DefaultGameRepository;
 import org.koishi.launcher.h2co3core.game.DownloadInfo;
 import org.koishi.launcher.h2co3core.game.DownloadType;
-import org.koishi.launcher.h2co3core.util.LauncherPaths;
 import org.koishi.launcher.h2co3core.game.Library;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.FileDownloadTask;
 import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.DigestUtils;
-import org.koishi.launcher.h2co3core.util.SocketServer;
-import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.function.ExceptionalFunction;
 import org.koishi.launcher.h2co3core.util.io.ChecksumMismatchException;
 import org.koishi.launcher.h2co3core.util.io.CompressingUtils;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
+import org.koishi.launcher.h2co3core.util.LauncherPaths;
 import org.koishi.launcher.h2co3core.util.platform.CommandBuilder;
+import org.koishi.launcher.h2co3core.util.StringUtils;
 
-import org.jetbrains.annotations.NotNull;
-
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URL;
-import java.nio.file.FileSystem;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.*;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.jar.Attributes;
-import java.util.jar.JarFile;
-import java.util.zip.ZipException;
+import static org.koishi.launcher.h2co3core.util.gson.JsonUtils.fromNonNullJson;
+import static org.koishi.launcher.h2co3core.util.Logging.LOG;
 
 public class NeoForgeOldInstallTask extends Task<Version> {
 
@@ -137,23 +131,16 @@ public class NeoForgeOldInstallTask extends Task<Version> {
 
     private void runJVMProcess(ForgeNewInstallProfile.Processor processor, List<String> command, int java) throws Exception {
         LOG.info("Executing external processor " + processor.getJar().toString() + ", command line: " + new CommandBuilder().addAll(command).toString());
-        int exitCode;
-        boolean listen = true;
-        while (listen) {
-            if (((ActivityManager) LauncherPaths.CONTEXT.getSystemService(Context.ACTIVITY_SERVICE)).getRunningAppProcesses().size() == 1) {
-                listen = false;
-            }
-        }
-        CountDownLatch latch = new CountDownLatch(1);
-        SocketServer server = new SocketServer("127.0.0.1", ProcessServiceLauncher.PROCESS_SERVICE_PORT, (server1, msg) -> {
-            server1.setResult(msg);
-            server1.stop();
-            latch.countDown();
-        });
-        ProcessServiceLauncher.start(LauncherPaths.CONTEXT, command.toArray(new String[0]), java);
-        server.start();
-        latch.await();
-        exitCode = Integer.parseInt((String) server.getResult());
+        stepHeader = "Running processor: " + processor.getJar().getFileName() + " (JRE " + java + ")";
+        lastElapsedMs = 0;
+        updateMessage(buildInstallerMessage());
+        int exitCode = InstallerProcessRunner.run(
+                LauncherPaths.CONTEXT,
+                command.toArray(new String[0]),
+                java,
+                this::isCancelled,
+                this::appendInstallerLog,
+                this::updateInstallerElapsed);
         if (exitCode != 0) {
             if (java == 8) {
                 runJVMProcess(processor, command, 17);
@@ -165,6 +152,43 @@ public class NeoForgeOldInstallTask extends Task<Version> {
                 throw new IOException("Game processor exited abnormally with code " + exitCode);
             }
         }
+    }
+
+    private static final int MAX_INSTALL_LOG_LINES = 200;
+    private final List<String> installLogs = new ArrayList<>(MAX_INSTALL_LOG_LINES);
+    private String stepHeader;
+    private long lastElapsedMs;
+
+    private void appendInstallerLog(String lines) {
+        for (String line : lines.split("\n")) {
+            if (line.isEmpty()) continue;
+            installLogs.add(line);
+            if (installLogs.size() > MAX_INSTALL_LOG_LINES)
+                installLogs.remove(0);
+        }
+        updateMessage(buildInstallerMessage());
+    }
+
+    private void updateInstallerElapsed(long elapsedMs) {
+        lastElapsedMs = elapsedMs;
+        updateMessage(buildInstallerMessage());
+    }
+
+    private String buildInstallerMessage() {
+        StringBuilder builder = new StringBuilder();
+        if (stepHeader != null) {
+            builder.append(stepHeader);
+            if (lastElapsedMs >= 1000) {
+                long seconds = lastElapsedMs / 1000;
+                builder.append(" · ").append(String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60));
+            }
+        }
+        if (!installLogs.isEmpty()) {
+            if (builder.length() > 0)
+                builder.append("\n");
+            builder.append(String.join("\n", installLogs));
+        }
+        return builder.toString();
     }
 
     private <E extends Exception> String parseLiteral(String literal, Map<String, String> var, ExceptionalFunction<String, String, E> plainConverter) throws E {

@@ -17,26 +17,30 @@
  */
 package org.koishi.launcher.h2co3core.download.forge;
 
+import org.koishi.launcher.h2co3core.download.ComponentVersionList;
 import org.koishi.launcher.h2co3core.download.DownloadProvider;
-import org.koishi.launcher.h2co3core.download.VersionList;
+import org.koishi.launcher.h2co3core.task.GetTask;
+import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.StringUtils;
-import org.koishi.launcher.h2co3core.util.io.HttpRequest;
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
 
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
 import static org.koishi.launcher.h2co3core.util.Logging.LOG;
 
-public final class ForgeVersionList extends VersionList<ForgeRemoteVersion> {
-    public static final String FORGE_LIST = "https://hmcl-dev.github.io/metadata/forge/";
+public final class ForgeVersionList extends ComponentVersionList<ForgeRemoteVersion> {
     private final DownloadProvider downloadProvider;
 
     public ForgeVersionList(DownloadProvider downloadProvider) {
         this.downloadProvider = downloadProvider;
+    }
+
+    @Override
+    public boolean hasType() {
+        return false;
     }
 
     private static String toLookupVersion(String gameVersion) {
@@ -48,13 +52,9 @@ public final class ForgeVersionList extends VersionList<ForgeRemoteVersion> {
     }
 
     @Override
-    public boolean hasType() {
-        return false;
-    }
-
-    @Override
-    public CompletableFuture<?> refreshAsync() {
-        return HttpRequest.GET(FORGE_LIST).getJsonAsync(ForgeVersionRoot.class)
+    public Task<?> refreshAsync() {
+        return new GetTask(downloadProvider.injectURLWithCandidates(FORGE_LIST))
+                .thenGetJsonAsync(ForgeVersionRoot.class)
                 .thenAcceptAsync(root -> {
                     lock.writeLock().lock();
 
@@ -101,4 +101,6 @@ public final class ForgeVersionList extends VersionList<ForgeRemoteVersion> {
                     }
                 });
     }
+
+    public static final String FORGE_LIST = "https://hmcl.glavo.site/metadata/forge/";
 }

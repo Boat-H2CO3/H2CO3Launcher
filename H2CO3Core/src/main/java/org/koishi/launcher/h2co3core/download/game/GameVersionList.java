@@ -17,15 +17,21 @@
  */
 package org.koishi.launcher.h2co3core.download.game;
 
-import org.koishi.launcher.h2co3core.download.DownloadProvider;
-import org.koishi.launcher.h2co3core.download.VersionList;
-import org.koishi.launcher.h2co3core.util.io.HttpRequest;
+import static org.koishi.launcher.h2co3core.util.Logging.LOG;
 
+import org.koishi.launcher.h2co3core.download.ComponentVersionList;
+import org.koishi.launcher.h2co3core.download.DownloadProvider;
+import org.koishi.launcher.h2co3core.task.GetTask;
+import org.koishi.launcher.h2co3core.task.Task;
+import org.koishi.launcher.h2co3core.util.gson.JsonUtils;
+
+import java.io.InputStreamReader;
+import java.io.Reader;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 
-public final class GameVersionList extends VersionList<GameRemoteVersion> {
+public final class GameVersionList extends ComponentVersionList<GameRemoteVersion> {
     private final DownloadProvider downloadProvider;
 
     public GameVersionList(DownloadProvider downloadProvider) {
@@ -43,12 +49,30 @@ public final class GameVersionList extends VersionList<GameRemoteVersion> {
     }
 
     @Override
-    public CompletableFuture<?> refreshAsync() {
-        return HttpRequest.GET(downloadProvider.getVersionListURL()).getJsonAsync(GameRemoteVersions.class)
+    public Task<?> refreshAsync() {
+        return new GetTask(downloadProvider.getVersionListURLs()).thenGetJsonAsync(GameRemoteVersions.class)
                 .thenAcceptAsync(root -> {
+                    GameRemoteVersions unlistedVersions = null;
+                    try (Reader input = new InputStreamReader(
+                            GameVersionList.class.getResourceAsStream("/assets/game/unlisted-versions.json"))) {
+                        unlistedVersions = JsonUtils.GSON.fromJson(input, GameRemoteVersions.class);
+                    } catch (Throwable e) {
+                        LOG.log(Level.WARNING, "Failed to load unlisted versions", e);
+                    }
+
                     lock.writeLock().lock();
                     try {
                         versions.clear();
+
+                        if (unlistedVersions != null) {
+                            for (GameRemoteVersionInfo unlistedVersion : unlistedVersions.getVersions()) {
+                                versions.put(unlistedVersion.getGameVersion(), new GameRemoteVersion(
+                                        unlistedVersion.getGameVersion(),
+                                        unlistedVersion.getGameVersion(),
+                                        Collections.singletonList(unlistedVersion.getUrl()),
+                                        unlistedVersion.getType(), unlistedVersion.getReleaseTime()));
+                            }
+                        }
 
                         for (GameRemoteVersionInfo remoteVersion : root.getVersions()) {
                             versions.put(remoteVersion.getGameVersion(), new GameRemoteVersion(

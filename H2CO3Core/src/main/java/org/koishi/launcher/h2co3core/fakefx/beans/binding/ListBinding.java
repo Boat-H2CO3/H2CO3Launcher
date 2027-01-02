@@ -15,12 +15,12 @@ import org.koishi.launcher.h2co3core.fakefx.collections.ObservableList;
 
 public abstract class ListBinding<E> extends ListExpression<E> implements Binding<ObservableList<E>> {
 
-    private ObservableList<E> value;
-    private boolean valid = false;
-    private BindingHelperObserver observer;
-    private ListExpressionHelper<E> helper = null;
-    private SizeProperty size0;
-    private EmptyProperty empty0;
+    /**
+     * Creates a default {@code ListBinding}.
+     */
+    public ListBinding() {
+    }
+
     private final ListChangeListener<E> listChangeListener = new ListChangeListener<E>() {
         @Override
         public void onChanged(Change<? extends E> change) {
@@ -29,11 +29,14 @@ public abstract class ListBinding<E> extends ListExpression<E> implements Bindin
             ListExpressionHelper.fireValueChangedEvent(helper, change);
         }
     };
-    /**
-     * Creates a default {@code ListBinding}.
-     */
-    public ListBinding() {
-    }
+
+    private ObservableList<E> value;
+    private boolean valid = false;
+    private BindingHelperObserver observer;
+    private ListExpressionHelper<E> helper = null;
+
+    private SizeProperty size0;
+    private EmptyProperty empty0;
 
     @Override
     public ReadOnlyIntegerProperty sizeProperty() {
@@ -43,12 +46,55 @@ public abstract class ListBinding<E> extends ListExpression<E> implements Bindin
         return size0;
     }
 
+    private class SizeProperty extends ReadOnlyIntegerPropertyBase {
+        @Override
+        public int get() {
+            return size();
+        }
+
+        @Override
+        public Object getBean() {
+            return ListBinding.this;
+        }
+
+        @Override
+        public String getName() {
+            return "size";
+        }
+
+        protected void fireValueChangedEvent() {
+            super.fireValueChangedEvent();
+        }
+    }
+
     @Override
     public ReadOnlyBooleanProperty emptyProperty() {
         if (empty0 == null) {
             empty0 = new EmptyProperty();
         }
         return empty0;
+    }
+
+    private class EmptyProperty extends ReadOnlyBooleanPropertyBase {
+
+        @Override
+        public boolean get() {
+            return isEmpty();
+        }
+
+        @Override
+        public Object getBean() {
+            return ListBinding.this;
+        }
+
+        @Override
+        public String getName() {
+            return "empty";
+        }
+
+        protected void fireValueChangedEvent() {
+            super.fireValueChangedEvent();
+        }
     }
 
     @Override
@@ -209,49 +255,6 @@ public abstract class ListBinding<E> extends ListExpression<E> implements Bindin
     public String toString() {
         return valid ? "ListBinding [value: " + get() + "]"
                 : "ListBinding [invalid]";
-    }
-
-    private class SizeProperty extends ReadOnlyIntegerPropertyBase {
-        @Override
-        public int get() {
-            return size();
-        }
-
-        @Override
-        public Object getBean() {
-            return ListBinding.this;
-        }
-
-        @Override
-        public String getName() {
-            return "size";
-        }
-
-        protected void fireValueChangedEvent() {
-            super.fireValueChangedEvent();
-        }
-    }
-
-    private class EmptyProperty extends ReadOnlyBooleanPropertyBase {
-
-        @Override
-        public boolean get() {
-            return isEmpty();
-        }
-
-        @Override
-        public Object getBean() {
-            return ListBinding.this;
-        }
-
-        @Override
-        public String getName() {
-            return "empty";
-        }
-
-        protected void fireValueChangedEvent() {
-            super.fireValueChangedEvent();
-        }
     }
 
 }

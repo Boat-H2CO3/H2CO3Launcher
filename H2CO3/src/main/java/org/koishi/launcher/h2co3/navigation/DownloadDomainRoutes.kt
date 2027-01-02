@@ -1,7 +1,7 @@
 package org.koishi.launcher.h2co3.navigation
 
 import kotlinx.serialization.Serializable
-import org.koishi.launcher.h2co3.download.DownloadKind
+import org.koishi.launcher.h2co3.ui.download.DownloadKind
 
 /**
  * Sub-tab graphs for the DOWNLOAD domain (6 sub-tabs, each an independent

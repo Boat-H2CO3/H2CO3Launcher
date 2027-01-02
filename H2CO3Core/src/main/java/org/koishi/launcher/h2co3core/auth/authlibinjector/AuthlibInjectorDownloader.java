@@ -41,23 +41,10 @@ public class AuthlibInjectorDownloader implements AuthlibInjectorArtifactProvide
 
     private final Path artifactLocation;
     private final Supplier<DownloadProvider> downloadProvider;
-    private final AtomicBoolean updateChecked = new AtomicBoolean(false);
 
     public AuthlibInjectorDownloader(Path artifactLocation, Supplier<DownloadProvider> downloadProvider) {
         this.artifactLocation = artifactLocation;
         this.downloadProvider = downloadProvider;
-    }
-
-    protected static Optional<AuthlibInjectorArtifactInfo> parseArtifact(Path path) {
-        if (!Files.isRegularFile(path)) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.of(AuthlibInjectorArtifactInfo.from(path));
-        } catch (IOException e) {
-            LOG.log(Level.WARNING, "Bad authlib-injector artifact", e);
-            return Optional.empty();
-        }
     }
 
     @Override
@@ -84,6 +71,8 @@ public class AuthlibInjectorDownloader implements AuthlibInjectorArtifactProvide
     public Optional<AuthlibInjectorArtifactInfo> getArtifactInfoImmediately() {
         return getLocalArtifact();
     }
+
+    private final AtomicBoolean updateChecked = new AtomicBoolean(false);
 
     public void checkUpdate() throws IOException {
         // this method runs only once
@@ -137,6 +126,18 @@ public class AuthlibInjectorDownloader implements AuthlibInjectorArtifactProvide
 
     private Optional<AuthlibInjectorArtifactInfo> getLocalArtifact() {
         return parseArtifact(artifactLocation);
+    }
+
+    protected static Optional<AuthlibInjectorArtifactInfo> parseArtifact(Path path) {
+        if (!Files.isRegularFile(path)) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(AuthlibInjectorArtifactInfo.from(path));
+        } catch (IOException e) {
+            LOG.log(Level.WARNING, "Bad authlib-injector artifact", e);
+            return Optional.empty();
+        }
     }
 
     private static final class AuthlibInjectorVersionInfo {

@@ -20,13 +20,11 @@ public class ObservableListWrapper<E> extends ModifiableObservableListBase<E> im
     private final List<E> backingList;
 
     private final ElementObserver elementObserver;
-    private SortHelper helper;
 
     public ObservableListWrapper(List<E> list) {
         backingList = list;
         elementObserver = null;
     }
-
 
     public ObservableListWrapper(List<E> list, Callback<E, Observable[]> extractor) {
         backingList = list;
@@ -56,6 +54,7 @@ public class ObservableListWrapper<E> extends ModifiableObservableListBase<E> im
             elementObserver.attachListener(backingList.get(i));
         }
     }
+
 
     @Override
     public E get(int index) {
@@ -177,6 +176,8 @@ public class ObservableListWrapper<E> extends ModifiableObservableListBase<E> im
         endChange();
         return !bs.isEmpty();
     }
+
+    private SortHelper helper;
 
     @Override
     @SuppressWarnings("unchecked")

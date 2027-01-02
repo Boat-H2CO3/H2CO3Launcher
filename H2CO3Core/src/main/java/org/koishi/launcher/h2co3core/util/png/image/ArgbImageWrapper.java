@@ -17,16 +17,6 @@ public abstract class ArgbImageWrapper<T> implements ArgbImage {
         }
     }
 
-    public static <T> ArgbImageWrapper<T> of(T image, int width, int height, ColorExtractor<T> extractor) {
-        Objects.requireNonNull(extractor);
-        return new ArgbImageWrapper<T>(image, width, height) {
-            @Override
-            public int getArgb(int x, int y) {
-                return extractor.getArgb(super.image, x, y);
-            }
-        };
-    }
-
     public T getImage() {
         return image;
     }
@@ -39,6 +29,16 @@ public abstract class ArgbImageWrapper<T> implements ArgbImage {
     @Override
     public int getHeight() {
         return height;
+    }
+
+    public static <T> ArgbImageWrapper<T> of(T image, int width, int height, ColorExtractor<T> extractor) {
+        Objects.requireNonNull(extractor);
+        return new ArgbImageWrapper<T>(image, width, height) {
+            @Override
+            public int getArgb(int x, int y) {
+                return extractor.getArgb(super.image, x, y);
+            }
+        };
     }
 
     @FunctionalInterface

@@ -18,19 +18,21 @@
 package org.koishi.launcher.h2co3core.download.optifine;
 
 import com.google.gson.annotations.SerializedName;
-import com.google.gson.reflect.TypeToken;
-import org.koishi.launcher.h2co3core.download.VersionList;
+import org.koishi.launcher.h2co3core.download.ComponentVersionList;
+import org.koishi.launcher.h2co3core.task.GetTask;
+import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.StringUtils;
-import org.koishi.launcher.h2co3core.util.io.HttpRequest;
+import org.koishi.launcher.h2co3core.util.io.NetworkUtils;
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
 
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
 
-public final class OptiFineBMCLVersionList extends VersionList<OptiFineRemoteVersion> {
+import static org.koishi.launcher.h2co3core.util.gson.JsonUtils.listTypeOf;
+
+public final class OptiFineBMCLVersionList extends ComponentVersionList<OptiFineRemoteVersion> {
     private final String apiRoot;
 
     /**
@@ -46,32 +48,33 @@ public final class OptiFineBMCLVersionList extends VersionList<OptiFineRemoteVer
     }
 
     @Override
-    public CompletableFuture<?> refreshAsync() {
-        return HttpRequest.GET(apiRoot + "/optifine/versionlist").<List<OptiFineVersion>>getJsonAsync(new TypeToken<List<OptiFineVersion>>() {
-        }.getType()).thenAcceptAsync(root -> {
-            lock.writeLock().lock();
+    public Task<?> refreshAsync() {
+        return new GetTask(NetworkUtils.toURL(apiRoot + "/optifine/versionlist"))
+                .thenGetJsonAsync(listTypeOf(OptiFineVersion.class))
+                .thenAcceptAsync(root -> {
+                    lock.writeLock().lock();
 
-            try {
-                versions.clear();
-                Set<String> duplicates = new HashSet<>();
-                for (OptiFineVersion element : root) {
-                    String version = element.type + "_" + element.patch;
-                    String mirror = apiRoot + "/optifine/" + element.gameVersion + "/" + element.type + "/" + element.patch;
-                    if (!duplicates.add(mirror))
-                        continue;
+                    try {
+                        versions.clear();
+                        Set<String> duplicates = new HashSet<>();
+                        for (OptiFineVersion element : root) {
+                            String version = element.type + "_" + element.patch;
+                            String mirror = apiRoot + "/optifine/" + element.gameVersion + "/" + element.type + "/" + element.patch;
+                            if (!duplicates.add(mirror))
+                                continue;
 
-                    boolean isPre = element.patch != null && (element.patch.startsWith("pre") || element.patch.startsWith("alpha"));
+                            boolean isPre = element.patch != null && (element.patch.startsWith("pre") || element.patch.startsWith("alpha"));
 
-                    if (StringUtils.isBlank(element.gameVersion))
-                        continue;
+                            if (StringUtils.isBlank(element.gameVersion))
+                                continue;
 
-                    String gameVersion = VersionNumber.normalize(element.gameVersion);
-                    versions.put(gameVersion, new OptiFineRemoteVersion(gameVersion, version, Collections.singletonList(mirror), isPre));
-                }
-            } finally {
-                lock.writeLock().unlock();
-            }
-        });
+                            String gameVersion = VersionNumber.normalize(element.gameVersion);
+                            versions.put(gameVersion, new OptiFineRemoteVersion(gameVersion, version, Collections.singletonList(mirror), isPre));
+                        }
+                    } finally {
+                        lock.writeLock().unlock();
+                    }
+                });
     }
 
     private static final class OptiFineVersion {
@@ -83,6 +86,10 @@ public final class OptiFineBMCLVersionList extends VersionList<OptiFineRemoteVer
 
         @SerializedName("mcversion")
         private final String gameVersion;
+
+        public OptiFineVersion() {
+            this(null, null, null);
+        }
 
         public OptiFineVersion(String type, String patch, String gameVersion) {
             this.type = type;

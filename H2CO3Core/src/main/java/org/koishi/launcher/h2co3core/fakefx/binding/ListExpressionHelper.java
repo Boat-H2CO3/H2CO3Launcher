@@ -20,12 +20,6 @@ public abstract class ListExpressionHelper<E> extends ExpressionHelperBase {
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     // Static methods
 
-    protected final ObservableListValue<E> observable;
-
-    protected ListExpressionHelper(ObservableListValue<E> observable) {
-        this.observable = observable;
-    }
-
     public static <E> ListExpressionHelper<E> addListener(ListExpressionHelper<E> helper, ObservableListValue<E> observable, InvalidationListener listener) {
         if ((observable == null) || (listener == null)) {
             throw new NullPointerException();
@@ -69,9 +63,6 @@ public abstract class ListExpressionHelper<E> extends ExpressionHelperBase {
         return (helper == null)? null : helper.removeListener(listener);
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    // Common implementations
-
     public static <E> void fireValueChangedEvent(ListExpressionHelper<E> helper) {
         if (helper != null) {
             helper.fireValueChangedEvent();
@@ -82,6 +73,15 @@ public abstract class ListExpressionHelper<E> extends ExpressionHelperBase {
         if (helper != null) {
             helper.fireValueChangedEvent(change);
         }
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Common implementations
+
+    protected final ObservableListValue<E> observable;
+
+    protected ListExpressionHelper(ObservableListValue<E> observable) {
+        this.observable = observable;
     }
 
     protected abstract ListExpressionHelper<E> addListener(InvalidationListener listener);

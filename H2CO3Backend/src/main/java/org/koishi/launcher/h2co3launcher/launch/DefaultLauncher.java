@@ -48,6 +48,7 @@ import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.util.gson.UUIDTypeAdapter;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
 import org.koishi.launcher.h2co3core.util.io.IOUtils;
+import org.koishi.launcher.h2co3core.util.platform.Architecture;
 import org.koishi.launcher.h2co3core.util.platform.CommandBuilder;
 import org.koishi.launcher.h2co3core.util.platform.OperatingSystem;
 import org.koishi.launcher.h2co3core.util.StringUtils;
@@ -55,7 +56,6 @@ import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.H2CO3Launcher;
 import org.koishi.launcher.h2co3launcher.H2CO3LauncherConfig;
-import org.koishi.launcher.h2co3core.util.platform.Architecture;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
 import com.google.gson.GsonBuilder;
@@ -190,21 +190,6 @@ public class DefaultLauncher extends Launcher {
 
         res.addDefault("-Dminecraft.client.jar=", repository.getVersionJar(version).toString());
 
-        // Using G1GC with its settings by default
-//        if (options.getJava().getVersion() >= 8
-//                && res.noneMatch(arg -> "-XX:-UseG1GC".equals(arg) || (arg.startsWith("-XX:+Use") && arg.endsWith("GC")))) {
-//            res.addUnstableDefault("UnlockExperimentalVMOptions", true);
-//            res.addUnstableDefault("UseG1GC", true);
-//            res.addUnstableDefault("G1NewSizePercent", "20");
-//            res.addUnstableDefault("G1ReservePercent", "20");
-//            res.addUnstableDefault("MaxGCPauseMillis", "50");
-//            res.addUnstableDefault("G1HeapRegionSize", "32m");
-//        }
-//
-//        res.addUnstableDefault("UseAdaptiveSizePolicy", false);
-//        res.addUnstableDefault("OmitStackTraceInFastThrow", false);
-//        res.addUnstableDefault("DontCompileHugeMethods", false);
-
         // As 32-bit JVM allocate 320KB for stack by default rather than 64-bit version allocating 1MB,
         // causing Minecraft 1.13 crashed accounting for java.lang.StackOverflowError.
         if (Architecture.is32BitsDevice()) {
@@ -217,9 +202,10 @@ public class DefaultLauncher extends Launcher {
         res.addDefault("-Dfml.ignorePatchDiscrepancies=", "true");
 
         // LWJGL debug mode
-         res.addDefault("-Dorg.lwjgl.util.Debug=", "true");
-         res.addDefault("-Dorg.lwjgl.util.DebugLoader=", "true");
-         res.addDefault("-Dorg.lwjgl.util.DebugFunctions=", "true");
+        // LWJGL debug checks add logging/validation on every call; keep them opt-in via user Java args.
+        res.addDefault("-Dorg.lwjgl.util.Debug=", "false");
+        res.addDefault("-Dorg.lwjgl.util.DebugLoader=", "false");
+        res.addDefault("-Dorg.lwjgl.util.DebugFunctions=", "false");
 
         // H2CO3Launcher specific args
         res.addDefault("-Dext.net.resolvPath=", H2CO3LauncherTools.JAVA_PATH + "/resolv.conf");
@@ -270,17 +256,11 @@ public class DefaultLauncher extends Launcher {
             res.addDefault("-Dsort.patch=", "true");
         }
 
-        // Fix 1.16.x multiplayer
-//        if (repository.getGameVersion(version).isPresent() && repository.getGameVersion(version).get().startsWith("1.16")) {
-//
-//        }
         res.add("-javaagent:" + H2CO3LauncherTools.LIB_FIXER_PATH);
 
         Set<String> classpath = repository.getClasspath(version);
         classpath.add(H2CO3LauncherTools.LAUNCH_WRAPPER);
         File jar = new File(repository.getVersionRoot(version.getId()), version.getId() + ".jar");
-//        if (!jar.exists() || !jar.isFile())
-//            throw new IOException("Minecraft jar does not exist");
         classpath.add(jar.getAbsolutePath());
 
         // Provided Minecraft arguments
@@ -347,8 +327,13 @@ public class DefaultLauncher extends Launcher {
     }
 
     public String getInjectorArg() {
-        try {
-            String map = IOUtils.readFullyAsString(DefaultLauncher.class.getResourceAsStream("/assets/map.json"));
+        InputStream mapStream = DefaultLauncher.class.getResourceAsStream("/assets/map.json");
+        if (mapStream == null) {
+            LOG.warning("Missing /assets/map.json; injector map disabled");
+            return null;
+        }
+        try (InputStream input = mapStream) {
+            String map = IOUtils.readFullyAsString(input);
             InjectorMap injectorMap = new GsonBuilder()
                     .setPrettyPrinting()
                     .create()
@@ -374,7 +359,7 @@ public class DefaultLauncher extends Launcher {
                     })
                     .findFirst();
             return mapInfo.map(it -> it.getArgument().getArgument(version, repository.getGameVersion(version).orElse(null))).orElse(null);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             LOG.log(Level.WARNING, "Failed to get game map", e);
             return null;
         }
@@ -425,6 +410,9 @@ public class DefaultLauncher extends Launcher {
             source = DefaultLauncher.class.getResourceAsStream("/assets/game/log4j2-1.7.xml");
         } else {
             source = DefaultLauncher.class.getResourceAsStream("/assets/game/log4j2-1.12.xml");
+        }
+        if (source == null) {
+            throw new IOException("Missing log4j2 configuration resource for " + version.getId());
         }
 
         try (InputStream input = source; OutputStream output = new FileOutputStream(targetFile)) {
@@ -501,22 +489,30 @@ public class DefaultLauncher extends Launcher {
                 renderer,
                 finalArgs
         );
-        config.setUseVKDriverSystem(options.isVKDriverSystem());
+        config.setUseVkDriverSystem(options.isVkDriverSystem());
         config.setBigCore(options.isBigCore());
         config.setCompatLwjgl(GameRepository.requiresLwjgl341(version));
+        config.setRendererOverride(options.getRendererOverride());
+        config.setUseVulkanShim(options.isUseVulkanShim());
         config.setInstalledModLoaders(new H2CO3LauncherConfig.InstalledModLoaders(
                 analyzer.has(LibraryAnalyzer.LibraryType.FORGE),
                 analyzer.has(LibraryAnalyzer.LibraryType.NEO_FORGE),
                 analyzer.has(LibraryAnalyzer.LibraryType.OPTIFINE),
                 analyzer.has(LibraryAnalyzer.LibraryType.LITELOADER),
                 analyzer.has(LibraryAnalyzer.LibraryType.FABRIC),
-                analyzer.has(LibraryAnalyzer.LibraryType.QUILT)
+                analyzer.has(LibraryAnalyzer.LibraryType.QUILT),
+                analyzer.has(LibraryAnalyzer.LibraryType.CLEANROOM)
         ));
         return H2CO3Launcher.launchMinecraft(config);
     }
 
     public void setJnaVersion(String jnaVersion) {
         // Mojang ships artifacts such as 5.19.1-mojang, while the Android natives are stored under the base version.
-        this.jnaVersion = jnaVersion == null ? null : jnaVersion.replaceFirst("-mojang$", "");
+        if (jnaVersion == null) {
+            this.jnaVersion = null;
+            return;
+        }
+        int dash = jnaVersion.indexOf('-');
+        this.jnaVersion = dash >= 0 ? jnaVersion.substring(0, dash) : jnaVersion;
     }
 }

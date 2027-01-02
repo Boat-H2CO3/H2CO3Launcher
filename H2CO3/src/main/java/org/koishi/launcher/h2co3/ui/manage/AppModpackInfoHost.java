@@ -5,7 +5,6 @@ import static org.koishi.launcher.h2co3.setting.ConfigHolder.config;
 import android.app.Activity;
 
 import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.manage.ModpackInfoHost;
 import org.koishi.launcher.h2co3.setting.Accounts;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.VersionSetting;
@@ -14,10 +13,10 @@ import org.koishi.launcher.h2co3core.auth.Account;
 import org.koishi.launcher.h2co3core.auth.authlibinjector.AuthlibInjectorServer;
 import org.koishi.launcher.h2co3core.mod.ModAdviser;
 import org.koishi.launcher.h2co3core.mod.ModpackExportInfo;
-import org.koishi.launcher.h2co3library.browser.FileBrowser;
-import org.koishi.launcher.h2co3library.browser.options.LibMode;
-import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
-import org.koishi.launcher.h2co3library.component.BaseActivity;
+import org.koishi.launcher.h2co3.browser.FileBrowser;
+import org.koishi.launcher.h2co3.browser.options.LibMode;
+import org.koishi.launcher.h2co3.browser.options.SelectionMode;
+import org.koishi.launcher.h2co3.component.BaseActivity;
 
 import java.io.File;
 import java.util.ArrayList;

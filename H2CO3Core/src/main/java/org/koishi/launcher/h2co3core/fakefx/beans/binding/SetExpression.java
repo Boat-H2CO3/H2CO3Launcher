@@ -17,12 +17,68 @@ import java.util.NoSuchElementException;
 
 public abstract class SetExpression<E> implements ObservableSetValue<E> {
 
-    private static final ObservableSet EMPTY_SET = new EmptyObservableSet();
-
     /**
      * Creates a default {@code SetExpression}.
      */
     public SetExpression() {
+    }
+
+    private static final ObservableSet EMPTY_SET = new EmptyObservableSet();
+
+    private static class EmptyObservableSet<E> extends AbstractSet<E> implements ObservableSet<E> {
+
+        private static final Iterator iterator = new Iterator() {
+            @Override
+            public boolean hasNext() {
+                return false;
+            }
+
+            @Override
+            public Object next() {
+                throw new NoSuchElementException();
+            }
+
+            @Override
+            public void remove() {
+                throw new UnsupportedOperationException();
+
+            }
+        };
+
+        @Override
+        public Iterator<E> iterator() {
+            return iterator;
+        }
+
+        @Override
+        public int size() {
+            return 0;
+        }
+
+        @Override
+        public void addListener(SetChangeListener<? super E> setChangeListener) {
+            // no-op
+        }
+
+        @Override
+        public void removeListener(SetChangeListener<? super E> setChangeListener) {
+            // no-op
+        }
+
+        @Override
+        public void addListener(InvalidationListener listener) {
+            // no-op
+        }
+
+        @Override
+        public void removeListener(InvalidationListener listener) {
+            // no-op
+        }
+    }
+
+    @Override
+    public ObservableSet<E> getValue() {
+        return get();
     }
 
     public static <E> SetExpression<E> setExpression(final ObservableSetValue<E> value) {
@@ -50,11 +106,6 @@ public abstract class SetExpression<E> implements ObservableSetValue<E> {
                 return FXCollections.singletonObservableList(value);
             }
         };
-    }
-
-    @Override
-    public ObservableSet<E> getValue() {
-        return get();
     }
 
     /**
@@ -206,57 +257,6 @@ public abstract class SetExpression<E> implements ObservableSetValue<E> {
             EMPTY_SET.clear();
         } else {
             set.clear();
-        }
-    }
-
-    private static class EmptyObservableSet<E> extends AbstractSet<E> implements ObservableSet<E> {
-
-        private static final Iterator iterator = new Iterator() {
-            @Override
-            public boolean hasNext() {
-                return false;
-            }
-
-            @Override
-            public Object next() {
-                throw new NoSuchElementException();
-            }
-
-            @Override
-            public void remove() {
-                throw new UnsupportedOperationException();
-
-            }
-        };
-
-        @Override
-        public Iterator<E> iterator() {
-            return iterator;
-        }
-
-        @Override
-        public int size() {
-            return 0;
-        }
-
-        @Override
-        public void addListener(SetChangeListener<? super E> setChangeListener) {
-            // no-op
-        }
-
-        @Override
-        public void removeListener(SetChangeListener<? super E> setChangeListener) {
-            // no-op
-        }
-
-        @Override
-        public void addListener(InvalidationListener listener) {
-            // no-op
-        }
-
-        @Override
-        public void removeListener(InvalidationListener listener) {
-            // no-op
         }
     }
 

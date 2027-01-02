@@ -25,6 +25,78 @@ public class ObservableSetWrapper<E> implements ObservableSet<E> {
         this.backingSet = set;
     }
 
+    private class SimpleAddChange extends SetChangeListener.Change<E> {
+
+        private final E added;
+
+        public SimpleAddChange(E added) {
+            super(ObservableSetWrapper.this);
+            this.added = added;
+        }
+
+        @Override
+        public boolean wasAdded() {
+            return true;
+        }
+
+        @Override
+        public boolean wasRemoved() {
+            return false;
+        }
+
+        @Override
+        public E getElementAdded() {
+            return added;
+        }
+
+        @Override
+        public E getElementRemoved() {
+            return null;
+        }
+
+        @Override
+        public String toString() {
+            return "added " + added;
+        }
+
+    }
+
+    private class SimpleRemoveChange extends SetChangeListener.Change<E> {
+
+        private final E removed;
+
+        public SimpleRemoveChange(E removed) {
+            super(ObservableSetWrapper.this);
+            this.removed = removed;
+        }
+
+        @Override
+        public boolean wasAdded() {
+            return false;
+        }
+
+        @Override
+        public boolean wasRemoved() {
+            return true;
+        }
+
+        @Override
+        public E getElementAdded() {
+            return null;
+        }
+
+        @Override
+        public E getElementRemoved() {
+            return removed;
+        }
+
+        @Override
+        public String toString() {
+            return "removed " + removed;
+        }
+
+    }
+
     private void callObservers(SetChangeListener.Change<E> change) {
         SetListenerHelper.fireValueChangedEvent(listenerHelper, change);
     }
@@ -304,78 +376,6 @@ public class ObservableSetWrapper<E> implements ObservableSet<E> {
     @Override
     public int hashCode() {
         return backingSet.hashCode();
-    }
-
-    private class SimpleAddChange extends SetChangeListener.Change<E> {
-
-        private final E added;
-
-        public SimpleAddChange(E added) {
-            super(ObservableSetWrapper.this);
-            this.added = added;
-        }
-
-        @Override
-        public boolean wasAdded() {
-            return true;
-        }
-
-        @Override
-        public boolean wasRemoved() {
-            return false;
-        }
-
-        @Override
-        public E getElementAdded() {
-            return added;
-        }
-
-        @Override
-        public E getElementRemoved() {
-            return null;
-        }
-
-        @Override
-        public String toString() {
-            return "added " + added;
-        }
-
-    }
-
-    private class SimpleRemoveChange extends SetChangeListener.Change<E> {
-
-        private final E removed;
-
-        public SimpleRemoveChange(E removed) {
-            super(ObservableSetWrapper.this);
-            this.removed = removed;
-        }
-
-        @Override
-        public boolean wasAdded() {
-            return false;
-        }
-
-        @Override
-        public boolean wasRemoved() {
-            return true;
-        }
-
-        @Override
-        public E getElementAdded() {
-            return null;
-        }
-
-        @Override
-        public E getElementRemoved() {
-            return removed;
-        }
-
-        @Override
-        public String toString() {
-            return "removed " + removed;
-        }
-
     }
 
 }

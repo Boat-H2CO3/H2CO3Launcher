@@ -14,6 +14,31 @@ public abstract class IntegerExpression extends NumberExpressionBase implements
     public IntegerExpression() {
     }
 
+    @Override
+    public int intValue() {
+        return get();
+    }
+
+    @Override
+    public long longValue() {
+        return (long) get();
+    }
+
+    @Override
+    public float floatValue() {
+        return (float) get();
+    }
+
+    @Override
+    public double doubleValue() {
+        return (double) get();
+    }
+
+    @Override
+    public Integer getValue() {
+        return get();
+    }
+
     public static IntegerExpression integerExpression(
             final ObservableIntegerValue value) {
         if (value == null) {
@@ -70,30 +95,6 @@ public abstract class IntegerExpression extends NumberExpressionBase implements
         };
     }
 
-    @Override
-    public int intValue() {
-        return get();
-    }
-
-    @Override
-    public long longValue() {
-        return (long) get();
-    }
-
-    @Override
-    public float floatValue() {
-        return (float) get();
-    }
-
-    @Override
-    public double doubleValue() {
-        return (double) get();
-    }
-
-    @Override
-    public Integer getValue() {
-        return get();
-    }
 
     @Override
     public IntegerBinding negate() {

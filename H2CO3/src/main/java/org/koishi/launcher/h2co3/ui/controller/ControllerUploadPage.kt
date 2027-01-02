@@ -7,8 +7,6 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import org.koishi.launcher.h2co3.control.download.ControllerIndex
 import org.koishi.launcher.h2co3.control.download.ControllerVersion
-import org.koishi.launcher.h2co3.controller.ControllerUploadController
-import org.koishi.launcher.h2co3.controller.ControllerUploadHost
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.ui.ProgressDialog
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools

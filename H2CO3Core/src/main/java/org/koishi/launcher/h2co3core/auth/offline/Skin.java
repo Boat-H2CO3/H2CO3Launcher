@@ -17,34 +17,34 @@
  */
 package org.koishi.launcher.h2co3core.auth.offline;
 
-import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
-import static org.koishi.launcher.h2co3core.util.Lang.tryCast;
-import static org.koishi.launcher.h2co3core.util.Pair.pair;
-
-import com.google.gson.annotations.SerializedName;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.IOException;
+import java.net.URL;
+import java.net.URLConnection;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.function.Function;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 
 import org.jetbrains.annotations.Nullable;
 import org.koishi.launcher.h2co3core.auth.yggdrasil.TextureModel;
 import org.koishi.launcher.h2co3core.task.FetchTask;
 import org.koishi.launcher.h2co3core.task.GetTask;
 import org.koishi.launcher.h2co3core.task.Task;
-import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3core.util.gson.JsonUtils;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
+import org.koishi.launcher.h2co3core.util.StringUtils;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URL;
-import java.net.URLConnection;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Collections;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Optional;
-import java.util.function.Function;
+import com.google.gson.annotations.SerializedName;
+
+import static org.koishi.launcher.h2co3core.util.Lang.mapOf;
+import static org.koishi.launcher.h2co3core.util.Lang.tryCast;
+import static org.koishi.launcher.h2co3core.util.Pair.pair;
 
 public class Skin {
 
@@ -278,7 +278,7 @@ public class Skin {
         }
 
         @Override
-        protected Context getContext(URLConnection conn, boolean checkETag) throws IOException {
+        protected Context getContext(URLConnection conn, boolean checkETag, @Nullable String bmclapiHash) throws IOException {
             return new Context() {
                 final ByteArrayOutputStream baos = new ByteArrayOutputStream();
 

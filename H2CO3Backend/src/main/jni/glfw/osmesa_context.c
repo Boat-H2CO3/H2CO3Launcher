@@ -14,6 +14,7 @@
 #include "h2co3_launcher_internal.h"
 
 extern void glfw_installLwjglDlopenHook(JavaVM* vm);
+extern void h2co3_runtime_installExecHook(JNIEnv *env);
 
 int (*vtest_main) (int argc, char** argv);
 void (*vtest_swap_buffers) (void);
@@ -445,6 +446,10 @@ GLFWAPI OSMesaContext glfwGetOSMesaContext(GLFWwindow* handle)
 JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
     if (h2co3Launcher->android_jvm != vm) {
         glfw_installLwjglDlopenHook(vm);
+        JNIEnv *env = NULL;
+        if ((*vm)->GetEnv(vm, (void **) &env, JNI_VERSION_1_4) == JNI_OK && env != NULL) {
+            h2co3_runtime_installExecHook(env);
+        }
     }
     return JNI_VERSION_1_2;
 }

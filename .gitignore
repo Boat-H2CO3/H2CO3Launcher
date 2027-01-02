@@ -23,6 +23,9 @@ output.json
 # Google Services (e.g. APIs or Firebase)
 google-services.json
 
+# Kotlin build/session cache
+.kotlin/
+
 # Android Profiling
 *.hprof
 

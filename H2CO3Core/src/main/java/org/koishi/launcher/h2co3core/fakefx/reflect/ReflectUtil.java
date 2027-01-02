@@ -5,10 +5,6 @@ import java.util.Objects;
 
 public final class ReflectUtil {
 
-    // Note that bytecode instrumentation tools may exclude 'sun.*'
-    // classes but not generated proxy classes and so keep it in com.sun.*
-    public static final String PROXY_PACKAGE = "com.sun.proxy";
-
     private ReflectUtil() {
     }
 
@@ -89,6 +85,10 @@ public final class ReflectUtil {
             }
         }
     }
+
+    // Note that bytecode instrumentation tools may exclude 'sun.*'
+    // classes but not generated proxy classes and so keep it in com.sun.*
+    public static final String PROXY_PACKAGE = "com.sun.proxy";
 
     /**
      * Test if the given class is a proxy class that implements

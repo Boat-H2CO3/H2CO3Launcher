@@ -17,93 +17,110 @@
  */
 package org.koishi.launcher.h2co3core.download.liteloader;
 
-import org.koishi.launcher.h2co3core.download.DownloadProvider;
-import org.koishi.launcher.h2co3core.download.VersionList;
-import org.koishi.launcher.h2co3core.util.io.HttpRequest;
-import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
-
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Collections;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-public final class LiteLoaderVersionList extends VersionList<LiteLoaderRemoteVersion> {
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion;
+import org.koishi.launcher.h2co3core.download.ComponentVersionList;
+import org.koishi.launcher.h2co3core.download.DownloadProvider;
+import org.koishi.launcher.h2co3core.task.GetTask;
+import org.koishi.launcher.h2co3core.task.Task;
+import org.koishi.launcher.h2co3core.util.io.HttpRequest;
 
-    public static final String LITELOADER_LIST = "http://dl.liteloader.com/versions/versions.json";
+public final class LiteLoaderVersionList extends ComponentVersionList<LiteLoaderRemoteVersion> {
+
     private final DownloadProvider downloadProvider;
 
     public LiteLoaderVersionList(DownloadProvider downloadProvider) {
         this.downloadProvider = downloadProvider;
     }
 
-    private static String getLatestSnapshotVersion(String repo) throws Exception {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        DocumentBuilder builder = factory.newDocumentBuilder();
-        Document doc = builder.parse(repo + "maven-metadata.xml");
-        Element r = doc.getDocumentElement();
-        Element snapshot = (Element) r.getElementsByTagName("snapshot").item(0);
-        Node timestamp = snapshot.getElementsByTagName("timestamp").item(0);
-        Node buildNumber = snapshot.getElementsByTagName("buildNumber").item(0);
-        return timestamp.getTextContent() + "-" + buildNumber.getTextContent();
+    @Override
+    public boolean hasType() {
+        return true;
+    }
+
+    public static final String LITELOADER_LIST = "https://dl.liteloader.com/versions/versions.json";
+
+    @Override
+    public Task<?> refreshAsync(String gameVersion) {
+        return new GetTask(downloadProvider.injectURLWithCandidates(LITELOADER_LIST))
+                .thenGetJsonAsync(LiteLoaderVersionsRoot.class)
+                .thenAcceptAsync(root -> {
+                    LiteLoaderGameVersions versions = root.getVersions().get(gameVersion);
+                    if (versions == null) {
+                        return;
+                    }
+
+                    LiteLoaderRemoteVersion snapshot = null;
+                    if (versions.getSnapshots() != null) {
+                        try {
+                            snapshot = loadSnapshotVersion(gameVersion, versions.getSnapshots().getLiteLoader().get("latest"));
+                        } catch (IOException e) {
+                            throw new UncheckedIOException(e);
+                        }
+                    }
+
+                    lock.writeLock().lock();
+                    try {
+                        this.versions.clear();
+
+                        if (versions.getRepoitory() != null && versions.getArtifacts() != null) {
+                            loadArtifactVersion(gameVersion, versions.getRepoitory(), versions.getArtifacts());
+                        }
+
+                        if (snapshot != null) {
+                            this.versions.put(gameVersion, snapshot);
+                        }
+                    } finally {
+                        lock.writeLock().unlock();
+                    }
+                });
     }
 
     @Override
-    public boolean hasType() {
-        return false;
+    public Task<?> refreshAsync() {
+        throw new UnsupportedOperationException();
     }
 
-    private void doBranch(String key, String gameVersion, LiteLoaderRepository repository, LiteLoaderBranch branch, boolean snapshot) {
-        if (branch == null || repository == null)
-            return;
-
+    private void loadArtifactVersion(String gameVersion, LiteLoaderRepository repository, LiteLoaderBranch branch) {
         for (Map.Entry<String, LiteLoaderVersion> entry : branch.getLiteLoader().entrySet()) {
             String branchName = entry.getKey();
             LiteLoaderVersion v = entry.getValue();
             if ("latest".equals(branchName))
                 continue;
 
-            String version = v.getVersion();
-            String url = repository.getUrl() + "com/mumfrey/liteloader/" + gameVersion + "/" + v.getFile();
-            if (snapshot) {
-                try {
-                    version = version.replace("SNAPSHOT", getLatestSnapshotVersion(repository.getUrl() + "com/mumfrey/liteloader/" + v.getVersion() + "/"));
-                    url = repository.getUrl() + "com/mumfrey/liteloader/" + v.getVersion() + "/liteloader-" + version + "-release.jar";
-                } catch (Exception ignore) {
-                }
-            }
-
-            versions.put(key, new LiteLoaderRemoteVersion(gameVersion,
-                    version, Collections.singletonList(url),
+            versions.put(gameVersion, new LiteLoaderRemoteVersion(
+                    gameVersion, v.getVersion(), ComponentRemoteVersion.Type.RELEASE,
+                    Collections.singletonList(repository.getUrl() + "com/mumfrey/liteloader/" + gameVersion + "/" + v.getFile()),
                     v.getTweakClass(), v.getLibraries()
             ));
         }
     }
 
-    @Override
-    public CompletableFuture<?> refreshAsync() {
-        return HttpRequest.GET(downloadProvider.injectURL(LITELOADER_LIST)).getJsonAsync(LiteLoaderVersionsRoot.class)
-                .thenAcceptAsync(root -> {
-                    lock.writeLock().lock();
+    // Workaround for https://github.com/HMCL-dev/HMCL/issues/3147: Some LiteLoader artifacts aren't published on http://dl.liteloader.com/repo
+    private static final String SNAPSHOT_METADATA = "https://repo.mumfrey.com/content/repositories/snapshots/com/mumfrey/liteloader/%s-SNAPSHOT/maven-metadata.xml";
+    private static final String SNAPSHOT_FILE = "https://repo.mumfrey.com/content/repositories/snapshots/com/mumfrey/liteloader/%s-SNAPSHOT/liteloader-%s-%s-%s-release.jar";
 
-                    try {
-                        versions.clear();
+    private static String extractXmlTag(String xml, String tag) {
+        Matcher matcher = Pattern.compile("<" + tag + ">([^<]+)</" + tag + ">").matcher(xml);
+        return matcher.find() ? matcher.group(1).trim() : null;
+    }
 
-                        for (Map.Entry<String, LiteLoaderGameVersions> entry : root.getVersions().entrySet()) {
-                            String gameVersion = entry.getKey();
-                            LiteLoaderGameVersions liteLoader = entry.getValue();
+    private LiteLoaderRemoteVersion loadSnapshotVersion(String gameVersion, LiteLoaderVersion v) throws IOException {
+        String root = HttpRequest.GET(String.format(SNAPSHOT_METADATA, gameVersion)).getString();
+        String timestamp = Objects.requireNonNull(extractXmlTag(root, "timestamp"), "timestamp");
+        String buildNumber = Objects.requireNonNull(extractXmlTag(root, "buildNumber"), "buildNumber");
 
-                            String gg = VersionNumber.normalize(gameVersion);
-                            doBranch(gg, gameVersion, liteLoader.getRepoitory(), liteLoader.getArtifacts(), false);
-                            doBranch(gg, gameVersion, liteLoader.getRepoitory(), liteLoader.getSnapshots(), true);
-                        }
-                    } finally {
-                        lock.writeLock().unlock();
-                    }
-                });
+        return new LiteLoaderRemoteVersion(
+                gameVersion, timestamp + "-" + buildNumber, ComponentRemoteVersion.Type.SNAPSHOT,
+                Collections.singletonList(String.format(SNAPSHOT_FILE, gameVersion, gameVersion, timestamp, buildNumber)),
+                v.getTweakClass(), v.getLibraries()
+        );
     }
 }

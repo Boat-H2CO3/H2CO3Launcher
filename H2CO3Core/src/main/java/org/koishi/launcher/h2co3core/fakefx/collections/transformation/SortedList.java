@@ -27,17 +27,15 @@ import org.koishi.launcher.h2co3core.fakefx.collections.SourceAdapterChange;
  */
 public final class SortedList<E> extends TransformationList<E, E>{
 
-    private final SortHelper helper = new SortHelper();
-    private final Element<E> tempElement = new Element<>(null, -1);
     private Comparator<Element<E>> elementComparator;
     private Element<E>[] sorted;
     private int[] perm;
     private int size;
-    /**
-     * The comparator that denotes the order of this SortedList.
-     * Null for unordered SortedList.
-     */
-    private ObjectProperty<Comparator<? super E>> comparator;
+
+    private final SortHelper helper = new SortHelper();
+
+    private final Element<E> tempElement = new Element<>(null, -1);
+
 
     /**
      * Creates a new SortedList wrapped around the source list.
@@ -62,16 +60,16 @@ public final class SortedList<E> extends TransformationList<E, E>{
 
     }
 
-        /**
+    /**
      * Constructs a new unordered SortedList wrapper around the source list.
      * @param source the source list
      * @see #SortedList(ObservableList, Comparator)
      */
     public SortedList(@NamedArg("source") ObservableList<? extends E> source) {
         this(source, (Comparator)null);
-    };
+    }
 
-@Override
+    @Override
     protected void sourceChanged(Change<? extends E> c) {
         if (elementComparator != null) {
             beginChange();
@@ -89,7 +87,13 @@ public final class SortedList<E> extends TransformationList<E, E>{
             updateUnsorted(c);
             fireChange(new SourceAdapterChange<>(this, c));
         }
-    }
+    };
+
+    /**
+     * The comparator that denotes the order of this SortedList.
+     * Null for unordered SortedList.
+     */
+    private ObjectProperty<Comparator<? super E>> comparator;
 
     public final ObjectProperty<Comparator<? super E>> comparatorProperty() {
         if (comparator == null) {
@@ -244,6 +248,33 @@ public final class SortedList<E> extends TransformationList<E, E>{
         }
     }
 
+    private static class Element<E> {
+
+        public Element(E e, int index) {
+            this.e = e;
+            this.index = index;
+        }
+
+        private E e;
+        private int index;
+    }
+
+    private static class ElementComparator<E> implements Comparator<Element<E>> {
+
+        private final Comparator<? super E> comparator;
+
+        public ElementComparator(Comparator<? super E> comparator) {
+            this.comparator = comparator;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public int compare(Element<E> o1, Element<E> o2) {
+            return comparator.compare(o1.e, o2.e);
+        }
+
+    }
+
     private void ensureSize(int size) {
         if (sorted.length < size) {
             Element<E>[] replacement = new Element[size * 3/2 + 1];
@@ -349,32 +380,6 @@ public final class SortedList<E> extends TransformationList<E, E>{
                 insertToMapping(c.getList().get(i), i);
             }
         }
-    }
-
-    private static class Element<E> {
-
-        private E e;
-        private int index;
-        public Element(E e, int index) {
-            this.e = e;
-            this.index = index;
-        }
-    }
-
-    private static class ElementComparator<E> implements Comparator<Element<E>> {
-
-        private final Comparator<? super E> comparator;
-
-        public ElementComparator(Comparator<? super E> comparator) {
-            this.comparator = comparator;
-        }
-
-        @Override
-        @SuppressWarnings("unchecked")
-        public int compare(Element<E> o1, Element<E> o2) {
-            return comparator.compare(o1.e, o2.e);
-        }
-
     }
 
 

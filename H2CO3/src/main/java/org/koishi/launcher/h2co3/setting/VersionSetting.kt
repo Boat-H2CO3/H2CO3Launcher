@@ -201,7 +201,7 @@ class VersionSetting : Cloneable {
 
     val vkDriverSystemProperty: BooleanProperty =
         SimpleBooleanProperty(this, "vulkanDriverSystem", false)
-    var isVKDriverSystem: Boolean
+    var isVkDriverSystem: Boolean
         get() = vkDriverSystemProperty.get()
         set(vulkanDriverSystem) {
             vkDriverSystemProperty.set(vulkanDriverSystem)
@@ -229,6 +229,14 @@ class VersionSetting : Cloneable {
         get() = customRendererProperty.get()
         set(renderer) {
             customRendererProperty.set(renderer)
+        }
+
+    val rendererIdProperty: StringProperty =
+        SimpleStringProperty(this, "rendererId", "")
+    var rendererId: String
+        get() = rendererIdProperty.get()
+        set(value) {
+            rendererIdProperty.set(value)
         }
 
     val driverProperty: StringProperty =
@@ -277,6 +285,7 @@ class VersionSetting : Cloneable {
         controllerProperty.addListener(listener)
         rendererProperty.addListener(listener)
         customRendererProperty.addListener(listener)
+        rendererIdProperty.addListener(listener)
         driverProperty.addListener(listener)
         bigCoreProperty.addListener(listener)
     }
@@ -297,10 +306,11 @@ class VersionSetting : Cloneable {
             it.scaleFactor = scaleFactor
             it.isIsolateGameDir = isIsolateGameDir
             it.isBeGesture = isBeGesture
-            it.isVKDriverSystem = isVKDriverSystem
+            it.isVkDriverSystem = isVkDriverSystem
             it.controller = controller
             it.renderer = renderer
             it.customRenderer = customRenderer
+            it.rendererId = rendererId
             it.driver = driver
             it.isBigCore = isBigCore
         }
@@ -330,12 +340,13 @@ class VersionSetting : Cloneable {
                 addProperty("notCheckGame", src.isNotCheckGame)
                 addProperty("notCheckJVM", src.isNotCheckJVM)
                 addProperty("beGesture", src.isBeGesture)
-                addProperty("vulkanDriverSystem", src.isVKDriverSystem)
+                addProperty("vulkanDriverSystem", src.isVkDriverSystem)
                 addProperty("controller", src.controller)
                 addProperty("renderer", src.renderer.ordinal)
                 addProperty("driver", src.driver)
                 addProperty("isolateGameDir", src.isIsolateGameDir)
                 addProperty("customRenderer", src.customRenderer)
+                addProperty("rendererId", src.rendererId)
                 addProperty("bigCore", src.isBigCore)
             }
         }
@@ -367,13 +378,14 @@ class VersionSetting : Cloneable {
                 vs.isNotCheckGame = json["notCheckGame"]?.asBoolean ?: false
                 vs.isNotCheckJVM = json["notCheckJVM"]?.asBoolean ?: false
                 vs.isBeGesture = json["beGesture"]?.asBoolean ?: false
-                vs.isVKDriverSystem = json["vulkanDriverSystem"]?.asBoolean ?: false
+                vs.isVkDriverSystem = json["vulkanDriverSystem"]?.asBoolean ?: false
                 vs.controller = json["controller"]?.asString ?: ("00000000")
                 val renderers = H2CO3LauncherConfig.Renderer.entries.toTypedArray()
                 vs.renderer = renderers[json["renderer"]?.asInt?.coerceIn(0, renderers.size - 1) ?: 0]
                 vs.driver = json["driver"]?.asString ?: "Turnip"
                 vs.isIsolateGameDir = json["isolateGameDir"]?.asBoolean ?: false
                 vs.customRenderer = json["customRenderer"]?.asString ?: ""
+                vs.rendererId = json["rendererId"]?.asString ?: ""
                 vs.isBigCore = json["bigCore"]?.asBoolean ?: false
                 if (!RendererPlugin.isAvailable() && vs.customRenderer != "") {
                     vs.renderer = H2CO3LauncherConfig.Renderer.entries.toTypedArray()[0]

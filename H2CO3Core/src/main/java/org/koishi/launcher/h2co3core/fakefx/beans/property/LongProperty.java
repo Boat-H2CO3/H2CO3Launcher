@@ -15,25 +15,6 @@ public abstract class LongProperty extends ReadOnlyLongProperty implements
     public LongProperty() {
     }
 
-    public static LongProperty longProperty(final Property<Long> property) {
-        Objects.requireNonNull(property, "Property cannot be null");
-        return new LongPropertyBase() {
-            {
-                BidirectionalBinding.bindNumber(this, property);
-            }
-
-            @Override
-            public Object getBean() {
-                return null; // Virtual property, no bean
-            }
-
-            @Override
-            public String getName() {
-                return property.getName();
-            }
-        };
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -79,6 +60,25 @@ public abstract class LongProperty extends ReadOnlyLongProperty implements
         }
         result.append("value: ").append(get()).append("]");
         return result.toString();
+    }
+
+    public static LongProperty longProperty(final Property<Long> property) {
+        Objects.requireNonNull(property, "Property cannot be null");
+        return new LongPropertyBase() {
+            {
+                BidirectionalBinding.bindNumber(this, property);
+            }
+
+            @Override
+            public Object getBean() {
+                return null; // Virtual property, no bean
+            }
+
+            @Override
+            public String getName() {
+                return property.getName();
+            }
+        };
     }
 
     @Override

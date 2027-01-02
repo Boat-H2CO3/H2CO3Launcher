@@ -1,22 +1,20 @@
 package org.koishi.launcher.h2co3.control;
 
+import java.util.HashMap;
+
+import org.koishi.launcher.h2co3.H2CO3LauncherApplication;
+import org.koishi.launcher.h2co3.util.AndroidUtils;
+import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
+import org.koishi.launcher.h2co3launcher.keycodes.AndroidKeycodeMap;
+import org.koishi.launcher.h2co3launcher.keycodes.GamepadKeycodeMap;
+import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes;
+
 import android.view.Choreographer;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
-
 import androidx.annotation.NonNull;
-
-import org.koishi.launcher.h2co3.H2CO3LauncherApplication;
-import org.koishi.launcher.h2co3.util.AndroidUtils;
-import org.koishi.launcher.h2co3launcher.keycodes.AndroidKeycodeMap;
-import org.koishi.launcher.h2co3launcher.keycodes.H2CO3LauncherKeycodes;
-import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
-import org.koishi.launcher.h2co3launcher.keycodes.GamepadKeycodeMap;
-
-import java.util.HashMap;
-
 import fr.spse.gamepad_remapper.GamepadHandler;
 import fr.spse.gamepad_remapper.RemapperManager;
 import fr.spse.gamepad_remapper.RemapperView;
@@ -89,7 +87,11 @@ public class H2CO3LauncherInput implements View.OnCapturedPointerListener, Gamep
             menu.setPointerX(x);
             menu.setPointerY(y);
             if (menu.getBridge() != null) {
-                menu.getBridge().pushEventPointer((int) (x * menu.getBridge().getScaleFactor()), (int) (y * menu.getBridge().getScaleFactor()));
+                if (H2CO3LauncherBridge.FORCE_RESOLUTION) {
+                    menu.getBridge().pushEventPointer((float) x, (float) y);
+                } else {
+                    menu.getBridge().pushEventPointer((int) (x * menu.getBridge().getScaleFactor()), (int) (y * menu.getBridge().getScaleFactor()));
+                }
             }
         }
     }
@@ -189,7 +191,6 @@ public class H2CO3LauncherInput implements View.OnCapturedPointerListener, Gamep
         }
         return false;
     }
-
 
     public boolean handleKeyEvent(KeyEvent event) {
         int h2co3LauncherKeycode = AndroidKeycodeMap.convertKeycode(event.getKeyCode());

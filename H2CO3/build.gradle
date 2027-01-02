@@ -118,6 +118,9 @@ android {
             outputFileName = "H2CO3Launcher-${variant.buildType.name}-${defaultConfig.versionName}-${abi}.apk"
         }
     }
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

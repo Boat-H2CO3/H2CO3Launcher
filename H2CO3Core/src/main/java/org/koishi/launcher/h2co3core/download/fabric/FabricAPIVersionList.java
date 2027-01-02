@@ -17,18 +17,16 @@
  */
 package org.koishi.launcher.h2co3core.download.fabric;
 
-import static org.koishi.launcher.h2co3core.util.Lang.wrap;
-
+import org.koishi.launcher.h2co3core.download.ComponentVersionList;
 import org.koishi.launcher.h2co3core.download.DownloadProvider;
-import org.koishi.launcher.h2co3core.download.VersionList;
 import org.koishi.launcher.h2co3core.mod.RemoteMod;
 import org.koishi.launcher.h2co3core.mod.modrinth.ModrinthRemoteModRepository;
+import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.Lang;
 
 import java.util.Collections;
-import java.util.concurrent.CompletableFuture;
 
-public class FabricAPIVersionList extends VersionList<FabricAPIRemoteVersion> {
+public class FabricAPIVersionList extends ComponentVersionList<FabricAPIRemoteVersion> {
 
     private final DownloadProvider downloadProvider;
 
@@ -42,14 +40,14 @@ public class FabricAPIVersionList extends VersionList<FabricAPIRemoteVersion> {
     }
 
     @Override
-    public CompletableFuture<?> refreshAsync() {
-        return CompletableFuture.runAsync(wrap(() -> {
+    public Task<?> refreshAsync() {
+        return Task.runAsync(() -> {
             for (RemoteMod.Version modVersion : Lang.toIterable(ModrinthRemoteModRepository.MODS.getRemoteVersionsById("P7dR8mSH"))) {
-                for (String gameVersion : modVersion.getGameVersions()) {
-                    versions.put(gameVersion, new FabricAPIRemoteVersion(gameVersion, modVersion.getVersion(), modVersion.getName(), modVersion.getDatePublished(), modVersion,
-                            Collections.singletonList(modVersion.getFile().getUrl())));
+                for (String gameVersion : modVersion.gameVersions()) {
+                    versions.put(gameVersion, new FabricAPIRemoteVersion(gameVersion, modVersion.version(), modVersion.name(), modVersion.datePublished(), modVersion,
+                            Collections.singletonList(modVersion.file().url())));
                 }
             }
-        }));
+        });
     }
 }

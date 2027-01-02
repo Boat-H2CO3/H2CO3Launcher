@@ -23,9 +23,9 @@ import org.koishi.launcher.h2co3core.util.StringUtils
 import org.koishi.launcher.h2co3core.util.io.FileUtils
 import org.koishi.launcher.h2co3core.util.platform.Architecture
 import org.koishi.launcher.h2co3.R as UiKitR
-import org.koishi.launcher.h2co3library.component.BaseActivity
-import org.koishi.launcher.h2co3library.crash.CrashScreenLayout
-import org.koishi.launcher.h2co3library.crash.createCrashComposeView
+import org.koishi.launcher.h2co3.component.BaseActivity
+import org.koishi.launcher.h2co3.crash.CrashScreenLayout
+import org.koishi.launcher.h2co3.crash.createCrashComposeView
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.CompletableFuture

@@ -13,6 +13,7 @@ import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.util.AndroidUtils;
 import org.koishi.launcher.h2co3.util.RequestCodes;
 import org.koishi.launcher.h2co3.util.TaskCancellationAction;
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion;
 import org.koishi.launcher.h2co3core.download.RemoteVersion;
 import org.koishi.launcher.h2co3core.event.Event;
 import org.koishi.launcher.h2co3core.game.Version;
@@ -21,10 +22,10 @@ import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.task.TaskExecutor;
 import org.koishi.launcher.h2co3core.task.TaskListener;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
-import org.koishi.launcher.h2co3library.browser.FileBrowser;
-import org.koishi.launcher.h2co3library.browser.options.LibMode;
-import org.koishi.launcher.h2co3library.browser.options.SelectionMode;
-import org.koishi.launcher.h2co3library.component.BaseActivity;
+import org.koishi.launcher.h2co3.browser.FileBrowser;
+import org.koishi.launcher.h2co3.browser.options.LibMode;
+import org.koishi.launcher.h2co3.browser.options.SelectionMode;
+import org.koishi.launcher.h2co3.component.BaseActivity;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ import java.util.List;
  * App-side host for the Compose installer list page. The existing version
  * chooser page, file picker, dialogs and task flows are kept unchanged.
  */
-public class AppInstallerListHost implements org.koishi.launcher.h2co3.manage.InstallerListHost {
+public class AppInstallerListHost implements org.koishi.launcher.h2co3.ui.manage.InstallerListHost {
 
     private final BaseActivity activity;
 
@@ -138,7 +139,7 @@ public class AppInstallerListHost implements org.koishi.launcher.h2co3.manage.In
         // so if installation failed will not break down current version.
         Task<Version> ret = Task.supplyAsync(() -> version);
         List<String> stages = new ArrayList<>();
-        ret = ret.thenComposeAsync(v -> profile.getDependency(DownloadProviders.getDownloadProvider()).installLibraryAsync(v, remoteVersion));
+        ret = ret.thenComposeAsync(v -> profile.getDependency(DownloadProviders.getDownloadProvider()).installLibraryAsync(v, (ComponentRemoteVersion) remoteVersion));
         stages.add(String.format("h2co3Launcher.install.%s:%s", remoteVersion.getLibraryId(), remoteVersion.getSelfVersion()));
 
         Task<?> task = ret.thenComposeAsync(profile.getRepository()::saveAsync).thenComposeAsync(profile.getRepository()::refreshVersionsAsync).withStagesHint(stages);

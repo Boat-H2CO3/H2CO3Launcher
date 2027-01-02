@@ -3,8 +3,6 @@ package org.koishi.launcher.h2co3.ui.download
 import android.app.Activity
 import android.content.Context
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.download.RemoteModVersionController
-import org.koishi.launcher.h2co3.download.RemoteModVersionHost
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
@@ -13,9 +11,9 @@ import org.koishi.launcher.h2co3core.task.FileDownloadTask
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.task.Task
 import org.koishi.launcher.h2co3core.util.io.NetworkUtils
-import org.koishi.launcher.h2co3library.browser.FileBrowser
-import org.koishi.launcher.h2co3library.browser.options.LibMode
-import org.koishi.launcher.h2co3library.browser.options.SelectionMode
+import org.koishi.launcher.h2co3.browser.FileBrowser
+import org.koishi.launcher.h2co3.browser.options.LibMode
+import org.koishi.launcher.h2co3.browser.options.SelectionMode
 import java.io.File
 import java.util.function.Consumer
 
