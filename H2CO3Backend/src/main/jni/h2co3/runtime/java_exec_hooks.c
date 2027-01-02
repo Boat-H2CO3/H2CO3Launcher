@@ -78,8 +78,11 @@ static jint hooked_ProcessImpl_forkAndExec(JNIEnv *env, jobject process, jint mo
 }
 
 // Hook the forkAndExec method in the Java runtime for custom executable overriding.
-void hookExec() {
-    JNIEnv *env = h2co3_environ->runtimeJNIEnvPtr_JRE;
+void h2co3_runtime_installExecHook(JNIEnv *env) {
+    static bool installed = false;
+    if (installed || env == NULL) {
+        return;
+    }
     jclass hookClass;
     orig_ProcessImpl_forkAndExec = dlsym(RTLD_DEFAULT, "Java_java_lang_UNIXProcess_forkAndExec");
     if (!orig_ProcessImpl_forkAndExec) {
@@ -101,5 +104,10 @@ void hookExec() {
         (*env)->ExceptionClear(env);
         return;
     }
+    installed = true;
     H2CO3_LOG("Registered forkAndExec");
+}
+
+void hookExec() {
+    h2co3_runtime_installExecHook(h2co3_environ->runtimeJNIEnvPtr_JRE);
 }

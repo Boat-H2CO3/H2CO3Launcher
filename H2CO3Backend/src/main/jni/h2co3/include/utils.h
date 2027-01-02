@@ -11,6 +11,8 @@
 
 void printVulkanInfo(void*);
 
+void h2co3_runtime_installExecHook(JNIEnv *env);
+
 JNIEXPORT jstring JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeClipboard(JNIEnv* env, jclass clazz, jint action, jbyteArray copySrc);
 
 #endif //H2CO3_LAUNCHER_UTILS_H
