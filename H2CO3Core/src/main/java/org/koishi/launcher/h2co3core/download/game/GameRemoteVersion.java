@@ -17,37 +17,26 @@
  */
 package org.koishi.launcher.h2co3core.download.game;
 
-import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
-import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
 import org.koishi.launcher.h2co3core.download.RemoteVersion;
+
+import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion;
+import org.koishi.launcher.h2co3core.game.GameComponentType;
 import org.koishi.launcher.h2co3core.game.ReleaseType;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.Task;
+import org.koishi.launcher.h2co3core.util.versioning.GameVersionNumber;
 
 import java.time.Instant;
 import java.util.List;
 
-public final class GameRemoteVersion extends RemoteVersion {
+public final class GameRemoteVersion extends ComponentRemoteVersion {
 
     private final ReleaseType type;
 
     public GameRemoteVersion(String gameVersion, String selfVersion, List<String> url, ReleaseType type, Instant releaseDate) {
-        super(LibraryAnalyzer.LibraryType.MINECRAFT.getPatchId(), gameVersion, selfVersion, releaseDate, getReleaseType(type), url);
+        super(GameComponentType.GAME, gameVersion, selfVersion, releaseDate, getReleaseType(type), url);
         this.type = type;
-    }
-
-    private static Type getReleaseType(ReleaseType type) {
-        if (type == null) return Type.UNCATEGORIZED;
-        switch (type) {
-            case RELEASE:
-                return Type.RELEASE;
-            case SNAPSHOT:
-                return Type.SNAPSHOT;
-            case UNKNOWN:
-                return Type.UNCATEGORIZED;
-            default:
-                return Type.OLD;
-        }
     }
 
     public ReleaseType getType() {
@@ -63,7 +52,25 @@ public final class GameRemoteVersion extends RemoteVersion {
     public int compareTo(RemoteVersion o) {
         if (!(o instanceof GameRemoteVersion))
             return 0;
+        int dateCompare = o.getReleaseDate().compareTo(getReleaseDate());
+        return dateCompare != 0 ? dateCompare : GameVersionNumber.compare(getGameVersion(), o.getGameVersion());
+    }
 
-        return o.getReleaseDate().compareTo(getReleaseDate());
+    private static Type getReleaseType(ReleaseType type) {
+        if (type == null) return Type.UNCATEGORIZED;
+        switch (type) {
+            case RELEASE:
+                return Type.RELEASE;
+            case SNAPSHOT:
+                return Type.SNAPSHOT;
+            case UNKNOWN:
+                return Type.UNCATEGORIZED;
+            case PENDING:
+                return Type.PENDING;
+            case UNOBFUSCATED:
+                return Type.UNOBFUSCATED;
+            default:
+                return Type.OLD;
+        }
     }
 }

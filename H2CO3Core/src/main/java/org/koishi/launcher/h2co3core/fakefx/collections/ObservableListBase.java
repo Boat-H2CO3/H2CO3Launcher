@@ -9,8 +9,8 @@ import java.util.List;
 
 public abstract class ObservableListBase<E> extends AbstractList<E>  implements ObservableList<E> {
 
-    private final ListChangeBuilder<E> changeBuilder = new ListChangeBuilder<E>(this);
     private ListListenerHelper<E> listenerHelper;
+    private final ListChangeBuilder<E> changeBuilder = new ListChangeBuilder<E>(this);
 
     /**
      * Creates a default {@code ObservableListBase}.

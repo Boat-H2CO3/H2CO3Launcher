@@ -17,6 +17,7 @@
  */
 package org.koishi.launcher.h2co3.game;
 
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
@@ -38,12 +39,15 @@ import java.util.Optional;
 import org.koishi.launcher.h2co3.activity.JVMActivity;
 import org.koishi.launcher.h2co3.control.MenuType;
 import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.setting.MenuSetting;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3.setting.Profiles;
 import org.koishi.launcher.h2co3.setting.VersionSetting;
-import org.koishi.launcher.h2co3.ui.TaskDialog;
 import org.koishi.launcher.h2co3.ui.account.SkipLoginDialog;
 import org.koishi.launcher.h2co3.ui.account.TipReLoginDialog;
+import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
+import org.koishi.launcher.h2co3.ui.TaskDialog;
+import org.koishi.launcher.h2co3.util.JnaNatives;
 import org.koishi.launcher.h2co3.util.TaskCancellationAction;
 import org.koishi.launcher.h2co3core.auth.Account;
 import org.koishi.launcher.h2co3core.auth.AuthenticationException;
@@ -58,6 +62,7 @@ import org.koishi.launcher.h2co3core.download.game.LibraryDownloadException;
 import org.koishi.launcher.h2co3core.download.MaintainTask;
 import org.koishi.launcher.h2co3core.game.JavaVersion;
 import org.koishi.launcher.h2co3core.game.LaunchOptions;
+import org.koishi.launcher.h2co3core.game.Library;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.mod.LocalModFile;
 import org.koishi.launcher.h2co3core.mod.ModpackCompletionException;
@@ -68,6 +73,7 @@ import org.koishi.launcher.h2co3core.task.Schedulers;
 import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.task.TaskExecutor;
 import org.koishi.launcher.h2co3core.task.TaskListener;
+import org.koishi.launcher.h2co3core.util.io.FileUtils;
 import org.koishi.launcher.h2co3core.util.io.ResponseCodeException;
 import org.koishi.launcher.h2co3core.util.java.JavaManager;
 import org.koishi.launcher.h2co3core.util.Lang;
@@ -76,14 +82,13 @@ import org.koishi.launcher.h2co3core.util.Logging;
 import org.koishi.launcher.h2co3core.util.StringUtils;
 import org.koishi.launcher.h2co3launcher.bridge.H2CO3LauncherBridge;
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
-import org.koishi.launcher.h2co3.ui.ComposeAlertDialog;
 import org.lwjgl.glfw.CallbackBridge;
+
+import com.google.gson.GsonBuilder;
 
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import androidx.annotation.NonNull;
 
 import static org.koishi.launcher.h2co3.util.AndroidUtils.getLocalizedText;
 import static org.koishi.launcher.h2co3.util.AndroidUtils.hasStringId;
@@ -184,6 +189,7 @@ public final class LauncherHelper {
         H2CO3LauncherGameRepository repository = profile.getRepository();
         DefaultDependencyManager dependencyManager = profile.getDependency();
         AtomicReference<Version> version = new AtomicReference<>(MaintainTask.maintain(repository, repository.getResolvedVersion(selectedVersion)));
+        Lwjgl3ifyPatcher.patchIfNeeded(repository, selectedVersion, null, version);
         Optional<String> gameVersion = repository.getGameVersion(version.get());
         boolean integrityCheck = repository.unmarkVersionLaunchedAbnormally(selectedVersion);
         List<String> javaAgents = new ArrayList<>(0);
@@ -231,6 +237,18 @@ public final class LauncherHelper {
                 .thenComposeAsync(() -> gameVersion.map(s -> new GameVerificationFixTask(dependencyManager, s, version.get())).orElse(null))
                 .thenComposeAsync(() -> logIn(context, account).withStage("launch.state.logging_in"))
                 .thenComposeAsync(authInfo -> Task.supplyAsync(() -> {
+                            MenuSetting forceResolutionSetting = null;
+                            try {
+                                File menuSettingFile = new File(H2CO3LauncherTools.FILES_DIR + "/menu_setting.json");
+                                if (menuSettingFile.exists()) {
+                                    forceResolutionSetting = new GsonBuilder().create().fromJson(FileUtils.readText(menuSettingFile), MenuSetting.class);
+                                }
+                            } catch (Throwable ignored) {
+                            }
+                            H2CO3LauncherBridge.setForceResolution(
+                                    forceResolutionSetting != null && forceResolutionSetting.isForceResolution(),
+                                    forceResolutionSetting != null ? forceResolutionSetting.getForceResolutionWidth() : 1920,
+                                    forceResolutionSetting != null ? forceResolutionSetting.getForceResolutionHeight() : 1080);
                             LaunchOptions launchOptions = repository.getLaunchOptions(selectedVersion, javaVersionRef.get(), profile.getGameDir(), javaAgents);
                             H2CO3LauncherGameLauncher launcher = new H2CO3LauncherGameLauncher(
                                     context,
@@ -239,11 +257,22 @@ public final class LauncherHelper {
                                     authInfo,
                                     launchOptions
                             );
-                            version.get().getLibraries().forEach(library -> {
+                            String jnaVersion = null;
+                            for (Library library : version.get().getLibraries()) {
                                 if (library.getName().startsWith("net.java.dev.jna:jna:")) {
-                                    launcher.setJnaVersion(library.getVersion());
+                                    // 26.4-pre-3 起 Mojang 改用自编译的 JNA，版本号带 -mojang 后缀；
+                                    // 其 Android 端 so 仍与上游版本一致，去掉后缀以复用原版 natives
+                                    String ver = library.getVersion();
+                                    int dash = ver.indexOf('-');
+                                    jnaVersion = dash >= 0 ? ver.substring(0, dash) : ver;
                                 }
-                            });
+                            }
+                            if (jnaVersion != null && !jnaVersion.isEmpty()) {
+                                launcher.setJnaVersion(jnaVersion);
+                                // assets 未携带的 JNA 版本现场补齐 natives（assets 复制或 Maven Central 下载），
+                                // 否则 jna.boot.library.path 落空后 JNA 会从 MC jar 抽取 glibc 链接的 so 导致启动崩溃
+                                JnaNatives.ensureNativeLibrary(context, jnaVersion);
+                            }
                             return launcher;
                         }).thenComposeAsync(launcher -> { // launcher is prev task's result
                             return Task.supplyAsync(launcher::launch);

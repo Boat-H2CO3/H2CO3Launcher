@@ -9,6 +9,11 @@ import java.util.Locale;
 
 public abstract class ObjectExpression<T> implements ObservableObjectValue<T> {
 
+    @Override
+    public T getValue() {
+        return get();
+    }
+
     /**
      * Creates a default {@code ObjectExpression}.
      */
@@ -41,11 +46,6 @@ public abstract class ObjectExpression<T> implements ObservableObjectValue<T> {
                         return FXCollections.singletonObservableList(value);
                     }
                 };
-    }
-
-    @Override
-    public T getValue() {
-        return get();
     }
 
     public BooleanBinding isEqualTo(final ObservableObjectValue<?> other) {

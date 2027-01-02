@@ -2,9 +2,6 @@ package org.koishi.launcher.h2co3core.fakefx.collections;
 
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener;
 import org.koishi.launcher.h2co3core.fakefx.beans.Observable;
-import org.koishi.launcher.h2co3core.fakefx.collections.ListListenerHelper;
-import org.koishi.launcher.h2co3core.fakefx.collections.MapListenerHelper;
-import org.koishi.launcher.h2co3core.fakefx.collections.SetListenerHelper;
 import org.koishi.launcher.h2co3core.fakefx.util.Callback;
 
 import java.lang.reflect.Array;
@@ -29,11 +26,6 @@ import java.util.Set;
 import java.util.RandomAccess;
 
 public class FXCollections {
-    private static ObservableMap EMPTY_OBSERVABLE_MAP = new EmptyObservableMap();
-    private static ObservableList EMPTY_OBSERVABLE_LIST = new EmptyObservableList();
-    private static ObservableSet EMPTY_OBSERVABLE_SET = new EmptyObservableSet();
-    private static Random r;
-
     /** Not to be instantiated. */
     private FXCollections() { }
 
@@ -96,6 +88,8 @@ public class FXCollections {
         }
         return new SynchronizedObservableMap<K, V>(map);
     }
+
+    private static ObservableMap EMPTY_OBSERVABLE_MAP = new EmptyObservableMap();
 
     @SuppressWarnings("unchecked")
     public static <K, V> ObservableMap<K, V> emptyObservableMap() {
@@ -183,6 +177,8 @@ public class FXCollections {
         return new SynchronizedObservableList<E>(list);
     }
 
+    private static ObservableList EMPTY_OBSERVABLE_LIST = new EmptyObservableList();
+
     @SuppressWarnings("unchecked")
     public static<E> ObservableList<E> emptyObservableList() {
         return EMPTY_OBSERVABLE_LIST;
@@ -212,6 +208,8 @@ public class FXCollections {
         }
         return new SynchronizedObservableSet<E>(set);
     }
+
+    private static ObservableSet EMPTY_OBSERVABLE_SET = new EmptyObservableSet();
 
     @SuppressWarnings("unchecked")
     public static<E> ObservableSet<E> emptyObservableSet() {
@@ -310,6 +308,7 @@ public class FXCollections {
         }
         shuffle(list, r);
     }
+    private static Random r;
 
     /**
      * Shuffles all elements in the observable list.
@@ -867,9 +866,10 @@ public class FXCollections {
 
     private static class SynchronizedObservableList<T> extends SynchronizedList<T> implements ObservableList<T> {
 
+        private ListListenerHelper helper;
+
         private final ObservableList<T> backingList;
         private final ListChangeListener<T> listener;
-        private ListListenerHelper helper;
 
         SynchronizedObservableList(ObservableList<T> seq) {
             super(seq);
@@ -1558,8 +1558,8 @@ public class FXCollections {
     private static class SynchronizedObservableSet<E> extends SynchronizedSet<E> implements ObservableSet<E> {
 
         private final ObservableSet<E> backingSet;
-        private final SetChangeListener<E> listener;
         private SetListenerHelper listenerHelper;
+        private final SetChangeListener<E> listener;
 
         SynchronizedObservableSet(ObservableSet<E> set) {
             super(set);
@@ -1602,8 +1602,8 @@ public class FXCollections {
 
         private final ObservableSet<E> backingSet;
         private final Class<E> type;
-        private final SetChangeListener<E> listener;
         private SetListenerHelper listenerHelper;
+        private final SetChangeListener<E> listener;
 
         CheckedObservableSet(ObservableSet<E> set, Class<E> type) {
             if (set == null || type == null) {
@@ -1829,9 +1829,8 @@ public class FXCollections {
         private final ObservableMap<K, V> backingMap;
         private final Class<K> keyType;
         private final Class<V> valueType;
-        private final MapChangeListener<K, V> listener;
         private MapListenerHelper listenerHelper;
-        private transient Set<Entry<K,V>> entrySet = null;
+        private final MapChangeListener<K, V> listener;
 
         CheckedObservableMap(ObservableMap<K, V> map, Class<K> keyType, Class<V> valueType) {
             backingMap = map;
@@ -1955,6 +1954,8 @@ public class FXCollections {
             return backingMap.values();
         }
 
+        private transient Set<Entry<K,V>> entrySet = null;
+
         @Override
         public Set entrySet() {
             if (entrySet==null)
@@ -1979,11 +1980,6 @@ public class FXCollections {
             CheckedEntrySet(Set<Entry<K, V>> s, Class<V> valueType) {
                 this.s = s;
                 this.valueType = valueType;
-            }
-
-            static <K,V,T> CheckedEntry<K,V,T> checkedEntry(Entry<K,V> e,
-                                                            Class<T> valueType) {
-                return new CheckedEntry<K,V,T>(e, valueType);
             }
 
             @Override
@@ -2152,6 +2148,11 @@ public class FXCollections {
                     && containsAll(that); // Invokes safe containsAll() above
             }
 
+            static <K,V,T> CheckedEntry<K,V,T> checkedEntry(Entry<K,V> e,
+                                                            Class<T> valueType) {
+                return new CheckedEntry<K,V,T>(e, valueType);
+            }
+
             /**
              * This "wrapper class" serves two purposes: it prevents
              * the client from modifying the backing Map, by short-circuiting
@@ -2217,9 +2218,6 @@ public class FXCollections {
     private static class SynchronizedMap<K, V> implements Map<K, V> {
         final Object mutex;
         private final Map<K, V> backingMap;
-        private transient Set<K> keySet = null;
-        private transient Set<Entry<K,V>> entrySet = null;
-        private transient Collection<V> values = null;
 
         SynchronizedMap(Map<K, V> map) {
             backingMap = map;
@@ -2289,6 +2287,10 @@ public class FXCollections {
             }
         }
 
+        private transient Set<K> keySet = null;
+        private transient Set<Entry<K,V>> entrySet = null;
+        private transient Collection<V> values = null;
+
         @Override
         public Set<K> keySet() {
             synchronized(mutex) {
@@ -2337,8 +2339,8 @@ public class FXCollections {
 
     private static class SynchronizedCollection<E> implements Collection<E> {
 
-        final Object mutex;
         private final Collection<E> backingCollection;
+        final Object mutex;
 
         SynchronizedCollection(Collection<E> c, Object mutex) {
             backingCollection = c;
@@ -2442,8 +2444,8 @@ public class FXCollections {
     private static class SynchronizedObservableMap<K, V> extends SynchronizedMap<K, V> implements ObservableMap<K, V> {
 
         private final ObservableMap<K, V> backingMap;
-        private final MapChangeListener<K, V> listener;
         private MapListenerHelper listenerHelper;
+        private final MapChangeListener<K, V> listener;
 
         SynchronizedObservableMap(ObservableMap<K, V> map) {
             super(map);

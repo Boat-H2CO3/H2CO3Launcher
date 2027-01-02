@@ -44,8 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.ArrayList
-import org.koishi.launcher.h2co3.compose.control.ControlDimensionLogic
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import org.koishi.launcher.h2co3.control.data.BaseInfoData
 import org.koishi.launcher.h2co3.control.data.ButtonEventData
 import org.koishi.launcher.h2co3.control.data.ControlButtonData
@@ -61,7 +60,7 @@ import org.koishi.launcher.h2co3core.fakefx.beans.Observable
 import org.koishi.launcher.h2co3core.fakefx.beans.property.BooleanProperty
 import org.koishi.launcher.h2co3core.fakefx.collections.FXCollections
 import org.koishi.launcher.h2co3core.fakefx.collections.ObservableList
-import org.koishi.launcher.h2co3library.util.ConvertUtils
+import org.koishi.launcher.h2co3.util.ConvertUtils
 
 class EditViewDialog(
     context: Context,
@@ -69,7 +68,7 @@ class EditViewDialog(
     private val menu: GameMenu,
     private val callback: Callback,
     private val cloneable: Boolean
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     interface Callback {
         fun onPositive(view: CustomControl)

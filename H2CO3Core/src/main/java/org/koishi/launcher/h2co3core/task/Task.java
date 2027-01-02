@@ -47,175 +47,11 @@ import java.util.stream.Collectors;
 public abstract class Task<T> {
 
     private final EventManager<TaskEvent> onDone = new EventManager<>();
-    private final ReadOnlyDoubleWrapper progress = new ReadOnlyDoubleWrapper(this, "progress", -1);
-    private final InvocationDispatcher<Double> progressUpdate = InvocationDispatcher.runOn(Schedulers.androidUIThread(), progress::set);
-    private final ReadOnlyStringWrapper message = new ReadOnlyStringWrapper(this, "message", null);
-    private final InvocationDispatcher<String> messageUpdate = InvocationDispatcher.runOn(Schedulers.androidUIThread(), message::set);
-    // properties
-    Map<String, Object> properties;
+
     /**
      * True if not logging when executing this task.
      */
     private TaskSignificance significance = TaskSignificance.MAJOR;
-    // cancel
-    private Supplier<Boolean> cancelled;
-    // stage
-    private String stage = null;
-    private String inheritedStage = null;
-    private Runnable notifyPropertiesChanged;
-    // state
-    private TaskState state = TaskState.READY;
-    // last exception
-    private Exception exception;
-    private Executor executor = Schedulers.defaultScheduler();
-    // dependents succeeded
-    private boolean dependentsSucceeded = false;
-    // dependencies succeeded
-    private boolean dependenciesSucceeded = false;
-    // name
-    private String name = getClass().getName();
-    // result
-    private T result;
-    private Consumer<T> resultConsumer;
-    private long lastTime = Long.MIN_VALUE;
-
-    public static Task<Void> runAsync(ExceptionalRunnable<?> closure) {
-        return runAsync(Schedulers.defaultScheduler(), closure);
-    }
-
-    public static Task<Void> runAsync(String name, ExceptionalRunnable<?> closure) {
-        return runAsync(name, Schedulers.defaultScheduler(), closure);
-    }
-
-    public static Task<Void> runAsync(Executor executor, ExceptionalRunnable<?> closure) {
-        return runAsync(getCaller(), executor, closure).setSignificance(TaskSignificance.MODERATE);
-    }
-
-    public static Task<Void> runAsync(String name, Executor executor, ExceptionalRunnable<?> closure) {
-        return new SimpleTask<>(closure.toCallable()).setExecutor(executor).setName(name);
-    }
-
-    public static <T> Task<T> composeAsync(ExceptionalSupplier<Task<T>, ?> fn) {
-        return composeAsync(getCaller(), fn).setSignificance(TaskSignificance.MODERATE);
-    }
-
-    public static <T> Task<T> composeAsync(String name, ExceptionalSupplier<Task<T>, ?> fn) {
-        return new Task<T>() {
-            Task<T> then;
-
-            @Override
-            public void execute() throws Exception {
-                then = fn.get();
-                if (then != null)
-                    then.storeTo(this::setResult);
-            }
-
-            @Override
-            public Collection<Task<?>> getDependencies() {
-                return then == null ? Collections.emptySet() : Collections.singleton(then);
-            }
-        }.setName(name);
-    }
-
-    public static <T> Task<T> composeAsync(Executor executor, ExceptionalSupplier<Task<T>, ?> fn) {
-        return composeAsync(fn).setExecutor(executor);
-    }
-
-    public static <V> Task<V> supplyAsync(Callable<V> callable) {
-        return supplyAsync(getCaller(), callable).setSignificance(TaskSignificance.MODERATE);
-    }
-
-    public static <V> Task<V> supplyAsync(Executor executor, Callable<V> callable) {
-        return supplyAsync(getCaller(), executor, callable).setSignificance(TaskSignificance.MODERATE);
-    }
-
-    public static <V> Task<V> supplyAsync(String name, Callable<V> callable) {
-        return supplyAsync(name, Schedulers.defaultScheduler(), callable);
-    }
-
-    public static <V> Task<V> supplyAsync(String name, Executor executor, Callable<V> callable) {
-        return new SimpleTask<>(callable).setExecutor(executor).setName(name);
-    }
-
-    public static <V> Task<V> completed(V value) {
-        return fromCompletableFuture(CompletableFuture.completedFuture(value));
-    }
-
-    /**
-     * Returns a new Task that is completed when all of the given Tasks
-     * complete.  If any of the given Tasks complete exceptionally,
-     * then the returned Task also does so.  Otherwise, the results, if
-     * any, of the given Tasks are not reflected in the returned Task,
-     * but may be obtained by inspecting them individually. If no Tasks
-     * are provided, returns a Task completed with the value {@code null}.
-     *
-     * @param tasks the Tasks
-     * @return a new Task that is completed when all of the given Tasks complete
-     */
-    public static Task<List<Object>> allOf(Task<?>... tasks) {
-        return allOf(Arrays.asList(tasks));
-    }
-
-    /**
-     * Returns a new Task that is completed when all of the given Tasks
-     * complete.  If any of the given Tasks complete exceptionally,
-     * then the returned Task also does so.  Otherwise, the results, if
-     * any, of the given Tasks are not reflected in the returned Task,
-     * but may be obtained by inspecting them individually. If no Tasks
-     * are provided, returns a Task completed with the value {@code null}.
-     *
-     * @param tasks the Tasks
-     * @return a new Task that is completed when all of the given Tasks complete
-     */
-    public static Task<List<Object>> allOf(Collection<Task<?>> tasks) {
-        return new Task<List<Object>>() {
-            {
-                setSignificance(TaskSignificance.MINOR);
-            }
-
-            @Override
-            public void execute() {
-                setResult(tasks.stream().map(Task::getResult).collect(Collectors.toList()));
-            }
-
-            @Override
-            public Collection<Task<?>> getDependents() {
-                return tasks;
-            }
-        };
-    }
-
-    /**
-     * Returns a new task that runs the given tasks sequentially
-     * and returns the result of the last task.
-     *
-     * @param tasks tasks to run sequentially
-     * @return the combination of these tasks
-     */
-    public static Task<?> runSequentially(Task<?>... tasks) {
-        if (tasks.length == 0) {
-            return new SimpleTask<>(() -> null);
-        }
-
-        Task<?> task = tasks[0];
-        for (int i = 1; i < tasks.length; i++) {
-            task = task.thenComposeAsync(tasks[i]);
-        }
-        return task;
-    }
-
-    public static <T> Task<T> fromCompletableFuture(CompletableFuture<T> future) {
-        return new CompletableFutureTask<T>() {
-            @Override
-            public CompletableFuture<T> getFuture(TaskCompletableFuture executor) {
-                return future;
-            }
-        };
-    }
-
-    private static String getCaller() {
-        return ReflectionHelper.getCaller(packageName -> !"org.koishi.launcher.h2co3core.task".equals(packageName)).toString();
-    }
 
     public final TaskSignificance getSignificance() {
         return significance;
@@ -224,6 +60,13 @@ public abstract class Task<T> {
     public final Task<T> setSignificance(TaskSignificance significance) {
         this.significance = significance;
         return this;
+    }
+
+    // cancel
+    private Supplier<Boolean> cancelled;
+
+    final void setCancelled(Supplier<Boolean> cancelled) {
+        this.cancelled = cancelled;
     }
 
     protected final boolean isCancelled() {
@@ -235,9 +78,8 @@ public abstract class Task<T> {
         return cancelled != null ? cancelled.get() : false;
     }
 
-    final void setCancelled(Supplier<Boolean> cancelled) {
-        this.cancelled = cancelled;
-    }
+    // stage
+    private String stage = null;
 
     /**
      * Stage of task implies the goal of this task, for grouping tasks.
@@ -255,6 +97,8 @@ public abstract class Task<T> {
         this.stage = stage;
     }
 
+    private String inheritedStage = null;
+
     public String getInheritedStage() {
         return inheritedStage;
     }
@@ -263,10 +107,15 @@ public abstract class Task<T> {
         this.inheritedStage = inheritedStage;
     }
 
+    // properties
+    Map<String, Object> properties;
+
     public Map<String, Object> getProperties() {
         if (properties == null) properties = new HashMap<>();
         return properties;
     }
+
+    private Runnable notifyPropertiesChanged;
 
     void setNotifyPropertiesChanged(Runnable runnable) {
         this.notifyPropertiesChanged = runnable;
@@ -278,6 +127,9 @@ public abstract class Task<T> {
         }
     }
 
+    // state
+    private TaskState state = TaskState.READY;
+
     public final TaskState getState() {
         return state;
     }
@@ -285,6 +137,9 @@ public abstract class Task<T> {
     final void setState(TaskState state) {
         this.state = state;
     }
+
+    // last exception
+    private Exception exception;
 
     /**
      * When task has been cancelled, task.exception will be null.
@@ -300,6 +155,8 @@ public abstract class Task<T> {
         exception = e;
     }
 
+    private Executor executor = Schedulers.defaultScheduler();
+
     /**
      * The executor that decides how this task runs.
      */
@@ -312,6 +169,9 @@ public abstract class Task<T> {
         return this;
     }
 
+    // dependents succeeded
+    private boolean dependentsSucceeded = false;
+
     public boolean isDependentsSucceeded() {
         return dependentsSucceeded;
     }
@@ -319,6 +179,9 @@ public abstract class Task<T> {
     void setDependentsSucceeded() {
         dependentsSucceeded = true;
     }
+
+    // dependencies succeeded
+    private boolean dependenciesSucceeded = false;
 
     public boolean isDependenciesSucceeded() {
         return dependenciesSucceeded;
@@ -346,6 +209,9 @@ public abstract class Task<T> {
         return true;
     }
 
+    // name
+    private String name = getClass().getName();
+
     public String getName() {
         return name;
     }
@@ -362,6 +228,10 @@ public abstract class Task<T> {
         else
             return getClass().getName() + "[" + getName() + "]";
     }
+
+    // result
+    private T result;
+    private Consumer<T> resultConsumer;
 
     /**
      * Returns the result of this task.
@@ -447,6 +317,10 @@ public abstract class Task<T> {
         return 1000L;
     }
 
+    private long lastTime = Long.MIN_VALUE;
+    private final ReadOnlyDoubleWrapper progress = new ReadOnlyDoubleWrapper(this, "progress", -1);
+    private final InvocationDispatcher<Double> progressUpdate = InvocationDispatcher.runOn(Schedulers.androidUIThread(), progress::set);
+
     public ReadOnlyDoubleProperty progressProperty() {
         return progress.getReadOnlyProperty();
     }
@@ -468,6 +342,9 @@ public abstract class Task<T> {
     protected void updateProgressImmediately(double progress) {
         progressUpdate.accept(progress);
     }
+
+    private final ReadOnlyStringWrapper message = new ReadOnlyStringWrapper(this, "message", null);
+    private final InvocationDispatcher<String> messageUpdate = InvocationDispatcher.runOn(Schedulers.androidUIThread(), message::set);
 
     public final ReadOnlyStringProperty messageProperty() {
         return message.getReadOnlyProperty();
@@ -936,8 +813,164 @@ public abstract class Task<T> {
         return new StagesHintTask(stages);
     }
 
+    public class StagesHintTask extends Task<T> {
+        private final List<String> stages;
+
+        public StagesHintTask(List<String> stages) {
+            this.stages = stages;
+        }
+
+        @Override
+        public Collection<Task<?>> getDependents() {
+            return Collections.singleton(Task.this);
+        }
+
+        @Override
+        public void execute() {
+            setResult(Task.this.getResult());
+        }
+
+        public List<String> getStages() {
+            return stages;
+        }
+    }
+
     public Task<T> withCounter(String countStage) {
         return new CountTask(countStage);
+    }
+
+    public static Task<Void> runAsync(ExceptionalRunnable<?> closure) {
+        return runAsync(Schedulers.defaultScheduler(), closure);
+    }
+
+    public static Task<Void> runAsync(String name, ExceptionalRunnable<?> closure) {
+        return runAsync(name, Schedulers.defaultScheduler(), closure);
+    }
+
+    public static Task<Void> runAsync(Executor executor, ExceptionalRunnable<?> closure) {
+        return runAsync(getCaller(), executor, closure).setSignificance(TaskSignificance.MODERATE);
+    }
+
+    public static Task<Void> runAsync(String name, Executor executor, ExceptionalRunnable<?> closure) {
+        return new SimpleTask<>(closure.toCallable()).setExecutor(executor).setName(name);
+    }
+
+    public static <T> Task<T> composeAsync(ExceptionalSupplier<Task<T>, ?> fn) {
+        return composeAsync(getCaller(), fn).setSignificance(TaskSignificance.MODERATE);
+    }
+
+    public static <T> Task<T> composeAsync(String name, ExceptionalSupplier<Task<T>, ?> fn) {
+        return new Task<T>() {
+            Task<T> then;
+
+            @Override
+            public void execute() throws Exception {
+                then = fn.get();
+                if (then != null)
+                    then.storeTo(this::setResult);
+            }
+
+            @Override
+            public Collection<Task<?>> getDependencies() {
+                return then == null ? Collections.emptySet() : Collections.singleton(then);
+            }
+        }.setName(name);
+    }
+
+    public static <T> Task<T> composeAsync(Executor executor, ExceptionalSupplier<Task<T>, ?> fn) {
+        return composeAsync(fn).setExecutor(executor);
+    }
+
+    public static <V> Task<V> supplyAsync(Callable<V> callable) {
+        return supplyAsync(getCaller(), callable).setSignificance(TaskSignificance.MODERATE);
+    }
+
+    public static <V> Task<V> supplyAsync(Executor executor, Callable<V> callable) {
+        return supplyAsync(getCaller(), executor, callable).setSignificance(TaskSignificance.MODERATE);
+    }
+
+    public static <V> Task<V> supplyAsync(String name, Callable<V> callable) {
+        return supplyAsync(name, Schedulers.defaultScheduler(), callable);
+    }
+
+    public static <V> Task<V> supplyAsync(String name, Executor executor, Callable<V> callable) {
+        return new SimpleTask<>(callable).setExecutor(executor).setName(name);
+    }
+
+    public static <V> Task<V> completed(V value) {
+        return fromCompletableFuture(CompletableFuture.completedFuture(value));
+    }
+
+    /**
+     * Returns a new Task that is completed when all of the given Tasks
+     * complete.  If any of the given Tasks complete exceptionally,
+     * then the returned Task also does so.  Otherwise, the results, if
+     * any, of the given Tasks are not reflected in the returned Task,
+     * but may be obtained by inspecting them individually. If no Tasks
+     * are provided, returns a Task completed with the value {@code null}.
+     *
+     * @param tasks the Tasks
+     * @return a new Task that is completed when all of the given Tasks complete
+     */
+    public static Task<List<Object>> allOf(Task<?>... tasks) {
+        return allOf(Arrays.asList(tasks));
+    }
+
+    /**
+     * Returns a new Task that is completed when all of the given Tasks
+     * complete.  If any of the given Tasks complete exceptionally,
+     * then the returned Task also does so.  Otherwise, the results, if
+     * any, of the given Tasks are not reflected in the returned Task,
+     * but may be obtained by inspecting them individually. If no Tasks
+     * are provided, returns a Task completed with the value {@code null}.
+     *
+     * @param tasks the Tasks
+     * @return a new Task that is completed when all of the given Tasks complete
+     */
+    public static Task<List<Object>> allOf(Collection<Task<?>> tasks) {
+        return new Task<List<Object>>() {
+            {
+                setSignificance(TaskSignificance.MINOR);
+            }
+
+            @Override
+            public void execute() {
+                setResult(tasks.stream().map(Task::getResult).collect(Collectors.toList()));
+            }
+
+            @Override
+            public Collection<Task<?>> getDependents() {
+                return tasks;
+            }
+        };
+    }
+
+    /**
+     * Returns a new task that runs the given tasks sequentially
+     * and returns the result of the last task.
+     *
+     * @param tasks tasks to run sequentially
+     * @return the combination of these tasks
+     */
+    public static Task<?> runSequentially(Task<?>... tasks) {
+        if (tasks.length == 0) {
+            return new SimpleTask<>(() -> null);
+        }
+
+        Task<?> task = tasks[0];
+        for (int i = 1; i < tasks.length; i++) {
+            task = task.thenComposeAsync(tasks[i]);
+        }
+        return task;
+    }
+
+    public static <T> Task<T> fromCompletableFuture(CompletableFuture<T> future) {
+        return new CompletableFutureTask<T>() {
+            @Override
+            public CompletableFuture<T> getFuture(TaskCompletableFuture executor) {
+                return future;
+            }
+        };
     }
 
     public enum TaskSignificance {
@@ -970,6 +1003,10 @@ public abstract class Task<T> {
         void execute(T result, Exception exception) throws Exception;
     }
 
+    private static String getCaller() {
+        return ReflectionHelper.getCaller(packageName -> !"org.koishi.launcher.h2co3core.task".equals(packageName)).toString();
+    }
+
     private static final class SimpleTask<T> extends Task<T> {
 
         private final Callable<T> callable;
@@ -981,28 +1018,6 @@ public abstract class Task<T> {
         @Override
         public void execute() throws Exception {
             setResult(callable.call());
-        }
-    }
-
-    public class StagesHintTask extends Task<T> {
-        private final List<String> stages;
-
-        public StagesHintTask(List<String> stages) {
-            this.stages = stages;
-        }
-
-        @Override
-        public Collection<Task<?>> getDependents() {
-            return Collections.singleton(Task.this);
-        }
-
-        @Override
-        public void execute() {
-            setResult(Task.this.getResult());
-        }
-
-        public List<String> getStages() {
-            return stages;
         }
     }
 
@@ -1030,8 +1045,8 @@ public abstract class Task<T> {
     private final class UniCompose<U> extends Task<U> {
 
         private final boolean relyingOnDependents;
-        private final ExceptionalFunction<T, Task<U>, ?> fn;
         private Task<U> succ;
+        private final ExceptionalFunction<T, Task<U>, ?> fn;
 
         /**
          * A task that combines two tasks and make sure pred runs before succ.

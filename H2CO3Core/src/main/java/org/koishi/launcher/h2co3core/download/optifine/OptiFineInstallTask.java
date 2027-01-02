@@ -17,18 +17,26 @@
  */
 package org.koishi.launcher.h2co3core.download.optifine;
 
-import static org.koishi.launcher.h2co3core.util.Lang.getOrDefault;
-
-import android.app.ActivityManager;
-import android.content.Context;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.FileSystem;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 
 import org.jenkinsci.constant_pool_scanner.ConstantPool;
 import org.jenkinsci.constant_pool_scanner.ConstantPoolScanner;
 import org.jenkinsci.constant_pool_scanner.ConstantType;
 import org.jenkinsci.constant_pool_scanner.Utf8Constant;
 import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
+import org.koishi.launcher.h2co3core.download.InstallerProcessRunner;
 import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
-import org.koishi.launcher.h2co3core.download.ProcessServiceLauncher;
 import org.koishi.launcher.h2co3core.download.UnsupportedInstallationException;
 import org.koishi.launcher.h2co3core.download.VersionMismatchException;
 import org.koishi.launcher.h2co3core.game.Arguments;
@@ -40,25 +48,13 @@ import org.koishi.launcher.h2co3core.game.LibraryDownloadInfo;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.FileDownloadTask;
 import org.koishi.launcher.h2co3core.task.Task;
-import org.koishi.launcher.h2co3core.util.LauncherPaths;
-import org.koishi.launcher.h2co3core.util.SocketServer;
 import org.koishi.launcher.h2co3core.util.io.CompressingUtils;
 import org.koishi.launcher.h2co3core.util.io.FileUtils;
+import org.koishi.launcher.h2co3core.util.LauncherPaths;
 import org.koishi.launcher.h2co3core.util.platform.CommandBuilder;
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.FileSystem;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.CountDownLatch;
+import static org.koishi.launcher.h2co3core.util.Lang.getOrDefault;
 
 /**
  * <b>Note</b>: OptiFine should be installed in the end.
@@ -267,23 +263,16 @@ public final class OptiFineInstallTask extends Task<Version> {
     }
 
     private void runJVMProcess(String[] command, int java) throws Exception {
-        int exitCode;
-        boolean listen = true;
-        while (listen) {
-            if (((ActivityManager) LauncherPaths.CONTEXT.getSystemService(Context.ACTIVITY_SERVICE)).getRunningAppProcesses().size() == 1) {
-                listen = false;
-            }
-        }
-        CountDownLatch latch = new CountDownLatch(1);
-        SocketServer server = new SocketServer("127.0.0.1", ProcessServiceLauncher.PROCESS_SERVICE_PORT, (server1, msg) -> {
-            server1.setResult(msg);
-            server1.stop();
-            latch.countDown();
-        });
-        ProcessServiceLauncher.start(LauncherPaths.CONTEXT, command, java);
-        server.start();
-        latch.await();
-        exitCode = Integer.parseInt((String) server.getResult());
+        stepHeader = "Running OptiFine patcher (JRE " + java + ")";
+        lastElapsedMs = 0;
+        updateMessage(buildInstallerMessage());
+        int exitCode = InstallerProcessRunner.run(
+                LauncherPaths.CONTEXT,
+                command,
+                java,
+                this::isCancelled,
+                this::appendInstallerLog,
+                this::updateInstallerElapsed);
         if (exitCode != 0) {
             if (java == 8) {
                 runJVMProcess(command, 17);
@@ -295,5 +284,42 @@ public final class OptiFineInstallTask extends Task<Version> {
                 throw new IOException("OptiFine patcher failed, command: " + new CommandBuilder().addAll(Arrays.asList(command)));
             }
         }
+    }
+
+    private static final int MAX_INSTALL_LOG_LINES = 200;
+    private final List<String> installLogs = new ArrayList<>(MAX_INSTALL_LOG_LINES);
+    private String stepHeader;
+    private long lastElapsedMs;
+
+    private void appendInstallerLog(String lines) {
+        for (String line : lines.split("\n")) {
+            if (line.isEmpty()) continue;
+            installLogs.add(line);
+            if (installLogs.size() > MAX_INSTALL_LOG_LINES)
+                installLogs.remove(0);
+        }
+        updateMessage(buildInstallerMessage());
+    }
+
+    private void updateInstallerElapsed(long elapsedMs) {
+        lastElapsedMs = elapsedMs;
+        updateMessage(buildInstallerMessage());
+    }
+
+    private String buildInstallerMessage() {
+        StringBuilder builder = new StringBuilder();
+        if (stepHeader != null) {
+            builder.append(stepHeader);
+            if (lastElapsedMs >= 1000) {
+                long seconds = lastElapsedMs / 1000;
+                builder.append(" · ").append(String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60));
+            }
+        }
+        if (!installLogs.isEmpty()) {
+            if (builder.length() > 0)
+                builder.append("\n");
+            builder.append(String.join("\n", installLogs));
+        }
+        return builder.toString();
     }
 }

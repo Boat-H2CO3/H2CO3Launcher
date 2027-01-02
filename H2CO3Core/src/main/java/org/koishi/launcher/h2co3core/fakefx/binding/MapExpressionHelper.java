@@ -16,12 +16,6 @@ public abstract class MapExpressionHelper<K, V> extends ExpressionHelperBase {
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     // Static methods
 
-    protected final ObservableMapValue<K, V> observable;
-
-    protected MapExpressionHelper(ObservableMapValue<K, V> observable) {
-        this.observable = observable;
-    }
-
     public static <K, V> MapExpressionHelper<K, V> addListener(MapExpressionHelper<K, V> helper, ObservableMapValue<K, V> observable, InvalidationListener listener) {
         if ((observable == null) || (listener == null)) {
             throw new NullPointerException();
@@ -65,9 +59,6 @@ public abstract class MapExpressionHelper<K, V> extends ExpressionHelperBase {
         return (helper == null)? null : helper.removeListener(listener);
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    // Common implementations
-
     public static <K, V> void fireValueChangedEvent(MapExpressionHelper<K, V> helper) {
         if (helper != null) {
             helper.fireValueChangedEvent();
@@ -78,6 +69,15 @@ public abstract class MapExpressionHelper<K, V> extends ExpressionHelperBase {
         if (helper != null) {
             helper.fireValueChangedEvent(change);
         }
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Common implementations
+
+    protected final ObservableMapValue<K, V> observable;
+
+    protected MapExpressionHelper(ObservableMapValue<K, V> observable) {
+        this.observable = observable;
     }
 
     protected abstract MapExpressionHelper<K, V> addListener(InvalidationListener listener);

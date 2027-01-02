@@ -12,14 +12,76 @@ import java.util.Set;
  *
  */
 public class ObservableMapWrapper<K, V> implements ObservableMap<K, V>{
-    private final Map<K, V> backingMap;
     private ObservableEntrySet entrySet;
     private ObservableKeySet keySet;
     private ObservableValues values;
+
     private MapListenerHelper<K, V> listenerHelper;
+    private final Map<K, V> backingMap;
 
     public ObservableMapWrapper(Map<K, V> map) {
         this.backingMap = map;
+    }
+
+    private class SimpleChange extends MapChangeListener.Change<K,V> {
+
+        private final K key;
+        private final V old;
+        private final V added;
+        private final boolean wasAdded;
+        private final boolean wasRemoved;
+
+        public SimpleChange(K key, V old, V added, boolean wasAdded, boolean wasRemoved) {
+            super(ObservableMapWrapper.this);
+            assert(wasAdded || wasRemoved);
+            this.key = key;
+            this.old = old;
+            this.added = added;
+            this.wasAdded = wasAdded;
+            this.wasRemoved = wasRemoved;
+        }
+
+        @Override
+        public boolean wasAdded() {
+            return wasAdded;
+        }
+
+        @Override
+        public boolean wasRemoved() {
+            return wasRemoved;
+        }
+
+        @Override
+        public K getKey() {
+            return key;
+        }
+
+        @Override
+        public V getValueAdded() {
+            return added;
+        }
+
+        @Override
+        public V getValueRemoved() {
+            return old;
+        }
+
+        @Override
+        public String toString() {
+            StringBuilder builder = new StringBuilder();
+            if (wasAdded) {
+                if (wasRemoved) {
+                    builder.append(old).append(" replaced by ").append(added);
+                } else {
+                    builder.append(added).append(" added");
+                }
+            } else {
+                builder.append(old).append(" removed");
+            }
+            builder.append(" at key ").append(key);
+            return builder.toString();
+        }
+
     }
 
     protected void callObservers(MapChangeListener.Change<K,V> change) {
@@ -152,67 +214,6 @@ public class ObservableMapWrapper<K, V> implements ObservableMap<K, V>{
     @Override
     public int hashCode() {
         return backingMap.hashCode();
-    }
-
-    private class SimpleChange extends MapChangeListener.Change<K,V> {
-
-        private final K key;
-        private final V old;
-        private final V added;
-        private final boolean wasAdded;
-        private final boolean wasRemoved;
-
-        public SimpleChange(K key, V old, V added, boolean wasAdded, boolean wasRemoved) {
-            super(ObservableMapWrapper.this);
-            assert(wasAdded || wasRemoved);
-            this.key = key;
-            this.old = old;
-            this.added = added;
-            this.wasAdded = wasAdded;
-            this.wasRemoved = wasRemoved;
-        }
-
-        @Override
-        public boolean wasAdded() {
-            return wasAdded;
-        }
-
-        @Override
-        public boolean wasRemoved() {
-            return wasRemoved;
-        }
-
-        @Override
-        public K getKey() {
-            return key;
-        }
-
-        @Override
-        public V getValueAdded() {
-            return added;
-        }
-
-        @Override
-        public V getValueRemoved() {
-            return old;
-        }
-
-        @Override
-        public String toString() {
-            StringBuilder builder = new StringBuilder();
-            if (wasAdded) {
-                if (wasRemoved) {
-                    builder.append(old).append(" replaced by ").append(added);
-                } else {
-                    builder.append(added).append(" added");
-                }
-            } else {
-                builder.append(old).append(" removed");
-            }
-            builder.append(" at key ").append(key);
-            return builder.toString();
-        }
-
     }
 
     private class ObservableKeySet implements Set<K>{

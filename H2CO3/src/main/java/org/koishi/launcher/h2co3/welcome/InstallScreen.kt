@@ -32,6 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mio.manager.RendererManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -62,6 +63,7 @@ fun InstallScreen(onEnterMain: () -> Unit) {
     fun enterMainOnce() {
         if (enteredMain) return
         enteredMain = true
+        RendererManager.init(context)
         RendererPlugin.init(context)
         DriverPlugin.init(context)
         JavaManager.init()

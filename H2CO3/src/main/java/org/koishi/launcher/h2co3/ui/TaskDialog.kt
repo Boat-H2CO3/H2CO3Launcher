@@ -1,11 +1,9 @@
 package org.koishi.launcher.h2co3.ui
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
+
 import android.content.Context
 import android.view.WindowManager
-import org.koishi.launcher.h2co3.download.TaskDialogScreen
-import org.koishi.launcher.h2co3.download.TaskMonitorController
-import org.koishi.launcher.h2co3.download.TaskMonitorHost
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
 import org.koishi.launcher.h2co3core.task.TaskExecutor
 
@@ -18,7 +16,7 @@ import org.koishi.launcher.h2co3core.task.TaskExecutor
 class TaskDialog(
     context: Context,
     cancel: TaskCancellationAction
-) : H2ComposeDialog(context), TaskMonitorHost {
+) : H2CO3ComposeDialog(context), TaskMonitorHost {
 
     private lateinit var controller: TaskMonitorController
     private var currentExecutor: TaskExecutor? = null

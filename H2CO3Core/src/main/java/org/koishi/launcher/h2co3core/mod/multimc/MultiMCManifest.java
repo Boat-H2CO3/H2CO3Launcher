@@ -39,6 +39,14 @@ public final class MultiMCManifest {
         this.components = components;
     }
 
+    public int getFormatVersion() {
+        return formatVersion;
+    }
+
+    public List<MultiMCManifestComponent> getComponents() {
+        return components;
+    }
+
     /**
      * Read MultiMC modpack manifest from zip file
      * @param zipFile the zip file
@@ -55,14 +63,6 @@ public final class MultiMCManifest {
             throw new IOException("mmc-pack.json malformed.");
 
         return manifest;
-    }
-
-    public int getFormatVersion() {
-        return formatVersion;
-    }
-
-    public List<MultiMCManifestComponent> getComponents() {
-        return components;
     }
 
     public static final class MultiMCManifestCachedRequires {

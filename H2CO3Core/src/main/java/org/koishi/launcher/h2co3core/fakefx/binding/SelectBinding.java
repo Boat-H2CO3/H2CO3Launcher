@@ -413,10 +413,6 @@ public class SelectBinding {
             properties[0].addListener(observer);
         }
 
-        private SelectBindingHelper(Binding<?> binding, Object root, String... steps) {
-            this(binding, checkAndCreateFirstStep(root, steps), Arrays.copyOfRange(steps, 1, steps.length));
-        }
-
         private static ObservableValue<?> checkAndCreateFirstStep(Object root, String[] steps) {
             if (root == null || steps == null || steps[0] == null) {
                 throw new NullPointerException("Must specify the root and the first property");
@@ -426,6 +422,10 @@ public class SelectBinding {
             } catch (NoSuchMethodException ex) {
                 throw new IllegalArgumentException("The first property '" + steps[0] + "' doesn't exist");
             }
+        }
+
+        private SelectBindingHelper(Binding<?> binding, Object root, String... steps) {
+            this(binding, checkAndCreateFirstStep(root, steps), Arrays.copyOfRange(steps, 1, steps.length));
         }
 
         @Override

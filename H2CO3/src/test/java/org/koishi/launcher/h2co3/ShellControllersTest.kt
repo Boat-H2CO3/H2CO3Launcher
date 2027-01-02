@@ -3,9 +3,9 @@ package org.koishi.launcher.h2co3
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.koishi.launcher.h2co3.download.DownloadShellController
-import org.koishi.launcher.h2co3.manage.ManageShellController
-import org.koishi.launcher.h2co3.settings.SettingShellController
+import org.koishi.launcher.h2co3.ui.download.DownloadShellController
+import org.koishi.launcher.h2co3.ui.manage.ManageShellController
+import org.koishi.launcher.h2co3.ui.setting.SettingShellController
 
 /**
  * Unit tests for the tab shell selection controllers used by the launcher shell.

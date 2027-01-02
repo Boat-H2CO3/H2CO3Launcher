@@ -15,25 +15,6 @@ public abstract class DoubleProperty extends ReadOnlyDoubleProperty implements
     public DoubleProperty() {
     }
 
-    public static DoubleProperty doubleProperty(final Property<Double> property) {
-        Objects.requireNonNull(property, "Property cannot be null");
-        return new DoublePropertyBase() {
-            {
-                BidirectionalBinding.bindNumber(this, property);
-            }
-
-            @Override
-            public Object getBean() {
-                return null; // Virtual property, no bean
-            }
-
-            @Override
-            public String getName() {
-                return property.getName();
-            }
-        };
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -80,6 +61,25 @@ public abstract class DoubleProperty extends ReadOnlyDoubleProperty implements
         }
         result.append("value: ").append(get()).append("]");
         return result.toString();
+    }
+
+    public static DoubleProperty doubleProperty(final Property<Double> property) {
+        Objects.requireNonNull(property, "Property cannot be null");
+        return new DoublePropertyBase() {
+            {
+                BidirectionalBinding.bindNumber(this, property);
+            }
+
+            @Override
+            public Object getBean() {
+                return null; // Virtual property, no bean
+            }
+
+            @Override
+            public String getName() {
+                return property.getName();
+            }
+        };
     }
 
     @Override

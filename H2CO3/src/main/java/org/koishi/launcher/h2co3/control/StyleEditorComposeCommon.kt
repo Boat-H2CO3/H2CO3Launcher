@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import java.util.function.Consumer
 import kotlin.math.roundToInt
-import org.koishi.launcher.h2co3.compose.control.StyleNumericInputParser
 import org.koishi.launcher.h2co3.control.data.BaseInfoData
 import org.koishi.launcher.h2co3.control.data.ControlButtonStyle
 import org.koishi.launcher.h2co3.control.data.ControlDirectionStyle
@@ -50,7 +49,7 @@ import org.koishi.launcher.h2co3.ui.manage.EditDialog
 import org.koishi.launcher.h2co3core.fakefx.beans.InvalidationListener
 import org.koishi.launcher.h2co3core.fakefx.beans.Observable
 import org.koishi.launcher.h2co3core.fakefx.beans.property.IntegerProperty
-import org.koishi.launcher.h2co3library.component.dialog.H2CO3LauncherColorPickerDialog
+import org.koishi.launcher.h2co3.component.dialog.H2CO3LauncherColorPickerDialog
 
 @Composable
 internal fun rememberStyleTick(vararg observables: Observable): Int {

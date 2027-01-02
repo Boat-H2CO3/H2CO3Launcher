@@ -17,14 +17,14 @@
  */
 package org.koishi.launcher.h2co3core.download;
 
+import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
+
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.Task;
 import org.koishi.launcher.h2co3core.util.ToStringBuilder;
 import org.koishi.launcher.h2co3core.util.versioning.VersionNumber;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * The remote version.
@@ -125,6 +125,8 @@ public class RemoteVersion implements Comparable<RemoteVersion> {
         UNCATEGORIZED,
         RELEASE,
         SNAPSHOT,
-        OLD
+        OLD,
+        PENDING,
+        UNOBFUSCATED
     }
 }

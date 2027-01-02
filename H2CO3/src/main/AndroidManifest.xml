@@ -103,7 +103,7 @@
             android:process=":crash"
             android:screenOrientation="sensorLandscape"/>
         <activity
-            android:name="org.koishi.launcher.h2co3library.crash.CrashReportActivity"
+            android:name="org.koishi.launcher.h2co3.crash.CrashReportActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
             android:screenOrientation="sensorLandscape"/>
         <activity
@@ -134,7 +134,7 @@
                 android:resource="@xml/provider_paths"/>
         </provider>
         <provider
-            android:name="org.koishi.launcher.h2co3library.crash.CrashReporterInitProvider"
+            android:name="org.koishi.launcher.h2co3.crash.CrashReporterInitProvider"
             android:authorities="${applicationId}.crashreporterinitprovider"
             android:exported="false"
             android:initOrder="101" />

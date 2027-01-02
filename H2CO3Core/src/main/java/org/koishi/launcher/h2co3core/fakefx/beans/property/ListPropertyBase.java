@@ -27,18 +27,20 @@ import java.lang.ref.WeakReference;
  */
 public abstract class ListPropertyBase<E> extends ListProperty<E> {
 
-    private ObservableList<E> value;
-    private ObservableValue<? extends ObservableList<E>> observable = null;
-    private InvalidationListener listener = null;
-    private boolean valid = true;
-    private ListExpressionHelper<E> helper = null;
-    private SizeProperty size0;
-    private EmptyProperty empty0;
     private final ListChangeListener<E> listChangeListener = change -> {
         invalidateProperties();
         invalidated();
         fireValueChangedEvent(change);
     };
+
+    private ObservableList<E> value;
+    private ObservableValue<? extends ObservableList<E>> observable = null;
+    private InvalidationListener listener = null;
+    private boolean valid = true;
+    private ListExpressionHelper<E> helper = null;
+
+    private SizeProperty size0;
+    private EmptyProperty empty0;
 
     /**
      * The Constructor of {@code ListPropertyBase}
@@ -66,12 +68,55 @@ public abstract class ListPropertyBase<E> extends ListProperty<E> {
         return size0;
     }
 
+    private class SizeProperty extends ReadOnlyIntegerPropertyBase {
+        @Override
+        public int get() {
+            return size();
+        }
+
+        @Override
+        public Object getBean() {
+            return ListPropertyBase.this;
+        }
+
+        @Override
+        public String getName() {
+            return "size";
+        }
+
+        protected void fireValueChangedEvent() {
+            super.fireValueChangedEvent();
+        }
+    }
+
     @Override
     public ReadOnlyBooleanProperty emptyProperty() {
         if (empty0 == null) {
             empty0 = new EmptyProperty();
         }
         return empty0;
+    }
+
+    private class EmptyProperty extends ReadOnlyBooleanPropertyBase {
+
+        @Override
+        public boolean get() {
+            return isEmpty();
+        }
+
+        @Override
+        public Object getBean() {
+            return ListPropertyBase.this;
+        }
+
+        @Override
+        public String getName() {
+            return "empty";
+        }
+
+        protected void fireValueChangedEvent() {
+            super.fireValueChangedEvent();
+        }
     }
 
     @Override
@@ -132,6 +177,8 @@ public abstract class ListPropertyBase<E> extends ListProperty<E> {
             fireValueChangedEvent();
         }
     }
+
+
 
     /**
      * The method {@code invalidated()} can be overridden to receive
@@ -249,49 +296,6 @@ public abstract class ListPropertyBase<E> extends ListProperty<E> {
         @Override
         public boolean wasGarbageCollected() {
             return wref.get() == null;
-        }
-    }
-
-    private class SizeProperty extends ReadOnlyIntegerPropertyBase {
-        @Override
-        public int get() {
-            return size();
-        }
-
-        @Override
-        public Object getBean() {
-            return ListPropertyBase.this;
-        }
-
-        @Override
-        public String getName() {
-            return "size";
-        }
-
-        protected void fireValueChangedEvent() {
-            super.fireValueChangedEvent();
-        }
-    }
-
-    private class EmptyProperty extends ReadOnlyBooleanPropertyBase {
-
-        @Override
-        public boolean get() {
-            return isEmpty();
-        }
-
-        @Override
-        public Object getBean() {
-            return ListPropertyBase.this;
-        }
-
-        @Override
-        public String getName() {
-            return "empty";
-        }
-
-        protected void fireValueChangedEvent() {
-            super.fireValueChangedEvent();
         }
     }
 }

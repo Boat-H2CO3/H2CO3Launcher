@@ -1,14 +1,12 @@
 package org.koishi.launcher.h2co3.ui.controller
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.app.Activity
 import android.content.Context
-import org.koishi.launcher.h2co3.controller.ControllerUploadDialogController
-import org.koishi.launcher.h2co3.controller.ControllerUploadDialogScreen
 import org.koishi.launcher.h2co3.setting.Controller
-import org.koishi.launcher.h2co3library.browser.FileBrowser
-import org.koishi.launcher.h2co3library.browser.options.LibMode
-import org.koishi.launcher.h2co3library.browser.options.SelectionMode
+import org.koishi.launcher.h2co3.browser.FileBrowser
+import org.koishi.launcher.h2co3.browser.options.LibMode
+import org.koishi.launcher.h2co3.browser.options.SelectionMode
 
 /**
  * Compose replacement for the legacy controller upload/share dialog.
@@ -18,7 +16,7 @@ class ControllerUploadDialog(
     private val activity: Activity,
     controller: Controller,
     private val callback: Callback
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     private lateinit var state: ControllerUploadDialogController
 

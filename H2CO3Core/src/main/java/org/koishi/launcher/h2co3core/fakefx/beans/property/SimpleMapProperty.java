@@ -21,6 +21,22 @@ public class SimpleMapProperty<K, V> extends MapPropertyBase<K, V> {
     private final String name;
 
     /**
+     * {@inheritDoc}
+     */
+    @Override
+    public Object getBean() {
+        return bean;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    /**
      * The constructor of {@code SimpleMapProperty}
      */
     public SimpleMapProperty() {
@@ -64,22 +80,6 @@ public class SimpleMapProperty<K, V> extends MapPropertyBase<K, V> {
         super(initialValue);
         this.bean = bean;
         this.name = (name == null) ? DEFAULT_NAME : name;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Object getBean() {
-        return bean;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String getName() {
-        return name;
     }
 
 }

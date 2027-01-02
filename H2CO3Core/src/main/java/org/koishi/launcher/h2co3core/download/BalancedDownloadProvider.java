@@ -1,40 +1,32 @@
-/*
- * Hello Minecraft! Launcher
- * Copyright (C) 2020  huangyuhui <huanghongxun2008@126.com> and contributors
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- */
 package org.koishi.launcher.h2co3core.download;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.net.URL;
+import java.util.Arrays;
+import java.util.List;
+
+import org.koishi.launcher.h2co3core.game.GameComponentType;
 
 /**
- * Official Download Provider fetches version list from Mojang and
- * download files from mcbbs.
+ * A download provider that combines the version lists of multiple candidates in order.
+ * 保留旧配置入口：内部委托给 FCL 新版 {@link AutoDownloadProvider} 的多源合并实现。
  */
 public final class BalancedDownloadProvider implements DownloadProvider {
-    private final DownloadProvider[] candidates;
-    private final Map<String, VersionList<?>> versionLists = new HashMap<>();
+
+    private final AutoDownloadProvider delegate;
 
     public BalancedDownloadProvider(DownloadProvider... candidates) {
-        this.candidates = candidates;
+        List<DownloadProvider> providers = Arrays.asList(candidates);
+        this.delegate = new AutoDownloadProvider(providers, providers);
     }
 
     @Override
     public String getVersionListURL() {
-        throw new UnsupportedOperationException();
+        return delegate.getVersionListURL();
+    }
+
+    @Override
+    public List<URL> getVersionListURLs() {
+        return delegate.getVersionListURLs();
     }
 
     @Override
@@ -43,23 +35,37 @@ public final class BalancedDownloadProvider implements DownloadProvider {
     }
 
     @Override
+    public List<URL> getAssetObjectCandidates(String assetObjectLocation) {
+        return delegate.getAssetObjectCandidates(assetObjectLocation);
+    }
+
+    @Override
     public String injectURL(String baseURL) {
-        throw new UnsupportedOperationException();
+        return delegate.injectURL(baseURL);
+    }
+
+    @Override
+    public List<URL> injectURLWithCandidates(String baseURL) {
+        return delegate.injectURLWithCandidates(baseURL);
+    }
+
+    @Override
+    public List<URL> injectURLsWithCandidates(List<String> urls) {
+        return delegate.injectURLsWithCandidates(urls);
+    }
+
+    @Override
+    public ComponentVersionList<?> getVersionList(GameComponentType componentType) {
+        return delegate.getVersionList(componentType);
     }
 
     @Override
     public VersionList<?> getVersionListById(String id) {
-        return versionLists.computeIfAbsent(id, value -> {
-            VersionList<?>[] lists = new VersionList<?>[candidates.length];
-            for (int i = 0; i < candidates.length; i++) {
-                lists[i] = candidates[i].getVersionListById(value);
-            }
-            return new MultipleSourceVersionList(lists);
-        });
+        return delegate.getVersionListById(id);
     }
 
     @Override
     public int getConcurrency() {
-        throw new UnsupportedOperationException();
+        return delegate.getConcurrency();
     }
 }

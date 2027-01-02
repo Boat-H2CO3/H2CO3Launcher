@@ -1,11 +1,8 @@
 package org.koishi.launcher.h2co3.ui.account
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.view.WindowManager
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.account.AccountDialogController
-import org.koishi.launcher.h2co3.account.AccountDialogHost
-import org.koishi.launcher.h2co3.account.AccountDialogScreen
 import org.koishi.launcher.h2co3.setting.Accounts
 import org.koishi.launcher.h2co3.setting.ConfigHolder.config
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
@@ -17,7 +14,7 @@ import org.koishi.launcher.h2co3core.auth.offline.OfflineAccount
 import org.koishi.launcher.h2co3core.auth.yggdrasil.YggdrasilAccount
 import org.koishi.launcher.h2co3core.task.Schedulers
 import org.koishi.launcher.h2co3core.task.Task
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 
 /**
  * Compose replacement for the legacy main account dialog.
@@ -28,7 +25,7 @@ import org.koishi.launcher.h2co3library.component.BaseActivity
  */
 class AccountDialog(
     private val activity: BaseActivity
-) : H2ComposeDialog(activity), AccountDialogHost {
+) : H2CO3ComposeDialog(activity), AccountDialogHost {
 
     private lateinit var controller: AccountDialogController
 

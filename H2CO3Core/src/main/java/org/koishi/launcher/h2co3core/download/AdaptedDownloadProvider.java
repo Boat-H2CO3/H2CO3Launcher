@@ -17,6 +17,8 @@
  */
 package org.koishi.launcher.h2co3core.download;
 
+import org.koishi.launcher.h2co3core.game.GameComponentType;
+
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -80,6 +82,16 @@ public class AdaptedDownloadProvider implements DownloadProvider {
     @Override
     public VersionList<?> getVersionListById(String id) {
         return getPreferredDownloadProvider().getVersionListById(id);
+    }
+
+    @Override
+    public List<URL> getVersionListURLs() {
+        return getPreferredDownloadProvider().getVersionListURLs();
+    }
+
+    @Override
+    public ComponentVersionList<?> getVersionList(GameComponentType componentType) {
+        return getPreferredDownloadProvider().getVersionList(componentType);
     }
 
     @Override

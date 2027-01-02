@@ -7,7 +7,11 @@
 #include <jni.h>
 #include <dlfcn.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <stdbool.h>
 #include <android/log.h>
+#include <android/api-level.h>
 #include <bytehook.h>
 #include <string.h>
 #include <h2co3_launcher_internal.h>
@@ -79,9 +83,12 @@ void correctUtfBytes(char *bytes) {
 }
 
 static void *logger_thread() {
-    JNIEnv *env;
-    JavaVM *vm = h2co3Launcher->android_jvm;
-    (*vm)->AttachCurrentThread(vm, &env, NULL);
+    JNIEnv *env = NULL;
+    JavaVM *vm = h2co3Launcher != NULL ? h2co3Launcher->android_jvm : NULL;
+    if (vm == NULL || (*vm)->AttachCurrentThread(vm, &env, NULL) != JNI_OK || env == NULL) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "Failed to attach log thread to JavaVM.");
+        return NULL;
+    }
     char buffer[2048];
     ssize_t _s;
     jstring str;
@@ -112,22 +119,46 @@ static void *logger_thread() {
 JNIEXPORT jint JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3LauncherBridge_redirectStdio(JNIEnv* env, jobject jobject, jstring path) {
     setvbuf(stdout, 0, _IOLBF, 0);
     setvbuf(stderr, 0, _IONBF, 0);
-    if  (pipe(h2co3LauncherFd) < 0) {
+    if (pipe(h2co3LauncherFd) < 0) {
         __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "Failed to create log pipe!");
         return 1;
     }
-    if (dup2(h2co3LauncherFd[1], STDOUT_FILENO) != STDOUT_FILENO &&
-        dup2(h2co3LauncherFd[1], STDERR_FILENO) != STDERR_FILENO) {
-        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "failed to redirect stdio!");
+    if (dup2(h2co3LauncherFd[1], STDOUT_FILENO) != STDOUT_FILENO) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "failed to redirect stdout!");
+        close(h2co3LauncherFd[0]);
+        close(h2co3LauncherFd[1]);
         return 2;
     }
-    jclass bridge = (*env) -> FindClass(env, "org/koishi/launcher/h2co3launcher/bridge/H2CO3LauncherBridge");
-    log_method = (*env) -> GetMethodID(env, bridge, "receiveLog", "(Ljava/lang/String;)V");
-    if (!log_method) {
+    if (dup2(h2co3LauncherFd[1], STDERR_FILENO) != STDERR_FILENO) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "failed to redirect stderr!");
+        close(h2co3LauncherFd[0]);
+        close(h2co3LauncherFd[1]);
+        return 2;
+    }
+    jclass bridge = (*env)->FindClass(env, "org/koishi/launcher/h2co3launcher/bridge/H2CO3LauncherBridge");
+    if (bridge == NULL) {
+        (*env)->ExceptionClear(env);
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "Failed to find H2CO3LauncherBridge class!");
+        close(h2co3LauncherFd[0]);
+        close(h2co3LauncherFd[1]);
+        return 3;
+    }
+    log_method = (*env)->GetMethodID(env, bridge, "receiveLog", "(Ljava/lang/String;)V");
+    (*env)->DeleteLocalRef(env, bridge);
+    if (log_method == NULL) {
+        (*env)->ExceptionClear(env);
         __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "Failed to find receive method!");
+        close(h2co3LauncherFd[0]);
+        close(h2co3LauncherFd[1]);
         return 4;
     }
     h2co3Launcher->logFile = fdopen(h2co3LauncherFd[1], "a");
+    if (h2co3Launcher->logFile == NULL) {
+        __android_log_print(ANDROID_LOG_ERROR, "H2CO3Launcher", "Failed to open log file for stdio pipe!");
+        close(h2co3LauncherFd[0]);
+        close(h2co3LauncherFd[1]);
+        return 6;
+    }
     H2CO3LAUNCHER_INTERNAL_LOG("Log pipe ready.");
     (*env)->GetJavaVM(env, &log_pipe_jvm);
     int result = pthread_create(&logger, 0, logger_thread, 0);
@@ -180,18 +211,37 @@ JNIEXPORT jlong JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3Launc
 }
 
 JNIEXPORT void JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3LauncherBridge_setLdLibraryPath(JNIEnv *env, jobject jobject, jstring ldLibraryPath) {
-    android_update_LD_LIBRARY_PATH_t android_update_LD_LIBRARY_PATH;
     void *libdl_handle = dlopen("libdl.so", RTLD_LAZY);
+    if (libdl_handle == NULL) {
+        const char *error = dlerror();
+        __android_log_print(ANDROID_LOG_WARN, "H2CO3Launcher",
+                            "loading libdl.so failed (error = %s); LD_LIBRARY_PATH update skipped",
+                            error ? error : "unknown");
+        return;
+    }
+    dlerror();
     void *updateLdLibPath = dlsym(libdl_handle, "android_update_LD_LIBRARY_PATH");
     if (updateLdLibPath == NULL) {
+        dlerror();
         updateLdLibPath = dlsym(libdl_handle, "__loader_android_update_LD_LIBRARY_PATH");
-        char * error = dlerror();
-        __android_log_print(error == NULL ? ANDROID_LOG_INFO : ANDROID_LOG_ERROR, "H2CO3Launcher", "loading %s (error = %s)", "libdl.so", error);
     }
-    android_update_LD_LIBRARY_PATH = (android_update_LD_LIBRARY_PATH_t) updateLdLibPath;
-    const char* ldLibPathUtf = (*env)->GetStringUTFChars(env, ldLibraryPath, 0);
-    android_update_LD_LIBRARY_PATH(ldLibPathUtf);
+    if (updateLdLibPath == NULL) {
+        const char *error = dlerror();
+        __android_log_print(ANDROID_LOG_WARN, "H2CO3Launcher",
+                            "libdl.so provides no LD_LIBRARY_PATH updater (error = %s); update skipped",
+                            error ? error : "unknown");
+        dlclose(libdl_handle);
+        return;
+    }
+    const char *ldLibPathUtf = (*env)->GetStringUTFChars(env, ldLibraryPath, 0);
+    if (ldLibPathUtf == NULL) {
+        __android_log_print(ANDROID_LOG_WARN, "H2CO3Launcher", "Unable to read LD_LIBRARY_PATH string; update skipped");
+        dlclose(libdl_handle);
+        return;
+    }
+    ((android_update_LD_LIBRARY_PATH_t) updateLdLibPath)(ldLibPathUtf);
     (*env)->ReleaseStringUTFChars(env, ldLibraryPath, ldLibPathUtf);
+    dlclose(libdl_handle);
 }
 
 typedef void (*exit_func)(int);
@@ -255,21 +305,113 @@ static void custom_atexit() {
     nominal_exit(0);
 }
 
+// setupExitTrap 与 initializeHooks 共享：bytehook 只初始化一次，每类 hook 只安装一次，
+// 两个入口无论调用顺序与次数如何都不会重复 hook 同一符号
+static pthread_mutex_t hooks_init_mutex = PTHREAD_MUTEX_INITIALIZER;
+static bool bytehook_initialized = false;
+static bool exit_hook_created = false;
+static bool sdl_hooks_created = false;
+static bool chmod_hooks_created = false;
+static bool crash_log_hooks_created = false;
+static bool atexit_registered = false;
+static bool exit_trap_setup = false;
+
+static bool ensure_bytehook_initialized() {
+    if (bytehook_initialized) return true;
+    if (bytehook_init(BYTEHOOK_MODE_AUTOMATIC, false) != BYTEHOOK_STATUS_CODE_OK) return false;
+    bytehook_initialized = true;
+    return true;
+}
+
+static void ensure_sdl_hooks() {
+    if (sdl_hooks_created) return;
+    create_sdl_hooks(bytehook_hook_all);
+    create_sdl_dlopen_hooks(bytehook_hook_all);
+    sdl_hooks_created = true;
+}
+
+static void ensure_atexit_registered() {
+    if (atexit_registered) return;
+    atexit(custom_atexit);
+    atexit_registered = true;
+}
+
 JNIEXPORT void JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3LauncherBridge_setupExitTrap(JNIEnv *env, jobject jobject1, jobject bridge) {
+    pthread_mutex_lock(&hooks_init_mutex);
+    if (exit_trap_setup) {
+        pthread_mutex_unlock(&hooks_init_mutex);
+        return;
+    }
+    exit_trap_setup = true;
     exitTrap_bridge = (*env)->NewGlobalRef(env, bridge);
     (*env)->GetJavaVM(env, &exitTrap_jvm);
     jclass exitTrap_exitClass = (*env)->NewGlobalRef(env,(*env)->FindClass(env, "org/koishi/launcher/h2co3launcher/bridge/H2CO3LauncherBridge"));
     exitTrap_method = (*env)->GetMethodID(env, exitTrap_exitClass, "onExit", "(I)V");
     (*env)->DeleteGlobalRef(env, exitTrap_exitClass);
-    if(bytehook_init(BYTEHOOK_MODE_AUTOMATIC, false) == BYTEHOOK_STATUS_CODE_OK) {
-        bytehook_hook_all(NULL,
-                          "exit",
-                          &custom_exit,
-                          NULL,
-                          NULL);
-        create_sdl_hooks(bytehook_hook_all);
-        create_sdl_dlopen_hooks(bytehook_hook_all);
-    }else {
-        atexit(custom_atexit);
+    if (ensure_bytehook_initialized()) {
+        if (!exit_hook_created) {
+            bytehook_hook_all(NULL,
+                              "exit",
+                              &custom_exit,
+                              NULL,
+                              NULL);
+            exit_hook_created = true;
+        }
+        ensure_sdl_hooks();
     }
+    // 与 FCL 一致：atexit 恒注册作为兜底退出路径，exit_tripped 防止重入
+    ensure_atexit_registered();
+    pthread_mutex_unlock(&hooks_init_mutex);
+}
+
+JNIEXPORT void JNICALL
+Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3LauncherBridge_initializeHooks(JNIEnv *env, jclass clazz) {
+    (void) env;
+    (void) clazz;
+    pthread_mutex_lock(&hooks_init_mutex);
+    if (ensure_bytehook_initialized()) {
+        // 与 FCL 一致：API 29 以下游戏目录位于 games/PojavLauncher，需要 chmod hooks 兼容 Java NIO zipfs
+        if (!chmod_hooks_created && android_get_device_api_level() < 29) {
+            create_chmod_hooks(bytehook_hook_all);
+            chmod_hooks_created = true;
+        }
+        if (!crash_log_hooks_created) {
+            create_crash_log_hooks(bytehook_hook_all);
+            crash_log_hooks_created = true;
+        }
+        ensure_sdl_hooks();
+    } else {
+        H2CO3LAUNCHER_LOG("Failed to initialize native hooks!");
+    }
+    ensure_atexit_registered();
+    pthread_mutex_unlock(&hooks_init_mutex);
+}
+
+JNIEXPORT jlong JNICALL
+Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3LauncherBridge_getJavaVMPointer(JNIEnv *env, jclass clazz) {
+    (void) clazz;
+    if (env == NULL) {
+        return -1;
+    }
+    JavaVM *vm = NULL;
+    if ((*env)->GetJavaVM(env, &vm) != JNI_OK || vm == NULL) {
+        return -1;
+    }
+    return (jlong) (uintptr_t) vm;
+}
+
+JNIEXPORT jstring JNICALL
+Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3LauncherBridge_jObjectToString(JNIEnv *env, jclass clazz, jobject object) {
+    (void) clazz;
+    if (env == NULL || object == NULL) {
+        return NULL;
+    }
+    jobject globalRef = (*env)->NewGlobalRef(env, object);
+    if (globalRef == NULL) {
+        return NULL;
+    }
+    // 与 FCL 一致：该全局引用有意保留，供游戏进程经 DALVIK_APPLICATION 地址访问 Application。
+    char buf[32];
+    snprintf(buf, sizeof(buf), "%p", (void *) globalRef);
+    return (*env)->NewStringUTF(env, buf);
 }

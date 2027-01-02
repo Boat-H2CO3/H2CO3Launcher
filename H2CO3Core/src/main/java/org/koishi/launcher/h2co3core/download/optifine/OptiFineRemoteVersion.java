@@ -18,17 +18,17 @@
 package org.koishi.launcher.h2co3core.download.optifine;
 
 import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
-import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
-import org.koishi.launcher.h2co3core.download.RemoteVersion;
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion;
+import org.koishi.launcher.h2co3core.game.GameComponentType;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.Task;
 
 import java.util.List;
 
-public class OptiFineRemoteVersion extends RemoteVersion {
+public class OptiFineRemoteVersion extends ComponentRemoteVersion {
 
     public OptiFineRemoteVersion(String gameVersion, String selfVersion, List<String> urls, boolean snapshot) {
-        super(LibraryAnalyzer.LibraryType.OPTIFINE.getPatchId(), gameVersion, selfVersion, null, snapshot ? Type.SNAPSHOT : Type.RELEASE, urls);
+        super(GameComponentType.OPTIFINE, gameVersion, selfVersion, null, snapshot ? Type.SNAPSHOT : Type.RELEASE, urls);
     }
 
     @Override

@@ -10,16 +10,6 @@ package org.koishi.launcher.h2co3core.fakefx.collections;
 public interface MapChangeListener<K, V> {
 
     /**
-     * Called after a change has been made to an ObservableMap.
-     * This method is called on every elementary change (put/remove) once.
-     * This means, complex changes like keySet().removeAll(Collection) or clear()
-     * may result in more than one call of onChanged method.
-     *
-     * @param change the change that was made
-     */
-    void onChanged(Change<? extends K,? extends V> change);
-
-    /**
      * An elementary change done to an ObservableMap.
      * Change contains information about a put or remove operation.
      * Note that put operation might remove an element if there was
@@ -85,4 +75,14 @@ public interface MapChangeListener<K, V> {
         public abstract V getValueRemoved();
 
     }
+
+    /**
+     * Called after a change has been made to an ObservableMap.
+     * This method is called on every elementary change (put/remove) once.
+     * This means, complex changes like keySet().removeAll(Collection) or clear()
+     * may result in more than one call of onChanged method.
+     *
+     * @param change the change that was made
+     */
+    void onChanged(Change<? extends K,? extends V> change);
 }

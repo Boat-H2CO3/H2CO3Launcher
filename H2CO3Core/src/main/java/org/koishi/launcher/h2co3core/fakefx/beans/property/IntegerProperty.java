@@ -15,25 +15,6 @@ public abstract class IntegerProperty extends ReadOnlyIntegerProperty implements
     public IntegerProperty() {
     }
 
-    public static IntegerProperty integerProperty(final Property<Integer> property) {
-        Objects.requireNonNull(property, "Property cannot be null");
-        return new IntegerPropertyBase() {
-            {
-                BidirectionalBinding.bindNumber(this, property);
-            }
-
-            @Override
-            public Object getBean() {
-                return null; // Virtual property, no bean
-            }
-
-            @Override
-            public String getName() {
-                return property.getName();
-            }
-        };
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -80,6 +61,25 @@ public abstract class IntegerProperty extends ReadOnlyIntegerProperty implements
         }
         result.append("value: ").append(get()).append("]");
         return result.toString();
+    }
+
+    public static IntegerProperty integerProperty(final Property<Integer> property) {
+        Objects.requireNonNull(property, "Property cannot be null");
+        return new IntegerPropertyBase() {
+            {
+                BidirectionalBinding.bindNumber(this, property);
+            }
+
+            @Override
+            public Object getBean() {
+                return null; // Virtual property, no bean
+            }
+
+            @Override
+            public String getName() {
+                return property.getName();
+            }
+        };
     }
 
     @Override

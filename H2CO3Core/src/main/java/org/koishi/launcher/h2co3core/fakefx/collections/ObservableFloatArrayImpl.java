@@ -8,13 +8,7 @@ import java.util.Arrays;
 public final class ObservableFloatArrayImpl extends ObservableArrayBase<ObservableFloatArray> implements ObservableFloatArray {
 
     private static final float[] INITIAL = new float[0];
-    /**
-     * The maximum size of array to allocate.
-     * Some VMs reserve some header words in an array.
-     * Attempts to allocate larger arrays may result in
-     * OutOfMemoryError: Requested array size exceeds VM limit
-     */
-    private static final int MAX_ARRAY_SIZE = Integer.MAX_VALUE - 8;
+
     private float[] array = INITIAL;
     private int size = 0;
 
@@ -38,14 +32,6 @@ public final class ObservableFloatArrayImpl extends ObservableArrayBase<Observab
      */
     public ObservableFloatArrayImpl(ObservableFloatArray src) {
         setAll(src);
-    }
-
-    private static int hugeCapacity(int minCapacity) {
-        if (minCapacity < 0) // overflow
-            throw new OutOfMemoryError();
-        return (minCapacity > MAX_ARRAY_SIZE) ?
-            Integer.MAX_VALUE :
-            MAX_ARRAY_SIZE;
     }
 
     @Override
@@ -215,6 +201,14 @@ public final class ObservableFloatArrayImpl extends ObservableArrayBase<Observab
         fireChange(sizeChanged, minSize, newSize);
     }
 
+    /**
+     * The maximum size of array to allocate.
+     * Some VMs reserve some header words in an array.
+     * Attempts to allocate larger arrays may result in
+     * OutOfMemoryError: Requested array size exceeds VM limit
+     */
+    private static final int MAX_ARRAY_SIZE = Integer.MAX_VALUE - 8;
+
     private void growCapacity(int length) {
         int minCapacity = size + length;
         int oldCapacity = array.length;
@@ -233,6 +227,14 @@ public final class ObservableFloatArrayImpl extends ObservableArrayBase<Observab
         if (array.length < capacity) {
             array = Arrays.copyOf(array, capacity);
         }
+    }
+
+    private static int hugeCapacity(int minCapacity) {
+        if (minCapacity < 0) // overflow
+            throw new OutOfMemoryError();
+        return (minCapacity > MAX_ARRAY_SIZE) ?
+            Integer.MAX_VALUE :
+            MAX_ARRAY_SIZE;
     }
 
     @Override

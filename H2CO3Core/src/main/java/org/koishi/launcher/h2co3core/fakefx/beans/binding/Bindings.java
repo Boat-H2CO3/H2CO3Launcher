@@ -2118,12 +2118,131 @@ public final class Bindings {
     // boolean
     // =================================================================================================================
 
+     private static class BooleanAndBinding extends BooleanBinding {
+
+        private final ObservableBooleanValue op1;
+        private final ObservableBooleanValue op2;
+        private final InvalidationListener observer;
+
+        public BooleanAndBinding(ObservableBooleanValue op1, ObservableBooleanValue op2) {
+            this.op1 = op1;
+            this.op2 = op2;
+
+            observer = new ShortCircuitAndInvalidator(this);
+
+            op1.addListener(observer);
+            op2.addListener(observer);
+        }
+
+
+        @Override
+        public void dispose() {
+            op1.removeListener(observer);
+            op2.removeListener(observer);
+        }
+
+        @Override
+        protected boolean computeValue() {
+            return op1.get() && op2.get();
+        }
+
+        @Override
+        public ObservableList<?> getDependencies() {
+            return new ImmutableObservableList<>(op1, op2);
+        }
+    }
+
+    private static class ShortCircuitAndInvalidator implements InvalidationListener {
+
+        private final WeakReference<BooleanAndBinding> ref;
+
+        private ShortCircuitAndInvalidator(BooleanAndBinding binding) {
+            assert binding != null;
+            ref = new WeakReference<>(binding);
+        }
+
+        @Override
+        public void invalidated(Observable observable) {
+            final BooleanAndBinding binding = ref.get();
+            if (binding == null) {
+                observable.removeListener(this);
+            } else {
+                // short-circuit invalidation. This BooleanBinding becomes
+                // only invalid if the first operator changes or the
+                // first parameter is true.
+                if ((binding.op1.equals(observable) || (binding.isValid() && binding.op1.get()))) {
+                    binding.invalidate();
+                }
+            }
+        }
+
+    }
+
     public static BooleanBinding and(final ObservableBooleanValue op1, final ObservableBooleanValue op2) {
         if ((op1 == null) || (op2 == null)) {
             throw new NullPointerException("Operands cannot be null.");
         }
 
         return new BooleanAndBinding(op1, op2);
+    }
+
+    private static class BooleanOrBinding extends BooleanBinding {
+
+        private final ObservableBooleanValue op1;
+        private final ObservableBooleanValue op2;
+        private final InvalidationListener observer;
+
+        public BooleanOrBinding(ObservableBooleanValue op1, ObservableBooleanValue op2) {
+            this.op1 = op1;
+            this.op2 = op2;
+            observer = new ShortCircuitOrInvalidator(this);
+            op1.addListener(observer);
+            op2.addListener(observer);
+        }
+
+
+        @Override
+        public void dispose() {
+            op1.removeListener(observer);
+            op2.removeListener(observer);
+        }
+
+        @Override
+        protected boolean computeValue() {
+            return op1.get() || op2.get();
+        }
+
+        @Override
+        public ObservableList<?> getDependencies() {
+            return new ImmutableObservableList<>(op1, op2);
+        }
+    }
+
+
+    private static class ShortCircuitOrInvalidator implements InvalidationListener {
+
+        private final WeakReference<BooleanOrBinding> ref;
+
+        private ShortCircuitOrInvalidator(BooleanOrBinding binding) {
+            assert binding != null;
+            ref = new WeakReference<>(binding);
+        }
+
+        @Override
+        public void invalidated(Observable observable) {
+            final BooleanOrBinding binding = ref.get();
+            if (binding == null) {
+                observable.removeListener(this);
+            } else {
+                // short circuit invalidation. This BooleanBinding becomes
+                // only invalid if the first operator changes or the
+                // first parameter is false.
+                if ((binding.op1.equals(observable) || (binding.isValid() && !binding.op1.get()))) {
+                    binding.invalidate();
+                }
+            }
+        }
+
     }
 
     public static BooleanBinding or(final ObservableBooleanValue op1, final ObservableBooleanValue op2) {
@@ -2215,6 +2334,9 @@ public final class Bindings {
         };
     }
 
+    // String
+    // =================================================================================================================
+
     public static StringExpression convert(ObservableValue<?> observableValue) {
         return StringFormatter.convert(observableValue);
     }
@@ -2231,9 +2353,6 @@ public final class Bindings {
             Object... args) {
         return StringFormatter.format(locale, format, args);
     }
-
-    // String
-    // =================================================================================================================
 
     private static String getStringSafe(String value) {
         return value == null ? "" : value;
@@ -2616,6 +2735,9 @@ public final class Bindings {
         };
     }
 
+    // Object
+    // =================================================================================================================
+
     private static BooleanBinding equal(final ObservableObjectValue<?> op1, final ObservableObjectValue<?> op2, final Observable... dependencies) {
         if ((op1 == null) || (op2 == null)) {
             throw new NullPointerException("Operands cannot be null.");
@@ -2659,9 +2781,6 @@ public final class Bindings {
     public static BooleanBinding equal(Object op1, final ObservableObjectValue<?> op2) {
         return equal(ObjectConstant.valueOf(op1), op2, op2);
     }
-
-    // Object
-    // =================================================================================================================
 
     private static BooleanBinding notEqual(final ObservableObjectValue<?> op1, final ObservableObjectValue<?> op2, final Observable... dependencies) {
         if ((op1 == null) || (op2 == null)) {
@@ -2760,6 +2879,9 @@ public final class Bindings {
             }
         };
     }
+
+    // List
+    // =================================================================================================================
 
     public static <E> IntegerBinding size(final ObservableList<E> op) {
         if (op == null) {
@@ -2876,9 +2998,6 @@ public final class Bindings {
             }
         };
     }
-
-    // List
-    // =================================================================================================================
 
     public static <E> ObjectBinding<E> valueAt(final ObservableList<E> op, final ObservableIntegerValue index) {
         return valueAt(op, (ObservableNumberValue)index);
@@ -3392,6 +3511,9 @@ public final class Bindings {
         };
     }
 
+    // Set
+    // =================================================================================================================
+
     public static <E> IntegerBinding size(final ObservableSet<E> op) {
         if (op == null) {
             throw new NullPointerException("Set cannot be null.");
@@ -3473,6 +3595,9 @@ public final class Bindings {
         };
     }
 
+    // Array
+    // =================================================================================================================
+
     public static IntegerBinding size(final ObservableArray op) {
         if (op == null) {
             throw new NullPointerException("Array cannot be null.");
@@ -3499,9 +3624,6 @@ public final class Bindings {
             }
         };
     }
-
-    // Set
-    // =================================================================================================================
 
     public static FloatBinding floatValueAt(final ObservableFloatArray op, final int index) {
         if (op == null) {
@@ -3574,9 +3696,6 @@ public final class Bindings {
         };
     }
 
-    // Array
-    // =================================================================================================================
-
     public static IntegerBinding integerValueAt(final ObservableIntegerArray op, final int index) {
         if (op == null) {
             throw new NullPointerException("Array cannot be null.");
@@ -3647,6 +3766,9 @@ public final class Bindings {
             }
         };
     }
+
+    // Map
+    // =================================================================================================================
 
     public static <K, V> IntegerBinding size(final ObservableMap<K, V> op) {
         if (op == null) {
@@ -3762,9 +3884,6 @@ public final class Bindings {
             }
         };
     }
-
-    // Map
-    // =================================================================================================================
 
     public static <K, V> ObjectBinding<V> valueAt(final ObservableMap<K, V> op, final ObservableValue<? extends K> key) {
         if ((op == null) || (key == null)) {
@@ -4249,124 +4368,6 @@ public final class Bindings {
                 return new ImmutableObservableList<Observable>(op, key);
             }
         };
-    }
-
-     private static class BooleanAndBinding extends BooleanBinding {
-
-        private final ObservableBooleanValue op1;
-        private final ObservableBooleanValue op2;
-        private final InvalidationListener observer;
-
-        public BooleanAndBinding(ObservableBooleanValue op1, ObservableBooleanValue op2) {
-            this.op1 = op1;
-            this.op2 = op2;
-
-            observer = new ShortCircuitAndInvalidator(this);
-
-            op1.addListener(observer);
-            op2.addListener(observer);
-        }
-
-
-        @Override
-        public void dispose() {
-            op1.removeListener(observer);
-            op2.removeListener(observer);
-        }
-
-        @Override
-        protected boolean computeValue() {
-            return op1.get() && op2.get();
-        }
-
-        @Override
-        public ObservableList<?> getDependencies() {
-            return new ImmutableObservableList<>(op1, op2);
-        }
-    }
-
-    private static class ShortCircuitAndInvalidator implements InvalidationListener {
-
-        private final WeakReference<BooleanAndBinding> ref;
-
-        private ShortCircuitAndInvalidator(BooleanAndBinding binding) {
-            assert binding != null;
-            ref = new WeakReference<>(binding);
-        }
-
-        @Override
-        public void invalidated(Observable observable) {
-            final BooleanAndBinding binding = ref.get();
-            if (binding == null) {
-                observable.removeListener(this);
-            } else {
-                // short-circuit invalidation. This BooleanBinding becomes
-                // only invalid if the first operator changes or the
-                // first parameter is true.
-                if ((binding.op1.equals(observable) || (binding.isValid() && binding.op1.get()))) {
-                    binding.invalidate();
-                }
-            }
-        }
-
-    }
-
-    private static class BooleanOrBinding extends BooleanBinding {
-
-        private final ObservableBooleanValue op1;
-        private final ObservableBooleanValue op2;
-        private final InvalidationListener observer;
-
-        public BooleanOrBinding(ObservableBooleanValue op1, ObservableBooleanValue op2) {
-            this.op1 = op1;
-            this.op2 = op2;
-            observer = new ShortCircuitOrInvalidator(this);
-            op1.addListener(observer);
-            op2.addListener(observer);
-        }
-
-
-        @Override
-        public void dispose() {
-            op1.removeListener(observer);
-            op2.removeListener(observer);
-        }
-
-        @Override
-        protected boolean computeValue() {
-            return op1.get() || op2.get();
-        }
-
-        @Override
-        public ObservableList<?> getDependencies() {
-            return new ImmutableObservableList<>(op1, op2);
-        }
-    }
-
-    private static class ShortCircuitOrInvalidator implements InvalidationListener {
-
-        private final WeakReference<BooleanOrBinding> ref;
-
-        private ShortCircuitOrInvalidator(BooleanOrBinding binding) {
-            assert binding != null;
-            ref = new WeakReference<>(binding);
-        }
-
-        @Override
-        public void invalidated(Observable observable) {
-            final BooleanOrBinding binding = ref.get();
-            if (binding == null) {
-                observable.removeListener(this);
-            } else {
-                // short circuit invalidation. This BooleanBinding becomes
-                // only invalid if the first operator changes or the
-                // first parameter is false.
-                if ((binding.op1.equals(observable) || (binding.isValid() && !binding.op1.get()))) {
-                    binding.invalidate();
-                }
-            }
-        }
-
     }
 
 

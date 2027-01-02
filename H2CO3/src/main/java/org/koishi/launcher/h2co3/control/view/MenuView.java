@@ -1,37 +1,37 @@
 package org.koishi.launcher.h2co3.control.view;
 
-import android.annotation.SuppressLint;
-import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
-import android.util.AttributeSet;
-import android.view.MotionEvent;
-import android.view.View;
-import android.view.ViewGroup;
+import java.io.File;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
+import org.koishi.launcher.h2co3.control.GameMenu;
+import org.koishi.launcher.h2co3.H2CO3LauncherApplication;
+import org.koishi.launcher.h2co3.R;
+import org.koishi.launcher.h2co3.util.AndroidUtils;
+import org.koishi.launcher.h2co3.util.ConvertUtils;
+import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.gif.GifDrawable;
 import com.bumptech.glide.request.target.CustomViewTarget;
 import com.bumptech.glide.request.transition.Transition;
 
-import org.koishi.launcher.h2co3.H2CO3LauncherApplication;
-import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.control.GameMenu;
-import org.koishi.launcher.h2co3.util.AndroidUtils;
-import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools;
-import org.koishi.launcher.h2co3library.util.ConvertUtils;
-
-import java.io.File;
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.util.AttributeSet;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewConfiguration;
+import android.view.ViewGroup;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
 
 public class MenuView extends View {
 
@@ -51,8 +51,12 @@ public class MenuView extends View {
     private Paint iconPaint;
     private Rect srcRect;
     private Rect destRect;
-    private float downX;
-    private float downY;
+    private int activePointerId = MotionEvent.INVALID_POINTER_ID;
+    private float downRawX;
+    private float downRawY;
+    private float initialX;
+    private float initialY;
+    private boolean dragging = false;
     private long downTime;
     public MenuView(Context context) {
         super(context);
@@ -151,36 +155,86 @@ public class MenuView extends View {
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        switch (event.getAction()) {
+        switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                downX = event.getX();
-                downY = event.getY();
+                activePointerId = event.getPointerId(0);
+                downRawX = event.getRawX();
+                downRawY = event.getRawY();
+                initialX = getX();
+                initialY = getY();
                 downTime = System.currentTimeMillis();
+                dragging = false;
                 pressed = true;
                 invalidate();
+                if (getParent() != null) {
+                    getParent().requestDisallowInterceptTouchEvent(true);
+                }
                 break;
-            case MotionEvent.ACTION_MOVE:
-                if (!gameMenu.getMenuSetting().isLockMenuView()) {
-                    float targetX = Math.max(0, Math.min(screenWidth - getMeasuredWidth(), getX() + event.getX() - downX));
-                    float targetY = Math.max(0, Math.min(screenHeight - getMeasuredHeight(), getY() + event.getY() - downY));
+            case MotionEvent.ACTION_MOVE: {
+                if (activePointerId == MotionEvent.INVALID_POINTER_ID
+                        || event.findPointerIndex(activePointerId) < 0) {
+                    break;
+                }
+                float dx = event.getRawX() - downRawX;
+                float dy = event.getRawY() - downRawY;
+                if (!dragging && (Math.abs(dx) > ViewConfiguration.get(getContext()).getScaledTouchSlop()
+                        || Math.abs(dy) > ViewConfiguration.get(getContext()).getScaledTouchSlop())) {
+                    dragging = true;
+                }
+                if (dragging && !gameMenu.getMenuSetting().isLockMenuView()) {
+                    float targetX = Math.max(0, Math.min(screenWidth - getMeasuredWidth(), initialX + dx));
+                    float targetY = Math.max(0, Math.min(screenHeight - getMeasuredHeight(), initialY + dy));
                     setX(targetX);
                     setY(targetY);
-                    gameMenu.getMenuSetting().setMenuPositionX(targetX / screenWidth);
-                    gameMenu.getMenuSetting().setMenuPositionY(targetY / screenHeight);
+                }
+                break;
+            }
+            case MotionEvent.ACTION_POINTER_UP:
+                if (event.getPointerId(event.getActionIndex()) == activePointerId) {
+                    if (dragging) {
+                        commitPosition();
+                    }
+                    finishGesture();
                 }
                 break;
             case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
-                if (Math.abs(event.getX() - downX) <= 10
-                        && Math.abs(event.getY() - downY) <= 10
-                        && System.currentTimeMillis() - downTime <= 400) {
+                if (activePointerId == MotionEvent.INVALID_POINTER_ID) {
+                    break;
+                }
+                if (!dragging && System.currentTimeMillis() - downTime <= ViewConfiguration.getLongPressTimeout()) {
                     ((DrawerLayout) gameMenu.getLayout()).openDrawer(GravityCompat.START, true);
                     ((DrawerLayout) gameMenu.getLayout()).openDrawer(GravityCompat.END, true);
                 }
-                pressed = false;
-                invalidate();
+                if (dragging) {
+                    commitPosition();
+                }
+                finishGesture();
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                if (dragging) {
+                    commitPosition();
+                }
+                finishGesture();
                 break;
         }
         return true;
+    }
+
+    private void commitPosition() {
+        if (gameMenu == null) {
+            return;
+        }
+        gameMenu.getMenuSetting().setMenuPositionX(getX() / screenWidth);
+        gameMenu.getMenuSetting().setMenuPositionY(getY() / screenHeight);
+    }
+
+    private void finishGesture() {
+        activePointerId = MotionEvent.INVALID_POINTER_ID;
+        dragging = false;
+        pressed = false;
+        invalidate();
+        if (getParent() != null) {
+            getParent().requestDisallowInterceptTouchEvent(false);
+        }
     }
 }

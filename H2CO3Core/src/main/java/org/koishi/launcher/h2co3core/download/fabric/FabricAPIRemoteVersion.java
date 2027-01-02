@@ -17,9 +17,11 @@
  */
 package org.koishi.launcher.h2co3core.download.fabric;
 
-import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
-import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
 import org.koishi.launcher.h2co3core.download.RemoteVersion;
+
+import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion;
+import org.koishi.launcher.h2co3core.game.GameComponentType;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.mod.RemoteMod;
 import org.koishi.launcher.h2co3core.task.Task;
@@ -27,7 +29,7 @@ import org.koishi.launcher.h2co3core.task.Task;
 import java.time.Instant;
 import java.util.List;
 
-public class FabricAPIRemoteVersion extends RemoteVersion {
+public class FabricAPIRemoteVersion extends ComponentRemoteVersion {
     private final String fullVersion;
     private final RemoteMod.Version version;
 
@@ -39,7 +41,7 @@ public class FabricAPIRemoteVersion extends RemoteVersion {
      * @param urls        the installer or universal jar original URL.
      */
     FabricAPIRemoteVersion(String gameVersion, String selfVersion, String fullVersion, Instant datePublished, RemoteMod.Version version, List<String> urls) {
-        super(LibraryAnalyzer.LibraryType.FABRIC_API.getPatchId(), gameVersion, selfVersion, datePublished, urls);
+        super(GameComponentType.FABRIC_API, gameVersion, selfVersion, datePublished, urls);
 
         this.fullVersion = fullVersion;
         this.version = version;

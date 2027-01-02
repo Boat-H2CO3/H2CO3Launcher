@@ -5,10 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.koishi.launcher.h2co3.ui.ComposePage
-import org.koishi.launcher.h2co3.ui.shell.ShellScreen
 import org.koishi.launcher.h2co3.util.ShellUtil
 import org.koishi.launcher.h2co3launcher.utils.H2CO3LauncherTools
-import org.koishi.launcher.h2co3library.component.BaseActivity
+import org.koishi.launcher.h2co3.component.BaseActivity
 import java.io.File
 
 /**

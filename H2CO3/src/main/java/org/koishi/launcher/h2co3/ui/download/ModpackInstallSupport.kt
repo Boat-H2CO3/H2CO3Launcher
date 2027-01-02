@@ -4,9 +4,6 @@ import android.content.Context
 import android.text.Html
 import android.widget.Toast
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.download.ModpackInstallController
-import org.koishi.launcher.h2co3.download.ModpackInstallHost
-import org.koishi.launcher.h2co3.download.ModpackInstallSource
 import org.koishi.launcher.h2co3.setting.Profile
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3core.mod.Modpack

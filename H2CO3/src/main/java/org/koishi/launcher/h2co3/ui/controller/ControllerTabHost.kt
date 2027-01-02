@@ -11,14 +11,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
-import org.koishi.launcher.h2co3.controller.ControllerDownloadController
-import org.koishi.launcher.h2co3.controller.ControllerDownloadScreen
-import org.koishi.launcher.h2co3.controller.ControllerManageScreen
-import org.koishi.launcher.h2co3.controller.ControllerRepoController
-import org.koishi.launcher.h2co3.controller.ControllerRepoScreen
-import org.koishi.launcher.h2co3.controller.ControllerShellScreen
-import org.koishi.launcher.h2co3.controller.ControllerUploadController
-import org.koishi.launcher.h2co3.controller.ControllerUploadScreen
 import org.koishi.launcher.h2co3.navigation.RoutePayloadRegistry
 import org.koishi.launcher.h2co3.navigation.rememberRoutePayload
 import org.koishi.launcher.h2co3.setting.Controller

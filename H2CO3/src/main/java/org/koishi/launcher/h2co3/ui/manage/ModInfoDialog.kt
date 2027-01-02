@@ -1,10 +1,7 @@
 package org.koishi.launcher.h2co3.ui.manage
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
-import org.koishi.launcher.h2co3.manage.ModInfoController
-import org.koishi.launcher.h2co3.manage.ModInfoHost
-import org.koishi.launcher.h2co3.manage.ModInfoScreen
 import org.koishi.launcher.h2co3.util.AndroidUtils
 import org.koishi.launcher.h2co3core.mod.LocalModFile
 
@@ -14,7 +11,7 @@ import org.koishi.launcher.h2co3core.mod.LocalModFile
 class ModInfoDialog(
     context: Context,
     localModFile: LocalModFile
-) : H2ComposeDialog(context) {
+) : H2CO3ComposeDialog(context) {
 
     init {
         setCancelable(false)

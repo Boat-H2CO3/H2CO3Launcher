@@ -19,7 +19,7 @@ package org.koishi.launcher.h2co3.game;
 
 import static org.koishi.launcher.h2co3core.util.Logging.LOG;
 
-import org.koishi.launcher.h2co3.util.ModTranslations;
+import org.koishi.launcher.h2co3core.mod.ModTranslations;
 import org.koishi.launcher.h2co3core.mod.LocalModFile;
 import org.koishi.launcher.h2co3core.mod.RemoteMod;
 import org.koishi.launcher.h2co3core.mod.RemoteModRepository;

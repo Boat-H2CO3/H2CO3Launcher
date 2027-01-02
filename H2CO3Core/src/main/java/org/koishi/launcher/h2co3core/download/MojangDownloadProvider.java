@@ -17,15 +17,27 @@
  */
 package org.koishi.launcher.h2co3core.download;
 
+import org.koishi.launcher.h2co3core.download.cleanroom.CleanroomVersionList;
 import org.koishi.launcher.h2co3core.download.fabric.FabricAPIVersionList;
 import org.koishi.launcher.h2co3core.download.fabric.FabricVersionList;
 import org.koishi.launcher.h2co3core.download.forge.ForgeVersionList;
 import org.koishi.launcher.h2co3core.download.game.GameVersionList;
+import org.koishi.launcher.h2co3core.download.legacyfabric.LegacyFabricAPIVersionList;
+import org.koishi.launcher.h2co3core.download.legacyfabric.LegacyFabricVersionList;
 import org.koishi.launcher.h2co3core.download.liteloader.LiteLoaderVersionList;
 import org.koishi.launcher.h2co3core.download.neoforge.NeoForgeOfficialVersionList;
-import org.koishi.launcher.h2co3core.download.optifine.OptiFine302VersionList;
+import org.koishi.launcher.h2co3core.download.neoforge.NeoForgeRemoteVersion;
+import org.koishi.launcher.h2co3core.download.optifine.OptiFineBMCLVersionList;
 import org.koishi.launcher.h2co3core.download.quilt.QuiltAPIVersionList;
 import org.koishi.launcher.h2co3core.download.quilt.QuiltVersionList;
+import org.koishi.launcher.h2co3core.game.GameComponentType;
+import org.koishi.launcher.h2co3core.util.io.NetworkUtils;
+
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * @see <a href="http://wiki.vg">http://wiki.vg</a>
@@ -35,13 +47,17 @@ public class MojangDownloadProvider implements DownloadProvider {
     private final FabricVersionList fabric;
     private final FabricAPIVersionList fabricApi;
     private final ForgeVersionList forge;
+    private final CleanroomVersionList cleanroom;
     private final NeoForgeOfficialVersionList neoforge;
     private final LiteLoaderVersionList liteLoader;
-    private final OptiFine302VersionList optifine;
+    private final OptiFineBMCLVersionList optifine;
     private final QuiltVersionList quilt;
     private final QuiltAPIVersionList quiltApi;
+    private final LegacyFabricVersionList legacyFabric;
+    private final LegacyFabricAPIVersionList legacyFabricApi;
 
     public MojangDownloadProvider() {
+        // If there is no official download channel available, fallback to BMCLAPI.
         String apiRoot = "https://bmclapi2.bangbang93.com";
 
         this.game = new GameVersionList(this);
@@ -49,51 +65,90 @@ public class MojangDownloadProvider implements DownloadProvider {
         this.fabricApi = new FabricAPIVersionList(this);
         this.forge = new ForgeVersionList(this);
         this.neoforge = new NeoForgeOfficialVersionList(this);
+        this.cleanroom = new CleanroomVersionList(this);
         this.liteLoader = new LiteLoaderVersionList(this);
-        this.optifine = new OptiFine302VersionList("https://hmcl-dev.github.io/metadata/optifine/");
+        this.optifine = new OptiFineBMCLVersionList(apiRoot);
         this.quilt = new QuiltVersionList(this);
         this.quiltApi = new QuiltAPIVersionList(this);
+        this.legacyFabric = new LegacyFabricVersionList(this);
+        this.legacyFabricApi = new LegacyFabricAPIVersionList(this);
     }
 
     @Override
-    public String getVersionListURL() {
-        return "https://piston-meta.mojang.com/mc/game/version_manifest.json";
+    public List<URL> getVersionListURLs() {
+        return Collections.singletonList(NetworkUtils.toURL("https://piston-meta.mojang.com/mc/game/version_manifest.json"));
     }
 
     @Override
-    public String getAssetBaseURL() {
-        return "https://resources.download.minecraft.net/";
+    public List<URL> getAssetObjectCandidates(String assetObjectLocation) {
+        return Collections.singletonList(NetworkUtils.toURL("https://resources.download.minecraft.net/" + assetObjectLocation));
     }
 
     @Override
-    public VersionList<?> getVersionListById(String id) {
-        switch (id) {
-            case "game":
+    public ComponentVersionList<?> getVersionList(GameComponentType componentType) {
+        switch (componentType) {
+            case GAME:
                 return game;
-            case "fabric":
+            case FABRIC:
                 return fabric;
-            case "fabric-api":
+            case FABRIC_API:
                 return fabricApi;
-            case "forge":
+            case FORGE:
                 return forge;
-            case "neoforge":
+            case CLEANROOM:
+                return cleanroom;
+            case NEO_FORGE:
                 return neoforge;
-            case "liteloader":
+            case LITELOADER:
                 return liteLoader;
-            case "optifine":
+            case OPTIFINE:
                 return optifine;
-            case "quilt":
+            case QUILT:
                 return quilt;
-            case "quilt-api":
+            case QUILT_API:
                 return quiltApi;
+            case LEGACY_FABRIC:
+                return legacyFabric;
+            case LEGACY_FABRIC_API:
+                return legacyFabricApi;
             default:
-                throw new IllegalArgumentException("Unrecognized version list id: " + id);
+                throw new IllegalArgumentException("Unrecognized component type: " + componentType);
         }
     }
 
     @Override
     public String injectURL(String baseURL) {
         return baseURL;
+    }
+
+    /**
+     * libraries.minecraft.net 不托管部分第三方构件（如 1.7.10 Forge 的 Scala/Akka 依赖、
+     * GTNH 的 lwjgl3ify forgePatches），在纯官方源模式下追加镜像与 Maven Central 候选，
+     * 避免单一 404 直接导致启动中断。
+     */
+    @Override
+    public List<URL> injectURLWithCandidates(String baseURL) {
+        // maven.neoforged.net 在部分网络环境下不可达，追加 BMCLAPI 与 CurseForge CDN 镜像候选（同步自 HMCL #7092）
+        List<String> neoforgeCandidates = NeoForgeRemoteVersion.getMirrorCandidates(baseURL, false);
+        if (neoforgeCandidates != null) {
+            return toURLs(neoforgeCandidates);
+        }
+        if (baseURL.startsWith("https://libraries.minecraft.net/")) {
+            String path = baseURL.substring("https://libraries.minecraft.net/".length());
+            return Arrays.asList(
+                    NetworkUtils.toURL(baseURL),
+                    NetworkUtils.toURL("https://bmclapi2.bangbang93.com/maven/" + path),
+                    NetworkUtils.toURL("https://repo1.maven.org/maven2/" + path));
+        }
+        return DownloadProvider.super.injectURLWithCandidates(baseURL);
+    }
+
+    private static List<URL> toURLs(List<String> urls) {
+        List<URL> result = new ArrayList<>(urls.size());
+        for (String url : urls) {
+            result.add(NetworkUtils.toURL(url));
+        }
+        return result;
     }
 
     @Override

@@ -18,14 +18,14 @@
 package org.koishi.launcher.h2co3core.download.quilt;
 
 import org.koishi.launcher.h2co3core.download.DefaultDependencyManager;
-import org.koishi.launcher.h2co3core.download.LibraryAnalyzer;
-import org.koishi.launcher.h2co3core.download.RemoteVersion;
+import org.koishi.launcher.h2co3core.download.ComponentRemoteVersion;
+import org.koishi.launcher.h2co3core.game.GameComponentType;
 import org.koishi.launcher.h2co3core.game.Version;
 import org.koishi.launcher.h2co3core.task.Task;
 
 import java.util.List;
 
-public class QuiltRemoteVersion extends RemoteVersion {
+public class QuiltRemoteVersion extends ComponentRemoteVersion {
     /**
      * Constructor.
      *
@@ -34,7 +34,7 @@ public class QuiltRemoteVersion extends RemoteVersion {
      * @param urls        the installer or universal jar original URL.
      */
     QuiltRemoteVersion(String gameVersion, String selfVersion, List<String> urls) {
-        super(LibraryAnalyzer.LibraryType.QUILT.getPatchId(), gameVersion, selfVersion, null, urls);
+        super(GameComponentType.QUILT, gameVersion, selfVersion, null, urls);
     }
 
     @Override

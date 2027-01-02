@@ -27,12 +27,6 @@ import java.util.Objects;
  */
 public abstract class BidirectionalBinding implements InvalidationListener, WeakListener {
 
-    private final int cachedHashCode;
-
-    private BidirectionalBinding(Object property1, Object property2) {
-        cachedHashCode = property1.hashCode() * property2.hashCode();
-    }
-
     private static void checkParameters(Object property1, Object property2) {
         Objects.requireNonNull(property1, "Both properties must be specified.");
         Objects.requireNonNull(property2, "Both properties must be specified.");
@@ -156,6 +150,12 @@ public abstract class BidirectionalBinding implements InvalidationListener, Weak
         property1.addListener(binding);
         property2.addListener(binding);
         return binding;
+    }
+
+    private final int cachedHashCode;
+
+    private BidirectionalBinding(Object property1, Object property2) {
+        cachedHashCode = property1.hashCode() * property2.hashCode();
     }
 
     protected abstract Object getProperty1();

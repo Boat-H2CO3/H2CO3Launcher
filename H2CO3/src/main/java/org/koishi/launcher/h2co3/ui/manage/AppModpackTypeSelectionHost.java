@@ -1,13 +1,12 @@
 package org.koishi.launcher.h2co3.ui.manage;
 
 import org.koishi.launcher.h2co3.R;
-import org.koishi.launcher.h2co3.manage.ModpackTypeSelectionHost;
 import org.koishi.launcher.h2co3.setting.Profile;
 import org.koishi.launcher.h2co3core.mod.ModpackExportInfo;
 import org.koishi.launcher.h2co3core.mod.mcbbs.McbbsModpackExportTask;
 import org.koishi.launcher.h2co3core.mod.multimc.MultiMCModpackExportTask;
 import org.koishi.launcher.h2co3core.mod.server.ServerModpackExportTask;
-import org.koishi.launcher.h2co3library.component.BaseActivity;
+import org.koishi.launcher.h2co3.component.BaseActivity;
 
 /**
  * App-side host for the Compose modpack export type selection page.

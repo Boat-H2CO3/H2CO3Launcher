@@ -6,14 +6,6 @@ import com.google.gson.GsonBuilder
 import org.koishi.launcher.h2co3.R
 import org.koishi.launcher.h2co3.control.download.ControllerIndex
 import org.koishi.launcher.h2co3.control.download.ControllerVersion
-import org.koishi.launcher.h2co3.controller.ControllerDownloadController
-import org.koishi.launcher.h2co3.controller.ControllerDownloadDetail
-import org.koishi.launcher.h2co3.controller.ControllerDownloadHeader
-import org.koishi.launcher.h2co3.controller.ControllerDownloadHost
-import org.koishi.launcher.h2co3.controller.ControllerDownloadScreen
-import org.koishi.launcher.h2co3.controller.ControllerDownloadVersion
-import org.koishi.launcher.h2co3.controller.ControllerManageController
-import org.koishi.launcher.h2co3.controller.ControllerRepoUrls
 import org.koishi.launcher.h2co3.setting.Controller
 import org.koishi.launcher.h2co3.setting.Controllers
 import org.koishi.launcher.h2co3.setting.DownloadProviders

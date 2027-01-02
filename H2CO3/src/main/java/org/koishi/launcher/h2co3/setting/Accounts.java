@@ -18,7 +18,7 @@
 package org.koishi.launcher.h2co3.setting;
 
 import static org.koishi.launcher.h2co3.setting.ConfigHolder.config;
-import static org.koishi.launcher.h2co3.util.InvalidationUtils.onInvalidating;
+import static org.koishi.launcher.h2co3core.util.fakefx.InvalidationUtils.onInvalidating;
 import static org.koishi.launcher.h2co3core.fakefx.collections.FXCollections.observableArrayList;
 import static org.koishi.launcher.h2co3core.util.Lang.immutableListOf;
 import static org.koishi.launcher.h2co3core.util.Lang.mapOf;

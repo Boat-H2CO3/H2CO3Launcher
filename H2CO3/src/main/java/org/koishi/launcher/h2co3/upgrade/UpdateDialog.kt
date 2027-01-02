@@ -1,15 +1,15 @@
 package org.koishi.launcher.h2co3.upgrade
 
-import org.koishi.launcher.h2co3.compose.dialog.H2ComposeDialog
+import org.koishi.launcher.h2co3.compose.dialog.H2CO3ComposeDialog
 import android.content.Context
 import android.content.Intent
 import android.view.WindowManager
 import androidx.core.content.FileProvider
 import org.koishi.launcher.h2co3.R
-import org.koishi.launcher.h2co3.settings.UpdateDialogContent
-import org.koishi.launcher.h2co3.settings.UpdateDialogController
-import org.koishi.launcher.h2co3.settings.UpdateDialogHost
-import org.koishi.launcher.h2co3.settings.UpdateDialogScreen
+import org.koishi.launcher.h2co3.ui.setting.UpdateDialogContent
+import org.koishi.launcher.h2co3.ui.setting.UpdateDialogController
+import org.koishi.launcher.h2co3.ui.setting.UpdateDialogHost
+import org.koishi.launcher.h2co3.ui.setting.UpdateDialogScreen
 import org.koishi.launcher.h2co3.ui.ComposeAlertDialog
 import org.koishi.launcher.h2co3.ui.TaskDialog
 import org.koishi.launcher.h2co3.util.TaskCancellationAction
@@ -32,7 +32,7 @@ import java.util.function.Consumer
 class UpdateDialog(
     context: Context,
     private val version: RemoteVersion
-) : H2ComposeDialog(context), UpdateDialogHost {
+) : H2CO3ComposeDialog(context), UpdateDialogHost {
 
     private lateinit var controller: UpdateDialogController
 

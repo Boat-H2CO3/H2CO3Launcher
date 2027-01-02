@@ -16,6 +16,7 @@ void set_handles(void* handle, void* dlopen_ext, void* get_namespace);
 void* dlopen_ext(const char* filename, int flags, const android_dlextinfo* extinfo);
 void* load_sphal_library(const char* filename, int flags);
 uint64_t hook_atrace_get_enabled_tags();
+int fcl_linkerhook_driver_state(void);
 
 #ifdef __cplusplus
 }

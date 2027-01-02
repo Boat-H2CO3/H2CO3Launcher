@@ -188,6 +188,45 @@ public final class MethodUtil extends SecureClassLoader {
         }
     }
 
+    /**
+     * A class that represents the unique elements of a method that will be a
+     * key in the method cache.
+     */
+    private static class Signature {
+        private final String methodName;
+        private final Class<?>[] argClasses;
+        private final int hashCode;
+
+        Signature(Method m) {
+            this.methodName = m.getName();
+            this.argClasses = m.getParameterTypes();
+            this.hashCode = methodName.hashCode() + Arrays.hashCode(argClasses);
+        }
+
+        @Override public int hashCode() {
+            return hashCode;
+        }
+
+        @Override public boolean equals(Object o2) {
+            if (this == o2) {
+                return true;
+            }
+            Signature that = (Signature)o2;
+            if (!(methodName.equals(that.methodName))) {
+                return false;
+            }
+            if (argClasses.length != that.argClasses.length) {
+                return false;
+            }
+            for (int i = 0; i < argClasses.length; i++) {
+                if (!(argClasses[i] == that.argClasses[i])) {
+                  return false;
+                }
+            }
+            return true;
+        }
+    }
+
     /*
      * Bounce through the trampoline.
      */
@@ -235,14 +274,6 @@ public final class MethodUtil extends SecureClassLoader {
         }
     }
 
-    private static Class<?> getTrampolineClass() {
-        try {
-            return Class.forName(TRAMPOLINE, true, new MethodUtil());
-        } catch (ClassNotFoundException e) {
-        }
-        return null;
-    }
-
     /*
      * Define the proxy classes
      */
@@ -261,43 +292,12 @@ public final class MethodUtil extends SecureClassLoader {
         return perms;
     }
 
-    /**
-     * A class that represents the unique elements of a method that will be a
-     * key in the method cache.
-     */
-    private static class Signature {
-        private final String methodName;
-        private final Class<?>[] argClasses;
-        private final int hashCode;
-
-        Signature(Method m) {
-            this.methodName = m.getName();
-            this.argClasses = m.getParameterTypes();
-            this.hashCode = methodName.hashCode() + Arrays.hashCode(argClasses);
+    private static Class<?> getTrampolineClass() {
+        try {
+            return Class.forName(TRAMPOLINE, true, new MethodUtil());
+        } catch (ClassNotFoundException e) {
         }
-
-        @Override public int hashCode() {
-            return hashCode;
-        }
-
-        @Override public boolean equals(Object o2) {
-            if (this == o2) {
-                return true;
-            }
-            Signature that = (Signature)o2;
-            if (!(methodName.equals(that.methodName))) {
-                return false;
-            }
-            if (argClasses.length != that.argClasses.length) {
-                return false;
-            }
-            for (int i = 0; i < argClasses.length; i++) {
-                if (!(argClasses[i] == that.argClasses[i])) {
-                  return false;
-                }
-            }
-            return true;
-        }
+        return null;
     }
 
 }

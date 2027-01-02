@@ -13,6 +13,7 @@ void h2co3LauncherSetInjectorCallback(H2CO3LauncherInjectorfun callback) {
 
 void h2co3LauncherSetHitResultType(int type) {
     PrepareH2CO3LauncherBridgeJNI();
+    if (env == NULL) return;
     CallH2CO3LauncherBridgeJNIFunc( , Void, setHitResultType, "(I)V", type);
 }
 
@@ -78,6 +79,7 @@ void h2co3LauncherSetCursorMode(int mode) {
         return;
     }
     PrepareH2CO3LauncherBridgeJNI();
+    if (env == NULL) return;
     CallH2CO3LauncherBridgeJNIFunc( , Void, setCursorMode, "(I)V", mode);
 }
 
@@ -131,6 +133,7 @@ JNIEXPORT void JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3Launch
     H2CO3LauncherEvent* event = EventQueue_add(&h2co3Launcher->event_queue);
     if (event == NULL) {
         H2CO3LAUNCHER_INTERNAL_LOG("Failed to add event to event queue");
+        pthread_mutex_unlock(&h2co3Launcher->event_queue_mutex);
         return;
     }
     event->time = time;
@@ -175,6 +178,8 @@ JNIEXPORT void JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3Launch
     h2co3Launcher->epoll_fd = epoll_create(3);
     if (h2co3Launcher->epoll_fd == -1) {
         H2CO3LAUNCHER_INTERNAL_LOG("Failed to get epoll fd : %s", strerror(errno));
+        close(h2co3Launcher->event_pipe_fd[0]);
+        close(h2co3Launcher->event_pipe_fd[1]);
         return;
     }
     struct epoll_event ev;
@@ -182,6 +187,10 @@ JNIEXPORT void JNICALL Java_org_koishi_launcher_h2co3launcher_bridge_H2CO3Launch
     ev.data.fd = h2co3Launcher->event_pipe_fd[0];
     if (epoll_ctl(h2co3Launcher->epoll_fd, EPOLL_CTL_ADD, h2co3Launcher->event_pipe_fd[0], &ev) == -1) {
         H2CO3LAUNCHER_INTERNAL_LOG("Failed to add epoll event : %s", strerror(errno));
+        close(h2co3Launcher->epoll_fd);
+        h2co3Launcher->epoll_fd = -1;
+        close(h2co3Launcher->event_pipe_fd[0]);
+        close(h2co3Launcher->event_pipe_fd[1]);
         return;
     }
     EventQueue_init(&h2co3Launcher->event_queue);

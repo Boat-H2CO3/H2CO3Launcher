@@ -11,12 +11,13 @@ import org.koishi.launcher.h2co3core.fakefx.collections.ObservableList;
 public abstract class BooleanBinding extends BooleanExpression implements
         Binding<Boolean> {
 
+    public BooleanBinding() {
+    }
+
     private boolean value;
     private boolean valid = false;
     private BindingHelperObserver observer;
     private ExpressionHelper<Boolean> helper = null;
-    public BooleanBinding() {
-    }
 
     @Override
     public void addListener(InvalidationListener listener) {
